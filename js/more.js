@@ -98,19 +98,35 @@ function wStreak(p){let n=0;const d=new Date();d.setHours(0,0,0,0);for(let i=0;i
 const wNav=t=>`<div class="head"><h2>${t||''}${MFULL[W.m]} ${W.y}</h2><div style="display:flex;gap:8px"><button class="round" data-wnav="-1" aria-label="Bulan sebelum">‹</button><button class="round" data-wnav="1" aria-label="Bulan depan">›</button></div></div>`;
 const wHead=()=>DAYS.map(d=>`<div class="wd">${d.slice(0,3)}</div>`).join('');
 const wBeads=(p,s,tag)=>[0,1,2,3].map(i=>`<${tag} class="bead" style="${s.includes(i)?'background:'+WCOL[p][3]:''}"></${tag}>`).join('');
-function vWell(){if(!S.ready)return wait();const y=W.y,m=W.m,first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),tm=new Date();if(W.sel>dim)W.sel=dim;
+/* 29 Nov 2026 (Mira): tab Wellness = DASHBOARD MINGGU. Atas: Hero Points Maliq (hpWellCard, hero.js). Kemudian 4 orang dalam bingkai kaca
+   bulat + cincin progress minggu ni (tick / 28), streak, juara; grid minggu ni (orang × hari) yang boleh terus ditick (pilih kotak, tick
+   di panel bawah, kebenaran ikut wCan); kalendar bulan dalam dropdown (W.open.wcal); period tracker di bawah (bukan tablet anak). */
+function wRing(p,n,sz){const r=sz/2-4,c=2*Math.PI*r,f=Math.min(1,n/28),ph=FM(p).photo;
+  return`<span class="wring" style="width:${sz}px;height:${sz}px"><svg viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="5"/>${f?`<circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${WCOL[p][3]}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${sz/2} ${sz/2})"/>`:''}</svg><span class="wph">${ph?`<img src="${esc(bUrl(ph))}" alt="">`:wmasc(p)}</span></span>`}
+function wDash(){const wk=wWeek(),tm=new Date();tm.setHours(0,0,0,0);const cnt=WPID.map(p=>[p,wCount(p,wk)]),best=cnt.slice().sort((a,b)=>b[1]-a[1])[0];
+  const mine=WPID.includes(wme())?wme():'mira';if(!W.wsel||!wk.some(d=>iso(d)===W.wsel.d))W.wsel={p:mine,d:iso(tm)};
+  const sp=W.wsel.p,sd=new Date(W.wsel.d+'T00:00');
+  const ppl=`<div class="wdppl">${cnt.map(([p,n])=>{const st=wStreak(p),cr=best[1]>0&&best[0]===p;return`<button class="wdp ${sp===p?'on':''}" data-wdsel="${p}" aria-label="${esc(pname(p))}: ${n} tick minggu ni">${cr?'<span class="wdcr" aria-hidden="true">👑</span>':''}${wRing(p,n,64)}<b>${esc(pname(p))}</b><small>${n}/28${st>1?' · 🔥'+st:''}</small>${wOwe(p)?`<span class="wdq">ganti ${wOwe(p)}</span>`:''}</button>`}).join('')}</div>`;
+  const champ=best[1]?`<p class="wdch">🏆 Juara minggu ni: <b>${esc(pname(best[0]))}</b> · ${best[1]} tick${wStreak(best[0])>1?' · streak '+wStreak(best[0])+' hari':''}</p>`:`<p class="wdch">Belum ada tick minggu ni. Jom mula hari ni!</p>`;
+  const grid=`<div class="wdg" role="grid"><span></span>${wk.map(d=>`<span class="wdh ${iso(d)===iso(tm)?'td':''}">${DAYS[d.getDay()].slice(0,3)}<b>${d.getDate()}</b></span>`).join('')}`+
+    WPID.map(p=>`<span class="wdn" style="--pc:${WCOL[p][3]}">${esc(pname(p))}</span>`+wk.map(d=>{const k=iso(d),fut=d>tm,s=aStr(p,d.getFullYear(),d.getMonth(),d.getDate()),on=sp===p&&W.wsel.d===k;
+      return`<button class="wdc ${on?'on':''} ${s.length===4?'all':''} ${k===iso(tm)?'td':''}" ${fut?'disabled':''} data-wdcell="${p}|${k}" aria-label="${esc(pname(p))} ${d.getDate()} ${MN[d.getMonth()]}: ${s.length} tick">${s.length===4?'⭐':`<span class="wdb">${[0,1,2,3].map(i=>`<i style="${s.includes(i)?'background:'+WCOL[p][3]:''}"></i>`).join('')}</span>`}</button>`}).join('')).join('')+`</div>`;
+  const can=wCan(sp),s=aStr(sp,sd.getFullYear(),sd.getMonth(),sd.getDate()),q=(aGet(sp,sd.getFullYear(),sd.getMonth()).q||{})[sd.getDate()];
+  const pan=`<div class="wdt glassf"><p class="wdtt"><span class="wdtd" style="background:${WCOL[sp][3]}"></span><b>${esc(pname(sp))}</b> · ${dLab(W.wsel.d)}${s.length===4?' · semua siap ⭐':''}</p><div class="kwbtns">${WA.map((a,i)=>{const on=s.includes(i);return`<button class="kwb ${on?'on':''}" ${can?'':'disabled'} aria-pressed="${on}" data-wt="${sp}|${sd.getFullYear()}|${sd.getMonth()}|${sd.getDate()}|${i}" style="${on?'background:'+WCOL[sp][2]:''}">${i===3&&on?WPI[q||0]:WAI[i]}<span>${a}${i===3&&on?' · '+WPT[q||0]:''}</span>${on?'<em>✓</em>':''}</button>`}).join('')}</div>`+
+    `<p class="note ctr">${can?'Tekan kotak dalam grid untuk tukar orang atau hari. Puasa: tekan lagi untuk tukar jenis.':'Hanya '+esc(pname(sp))+' boleh tick untuk diri sendiri.'}</p></div>`;
+  return`<div class="card wdash" data-ck="wdash"><div class="head"><h2>Minggu ni</h2><span class="tot">${dm(wk[0])} – ${dm(wk[6])}</span></div>${ppl}${champ}${grid}${pan}</div>`}
+function wMonth(){const open=!!W.open.wcal;
+  if(!open)return`<div class="card wmon" data-ck="wmon"><div class="head"><h2>Kalendar bulan</h2><button class="sedit dd" data-wopen="wcal" aria-expanded="false">Buka ▾</button></div></div>`;
+  const y=W.y,m=W.m,first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),tm=new Date();if(W.sel>dim)W.sel=dim;
   let cells='<div></div>'.repeat(first);
   for(let d=1;d<=dim;d++){const td=y===tm.getFullYear()&&m===tm.getMonth()&&d===tm.getDate();
     cells+=`<button class="wbox ${td?'today':''} ${d===W.sel?'sel':''}" data-wday="${d}" aria-label="${d} ${MFULL[m]}">${WPID.map(p=>wBeads(p,aStr(p,y,m,d),'span')).join('')}<span class="wn">${d}</span></button>`}
-  const wk=wWeek(),cnt=WPID.map(p=>[p,wCount(p,wk)]).sort((a,b)=>b[1]-a[1]),top=cnt[0];
-  return`<div class="card">${wNav()}
-   <div class="masc">${WPID.map(p=>`<button class="mascb" data-person="${p}" aria-label="Buka tab ${esc(pname(p))}">${wmasc(p)}<span class="frn">${esc(pname(p))}</span>${wOwe(p)?`<span class="qb">ganti <b>${wOwe(p)}</b></span>`:''}</button>`).join('')}</div>
+  return`<div class="card wmon" data-ck="wmon"><div class="head"><h2>Kalendar bulan</h2><button class="sedit dd on" data-wopen="wcal" aria-expanded="true">Tutup ▴</button></div>
+   <div class="wmnav"><button class="round" data-wnav="-1" aria-label="Bulan sebelum">‹</button><b>${MFULL[m]} ${y}</b><button class="round" data-wnav="1" aria-label="Bulan depan">›</button></div>
    <div class="wcal7">${wHead()}</div><div class="wcal7">${cells}</div>
    <div class="wleg">${WPID.map(p=>`<span><i style="background:${WCOL[p][3]}"></i>${esc(pname(p))}</span>`).join('')}<span>baris = orang · lajur:</span>${WA.map((a,i)=>`<span>${WAI[i]}${a}</span>`).join('')}</div>
-   <div class="wdet"><b>${W.sel} ${MFULL[m]}</b>${WPID.map(p=>{const s=aStr(p,y,m,W.sel),q=(aGet(p,y,m).q||{})[W.sel];return`<div class="who3"><span class="wmini">${wBeads(p,s,'i')}</span><b>${esc(pname(p))}</b><span>${s?[...s].sort().map(c=>+c===3?'Puasa '+(WPT[q||0]||'').toLowerCase():WA[+c]).join(', '):'Belum ada'}</span></div>`}).join('')}</div>
-   <p class="note">Tick dibuat dalam tab masing-masing. Tekan maskot untuk buka tab.</p></div>`+
-   (top[1]?`<div class="card"><div class="champ">${wmasc(top[0],WCROWN)}<span><span class="cute">Juara minggu ini!</span><span class="note" style="display:block">${esc(pname(top[0]))} · ${top[1]} tick${wStreak(top[0])>1?' · streak '+wStreak(top[0])+' hari':''}</span></span>${wstk('fire')}</div>
-     <div class="wscore">${cnt.map(([p,n])=>`<span><i style="background:${WCOL[p][3]}"></i>${esc(pname(p))} <b>${n}</b></span>`).join('')}</div></div>`:'')+(wkid()?'':vPeriod())}
+   <div class="wdet"><b>${W.sel} ${MFULL[m]}</b>${WPID.map(p=>{const s=aStr(p,y,m,W.sel),q=(aGet(p,y,m).q||{})[W.sel];return`<div class="who3"><span class="wmini">${wBeads(p,s,'i')}</span><b>${esc(pname(p))}</b><span>${s?[...s].sort().map(c=>+c===3?'Puasa '+(WPT[q||0]||'').toLowerCase():WA[+c]).join(', '):'Belum ada'}</span></div>`}).join('')}</div></div>`}
+function vWell(){if(!S.ready)return wait();return(window.hpWellCard?hpWellCard():'')+wDash()+wMonth()+(wkid()?'':vPeriod())}
 /* Wellness tab sendiri: semua orang guna kad butang besar (29 Nov 2026, dulu bulat kecil untuk dewasa) */
 function wellWeek(id){if(!S.ready||!WCOL[id])return'';return kWellBig(id)}
 
@@ -154,12 +170,11 @@ function vPeriod(){const y=W.y,m=W.m,first=new Date(y,m,1).getDay(),dim=new Date
     cells+=`<button class="pc ${c} ${s===TODAY?'today':''}" data-pday="${s}" ${can?'':'disabled'} aria-label="${d} ${MFULL[m]}${f?' '+WPH[f.k].n:''}${love.has(s)?' bersama':''}">${d}${f&&f.ov?'<span class="mk">✿</span>':''}${love.has(s)?`<span class="hrt">${wstk('heart')}</span>`:''}</button>`}
   const t=phaseOf(TODAY,M);
   return`<div class="card per"><span class="stk s1">${wstk('star')}</span><span class="stk s2">${wstk('flower')}</span>
-   ${wNav('Period tracker Bonda · ')}${wrow('heart,moon,flower,drop,star,bow,cloud,heart')}
+   ${wNav('Period tracker Bonda · ')}
    <div class="pnow">${t?`${wgirl(t.k)}<div><h3 class="cute">${WPH[t.k].n}</h3><span class="note">Hari ke-${t.cd} kitaran · haid seterusnya dijangka ${t.next.getDate()} ${MN[t.next.getMonth()]}</span><div class="sym">${WPH[t.k].s.map(x=>`<span>${x}</span>`).join('')}</div><span class="note">Peluang hamil hari ini: <b class="${t.k==='subur'?'hi':'lo'}">${t.k==='subur'?'tinggi':'rendah'}</b></span></div>`:`<span></span><span class="note">${can?'Tanda hari haid dalam kalendar untuk mula ramalan.':'Bonda belum isi tarikh haid.'}</span>`}</div>
    ${can?`<div class="head" style="margin:0"><span class="note">Tekan tarikh untuk tanda:</span><span style="display:flex;gap:6px"><button class="pill" data-pmode="haid" aria-pressed="${W.pmode==='haid'}">Haid</button><button class="pill" data-pmode="love" aria-pressed="${W.pmode==='love'}">♥ Bersama</button></span></div>`:''}
    <div class="wcal7">${wHead()}</div><div class="wcal7 pcal">${cells}${babies}</div>
    <div class="wleg">${[['#F7B8C0','Haid'],['#FBE1E5','Ramalan haid'],['#CFE8D8','Subur (peluang tinggi)'],['#A9D8BC','✿ Ovulasi'],['#FBF2CC','Selera tinggi'],['#FCE3CF','Singa (PMS)']].map(x=>`<span><i style="background:${x[0]}"></i>${x[1]}</span>`).join('')}<span>♥ Tarikh bersama</span></div>
-   ${wrow('cloud,sparkle,bow,heart,moon,flower,star,drop')}
    <p class="note">Ramalan ialah anggaran dari tarikh yang diisi${M?' (kitaran '+M.len+' hari)':''}. Makin banyak bulan diisi, makin tepat. Jangan guna sebagai kaedah perancang keluarga.</p></div>`}
 
 /* ---------- Menu + tracker makan ---------- */
@@ -278,6 +293,8 @@ function vLagi(){const T=[['parenting','Parenting','Doa dan tips','moon'],['trip
 function moreClick(b,d){const v=id=>{const e=document.getElementById(id);return e?e.value.trim():''},num=s=>{const n=parseFloat(String(s).replace(/[^0-9.]/g,''));return isFinite(n)?n:null},who=()=>(window.HS&&HS.who&&HS.who())||'',lk=u=>/^https?:\/\//i.test(u)?u:'',R=()=>(render(true),true);
   if(d.wnav){W.m+=+d.wnav;if(W.m<0){W.m=11;W.y--}if(W.m>11){W.m=0;W.y++}return R()}
   if(d.wday){W.sel=+d.wday;return R()}
+  if(d.wdsel){W.wsel={p:d.wdsel,d:(W.wsel&&W.wsel.d)||TODAY};return R()}
+  if(d.wdcell){const[p,k]=d.wdcell.split('|');W.wsel={p,d:k};return R()}
   if(d.wt){const[p,y,m,day,i]=d.wt.split('|');if(wCan(p))aToggle(p,+y,+m,+day,+i);return R()}
   if(d.wowe){const[p,n]=d.wowe.split('|');if(wCan(p))wOweAdd(p,+n);return R()}
   if(d.pmode){W.pmode=d.pmode;return R()}

@@ -162,6 +162,12 @@ function hpRewards(M,me){const pos=M.pos,D=M.D;
     return`<div class="hpcp ${on?'on':''} ${c.k==='g'?'g':''}">${hpIcon(c)}<span class="hpnm">${esc(c.n)}<small>${esc(c.r)}</small></span>${act}</div>`}).join('')+`</div>`}
 function hpFeed(M){const ev=M.ev.filter(e=>e.v).sort((a,b)=>b.at-a.at).slice(0,8);if(!ev.length)return'';
   return`<div class="card"><h2>Rekod</h2><div class="hpfeed">${ev.map(e=>`<div><b class="${e.v>0?'p':'m'}">${e.v>0?'+':''}${e.v}</b><span>${esc(e.n)}</span><small>${hpWhoTxt(e.w)?hpWhoTxt(e.w)+' · ':''}${dm(new Date(e.at))}</small></div>`).join('')}</div></div>`}
+/* 29 Nov 2026: kad ringkas Hero Points Maliq di paling atas tab Wellness (keputusan Mira). Tekan untuk buka tab Maliq. */
+function hpWellCard(){if(!S.ready)return'';if(!wkid())hpSync();const M=hpModel();if(!M)return'';const pos=M.pos,nx=HP_CP.find(c=>pos<c.at),pv=HP_CP.filter(c=>pos>=c.at).pop(),b0=pv?pv.at:0,
+  pc=nx?Math.max(4,Math.min(100,(pos-b0)/(nx.at-b0)*100)):100,tg=M.tgt(M.cw),wp=M.wkPts,food=M.H.food[M.cw]||'burger',wait=wkid()?0:M.pend.length,got=HP_CP.filter(c=>pos>=c.at).length;
+  return HPDEFS+`<div class="card hpwell" data-ck="hpwell"><button class="hpwb" data-person="maliq" aria-label="Buka Hero Points Maliq"><span class="hpwi">${hpIcon(nx||HP_CP[HP_CP.length-1])}</span>`+
+   `<span class="hpwm"><span class="hpb-l">Hero Points Maliq</span><span class="hpwn"><b>${pos.toLocaleString('en')}</b><small>mata</small></span><span class="hpbar"><i style="width:${pc.toFixed(1)}%"></i><span>${nx?'Lagi '+(nx.at-pos)+' ke '+esc(nx.n):'Phone dibuka!'}</span></span><small class="hpwr">${nx?esc(nx.r):'Claim dalam tab Maliq'}</small></span><span class="chev" aria-hidden="true">›</span></button>`+
+   `<div class="hpwrow"><span>${hpFood(food,'hpwfs')}<b>${M.started?wp+' / '+tg:'1 Dis'}</b><small>${M.started?'misi minggu ni':'mula misi'}</small></span><span><b>${got}</b><small>ganjaran dapat</small></span><span><b>${M.streak}</b><small>minggu streak</small></span>${wait?`<span class="hpwwait"><b>${wait}</b><small>tunggu sahkan</small></span>`:''}</div></div>`}
 function hpMusa(){return`<div class="card hpmusa"><h2>Hero Points Musa</h2><p class="note">Akan datang. Mama sediakan misi dan hadiah Musa dulu.</p><div class="hpms">${['Treat mingguan','Bintang & perisai','Grand reward'].map((t,i)=>`<div><span style="background:${['#FCD9BF','#D3E6FA','#E7DBF8'][i]}">?</span>${t}</div>`).join('')}</div></div>`}
 
 /* ---------- tab Mira / Syafiq ---------- */
