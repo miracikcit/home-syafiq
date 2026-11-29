@@ -128,7 +128,7 @@
     async upload(f) {
       if (f.size > 20 * 1048576) throw err('too_large');
       const type = f.type || 'image/jpeg';
-      if (!/^image\/|pdf/.test(type)) throw err('unsupported_type');
+      if (!/^image\/|pdf|^audio\//.test(type)) throw err('unsupported_type');   // audio: rakaman bacaan A+ (29 Nov 2026)
       const j = await call('upload', { name: f.name || ('gambar-' + Date.now() + '.jpg'), mime: type, b64: await toB64(f) });
       return { id: j.id, contentType: type };
     }

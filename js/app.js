@@ -167,12 +167,12 @@ const PC={syafiq:'ps',mira:'pm',maliq:'pk1',musa:'pk2'};
 const PTH={syafiq:'syafiq',mira:'mira',maliq:'maliq',musa:'musa'};   /* tema tab sendiri: Home kekal; Mira gaya Planner Mira (29 Nov 2026) */
 const PPOW='<svg class="ppow" viewBox="0 0 100 80" aria-hidden="true"><path d="M50 2l9 18 20-10-6 21 24 4-20 13 14 18-23-4-4 22-14-17-15 15-2-22-23 2 15-17L5 30l22-3-5-21 18 11z" fill="#FFD23F" stroke="#1B1B1F" stroke-width="3" stroke-linejoin="round"/><text x="50" y="49" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="22" fill="#E8443A" stroke="#1B1B1F" stroke-width="1">POW!</text></svg>';
 /* 29 Nov 2026 (Mira): tab anak 5 sahaja. Points = Hero Points + ringkasan + wellness; Belanja = duit belanja + perbelanjaan; Info = butiran + umur & sekolah + info penting. */
-const KT=[['ring','Points'],['sekolah','Jadual'],['belanja','Belanja'],['aktiviti','Aktiviti'],['info','Info']];
+const KT=[['ring','Points'],['sekolah','Jadual'],['belanja','Belanja'],['aktiviti','Aktiviti'],['info','Info'],['aplus','A+']];
 const PTMAP={wallet:'belanja',butiran:'info',umur:'info'},ptab=t=>PTMAP[t]||t;
-const KTV={ring:id=>hpKid(id)+kRing(id)+wellWeek(id),sekolah:id=>vKSek(id),belanja:id=>vKWallet(id)+vKExp(id),aktiviti:id=>kAkt(id),info:id=>kBut(id)+kUmur(id)+kInfo(id)};
+const KTV={ring:id=>hpKid(id)+kRing(id)+wellWeek(id),sekolah:id=>vKSek(id),belanja:id=>vKWallet(id)+vKExp(id),aktiviti:id=>kAkt(id),info:id=>kBut(id)+kUmur(id)+kInfo(id),aplus:id=>apView(id)};
 /* tablet anak: menu bawah = Home + 5 tab yang sama (S.main kp / kj / kb / ka / ki), tick wellness dalam Points */
 const KMAIN=[['kp','Points','<path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6L12 16.4 6.6 19.3l1.3-6L3.3 9.2l6.1-.6z"/>','ring'],['kj','Jadual','<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>','sekolah'],
-  ['kb','Belanja','<path d="M4 7.5h14.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5.5A1.5 1.5 0 0 1 4 18.5zM4 7.5 15 4v3.5"/><circle cx="16.3" cy="13.8" r="1.2"/>','belanja'],['ka','Aktiviti','<path d="M3 12h4l3-7 4 14 3-7h4"/>','aktiviti'],['ki','Info','<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/>','info']];
+  ['kb','Belanja','<path d="M4 7.5h14.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5.5A1.5 1.5 0 0 1 4 18.5zM4 7.5 15 4v3.5"/><circle cx="16.3" cy="13.8" r="1.2"/>','belanja'],['ka','Aktiviti','<path d="M3 12h4l3-7 4 14 3-7h4"/>','aktiviti'],['ki','Info','<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/>','info'],['kap','A+','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12.5h6M12 9.5v6"/>','aplus']];
 const KTMAIN=t=>(KMAIN.find(x=>x[0]===t)||[])[3];
 function vKidMain(){const id=wme(),k=KTMAIN(S.main);if(!S.ready)return wait();if(k==='ring')return hpKid(id)+kWellBig(id);return KTV[k](id)}
 const HARI=['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'];
@@ -346,7 +346,7 @@ function finDash(id){const w=id==='syafiq'?'s':'m',nm=pname(id),com=[];
 function finDashKid(id){return`<div class="card fdash fdk" data-ck="fdash"><div class="head"><h2>Financial Dashboard</h2>${wkid()?'':'<button class="sedit" data-ptab="wallet">Duit belanja ›</button>'}</div>${kTiles(id).replace('<div class="tiles">','<div class="tiles fdt">').replace(/card tile/g,'tile')}</div>`}
 function vAdult(id){const mine=id===wme();
   const mh=id==='mira'?`<div class="mhead" data-ck="mhead"><p class="hand">${DAYS[now.getDay()]}, ${now.getDate()} ${MFULL[now.getMonth()]}</p><h1>Hari ini</h1></div>`:'';
-  let h=mh+heroCard(id)+finDash(id)+wellWeek(id)+(id==='mira'&&wme()==='mira'?sheetsCard():'')+(mine?hpParent():'')+(id==='syafiq'?vWork():'')+chToday(id)+personEvCard(id);
+  let h=mh+heroCard(id)+finDash(id)+wellWeek(id)+(id==='mira'&&wme()==='mira'?sheetsCard():'')+(mine?hpParent()+apParentMini():'')+(id==='syafiq'?vWork():'')+chToday(id)+personEvCard(id);
   return h+ckCard(id)+hajatCard(id)+(window.treeCard?treeCard():'')}
 function vProfile(){let h=`<button class="back" data-person="">‹ Home</button><p class="note">Isi butiran keluarga di sini. Setiap bahagian ada butang Edit sendiri.</p>`;
   PPL.forEach(([id])=>{const p=FM(id),k='p:'+id;
@@ -1126,6 +1126,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.id==='editBtn'){S.edit=!S.edit;return render(true)}
   if(wkid()&&d.person!==undefined&&d.person!==''&&d.person!==wme()&&!['syafiq','mira'].includes(d.person))return toast('Tab ni untuk '+(d.person==='profile'?'mak ayah':pname(d.person))+' sahaja.');
   if(hpClick(b,d))return;
+  if(window.apClick&&apClick(b,d))return;
   if(window.trClick&&trClick(b,d))return;
   if(moreClick(b,d))return;
   if(famClick(b,d))return;

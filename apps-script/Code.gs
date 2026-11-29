@@ -63,7 +63,9 @@ function kidWrite(p) { return /^well\/(a|p)-(maliq|musa)(-|$)/.test(p); }
 
 function app(b, admin, role) {
   const kid = role === 'kid';
-  if (kid && ['check', 'pull', 'put', 'file'].indexOf(b.action) < 0) return { ok: false, error: 'tak dibenarkan' };
+  if (kid && ['check', 'pull', 'put', 'file', 'upload'].indexOf(b.action) < 0) return { ok: false, error: 'tak dibenarkan' };
+  /* 29 Nov 2026: tablet boleh upload rakaman bacaan A+ (audio sahaja, maks ~5 MB). */
+  if (kid && b.action === 'upload' && (!/^audio\//.test(String(b.mime || '')) || String(b.b64 || '').length > 7e6)) return { ok: false, error: 'tak dibenarkan' };
   switch (b.action) {
     case 'check': return kid ? { ok: true, role: 'kid', sheets: {} } : { ok: true, role: 'family', sheets: { SPENDING: SS().getId(), BANK: bankId() } };
     case 'pull': {
