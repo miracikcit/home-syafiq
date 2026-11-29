@@ -133,7 +133,7 @@ function vHome(){const{y,m}=S.cal,first=new Date(y,m,1).getDay(),dim=new Date(y,
   let cells=DAYS.map(d=>`<div class="wd">${d.slice(0,3)}</div>`).join('')+'<div></div>'.repeat(first);
   for(let d=1;d<=dim;d++){const k=y+'-'+pad(m+1)+'-'+pad(d),ev=(by[k]||[]).sort((a,b)=>(a.time||'')<(b.time||'')?-1:1);
     cells+=`<button class="day ${k===TODAY?'today':''} ${k===S.sel?'sel':''}" data-day="${k}" aria-label="${d} ${MFULL[m]}${ev.length?', '+ev.length+' acara':''}"><span class="n">${d}</span>${ev.slice(0,2).map(e=>`<span class="ev ${e.tent?'tent':''}" style="--evc:${evCol(e.type||'lain')}">${esc(e.title)}</span>`).join('')}${ev.length>2?`<span class="more">+${ev.length-2}</span>`:''}</button>`}
-  if(wkid())return famCard()+kTiles(wme())+kidToday(wme());
+  if(wkid())return famCard()+menuHomeCard()+kTiles(wme())+kidToday(wme());
   let h=(S.evf?evForm():'')+famCard()+inboxCard()+menuHomeCard()+(S.ready?upcomingCard()+checkAllCard():'')+taxAlert()+`<div class="card"><div class="head"><h2>${MFULL[m]} ${y}</h2><div style="display:flex;gap:8px"><button class="round" data-cal="-1" aria-label="Bulan sebelum">‹</button><button class="round" data-cal="1" aria-label="Bulan depan">›</button></div></div><div class="cal">${cells}</div>${calLegend()}</div>`;
   const list=Object.entries(S.events).filter(([,e])=>S.sel?e.date===S.sel:e.date>=TODAY).sort((a,b)=>a[1].date===b[1].date?((a[1].time||'')<(b[1].time||'')?-1:1):a[1].date<b[1].date?-1:1);
   h+=`<div class="card"><div class="head"><h2>${S.sel?dLab(S.sel):'Semua plan akan datang'}</h2><div class="hr">${S.sel?`<button class="lk" data-day="">Tengok semua</button>`:''}<button class="sedit" data-evnew="">+ Plan</button></div></div>`+
@@ -160,7 +160,7 @@ function vGoals(){if(!S.ready)return wait();const gs=byOrder(S.goals);
 /* Keluarga: family header on Home, profile page, dashboards for each person. Data in db collection `family` (syafiq, mira, maliq, musa, meta). */
 const PPL=[['syafiq','Syafiq','adult'],['mira','Mira','adult'],['maliq','Maliq','kid'],['musa','Musa','kid']];
 const PC={syafiq:'ps',mira:'pm',maliq:'pk1',musa:'pk2'};
-const PTH={syafiq:'syafiq',maliq:'maliq',musa:'musa'};   /* tema tab sendiri (27 Nov 2026): Mira dan Home kekal */
+const PTH={syafiq:'syafiq',mira:'mira',maliq:'maliq',musa:'musa'};   /* tema tab sendiri: Home kekal; Mira gaya Planner Mira (29 Nov 2026) */
 const PPOW='<svg class="ppow" viewBox="0 0 100 80" aria-hidden="true"><path d="M50 2l9 18 20-10-6 21 24 4-20 13 14 18-23-4-4 22-14-17-15 15-2-22-23 2 15-17L5 30l22-3-5-21 18 11z" fill="#FFD23F" stroke="#1B1B1F" stroke-width="3" stroke-linejoin="round"/><text x="50" y="49" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="22" fill="#E8443A" stroke="#1B1B1F" stroke-width="1">POW!</text></svg>';
 const KT=[['ring','Ringkasan'],['sekolah','Jadual sekolah'],['wallet','Duit belanja'],['belanja','Perbelanjaan'],['butiran','Butiran'],['umur','Umur & Sekolah'],['aktiviti','Aktiviti'],['info','Info penting']];
 const HARI=['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'];
@@ -229,7 +229,7 @@ function famCard(){const M=S.family.meta||{},an=M.anniv,o=an?ymd(an):null,days=a
   const ds=impDates().filter(d=>d.x).slice(0,2),ck=((L('checklist')||{}).items||[]).filter(i=>!i.done).length;
   return`<div class="card fam" data-ck="fam"><div class="famg"><div class="frames"><div class="cpl">${frame('syafiq')}${frame('mira')}${LUV}${window.moodChip?moodChip():''}</div>${frame('maliq',1)}${frame('musa',1)}</div>
    <div class="side"><div class="sbox togb"><span class="tog">♡ Together ♡</span><span><b>${days!=null?days.toLocaleString('en-MY'):'?'}</b> <small>hari</small></span>${o?`<small>${o.y} thn ${o.m} bln ${o.d} hari</small>`:''}</div>
-   <div class="sbox"><span class="lab">Tarikh penting</span>${ds.length?ds.map(d=>`<span class="dt"><span aria-hidden="true">${d.ic}</span><span>${esc(d.n.replace(' kahwin','').replace('Birthday ',''))} · ${d.x.days===0?'hari ni!':d.x.days===1?'esok!':d.x.days+' hari'}</span></span>`).join(''):'<small>Belum diisi</small>'}</div>
+   <div class="sbox sdates"><span class="lab">Tarikh penting</span>${wkid()?'':'<button class="sbadd" data-dateadd="1" aria-label="Tambah tarikh penting">＋</button>'}${ds.length?ds.map(d=>`<span class="dt"><span aria-hidden="true">${d.ic}</span><span>${esc(d.n.replace(' kahwin','').replace('Birthday ',''))} · ${d.x.days===0?'hari ni!':d.x.days===1?'esok!':d.x.days+' hari'}</span></span>`).join(''):'<small>Belum diisi</small>'}</div>
    <div class="sbox ckb"><span><b class="ckn">Checklist</b><small>${ck} belum</small></span><button class="sedit" data-main="check">Buka</button></div></div></div>
    <button class="fambtn" data-person="profile"><span class="fbi" aria-hidden="true">${window.wstk?wstk('heart'):'♡'}</span><span class="fbt">Butiran keluarga<small>Tarikh lahir, phone, email dan kerja</small></span><span class="chev" aria-hidden="true">›</span></button></div>
 `}
@@ -242,24 +242,30 @@ const isAdult=id=>((PPL.find(x=>x[0]===id)||[])[2])==='adult';
 function contactRow(id){const p=FM(id),tel=String(p.tel||'').replace(/[^0-9+]/g,'');
   const c=[p.tel?`<a class="ctc" href="tel:${esc(tel)}">📞 ${esc(p.tel)}</a>`:'',p.email?`<a class="ctc" href="mailto:${esc(p.email)}">✉️ ${esc(p.email)}</a>`:'',p.kerja?`<span class="ctc">💼 ${esc(p.kerja)}</span>`:''].filter(Boolean);
   return c.length?`<div class="ctcs">${c.join('')}</div>`:''}
-function heroCard(id){const p=FM(id),nm=pname(id),a=ageY(p.dob),x=nextOcc(p.dob),k='p:'+id;
+/* Hero tab sendiri (29 Nov 2026): gambar cutout besar di kiri, kanan BIODATA sahaja. Duit masuk kad Financial Dashboard (finDash). */
+const PROLE={syafiq:'Apak',mira:'Bonda',maliq:'Abang',musa:'Adik'};
+function bioRows(id){const p=FM(id),x=nextOcc(p.dob),a=ageY(p.dob),o=ymd(p.dob),r=[];
+  if(isAdult(id))r.push(['Tarikh lahir',p.dob?esc(fmtD(p.dob))+(a!=null?' · '+a+' thn':''):'Belum diisi']);
+  else{r.push(['Umur',o?fYMD(o,1):'Isi tarikh lahir']);if(p.dob)r.push(['Tarikh lahir',esc(fmtD(p.dob))]);const by=p.dob?+p.dob.slice(0,4):null,sl=by?schoolLabel(by,now.getFullYear()):'';if(sl)r.push(['Sekolah',sl])}
+  if(x)r.push(['Birthday',x.days===0?'Hari ni! 🎉':x.days===1?'Esok, genap '+x.turns+' thn 🎂':'lagi '+x.days+' hari']);
+  if(isAdult(id)&&p.kerja)r.push(['Kerja',esc(p.kerja)]);
+  if(!wkid()){const tel=String(p.tel||'').replace(/[^0-9+]/g,'');if(p.tel)r.push(['Phone',`<a href="tel:${esc(tel)}">${esc(p.tel)}</a>`]);if(p.email)r.push(['Email',`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`])}
+  return`<dl class="bio">${r.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`}
+function heroCard(id){const p=FM(id),nm=pname(id),k='p:'+id;
   if(isFe(k))return`<div class="card">${sh(esc(nm),k)}${personForm(id)}</div>`;
-  if(PTH[id]){const im=p.cut||p.photo,role={syafiq:'Apak',maliq:'Abang',musa:'Adik'}[id];
-    return`<div class="card phero2"><div class="ppor"><div class="pfr"></div>${im?`<img class="pcut ${p.cut?'':'nocut'}" src="${esc(bUrl(im))}" alt="${esc(nm)}">`:`<span class="pini">${esc(nm.slice(0,2))}</span>`}${id==='maliq'?PPOW:''}</div>
-     <div class="pside"><div class="ptop"><span class="ptag">${role}</span><button class="sedit" data-fe="${k}">Edit</button></div><h2 class="pnm">${esc(nm)}</h2>
-     <p class="psub">${p.dob?fmtD(p.dob)+(a!=null?' · '+a+' thn':''):'Tarikh lahir belum diisi'}${x?'<br>'+(x.days===0?'birthday hari ni! 🎉':x.days===1?'🎂 nak '+((a||0)+1)+' thn esok!':'birthday lagi '+x.days+' hari'):''}</p></div></div>`}
-  return`<div class="card phero"><div style="display:flex;justify-content:flex-end"><button class="sedit" data-fe="${k}">Edit</button></div>${av(id,96,'span')}<h2>${esc(nm)}</h2>
-   <p class="hand">${x?fYMD(ymd(p.dob))+'<br>'+(x.days===0?'birthday hari ni! 🎉':'birthday lagi '+x.days+' hari'):'Tarikh lahir belum diisi'}</p></div>`}
+  const im=p.cut||p.photo;
+  return`<div class="card phero2" ${id==='mira'?'data-ck="card.phero|mira"':''}><div class="ppor"><div class="pfr"></div>${im?`<img class="pcut ${p.cut?'':'nocut'}" src="${esc(bUrl(im))}" alt="${esc(nm)}">`:`<span class="pini">${esc(nm.slice(0,2))}</span>`}${id==='maliq'?PPOW:''}</div>
+     <div class="pside"><div class="ptop"><span class="ptag">${PROLE[id]||''}</span>${wkid()?'':`<button class="sedit" data-fe="${k}">Edit</button>`}</div><h2 class="pnm">${esc(nm)}</h2>${bioRows(id)}</div></div>`}
 
 function ckCard(id){const its=((L('checklist')||{}).items||[]).map((it,i)=>[it,i]).filter(([it])=>it.for===id),k='ck:'+id,ed=isFe(k),dn=its.filter(([it])=>it.done).length;
-  return`<div class="card">${sh('Checklist '+esc(pname(id)),k,`<span class="tot">${dn} / ${its.length}</span>`)}`+
+  return`<div class="card" ${id==='mira'?'data-ck="card|checklist mira"':''}>${sh(id==='mira'?'To do':'Checklist '+esc(pname(id)),k,`<span class="tot">${dn} / ${its.length}</span>`)}`+
    (its.length?its.map(([it,i])=>`<div class="row ${it.done?'paid':''}"><label><input type="checkbox" id="pk-${i}" data-chk="c|${i}" ${it.done?'checked':''}><span class="nm">${esc(it.n)}</span></label>${ed?`<button class="del" data-del="lists|checklist|${i}" aria-label="Buang ${esc(it.n)}">×</button>`:''}</div>`).join(''):`<p class="note">Belum ada item untuk ${esc(pname(id))}.</p>`)+
    `<div class="add"><input class="txt" id="add-check-${id}" placeholder="Tambah item" maxlength="80" autocomplete="off"><button class="btn" data-add="check|${id}">Tambah</button></div></div>`}
 
 function kidList(id){const nm=pname(id).toLowerCase();return sec('commitment').find(([,d])=>{const t=String(d.title||'').toLowerCase();return t.includes(nm)||t.includes(id)})}
 function kRing(id){const p=FM(id),nm=pname(id),cl=kidList(id),its=cl?(cl[1].items||[]):[],tot=sum(its.map(i=>i.a)),wk=p.wk||[],y=now.getFullYear(),by=p.dob?+p.dob.slice(0,4):null;
   const ms=p.ms||genMs(id),cur=ms.filter(m=>m.y===y),nxt=ms.filter(m=>m.y===y+1),lab=by?(schoolLabel(by,y)||'Umur '+(y-by)):'?';
-  let h=heroCard(id)+kEsok(id,true)+kTiles(id)+chToday(id)+personEvCard(id);
+  let h=heroCard(id)+finDashKid(id)+kEsok(id,true)+chToday(id)+personEvCard(id);
   h+=`<div class="card"><div class="head"><h2>Komitmen ${esc(nm)}</h2><div class="hr"><span class="tot">${rm(tot)}</span><button class="sedit" data-goto="finance|commitment">Edit</button></div></div>`+
    (its.length?its.map(i=>`<div class="row"><span class="nm">${esc(i.n)}</span><span class="amt ${pc(i.w)}">${i.a==null?'—':rm(i.a)}</span></div>`).join('')+`<div class="leg"><span><i style="background:var(--cs)"></i>Syafiq bayar</span><span><i style="background:var(--cm)"></i>Mira bayar</span></div>`
    :`<p class="note">${cl?'Belum ada item dalam kad '+esc(cl[1].title)+'.':'Tiada kad komitmen untuk '+esc(nm)+' lagi.'}</p>`)+`</div>`;
@@ -311,16 +317,25 @@ function hajatCard(id){const p=FM(id),k='hajat:'+id,its=p.hajat||[];let h=`<div 
   if(isFe(k))h+=rowsEd([{k:'n',ph:'Wishlist / nak pergi / nak buat'}]);
   else h+=its.length?its.map(r=>`<div class="row"><span class="ic">✨</span><span class="nm">${esc(r.n)}</span></div>`).join(''):`<p class="note">Hadiah atau benda yang ${esc(pname(id))} teringin. Tekan Edit untuk tambah.</p>`;
   return h+'</div>'}
-function vAdult(id){const w=id==='syafiq'?'s':'m',nm=pname(id),com=[];
+/* Financial Dashboard (29 Nov 2026): semua hal duit seseorang dalam satu kad, bawah gambar. Tab kecil Bill / Komitmen (+ Wallet anak untuk Syafiq). Anak: kTiles. */
+function finDash(id){const w=id==='syafiq'?'s':'m',nm=pname(id),com=[];
   sec('commitment').forEach(([,d])=>(d.items||[]).forEach(i=>{if(i.w===w)com.push(Object.assign({g:d.title},i))}));
-  const ct=sum(com.map(i=>i.a)),ym=YM(),bi=((BILLS()||{items:[]}).items||[]).filter(i=>i.w===w),un=bi.filter(i=>i.a&&!(i.paid&&i.paid[ym]));
-  const dv=sum(its('debt-'+id).map(dBal))+sum(its('ans-'+id).map(i=>ansCalc(i).bal||0));
-  let h=heroCard(id)+`<div class="tiles"><div class="card tile"><b>${n2(ct).split('.')[0]}</b><small>RM ${esc(nm)} bayar sebulan</small></div><div class="card tile"><b>${un.length}</b><small>bill belum bayar ${MN[S.month]}</small></div><div class="card tile"><b>${n2(dv).split('.')[0]}</b><small>RM hutang</small></div></div>`+(id==='mira'&&wme()==='mira'?sheetsCard():'')+(id===wme()?hpParent():'')+(id==='syafiq'?kDadWallet()+vWork():'')+chToday(id)+personEvCard(id);
-  h+=`<div class="card"><div class="head"><h2>Komitmen ${esc(nm)}</h2><div class="hr"><span class="tot">${rm(ct)}</span><button class="sedit" data-goto="finance|commitment">Edit</button></div></div>`+
-   (com.length?com.map(i=>`<div class="row"><span class="nm">${esc(i.n)}<small>${esc(i.g)}</small></span><span class="amt ${pc(w)}">${i.a==null?'—':rm(i.a)}</span></div>`).join(''):'<p class="note">Tiada komitmen.</p>')+`</div>`;
-  h+=`<div class="card"><div class="head"><h2>Bill ${MN[S.month]}</h2><button class="sedit" data-goto="finance|bill">Edit</button></div>`+
-   (bi.length?bi.map(i=>{const pd=!!(i.paid&&i.paid[ym]);return`<div class="row ${pd?'paid':''}"><span class="nm">${esc(i.n)}<small>${i.due?'Due '+i.due+' hb':'Due belum tahu'}</small></span><span class="cd ${pd?'now':''}">${pd?'✓ bayar':'Belum'}</span></div>`}).join(''):'<p class="note">Tiada bill atas nama '+esc(nm)+'.</p>')+`</div>`;
-  return h+ckCard(id)+hajatCard(id)}
+  const ct=sum(com.map(i=>i.a)),ym=YM(),bi=((BILLS()||{items:[]}).items||[]).filter(i=>i.w===w),paid=bi.filter(i=>i.paid&&i.paid[ym]).length,un=bi.filter(i=>i.a&&!(i.paid&&i.paid[ym]));
+  const dv=sum(its('debt-'+id).map(dBal))+sum(its('ans-'+id).map(i=>ansCalc(i).bal||0)),pc0=bi.length?Math.round(paid/bi.length*100):0;
+  const T=[['bill','Bill'],['com','Komitmen']].concat(id==='syafiq'?[['wal','Wallet anak']]:[]),def=id==='syafiq'&&new Date().getDate()>=26?'wal':'bill',seg=T.some(t=>t[0]===S.open['fd'+id])?S.open['fd'+id]:def;
+  let body='';
+  if(seg==='bill')body=(bi.length?bi.map(i=>{const pd=!!(i.paid&&i.paid[ym]);return`<div class="row ${pd?'paid':''}"><span class="nm">${esc(i.n)}<small>${i.due?'Due '+i.due+' hb':'Due belum tahu'}${i.a?' · '+rm(i.a):''}</small></span><span class="cd ${pd?'now':''}">${pd?'✓ bayar':'Belum'}</span></div>`}).join(''):'<p class="note">Tiada bill atas nama '+esc(nm)+'.</p>')+`<div class="acts"><button class="sedit" data-goto="finance|bill">Edit bill</button></div>`;
+  else if(seg==='com')body=(com.length?com.map(i=>`<div class="row"><span class="nm">${esc(i.n)}<small>${esc(i.g)}</small></span><span class="amt ${pc(w)}">${i.a==null?'—':rm(i.a)}</span></div>`).join(''):'<p class="note">Tiada komitmen.</p>')+`<div class="acts"><button class="sedit" data-goto="finance|commitment">Edit komitmen</button></div>`;
+  else body=kDadWallet().replace(/^<div class="card kdwal"><div class="head">[\s\S]*?<\/div>/,'<div class="kdwal">');
+  return`<div class="card fdash" data-ck="fdash"><div class="head"><div><p class="fdm">${MFULL[S.month]}</p><h2>Financial Dashboard</h2></div><button class="sedit" data-main="finance">Finance ›</button></div>
+   <div class="fdt"><div><b>${n2(ct).split('.')[0]}</b><small>RM ${id===wme()?'aku':esc(nm)} bayar sebulan</small></div><div><b>${un.length}</b><small>bill belum bayar</small></div><div><b>${dv>=1e4?Math.round(dv/1000)+'k':n2(dv).split('.')[0]}</b><small>RM hutang</small></div></div>
+   ${bi.length?`<div class="fdp"><span>Bill dibayar ${paid} / ${bi.length}</span><span>${pc0}%</span></div><div class="bar"><i style="width:${pc0}%"></i></div>`:''}
+   <div class="fdseg" role="tablist">${T.map(t=>`<button role="tab" aria-selected="${seg===t[0]}" data-fdseg="${id}|${t[0]}">${t[1]}</button>`).join('')}</div>${body}</div>`}
+function finDashKid(id){return`<div class="card fdash fdk" data-ck="fdash"><div class="head"><h2>Financial Dashboard</h2>${wkid()?'':'<button class="sedit" data-ptab="wallet">Duit belanja ›</button>'}</div>${kTiles(id).replace('<div class="tiles">','<div class="tiles fdt">').replace(/card tile/g,'tile')}</div>`}
+function vAdult(id){const mine=id===wme();
+  const mh=id==='mira'?`<div class="mhead" data-ck="mhead"><p class="hand">${DAYS[now.getDay()]}, ${now.getDate()} ${MFULL[now.getMonth()]}</p><h1>Hari ini</h1></div>`:'';
+  let h=mh+heroCard(id)+finDash(id)+wellWeek(id)+(id==='mira'&&wme()==='mira'?sheetsCard():'')+(mine?hpParent():'')+(id==='syafiq'?vWork():'')+chToday(id)+personEvCard(id);
+  return h+ckCard(id)+hajatCard(id)+(window.treeCard?treeCard():'')}
 function vProfile(){let h=`<button class="back" data-person="">‹ Home</button><p class="note">Isi butiran keluarga di sini. Setiap bahagian ada butang Edit sendiri.</p>`;
   PPL.forEach(([id])=>{const p=FM(id),k='p:'+id;
     h+=`<div class="card">${sh(esc(pname(id)),k)}`+(isFe(k)?personForm(id):`<div class="row">${av(id,52,'span')}<span class="nm">${esc(pname(id))}<small>${p.dob?'Lahir '+fmtD(p.dob)+' · '+fYMD(ymd(p.dob)):'Tarikh lahir belum diisi'}</small></span><button class="amt" data-person="${id}">Dashboard ›</button></div>`+(contactRow(id)||(isAdult(id)?`<p class="note">Tekan Edit untuk isi phone, email dan pekerjaan.</p>`:'')))+`</div>`});
@@ -332,19 +347,22 @@ function vProfile(){let h=`<button class="back" data-person="">‹ Home</button>
   return h+`<p class="note">Gambar dan salinan IC disimpan dalam app ni sahaja. Sesiapa yang kau share app ni boleh tengok.</p>`}
 function vPerson(){const id=S.person;if(id==='profile')return vProfile();const P=PPL.find(x=>x[0]===id);if(!P){S.person=null;return vHome()}
   const back=`<button class="back" data-person="">‹ Home</button>`+(S.evf?evForm():'');
-  if(wkid())return back+(S.ready?heroCard(id)+(wme()===id?hpKid(id):'')+kTiles(id)+(wme()===id?kidToday(id)+vKSek(id).replace(/<div class="card kbag">[\s\S]*$/,''):'')+wellWeek(id):wait());
+  if(wkid()&&P[2]==='adult')return back+(S.ready?heroCard(id)+wellWeek(id)+(window.treeCard?treeCard():''):wait());
+  if(wkid())return back+(S.ready?heroCard(id)+(wme()===id?hpKid(id):'')+finDashKid(id)+(wme()===id?kidToday(id)+vKSek(id).replace(/<div class="card kbag">[\s\S]*$/,''):'')+wellWeek(id):wait());
   if(!S.ready)return back+wait();
-  if(P[2]==='adult')return back+vAdult(id)+wellWeek(id);
+  if(P[2]==='adult')return back+vAdult(id);
   return back+`<div class="menu glass">${KT.map(t=>`<button class="mi" data-ptab="${t[0]}" aria-pressed="${S.ptab===t[0]}">${t[1]}</button>`).join('')}</div>`+(S.ptab==='ring'?hpKid(id):'')+({ring:kRing,sekolah:vKSek,wallet:vKWallet,belanja:vKExp,butiran:kBut,umur:kUmur,aktiviti:kAkt,info:kInfo}[S.ptab]||kRing)(id)+(S.ptab==='ring'?wellWeek(id):'')}
 
 /* Uploads (gambar profil dan salinan IC) and downloads */
 const fileIn=document.createElement('input');fileIn.type='file';fileIn.hidden=true;document.body.appendChild(fileIn);
-function pickFile(t){if(!assets)return toast('Upload belum sedia. Cuba lagi sekejap.');fileIn.dataset.t=t;fileIn.accept=t.startsWith('photo')?'image/*':'image/*,application/pdf';fileIn.value='';fileIn.click()}
+function pickFile(t){if(!assets)return toast('Upload belum sedia. Cuba lagi sekejap.');fileIn.dataset.t=t;fileIn.accept=/^(photo|tree)/.test(t)?'image/*':'image/*,application/pdf';fileIn.value='';fileIn.click()}
 function shrink(f,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();
   im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.86)};
   im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 fileIn.addEventListener('change',async()=>{const f=fileIn.files&&fileIn.files[0],[kind,id]=String(fileIn.dataset.t||'').split('|');if(!f||!id)return;
-  try{const blob=await rzOpen(f,kind==='photo'?'photo':'doc');if(!blob)return;toast('Tengah upload…');const r=await assets.upload(blob),p=S.family[id]=S.family[id]||{};
+  try{const blob=await rzOpen(f,kind==='doc'||kind==='nric'?'doc':'photo');if(!blob)return;toast('Tengah upload…');const r=await assets.upload(blob);
+    if(kind==='tree'){trPhoto(id,r);toast('Siap upload.');render(true);return}
+    const p=S.family[id]=S.family[id]||{};
     if(kind==='photo')p.photo={id:r.id};else p.nric={id:r.id,name:f.name,type:r.contentType||f.type||'',at:TODAY};
     save('family',id);toast('Siap upload.');render(true)}
   catch(e){toast(e&&e.code==='too_large'?'Fail terlalu besar (had 20 MB).':e&&e.code==='unsupported_type'?'Jenis fail ni tak boleh. Guna gambar atau PDF.':'Upload tak berjaya. Cuba lagi.')}});
@@ -355,7 +373,9 @@ async function dlNric(id){const n=FM(id).nric;if(!n)return;const url=bUrl(n),ty=
   catch(e){if(e&&e.code==='declined')return;window.open(url,'_blank','noopener')}}
 function famClick(b,d){
   if('person' in d){S.person=d.person||null;S.ptab='ring';S.fe=null;S.evf=null;window.scrollTo(0,0);render(true);return true}
+  if(d.fdseg){const[i,t]=d.fdseg.split('|');S.open['fd'+i]=t;render(true);return true}
   if(d.ptab){S.ptab=d.ptab;S.fe=null;render(true);return true}
+  if(d.dateadd){S.main='home';S.person='profile';S.fe={key:'dates',d:feSrc('dates').concat([BLANK.dates()])};render(true);setTimeout(()=>{const e=document.querySelector('[data-fe="dates"]');if(e)e.closest('.card').scrollIntoView({block:'center'});const i=document.querySelectorAll('[data-fd$=".n"]');if(i.length)i[i.length-1].focus({preventScroll:true})},90);return true}
   if(d.fill){S.ptab='ring';S.fe={key:'p:'+d.fill,d:feSrc('p:'+d.fill)};render(true);return true}
   if(d.fe){startFe(d.fe);render(true);return true}
   if(d.fcancel){S.fe=null;render(true);return true}
@@ -549,7 +569,7 @@ function taxClick(b,d){
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset||{};if(d.ta&&S.tadd)S.tadd[d.ta]=t.value;if(d.ti)S.tdr[d.ti]=t.value});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ta==='sub'&&S.tadd)S.tadd.sub=t.value;if(t.id==='ta-c'&&S.tadd){readAdd();S.tadd.c=t.value;if(!TCM[t.value][5])delete S.tadd.sub;render(true)}});
 /* Tarikh akhir borang dalam senarai Tarikh penting di Home */
-const _impDates=impDates;impDates=function(){const o=_impDates(),y=now.getFullYear();
+const _impDates=impDates;impDates=function(){const o=_impDates().concat(window.trDates?trDates():[]),y=now.getFullYear();
   [['s','30 Apr','04-30'],['m','30 Jun','06-30']].forEach(([w,lb,md])=>{const x=nextOcc((y+1)+'-'+md);if(x)o.push({ic:'🧾',cls:TW[w][2],n:'Hantar e-'+TW[w][3]+' '+TW[w][1],x,sub:lb+' · cukai YA'+(x.date.getFullYear()-1)})});
   return o.sort((a,b)=>(a.x?a.x.days:1e4)-(b.x?b.x.days:1e4))};
 async function startTax(){sampler=null;simg=false;render()}
@@ -753,7 +773,7 @@ function evForm(){const f=S.evf,ed=!!f.id;
    <p class="note" style="margin-top:6px">Tak pilih jenis atau orang? App teka dari nama, contohnya "Jamuan Maliq" jadi Majlis untuk Maliq. Plan ni keluar dalam tab orang yang dipilih.</p>
    <div class="acts">${ed?`<button class="btn ghost" data-evdel="${f.id}">Buang</button>`:''}<button class="btn" data-evsave="1">Simpan</button></div></div>`}
 function personEvCard(id){const evs=Object.entries(S.events).filter(([,e])=>e.date>=TODAY&&whoOf(e).includes(id)).sort((a,b)=>a[1].date<b[1].date?-1:1).slice(0,8);
-  return`<div class="card"><div class="head"><h2>Akan datang</h2><button class="sedit" data-evnew="${id}">+ Plan</button></div>`+(evs.length?evs.map(([eid,e])=>evRow(eid,e)).join(''):`<p class="note">Tiada plan untuk ${esc(pname(id))}. Plan dalam kalendar yang ditanda ${esc(pname(id))} keluar di sini.</p>`)+`</div>`}
+  return`<div class="card" data-ck="card|akan datang"><div class="head"><h2>${id==='mira'?'Coming up':'Akan datang'}</h2><button class="sedit" data-evnew="${id}">+ Plan</button></div>`+(evs.length?evs.map(([eid,e])=>evRow(eid,e)).join(''):`<p class="note">Tiada plan untuk ${esc(pname(id))}. Plan dalam kalendar yang ditanda ${esc(pname(id))} keluar di sini.</p>`)+`</div>`}
 function calLegend(){const used=new Set(Object.values(S.events).map(e=>e.type||'lain')),ed=!!S.open.evc;
   return`<div class="leg">${ET.filter(t=>used.has(t[0])||ed).map(t=>`<span><i style="background:${evCol(t[0])}"></i>${t[1]}</span>`).join('')}<span><i style="border:1.5px dashed var(--ink)"></i>Tentative</span><button class="lk" data-open="evc" style="margin-left:auto">${ed?'Siap':'Tukar warna'}</button></div>`+
    (ed?`<div class="evc">${ET.map(t=>`<label class="evcl"><input type="color" data-evc="${t[0]}" value="${evCol(t[0])}"> ${t[2]} ${t[1]}</label>`).join('')}<button class="lk" data-evcreset="1">Warna asal</button></div>`:'')}
@@ -763,6 +783,7 @@ function calClick(b,d){
   if(d.evcancel){S.evf=null;return render(true),true}
   if(d.efwho){const w=S.evf.who=S.evf.who||[],i=w.indexOf(d.efwho);if(i>=0)w.splice(i,1);else w.push(d.efwho);return render(true),true}
   if(d.evsave){const f=S.evf,t=String(f.title||'').trim();if(!t){toast('Isi nama plan dulu.');return true}if(!f.date){toast('Pilih tarikh dulu.');return true}
+    const nn=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(!f.id&&Object.values(S.events).some(e=>e.date===f.date&&nn(e.title)===nn(t))){toast('Plan ni dah ada pada tarikh tu.');return true}
     const tent=($('#ef-tent')||{}).checked!==false,id=f.id||newId(),o={title:t.slice(0,60),date:f.date,time:f.time||'',type:f.type||guessType(t),who:(f.who&&f.who.length)?f.who:guessWho(t),note:String(f.note||'').trim().slice(0,120),tent};
     S.events[id]=o;save('events',id);S.evf=null;const D=new Date(o.date+'T00:00');S.cal={y:D.getFullYear(),m:D.getMonth()};toast('Disimpan'+(o.who.length?' · keluar dalam tab '+o.who.map(pname).join(', '):''));return render(true),true}
   if(d.evdel){delete S.events[d.evdel];if(db)db.collection('events').doc(d.evdel).delete().catch(fail);S.evf=null;return render(true),true}
@@ -1036,8 +1057,8 @@ function render(force){const ae=document.activeElement;
   let h='';
   if(S.main==='home')h=S.person?vPerson():vHome();else if(S.main==='check')h=vCheck();else if(S.main==='goals')h=vGoals();else if(S.main==='well')h=vWell();else if(S.main==='menu')h=vMenu();else if(S.main==='lagi')h=vLagi();else if(S.main==='parenting')h=vParenting();else if(S.main==='trips')h=vTrips();else if(S.main==='tetapan')h=vTetapan();else if(S.main==='chores')h=vChores();
   else if(finLocked(S.fp))h=finSwitch()+vFinLock(S.fp);else{const P=S.fp;h=finSwitch()+`<div class="menu glass">${fTabs().map(t=>`<button class="mi" data-ft="${t[0]}" aria-pressed="${S.ft===t[0]}">${t[1]}</button>`).join('')}</div>`+({dash:()=>vFinDash(P),overview:()=>P==='b'?vOverview():vPOver(P),tanggung:vTanggung,bill:vBill,breakdown:vBreak,commitment:()=>vCommitP(P),reserve:()=>vReserveP(P),debt:()=>vDebtP(P),cukai:vTax,yearly:vYearly}[S.ft]||vOverview)()}
-  const th=wkid()?PTH[wme()]||'':(S.main==='home'&&S.person&&PTH[S.person])||'';document.body.dataset.th=th;
-  $('#app').innerHTML=h;if(th){const t=$('#app .tiles'),sd=$('#app .phero2 .pside');if(t&&sd)sd.appendChild(t)}if(window.layApply)layApply();const on=$('.menu [aria-pressed="true"]');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'})}
+  const th=(S.main==='home'&&S.person&&PTH[S.person])||(wkid()?PTH[wme()]||'':'');document.body.dataset.th=th;
+  $('#app').innerHTML=h;if(window.layApply)layApply();const on=$('.menu [aria-pressed="true"]');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'})}
 
 /* Bills: one source, the BILL tab of the SPENDING sheet (shared with Planner Mira) */
 const BILL_SHEET='SPENDING',BILL_RANGE='BILL!A1:Z200',GS='Google Sheets';
@@ -1089,8 +1110,9 @@ function val(id){const e=document.getElementById(id);if(!e)return'';const v=e.va
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='editBtn'){S.edit=!S.edit;return render(true)}
-  if(wkid()&&d.person!==undefined&&d.person!==''&&d.person!==wme())return toast('Tab ni untuk '+(d.person==='profile'?'mak ayah':pname(d.person))+' sahaja.');
+  if(wkid()&&d.person!==undefined&&d.person!==''&&d.person!==wme()&&!['syafiq','mira'].includes(d.person))return toast('Tab ni untuk '+(d.person==='profile'?'mak ayah':pname(d.person))+' sahaja.');
   if(hpClick(b,d))return;
+  if(window.trClick&&trClick(b,d))return;
   if(moreClick(b,d))return;
   if(famClick(b,d))return;
   if(taxClick(b,d))return;

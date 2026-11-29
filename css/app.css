@@ -707,18 +707,112 @@ body.laying #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 .ctc{font-size:12px; color:var(--fg); text-decoration:none; background:var(--glass2); border:1px solid var(--edge); border-radius:99px; padding:3px 10px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 /* Menu hari ini: pilihan bergambar + undi */
 .mhome .head .hr{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end}
-.mpick .note b{font-weight:600}
-.mvg{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:8px}
-.mvc{display:flex; flex-direction:column; gap:4px; min-width:0}
-.mvt{width:100%} .mvt.on{outline:2.5px solid var(--ink); outline-offset:2px}
-.mvic{display:flex; align-items:center; justify-content:center; inset:0 0 44px} .mvic .wsk{width:46px; height:46px}
 .mvb{position:absolute; top:6px; right:6px; min-width:20px; height:20px; padding:0 5px; border-radius:99px; background:var(--ink); color:#fff; font-size:11px; font-weight:600; display:grid; place-items:center}
 .mvn{display:flex; flex-wrap:wrap; gap:3px; justify-content:center; min-height:12px}
 .mvn .who2{font-size:10px; padding:1px 7px}
-.mvf{display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:8px; text-align:center}
 /* 2 minggu: nota acara paling banyak 2 baris */
 .upc .evr .nm small{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
 /* Checklist dropdown */
 .ckdd .head{margin-bottom:0} .ckdd .head .hr{display:flex; align-items:center; gap:8px}
 .ckdd:has(.row) .head{margin-bottom:8px}
-.mvg.c2{grid-template-columns:1fr 1fr} .mvg.c2 .mvt{aspect-ratio:16/11}
+
+/* ================= 29 Nov 2026: biodata tepi gambar, Financial Dashboard, wellness besar dewasa, family tree, tema Planner Mira ================= */
+.pside .bio{margin:2px 0 0; display:flex; flex-direction:column; gap:3px}
+.bio div{display:flex; flex-direction:column; border-top:1px solid var(--hair); padding-top:3px; min-width:0}
+.bio dt{font-size:9px; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); font-weight:600}
+.bio dd{margin:0; font-size:12.5px; font-weight:600; line-height:1.3; overflow-wrap:anywhere} .bio dd a{color:inherit; text-decoration:none}
+.fdm{margin:0 0 2px; font-family:var(--hand); font-size:17px; font-weight:700; color:var(--ink); line-height:1}
+.fdt{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:2px 0 8px}
+.fdt>div{background:var(--glass2); border:1px solid var(--edge); border-radius:16px; padding:9px 10px; min-width:0; text-align:left; box-shadow:none}
+.fdt b{display:block; font-family:var(--display); font-weight:400; font-size:24px; line-height:1.05; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.fdt small{display:block; color:var(--mute); font-size:10.5px; line-height:1.2; margin-top:2px}
+.fdp{display:flex; justify-content:space-between; font-size:11.5px; color:var(--mute)} .fdash .bar{margin:4px 0 8px; height:8px}
+.fdseg{display:flex; gap:16px; border-bottom:1px solid var(--hair); margin:4px 0 4px}
+.fdseg button{border:0; background:none; padding:6px 0; font:inherit; font-size:12px; font-weight:700; color:var(--mute); border-bottom:2px solid transparent; margin-bottom:-1px}
+.fdseg button[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--ink)}
+.fdash .kdwal{display:block} .fdash .acts{justify-content:flex-end; margin-top:6px}
+.wst{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:10px; text-align:center}
+.wst>div{background:var(--glass2); border:1px solid var(--edge); border-radius:16px; padding:8px 4px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px}
+.wst b{font-family:var(--display); font-weight:400; font-size:24px; line-height:1; font-variant-numeric:tabular-nums} .wst small{font-size:10px; color:var(--mute)}
+.wow{display:flex; align-items:center; gap:6px} .wow .round{width:28px; height:28px; font-size:16px}
+/* family tree */
+.trwrap{overflow-x:auto; margin:0 -4px; padding:0 4px}
+.tree{display:flex; flex-direction:column; align-items:center; min-width:max-content; padding:4px 0}
+.trrow{display:flex; justify-content:center; align-items:flex-start; gap:6px}
+.trcon{width:2px; height:14px; background:var(--hair); margin:2px auto}
+.trn{display:flex; flex-direction:column; align-items:center; gap:2px; width:66px; padding:4px 0; border:0; background:none; color:var(--fg); text-align:center; border-radius:14px}
+.trn.on{background:var(--glass2); outline:2px solid var(--ink)}
+.trav{position:relative; width:48px; height:48px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:13px; color:#2E2723; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.14)}
+.trav img{width:100%; height:100%; border-radius:50%; object-fit:cover}
+.trn b{font-size:11px; line-height:1.15; overflow-wrap:anywhere} .trn small{font-size:9.5px; line-height:1.15; color:var(--mute); overflow-wrap:anywhere}
+.trn.dead .trav{filter:grayscale(.6)} .tralf{font-style:normal; font-size:8.5px; font-weight:700; padding:1px 6px; border-radius:99px; background:var(--hair); color:var(--mute)}
+.trplus{position:absolute; right:-4px; bottom:-3px; width:18px; height:18px; border-radius:50%; background:var(--fg); color:var(--bg); font-style:normal; font-size:13px; line-height:17px; text-align:center}
+.trlove{align-self:center; margin-top:-18px; color:#C9879A; font-size:16px}
+.trinfo,.trp{margin-top:10px; border-radius:18px; background:var(--glass2); border:1px solid var(--edge); padding:10px 12px; display:flex; flex-direction:column; gap:8px}
+.trinfo>b,.trp>b{font-size:13px}
+.trbtns{display:flex; flex-wrap:wrap; gap:6px} .trbtns .btn{height:34px; padding:0 12px; font-size:12px}
+.trcols{display:flex; gap:6px; flex-wrap:wrap} .trcol{width:26px; height:26px; border-radius:50%; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.2); padding:0} .trcol.on{outline:2px solid var(--fg)}
+.trck{display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600} .trck input{width:18px; height:18px; accent-color:var(--ink)}
+.trdel{color:var(--warn)}
+/* Syafiq / anak: tile dalam Financial Dashboard */
+body[data-th="syafiq"] .fdt b{font-family:var(--body); font-weight:300; font-size:21px}
+body[data-th="maliq"] .fdt>div{border:2.5px solid #1B1B1F; box-shadow:3px 3px 0 #1B1B1F}
+body[data-th="maliq"] .fdt>div:nth-child(1){background:#FFD23F} body[data-th="maliq"] .fdt>div:nth-child(3){background:#E8443A; color:#fff} body[data-th="maliq"] .fdt>div:nth-child(3) small{color:#fff}
+body[data-th="maliq"] .fdt b{font-family:"Bangers",Impact,sans-serif; letter-spacing:.04em}
+body[data-th="maliq"] .bio div{border-top:2px dotted rgba(27,27,31,.25)}
+body[data-th="musa"] .fdt>div:nth-child(1){background:#CBEBDD} body[data-th="musa"] .fdt>div:nth-child(2){background:#D3E6FA} body[data-th="musa"] .fdt>div:nth-child(3){background:#E7DBF8}
+body[data-th="musa"] .fdt>div{border-radius:18px} body[data-th="musa"] .fdt b{font-family:"Fredoka",var(--body); font-weight:600}
+
+/* ---------- Mira: gaya Planner Mira (latar lembut, kad kaca, serif condong, tulisan tangan) ---------- */
+body[data-th="mira"]{--bg:#E8EDF6; --w1:#F0DAD6; --w2:#E6DFE4; --w3:#DDD0FF; --w4:#C8F1DE; --solid:#EEF0F6; --fg:#12161D; --mute:#525D6C;
+  --glass:rgba(255,255,255,.42); --glass2:rgba(255,255,255,.64); --edge:rgba(255,255,255,.85); --hi:rgba(255,255,255,.95); --lo:rgba(255,255,255,.25); --hair:rgba(18,22,29,.08); --shadow:rgba(40,55,95,.14);
+  --accent:#D1C3B7; --on-accent:#2B211A; --ink:#7A6455; --serif:"Instrument Serif",Georgia,serif; color-scheme:light}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body[data-th="mira"]{--bg:#0A0D14; --w1:#4A2418; --w2:#3A2A1A; --w3:#33205A; --w4:#0E3A30; --solid:#1B1C26; --fg:#F3F5F9; --mute:#A9B3C2;
+  --glass:rgba(255,255,255,.08); --glass2:rgba(255,255,255,.15); --edge:rgba(255,255,255,.22); --hi:rgba(255,255,255,.35); --lo:rgba(255,255,255,.06); --hair:rgba(255,255,255,.10); --shadow:rgba(0,0,0,.45); --ink:#DDC1BD; color-scheme:dark} }
+:root[data-theme="dark"] body[data-th="mira"]{--bg:#0A0D14; --w1:#4A2418; --w2:#3A2A1A; --w3:#33205A; --w4:#0E3A30; --solid:#1B1C26; --fg:#F3F5F9; --mute:#A9B3C2;
+  --glass:rgba(255,255,255,.08); --glass2:rgba(255,255,255,.15); --edge:rgba(255,255,255,.22); --hi:rgba(255,255,255,.35); --lo:rgba(255,255,255,.06); --hair:rgba(255,255,255,.10); --shadow:rgba(0,0,0,.45); --ink:#DDC1BD; color-scheme:dark}
+body[data-th="mira"] #app .card{border-radius:26px}
+body[data-th="mira"] #app h2{font-family:var(--serif); font-style:italic; font-weight:400; font-size:21px; letter-spacing:0; text-transform:none; color:var(--fg); line-height:1.05}
+body[data-th="mira"] #app .pnm{font-family:var(--serif); font-style:italic; font-weight:400; font-size:40px; letter-spacing:0; line-height:.95; color:var(--fg)}
+body[data-th="mira"] .ptag{color:#7A5BB8}
+body[data-th="mira"] .pfr{background:linear-gradient(160deg,#E9DFFA,#C8B2ED); border:1px solid rgba(255,255,255,.9)}
+body[data-th="mira"] .fdt b,body[data-th="mira"] .wst b{font-family:var(--serif)}
+body[data-th="mira"] .fdash .bar i{background:#B79CE4}
+body[data-th="mira"] .kwd.on{background:var(--fg); color:var(--bg)} body[data-th="mira"] .kwd.on span{color:var(--bg)}
+.mhead{padding:2px 6px 0} .mhead .hand{margin:0; font-family:var(--hand); font-size:18px; font-weight:700; color:var(--ink); line-height:1}
+.mhead h1{margin:0; text-transform:none; letter-spacing:0; font-family:var(--serif,"Instrument Serif",Georgia,serif); font-style:italic; font-weight:400; font-size:34px; line-height:1.05; color:var(--fg)}
+/* Menu hari ini v2: carousel (29 Nov 2026) */
+.glassf{background:var(--glass2); border:1px solid var(--edge); box-shadow:inset 0 1.5px 0 var(--hi), 0 8px 18px var(--shadow); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
+.mtop{display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; padding:4px 0 2px}
+.mlab{font-size:9.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--mute)}
+.mbig{position:relative; width:128px; height:128px; border-radius:30px; padding:6px; display:grid; place-items:center; margin:2px 0 4px; transform:rotate(-2deg)}
+.mbig .mimg,.mth .mimg{width:100%; height:100%; object-fit:cover; border-radius:inherit; display:block}
+.mbig .mimg{border-radius:24px}
+.mdood{width:100%; height:100%; display:grid; place-items:center; border-radius:24px; background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.9),rgba(255,255,255,0) 60%),linear-gradient(135deg,#FBE3E8,#F6EBD0)}
+.mtop .mname{display:block; font-size:26px; line-height:1.1}
+.mtop .btn{margin-top:6px}
+.mok{position:absolute; right:-6px; top:-6px; width:26px; height:26px; border-radius:50%; background:#A6DC9F; border:1.5px solid var(--fg); display:grid; place-items:center; font-size:13px; font-weight:700; color:#1F1A17}
+.mcar{display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; padding:12px 4px 6px; margin:6px -4px 0; scrollbar-width:none; -webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent); mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.mcar::-webkit-scrollbar{display:none}
+.mci{flex:0 0 96px; scroll-snap-align:center; display:flex; flex-direction:column; align-items:center; gap:5px}
+.mcf{width:96px; border-radius:22px; padding:5px 5px 7px; display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; color:var(--fg); transition:transform .15s}
+.mcf:active{transform:scale(.96)}
+.mcf.mine{outline:2.5px solid var(--ink); outline-offset:2px}
+.mcf.on{background:linear-gradient(160deg,rgba(166,220,159,.45),var(--glass2))}
+.mth{position:relative; width:84px; height:84px; border-radius:17px; display:grid; place-items:center}
+.mth .mdood,.mth .mimg{border-radius:17px}
+.mth .mvb{top:-7px; right:-7px; border:1.5px solid #fff}
+.mth .mok{width:22px; height:22px; font-size:11px; left:-6px; right:auto; top:-6px}
+.mcf b{font-size:11.5px; font-weight:600; line-height:1.2; margin-top:3px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.mcf small{font-size:9.5px; color:var(--mute)}
+.mci .mvn{min-height:16px}
+.mhint{text-align:center; margin-top:2px}
+/* Tarikh penting: butang tambah */
+.sdates{position:relative} .sbadd{position:absolute; top:5px; right:6px; width:24px; height:24px; border-radius:50%; border:1px solid var(--edge); background:var(--solid); color:var(--ink); font-size:14px; line-height:1; display:grid; place-items:center; box-shadow:0 2px 6px var(--shadow)}
+/* Tab Menu: doodle pada kad tanpa gambar (29 Nov 2026) */
+.dparade{display:flex; justify-content:center; gap:4px; margin:4px 0 6px}
+.dparade .food:nth-child(odd){transform:rotate(-8deg) translateY(2px)} .dparade .food:nth-child(even){transform:rotate(7deg)}
+.stk .food{display:block; filter:drop-shadow(0 3px 4px rgba(46,39,35,.15))}
+.rtile .rnop{position:absolute; inset:0; background-image:radial-gradient(rgba(255,255,255,.6) 1.4px,transparent 1.7px); background-size:12px 12px}
+.rtile .rnop .wsk{position:absolute; top:7px; right:7px; width:18px; height:18px; transform:rotate(12deg)}
+.rtile .rfood .food{filter:drop-shadow(0 4px 6px rgba(46,39,35,.18))}
