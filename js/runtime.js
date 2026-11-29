@@ -7,9 +7,14 @@
   const lsGet = (k, d) => { try { const v = localStorage.getItem(LS(k)); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(LS(k), JSON.stringify(v)); } catch (e) {} };
   let CODE = lsGet('code', ''), WHO = lsGet('who', '');
+  /* 29 Nov 2026: Mira sahaja boleh preview app sebagai akaun lain (butang kecil di Home). Hanya paparan bertukar; semua simpanan
+     disekat (tak dihantar ke Sheet). Disimpan dalam sessionStorage, jadi tutup app = kembali ke akaun sendiri. */
+  const PV = (() => { try { const v = sessionStorage.getItem('hs:pv') || ''; return WHO === 'Mira' && ['Syafiq', 'Maliq', 'Musa'].includes(v) ? v : ''; } catch (e) { return ''; } })();
+  const PV_READ = ['pull', 'file', 'check', 'get_values', 'og', 'info', 'trx_list', 'work_list', 'hello'];
   const err = (code, message) => Object.assign(new Error(message || code), { code });
 
   async function call(action, body, opt) {
+    if (PV && !PV_READ.includes(action)) { toastSoon('Preview: tak disimpan'); throw err('preview'); }
     if (!navigator.onLine) throw err('unavailable');
     if (!CODE && !(opt && opt.noAuth)) throw err('locked');   // belum masuk kod: jangan hantar (elak reload berulang di skrin Masuk)
     let r;
@@ -31,7 +36,7 @@
   let since = lsGet('since', 0);
   let outbox = lsGet('outbox', []);          // [{p,d,b}]  b = versi asas
   const colSubs = {};
-  const persist = () => { lsSet('cache', cache); lsSet('ver', ver); lsSet('since', since); lsSet('outbox', outbox); };
+  const persist = () => { if (PV) return; lsSet('cache', cache); lsSet('ver', ver); lsSet('since', since); lsSet('outbox', outbox); };
   const colOf = p => p.split('/').slice(0, -1).join('/');
   function emitCol(col) {
     (colSubs[col] || []).forEach(cb => {
@@ -74,6 +79,7 @@
     } finally { flushing = false; }
   }
   function write(p, d) {
+    if (PV) { toastSoon('Preview sebagai ' + PV + ': perubahan tak disimpan'); return Promise.resolve(); }
     const prev = outbox.find(w => w.p === p && !inflight.has(w));      // belum dihantar: ganti, kekal versi asas
     apply(p, d);
     outbox = outbox.filter(w => w !== prev); outbox.push({ p, d, b: prev ? prev.b : (ver[p] || 0) }); persist();
@@ -219,8 +225,13 @@
       await pull(); ready = true;
     },
     lock() { lsSet('code', ''); location.reload(); },
-    who: () => WHO,
-    role: () => lsGet('role', 'family'),
+    who: () => PV || WHO,
+    role: () => PV ? (PV === 'Maliq' || PV === 'Musa' ? 'kid' : 'family') : lsGet('role', 'family'),
+    realWho: () => WHO,
+    pv: () => PV,
+    setPv(v) { if (WHO !== 'Mira') return; try { if (v) sessionStorage.setItem('hs:pv', v); else sessionStorage.removeItem('hs:pv'); } catch (e) {}
+      if (PV && !outbox.length) { lsSet('cache', {}); lsSet('ver', {}); lsSet('since', 0); }   // keluar preview: buang salinan tempatan supaya ubahan preview tak tertinggal
+      try { localStorage.setItem('main', 'home'); } catch (e) {} location.reload(); },
     call: (action, body) => call(action, body),
     sheetId: k => (lsGet('sheets', {})[k]) || k
   };

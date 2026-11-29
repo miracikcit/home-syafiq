@@ -603,7 +603,7 @@ function kEsok(id,compact){if(!S.ready)return'';const P=kwP(id),[dt,i]=kNext(id)
   return h+`</div>`}
 function kidToday(id){if(!S.ready||!['maliq','musa'].includes(id))return'';return chToday(id,'Tugas aku hari ni')+kEsok(id)+(kwW(id).daily>0||kwW(id).top.length?vKWallet(id):'')}
 function kidClick(b,d,R,v){const num=s=>{const n=parseFloat(String(s).replace(/[^0-9.]/g,''));return isFinite(n)?n:null},me=(window.HS&&HS.who&&HS.who())||'';
-  if(d.kwgo){S.main='home';S.person=d.person;S.ptab='wallet';S.edit=false;S.fe=null;S.evf=null;window.scrollTo(0,0);return R()}
+  if(d.kwgo){S.main='home';S.person=d.person;S.ptab='belanja';S.edit=false;S.fe=null;S.evf=null;window.scrollTo(0,0);return R()}
   if(d.ksch){W.ksch=d.ksch;W.form=null;return R()}
   if(d.kwday){const[id,i]=d.kwday.split('|'),w=kwW(id),k=+i,j=w.days.indexOf(k);j>=0?w.days.splice(j,1):w.days.push(k);w.days.sort();wsave('p-'+id);return R()}
   if(d.kwquick){const[id,a]=d.kwquick.split('|');if(!(+a>0)){toast('Jumlah RM 0. Semak tetapan.');return true}kwW(id).top.push({d:TODAY,a:+a,by:me,n:'Duit belanja '+KM[new Date().getMonth()]});wsave('p-'+id);toast('Masuk '+rm(+a)+' ke tabung '+pname(id)+'.');return R()}
