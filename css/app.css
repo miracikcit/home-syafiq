@@ -871,3 +871,26 @@ body[data-th="mira"] .kwd.on{background:var(--fg); color:var(--bg)} body[data-th
 #pvban{position:fixed; z-index:40; bottom:calc(94px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:8px; white-space:nowrap;
   padding:5px 6px 5px 12px; border-radius:99px; background:#5B3E8E; color:#fff; font-size:11.5px; box-shadow:0 6px 18px rgba(0,0,0,.25)}
 #pvban button{border:0; border-radius:99px; padding:4px 10px; background:#fff; color:#5B3E8E; font-weight:700; font-size:11px}
+/* Menu hari ini: maklumat resepi, rating, carta (29 Nov 2026) */
+button.mbig{-webkit-appearance:none; appearance:none; color:inherit}
+.mcf.open{background:var(--solid); box-shadow:0 0 0 2px var(--accent), 0 8px 18px var(--shadow)}
+.minfo{position:relative; margin:4px 2px 0; padding:12px; border-radius:20px; text-align:left}
+.mix{position:absolute; top:6px; right:8px; width:28px; height:28px; border-radius:50%; border:1px solid var(--edge); background:var(--solid); color:var(--mute); font-size:16px; line-height:1}
+.mih{display:flex; gap:10px; align-items:flex-start; padding-right:26px}
+.mith{width:64px; height:64px; flex:none; border-radius:16px; overflow:hidden; display:grid; place-items:center} .mith .mdood,.mith .mimg{border-radius:16px}
+.mih b.cute{display:block; font-size:19px; line-height:1.1}
+.mij{display:inline-block; margin-top:3px; font-size:10px; letter-spacing:.12em; text-transform:uppercase; padding:2px 8px; border-radius:99px; background:#FBE3B8; color:#7A4A12}
+.mih p{margin:5px 0 0; font-size:12.5px; line-height:1.35; color:var(--fg)}
+.miact{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px} .miact .btn{height:36px; font-size:12.5px; padding:0 13px; display:inline-flex; align-items:center; text-decoration:none}
+.minfo .mvn{justify-content:flex-start; margin-top:6px}
+.mrlist{display:flex; flex-direction:column; align-items:center; gap:5px; margin-top:8px; width:100%}
+.mrr{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px; font-size:12px} .mrr small{color:var(--mute); width:100%; text-align:center}
+.mrs{color:#E3A21A; letter-spacing:1px}
+.mrate{width:100%; margin-top:8px; padding:12px; border-radius:20px; display:flex; flex-direction:column; align-items:center; gap:8px}
+.mstars{display:flex; gap:4px} .mst{width:42px; height:42px; border:0; background:transparent; font-size:32px; line-height:1; color:#E5DCD3; padding:0} .mst.on{color:#F2B33D; text-shadow:0 2px 6px rgba(242,179,61,.4)}
+.mrate textarea{width:100%} .mrate .acts{width:100%; justify-content:flex-end}
+.mrk{display:grid; grid-template-columns:26px minmax(0,1fr) 70px auto auto; align-items:center; gap:6px; padding:7px 0; border-top:1px solid var(--edge)}
+.mrk:first-of-type{border-top:0}
+.mrkp{text-align:center; font-size:15px} .mrkn{font-size:13px; font-weight:500; min-width:0} .mrkn small{display:block; font-weight:400; font-size:10.5px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.mrkb{height:8px; border-radius:99px; background:rgba(46,39,35,.08); overflow:hidden} .mrkb i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#F7C6D0,#F2B33D)}
+.mrk b{font-size:12.5px} .mrkc{font-size:10px; color:var(--mute)}
