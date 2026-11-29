@@ -682,3 +682,43 @@ body.laying #app .layi{padding-top:54px!important}
 #laybar small{font-weight:400; font-size:11px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 #laybar .btn{padding:8px 14px}
 body.laying #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+
+/* ---------- Home kemas (29 Nov 2026) ---------- */
+.fr.kid .age{text-align:center; font-size:11.5px; line-height:1.12; padding:1px 7px 2px; border-radius:11px} .fr.kid .age span{display:block; white-space:nowrap}
+.togb{align-items:center; text-align:center}
+/* Mood Bonda: kotak kecil terapung di atas bingkai gambar Mira (separuh di luar bingkai, muka tak tertutup) */
+.cpl{overflow:visible}
+.moodc{position:absolute; z-index:3; right:-6px; top:-15px; display:flex; align-items:center; gap:4px; padding:2px 10px 2px 3px; white-space:nowrap; text-align:left;
+  background:var(--solid); border:1.5px solid var(--fg); border-radius:14px; box-shadow:0 4px 10px var(--shadow); transform:rotate(3deg)}
+.moodc .girl{width:24px; height:24px; flex:none}
+.moodc>span{display:flex; flex-direction:column; min-width:0; line-height:1.05}
+.moodc small{font-size:7.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); white-space:nowrap}
+.moodc b{font-size:13.5px; font-weight:400; white-space:nowrap}
+.moodc .mdrop{position:absolute; right:-7px; bottom:-8px; width:17px; height:17px; display:grid} .moodc .mdrop .wsk{width:17px; height:17px}
+/* Butang Butiran keluarga */
+.fambtn{width:100%; margin-top:10px; display:flex; align-items:center; gap:10px; padding:8px 14px 8px 8px; text-align:left; border-radius:18px;
+  background:var(--glass2); border:1px solid var(--edge); box-shadow:inset 0 1.5px 0 var(--hi), 0 6px 14px var(--shadow); color:var(--fg)}
+.fambtn .fbi{width:34px; height:34px; flex:none; border-radius:12px; display:grid; place-items:center; background:linear-gradient(135deg,#F7C6D0,#C8B2ED)}
+.fambtn .fbi .wsk{width:22px; height:22px}
+.fambtn .fbt{flex:1; display:flex; flex-direction:column; font-size:11px; font-weight:500; letter-spacing:.16em; text-transform:uppercase; color:var(--ink)}
+.fambtn .fbt small{font-size:11px; letter-spacing:0; text-transform:none; color:var(--mute); font-weight:400}
+.fambtn .chev{font-size:22px; line-height:1; color:var(--ink)}
+.ctcs{display:flex; flex-wrap:wrap; gap:6px; padding:2px 0 4px 62px}
+.ctc{font-size:12px; color:var(--fg); text-decoration:none; background:var(--glass2); border:1px solid var(--edge); border-radius:99px; padding:3px 10px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+/* Menu hari ini: pilihan bergambar + undi */
+.mhome .head .hr{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end}
+.mpick .note b{font-weight:600}
+.mvg{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:8px}
+.mvc{display:flex; flex-direction:column; gap:4px; min-width:0}
+.mvt{width:100%} .mvt.on{outline:2.5px solid var(--ink); outline-offset:2px}
+.mvic{display:flex; align-items:center; justify-content:center; inset:0 0 44px} .mvic .wsk{width:46px; height:46px}
+.mvb{position:absolute; top:6px; right:6px; min-width:20px; height:20px; padding:0 5px; border-radius:99px; background:var(--ink); color:#fff; font-size:11px; font-weight:600; display:grid; place-items:center}
+.mvn{display:flex; flex-wrap:wrap; gap:3px; justify-content:center; min-height:12px}
+.mvn .who2{font-size:10px; padding:1px 7px}
+.mvf{display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:8px; text-align:center}
+/* 2 minggu: nota acara paling banyak 2 baris */
+.upc .evr .nm small{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+/* Checklist dropdown */
+.ckdd .head{margin-bottom:0} .ckdd .head .hr{display:flex; align-items:center; gap:8px}
+.ckdd:has(.row) .head{margin-bottom:8px}
+.mvg.c2{grid-template-columns:1fr 1fr} .mvg.c2 .mvt{aspect-ratio:16/11}

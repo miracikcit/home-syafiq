@@ -124,6 +124,9 @@ function wgirl(m){const p=WPH[m];let o=`<svg class="girl" viewBox="0 0 100 100" 
 function moodSync(){if(wme()!=='mira'||wkid())return;const M=perModel(),cur=WL().mood||{};if(!M||cur.at===TODAY&&cur.n===M.set.size)return;const days={},d=new Date();d.setHours(0,0,0,0);for(let i=0;i<40;i++){const s=iso(d),f=phaseOf(s,M);if(f)days[s]=f.k;d.setDate(d.getDate()+1)}WL().mood={at:TODAY,n:M.set.size,days};wsave('mood')}
 function moodBox(){if(!S.ready)return'';let t;if(wkid()){const k=((WL().mood||{}).days||{})[TODAY];t=k&&WPH[k]?{k}:null}else{t=phaseOf(TODAY);moodSync()}if(!t)return'';
   return`<button class="mood" data-main="well">${wgirl(t.k)}<span><span class="lab">Mood meter Bonda</span><b class="cute">${WPH[t.k].w}</b></span>${t.k==='haid'?`<span class="db">${wstk('drop')}Datang Bulan</span>`:''}</button>`}
+/* 29 Nov 2026: kotak mood kecil terapung di atas bingkai gambar Mira (Home), tak tutup muka */
+function moodChip(){if(!S.ready)return'';let t;if(wkid()){const k=((WL().mood||{}).days||{})[TODAY];t=k&&WPH[k]?{k}:null}else{t=phaseOf(TODAY);moodSync()}if(!t)return'';
+  const P=WPH[t.k];return`<button class="moodc" data-main="well" aria-label="Mood meter Bonda: ${esc(P.n)}. ${esc(P.w)}">${wgirl(t.k)}<span><small>Mood Bonda</small><b class="cute">${esc(P.n.replace(/^Fasa /,''))}</b></span>${t.k==='haid'?`<span class="mdrop" title="Datang Bulan">${wstk('drop')}</span>`:''}</button>`}
 function vPeriod(){const y=W.y,m=W.m,first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),M=perModel(),P=perDoc(),love=new Set(P.love||[]),can=wme()==='mira',rows=Math.ceil((first+dim)/7);
   let cells='<div></div>'.repeat(first),babies='';
   for(let d=1;d<=dim;d++){const s=wiso(y,m,d),f=phaseOf(s,M);let c='';
@@ -150,13 +153,30 @@ const wIn=(id,ph,v)=>`<input class="txt" id="${id}" placeholder="${ph||''}" maxl
 const wSel=(id,opts,v)=>`<select class="txt" id="${id}">${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
 const wChips=(k,list)=>`<div class="chips">${['Semua',...list].map(c=>`<button class="pill" data-wcat="${k}|${c==='Semua'?'':c}" aria-pressed="${(W.cat[k]||'')===(c==='Semua'?'':c)}">${c}</button>`).join('')}</div>`;
 function menuOf(d){const D=menuDoc(),p=(D.plan||{})[d];if(p&&p.n)return p;const w=D.week;if(w&&w.names){const i=Math.round((wms(d)-wms(w.start))/864e5);if(i>=0&&i<7&&w.names[i])return{n:w.names[i],cook:''}}return null}
-function menuHomeCard(){if(!S.ready)return'';const t=menuOf(TODAY);
-  if(!t||!t.n)return`<div class="card"><div class="head"><h2>Menu hari ini</h2><button class="sedit on" data-rpaste="1" aria-label="Tampal link resepi">＋ Link resepi</button><button class="sedit" data-main="menu">Pilih</button></div><p class="note">Belum pilih menu hari ini.</p></div>`;
-  return`<div class="card mhome"><div class="head"><h2>Menu hari ini</h2><button class="sedit on" data-rpaste="1" aria-label="Tampal link resepi">＋ Link resepi</button><button class="sedit" data-main="menu">Menu</button></div>${wrow('sparkle,heart,star')}<div class="ctr">${wfood(t.n,84)}<span class="cute big">${esc(t.n)}</span><span class="note">${t.cook?esc(t.cook)+' masak · ':''}yum!</span></div>${wrow('pot,flower,heart,sparkle,chef')}</div>`}
+const cookLab=c=>/^(Bonda|Apak)$/.test(c||'')?c+' masak':(c||'');
+/* 29 Nov 2026: belum ada menu -> pilihan bergambar (resepi yang boleh dimasak + Order + Makan luar). Siapa tekan, nama dia keluar
+   di bawah gambar. Undi setiap orang dalam doc sendiri well/p-<orang>.mv = {d: tarikh, k: kunci} supaya tak bertembung. */
+const MVX=[{k:'deliv',n:'Order makanan',cook:'Delivery',ic:'bag',bg:'linear-gradient(135deg,#F9D2B2,#F7E8AE)'},{k:'luar',n:'Makan luar',cook:'Makan luar',ic:'shop',bg:'linear-gradient(135deg,#BFE6D3,#A2C3F2)'}];
+function mVotes(){const o={};PPL.forEach(([id])=>{const v=(WL()['p-'+id]||{}).mv;if(v&&v.d===TODAY&&v.k)(o[v.k]=o[v.k]||[]).push(id)});return o}
+function mPicks(){const D=menuDoc(),yd=new Date();yd.setDate(yd.getDate()-1);const last=((D.plan||{})[iso(yd)]||{}).n,seed=Math.floor(wms(TODAY)/864e5);
+  const ok=(D.items||[]).filter(x=>x.cat!=='Makan luar'&&(x.ing||[]).length&&!x.st&&x.n!==last);
+  const fav=ok.filter(x=>x.fav),rest=ok.filter(x=>!x.fav),rot=a=>a.length?a.slice(seed%a.length).concat(a.slice(0,seed%a.length)):a;   // tukar susunan setiap hari
+  return rot(fav).concat(rot(rest)).slice(0,4)}
+function mOpt(k){if(k.startsWith('r:')){const x=(menuDoc().items||[]).find(z=>'r:'+rkey(z)===k);return x?{n:x.n,x}:null}const m=MVX.find(z=>z.k===k);return m?{n:m.n,m}:null}
+function menuPickGrid(){const V=mVotes(),me=wme(),rs=mPicks(),tiles=rs.map((x,i)=>({k:'r:'+rkey(x),n:x.n,img:rimg(x.img,'cimg')||`<span class="rfood">${wfood(x.n+' '+(x.cat||''),58)}</span>`,bg:WCOVER[i%4],sub:x.fav?'♥ favourite':(x.ing||[]).length+' bahan'}))
+    .concat(MVX.map(m=>({k:m.k,n:m.n,img:`<span class="rfood mvic">${wstk(m.ic)}</span>`,bg:m.bg,sub:m.k==='deliv'?'Grab / Foodpanda':'Cari kedai'})));
+  const top=Object.entries(V).sort((a,b)=>b[1].length-a[1].length||b[1].includes(me)-a[1].includes(me))[0],tp=top&&mOpt(top[0]);
+  return`<div class="mvg ${tiles.length%2===0&&tiles.length<6?'c2':''}">${tiles.map(t=>{const w=V[t.k]||[],mine=w.includes(me);return`<div class="mvc"><button class="ttile rtile mvt ${mine?'on':''}" data-mvote="${esc(t.k)}" style="background:${t.bg}" aria-pressed="${mine}" aria-label="Undi ${esc(t.n)}">${t.img}<span class="tnm"><b>${esc(t.n)}</b><small>${esc(t.sub)}</small></span>${w.length?`<span class="mvb">${w.length}</span>`:''}</button><span class="mvn">${w.map(id=>`<span class="who2 ${PC[id]||''}">${esc(pname(id))}</span>`).join('')}</span></div>`}).join('')}</div>`+
+   (rs.length?'':`<p class="note">Belum ada resepi lengkap dengan bahan. Tambah dalam Resepi Book, nanti gambarnya keluar di sini.</p>`)+
+   `<div class="mvf"><span class="note">Tekan gambar yang kau nak makan. Nama kau keluar di bawah.</span>${tp?`<button class="btn" data-mset="${esc(top[0])}">Jadi menu: ${esc(tp.n)}</button>`:''}</div>`}
+function menuHomeCard(){if(!S.ready)return'';const t=menuOf(TODAY),pick=!t||!t.n||W.mpick;
+  const head=`<div class="head"><h2>Menu hari ini</h2><div class="hr"><button class="sedit on" data-rbook="1">📖 Resepi Book</button><button class="sedit" data-rpaste="1" aria-label="Tampal link resepi">＋ Link</button></div></div>`;
+  if(pick)return`<div class="card mhome mpick" data-ck="menu">${head}${t&&t.n?`<p class="note">Sekarang: <b>${esc(t.n)}</b> · <button class="lk" data-mchange="0">Kekal</button></p>`:''}${menuPickGrid()}</div>`;
+  return`<div class="card mhome" data-ck="menu">${head}${wrow('sparkle,heart,star')}<div class="ctr">${wfood(t.n,84)}<span class="cute big">${esc(t.n)}</span><span class="note">${t.cook?esc(cookLab(t.cook))+' · ':''}yum!</span><button class="lk" data-mchange="1">Tukar menu</button></div>${wrow('pot,flower,heart,sparkle,chef')}</div>`}
 function vMenu(){if(!S.ready)return wait();const D=menuDoc(),t=menuOf(TODAY),tm=new Date();tm.setDate(tm.getDate()+1);const e=menuOf(iso(tm)),cat=W.cat.menu||'',items=(D.items||[]).map((x,i)=>[x,i]).filter(([x])=>!cat||x.cat===cat),f=W.form;
   let h=`<div class="card"><div class="head"><h2>Menu hari ini</h2><button class="sedit" data-wform="plan">${t&&t.n?'Tukar':'Pilih'}</button></div>`+
    (f&&f.t==='plan'?`<div class="form">${wfl('Hidangan utama',wIn('wf-n','cth Ayam masak merah',t&&t.n))}${wfl('Siapa masak',wSel('wf-cook',['Bonda','Apak','Leftover','Delivery','Makan luar'],t&&t.cook))}${wfl('Untuk',wSel('wf-day',['Hari ini','Esok'],'Hari ini'))}</div>${wAct('plan')}`
-    :t&&t.n?`<div class="mhero"><span><span class="lab">${t.cook?esc(t.cook)+' masak':'Makan hari ini'}</span><span class="cute big">${esc(t.n)}</span></span>${wfood(t.n,78)}</div>`:`<p class="note">Belum pilih. Tekan Pilih, atau tekan "Jadi menu" pada resepi di bawah.</p>`)+
+    :t&&t.n?`<div class="mhero"><span><span class="lab">${t.cook?esc(cookLab(t.cook)):'Makan hari ini'}</span><span class="cute big">${esc(t.n)}</span></span>${wfood(t.n,78)}</div>`:`<p class="note">Belum pilih. Tekan Pilih, atau tekan "Jadi menu" pada resepi di bawah.</p>`)+
    `<p class="note" style="margin-top:6px"><b>Esok:</b> ${e&&e.n?esc(e.n):'belum pilih'}</p>${wrow('heart,star,pot,flower,sparkle,heart')}</div>`+wChips('menu',WMCAT)+
    weekCard(D)+groceryCard(D)+
    rBook(D,cat,f);
@@ -217,6 +237,13 @@ function moreClick(b,d){const v=id=>{const e=document.getElementById(id);return 
   if(d.wform){const[t,i]=d.wform.split('|');W.form={t,i:i==null?null:+i};return R()}
   if(d.wcancel){W.form=null;return R()}
   if(d.wopen){W.open[d.wopen]=!W.open[d.wopen];return R()}
+  if(d.rbook){S.main='menu';S.edit=false;S.person=null;S.fe=null;S.evf=null;W.form=null;W.cat.menu='';try{localStorage.setItem('main','menu')}catch(_){}
+    render(true);setTimeout(()=>{const e=document.getElementById('rbook');if(e)e.scrollIntoView({block:'start'})},80);return true}
+  if(d.mvote){const me=wme();if(!me||wkid())return true;const id='p-'+me,P=wdoc(id,{}),cur=P.mv&&P.mv.d===TODAY?P.mv.k:'';
+    if(cur===d.mvote)delete P.mv;else P.mv={d:TODAY,k:d.mvote};wsave(id);return R()}
+  if(d.mset){const o=mOpt(d.mset);if(!o)return R();const D=wdoc('menu',{plan:{},items:[]});D.plan=D.plan||{};
+    D.plan[TODAY]=o.x?{n:o.x.n,cook:who()==='Syafiq'?'Apak':'Bonda'}:{n:o.m.n,cook:o.m.cook};W.mpick=false;wsave('menu');toast('Menu hari ini: '+o.n);return R()}
+  if(d.mchange!=null){W.mpick=d.mchange==='1';return R()}
   if(d.setmenu){const D=wdoc('menu',{plan:{},items:[]}),x=(D.items||[])[+d.setmenu];if(x){D.plan=D.plan||{};D.plan[TODAY]={n:x.n,cook:x.cat==='Makan luar'?'':who()==='Syafiq'?'Apak':'Bonda'};wsave('menu');toast('Jadi menu hari ini.')}return R()}
   if(d.wpin){const D=wdoc('parenting',{items:[]}),x=D.items[+d.wpin];if(x){x.pin=!x.pin;wsave('parenting')}return R()}
   if(d.tst){const[i,s]=d.tst.split('|'),D=wdoc('trips',{items:[]}),x=D.items[+i];if(x){x.st=s;wsave('trips')}return R()}

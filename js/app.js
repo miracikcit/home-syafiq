@@ -195,7 +195,7 @@ const acts=()=>`<div class="acts"><button class="btn ghost" data-fcancel="1">Bat
 function rowsEd(fields,extra){return S.fe.d.map((r,i)=>`<div class="er">${fields.map(f=>f.sel?`<select class="txt sm" data-fd="${i}.${f.k}" aria-label="${f.ph}">${f.sel.map((o,j)=>`<option value="${j+1}" ${+r[f.k]===j+1?'selected':''}>${o}</option>`).join('')}</select>`:fin(i+'.'+f.k,r[f.k],f.ph,f.type,f.cls)).join('')}<button class="del" data-frm="${i}" aria-label="Buang baris">×</button></div>`).join('')+
   `<div class="acts" style="justify-content:space-between"><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-fadd="1">+ Tambah</button>${extra||''}</span><span style="display:flex;gap:8px"><button class="btn ghost" data-fcancel="1">Batal</button><button class="btn" data-fsave="1">Simpan</button></span></div>`}
 function feSrc(key){const[k,id]=key.split(':'),p=FM(id),M=S.family.meta||{},t=p.det||{},cp=a=>(a||[]).map(x=>Object.assign({},x));
-  switch(k){case'p':return{name:p.name||'',dob:p.dob||''};case'anniv':return{anniv:M.anniv||''};case'dates':return cp(M.dates);
+  switch(k){case'p':return{name:p.name||'',dob:p.dob||'',tel:p.tel||'',email:p.email||'',kerja:p.kerja||''};case'anniv':return{anniv:M.anniv||''};case'dates':return cp(M.dates);
     case'det':return{jantina:t.jantina||'',berat:t.berat||'',tinggi:t.tinggi||'',kaki:t.kaki||'',kasut:t.kasut||'',baju:t.baju||'',dada:t.dada||'',pinggang:t.pinggang||'',seluar:t.seluar||''};
     case'kes':return{vaksin:t.vaksin||'',vaksinD:t.vaksinD||'',dental:t.dental||'',dentalN:t.dentalN||''};
     case'ms':return cp(p.ms||genMs(id));case'wk':return cp(p.wk);case'info':return cp(p.info);case'hajat':return cp(p.hajat);default:return null}}
@@ -205,7 +205,7 @@ function saveFe(){const{key,d}=S.fe,[k,id]=key.split(':');S.fe=null;const tr=v=>
   const clean=a=>a.map(r=>{const o={};Object.keys(r).forEach(x=>o[x]=tr(r[x]));return o});
   if(k==='anniv'||k==='dates'){const M=S.family.meta=S.family.meta||{};if(k==='anniv')M.anniv=d.anniv||null;else M.dates=clean(d).filter(x=>x.n&&x.date);return save('family','meta')}
   const p=S.family[id]=S.family[id]||{};
-  if(k==='p'){p.name=tr(d.name)||null;p.dob=d.dob||null}
+  if(k==='p'){p.name=tr(d.name)||null;p.dob=d.dob||null;p.tel=tr(d.tel).slice(0,30)||null;p.email=tr(d.email).slice(0,120)||null;if(isAdult(id))p.kerja=tr(d.kerja).slice(0,120)||null}
   else if(k==='det'||k==='kes'){p.det=Object.assign(p.det||{},clean([d])[0]);if(k==='det'){p.det.upd=TODAY;const u=p.ukur=p.ukur||[],e={d:TODAY,berat:p.det.berat||'',tinggi:p.det.tinggi||''},l=u[u.length-1];if(e.berat||e.tinggi){if(l&&l.d===TODAY)u[u.length-1]=e;else if(!l||l.berat!==e.berat||l.tinggi!==e.tinggi)u.push(e)}}}
   else if(k==='ms')p.ms=clean(d).map(x=>({y:parseInt(x.y,10)||null,t:x.t})).filter(x=>x.y&&x.t).sort((a,b)=>a.y-b.y);
   else if(k==='wk')p.wk=clean(d).filter(x=>x.n);
@@ -223,21 +223,25 @@ const drow=d=>`<div class="row"><span class="ic ${d.cls}">${d.ic}</span><span cl
 
 const LUV='<svg class="luv" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41C10 31 5 23 7 15c2-7 11-9 17-1 6-8 15-6 17 1 2 8-3 16-17 26z" fill="#F4A9B8" stroke="#9A4F5D" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 16c1-3 4-4 6-3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const HAT='<svg class="conf" viewBox="0 0 100 44" aria-hidden="true"><g stroke="#2E2723" stroke-width=".8"><rect x="6" y="20" width="6" height="4" fill="#F4A9B8" transform="rotate(20 9 22)"/><circle cx="20" cy="8" r="3" fill="#F7E8AE"/><rect x="30" y="26" width="5" height="5" fill="#A2C3F2" transform="rotate(-15 32 28)"/><path d="M80 8l3 5-6 1z" fill="#C8B2ED"/><circle cx="92" cy="24" r="3" fill="#F5C196"/><rect x="70" y="24" width="6" height="4" fill="#BFE6D3" transform="rotate(30 73 26)"/></g></svg><svg class="hat" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6L8 35h24z" fill="#F7C6D0" stroke="#2E2723" stroke-width="2" stroke-linejoin="round"/><path d="M15 18l10 5M12 26l15 6" stroke="#A2C3F2" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="5" r="4" fill="#F7E8AE" stroke="#2E2723" stroke-width="2"/></svg>';
-function frame(id,kid){const p=FM(id),nm=pname(id),x=nextOcc(p.dob),a=ageY(p.dob),bd=!!(x&&x.days===0);
-  return`<button class="fr ${kid?'kid':''}" data-person="${id}" aria-label="Buka dashboard ${esc(nm)}">${bd?HAT:''}<span class="ph ${PC[id]}">${p.photo?`<img src="${esc(bUrl(p.photo))}" alt="">`:esc(nm.slice(0,2))}</span><span class="frn">${esc(nm)}</span>${kid&&a!=null?`<span class="age">${a} thn${x&&x.days>0&&x.days<=14?' · nak '+(a+1)+'!':''}</span>`:''}</button>`}
+function frame(id,kid){const p=FM(id),nm=pname(id),x=nextOcc(p.dob),a=ageY(p.dob),o=ymd(p.dob),bd=!!(x&&x.days===0);
+  return`<button class="fr ${kid?'kid':''}" data-person="${id}" aria-label="Buka dashboard ${esc(nm)}">${bd?HAT:''}<span class="ph ${PC[id]}">${p.photo?`<img src="${esc(bUrl(p.photo))}" alt="">`:esc(nm.slice(0,2))}</span><span class="frn">${esc(nm)}</span>${kid&&o?`<span class="age" aria-label="Umur ${fYMD(o)}"><span>${o.y} thn ${o.m} bln</span><span>${o.d} hari${x&&x.days>0&&x.days<=14?' · nak '+(a+1)+'!':''}</span></span>`:''}</button>`}
 function famCard(){const M=S.family.meta||{},an=M.anniv,o=an?ymd(an):null,days=an?Math.round((T0()-new Date(an+'T00:00'))/864e5):null;
   const ds=impDates().filter(d=>d.x).slice(0,2),ck=((L('checklist')||{}).items||[]).filter(i=>!i.done).length;
-  return`<div class="card fam"><div class="famg"><div class="frames"><div class="cpl">${frame('syafiq')}${frame('mira')}${LUV}</div>${frame('maliq',1)}${frame('musa',1)}</div>
-   <div class="side"><div class="sbox"><span class="tog">♡ Together ♡</span><span><b>${days!=null?days.toLocaleString('en-MY'):'?'}</b> <small>hari</small></span>${o?`<small>${o.y} thn ${o.m} bln</small>`:''}</div>
+  return`<div class="card fam" data-ck="fam"><div class="famg"><div class="frames"><div class="cpl">${frame('syafiq')}${frame('mira')}${LUV}${window.moodChip?moodChip():''}</div>${frame('maliq',1)}${frame('musa',1)}</div>
+   <div class="side"><div class="sbox togb"><span class="tog">♡ Together ♡</span><span><b>${days!=null?days.toLocaleString('en-MY'):'?'}</b> <small>hari</small></span>${o?`<small>${o.y} thn ${o.m} bln ${o.d} hari</small>`:''}</div>
    <div class="sbox"><span class="lab">Tarikh penting</span>${ds.length?ds.map(d=>`<span class="dt"><span aria-hidden="true">${d.ic}</span><span>${esc(d.n.replace(' kahwin','').replace('Birthday ',''))} · ${d.x.days===0?'hari ni!':d.x.days===1?'esok!':d.x.days+' hari'}</span></span>`).join(''):'<small>Belum diisi</small>'}</div>
-   <div class="sbox ckb"><span><b class="ckn">Checklist</b><small>${ck} belum</small></span><button class="sedit" data-main="check">Buka</button></div></div></div>${moodBox()}
-   <button class="lk" data-person="profile">Butiran keluarga</button></div>
+   <div class="sbox ckb"><span><b class="ckn">Checklist</b><small>${ck} belum</small></span><button class="sedit" data-main="check">Buka</button></div></div></div>
+   <button class="fambtn" data-person="profile"><span class="fbi" aria-hidden="true">${window.wstk?wstk('heart'):'♡'}</span><span class="fbt">Butiran keluarga<small>Tarikh lahir, phone, email dan kerja</small></span><span class="chev" aria-hidden="true">›</span></button></div>
 `}
 function datesCard(){return`<div class="card"><div class="head"><h2>Tarikh penting</h2><button class="sedit" data-person="profile">Edit</button></div>${impDates().map(drow).join('')}</div>`}
 
 function personForm(id){const p=FM(id),d=S.fe.d;
   return`<div class="row" style="border:0">${av(id,64,'span')}<button class="btn ghost" data-upl="photo|${id}">${p.photo?'Tukar gambar':'Upload gambar'}</button></div>
-   <div class="form">${fl('Nama',fin('name',d.name,(PPL.find(x=>x[0]===id)||[])[1]))}${fl('Tarikh lahir',fin('dob',d.dob,'','date'))}</div>${acts()}`}
+   <div class="form">${fl('Nama',fin('name',d.name,(PPL.find(x=>x[0]===id)||[])[1]))}${fl('Tarikh lahir',fin('dob',d.dob,'','date'))}${fl('No. phone',fin('tel',d.tel,'cth 012-345 6789','tel'))}${fl('Email',fin('email',d.email,'nama@email.com','email'))}${isAdult(id)?fl('Pekerjaan',fin('kerja',d.kerja,'cth Pengurus jualan, syarikat'),1):''}</div>${acts()}`}
+const isAdult=id=>((PPL.find(x=>x[0]===id)||[])[2])==='adult';
+function contactRow(id){const p=FM(id),tel=String(p.tel||'').replace(/[^0-9+]/g,'');
+  const c=[p.tel?`<a class="ctc" href="tel:${esc(tel)}">📞 ${esc(p.tel)}</a>`:'',p.email?`<a class="ctc" href="mailto:${esc(p.email)}">✉️ ${esc(p.email)}</a>`:'',p.kerja?`<span class="ctc">💼 ${esc(p.kerja)}</span>`:''].filter(Boolean);
+  return c.length?`<div class="ctcs">${c.join('')}</div>`:''}
 function heroCard(id){const p=FM(id),nm=pname(id),a=ageY(p.dob),x=nextOcc(p.dob),k='p:'+id;
   if(isFe(k))return`<div class="card">${sh(esc(nm),k)}${personForm(id)}</div>`;
   if(PTH[id]){const im=p.cut||p.photo,role={syafiq:'Apak',maliq:'Abang',musa:'Adik'}[id];
@@ -319,7 +323,7 @@ function vAdult(id){const w=id==='syafiq'?'s':'m',nm=pname(id),com=[];
   return h+ckCard(id)+hajatCard(id)}
 function vProfile(){let h=`<button class="back" data-person="">‹ Home</button><p class="note">Isi butiran keluarga di sini. Setiap bahagian ada butang Edit sendiri.</p>`;
   PPL.forEach(([id])=>{const p=FM(id),k='p:'+id;
-    h+=`<div class="card">${sh(esc(pname(id)),k)}`+(isFe(k)?personForm(id):`<div class="row">${av(id,52,'span')}<span class="nm">${esc(pname(id))}<small>${p.dob?'Lahir '+fmtD(p.dob)+' · '+fYMD(ymd(p.dob)):'Tarikh lahir belum diisi'}</small></span><button class="amt" data-person="${id}">Dashboard ›</button></div>`)+`</div>`});
+    h+=`<div class="card">${sh(esc(pname(id)),k)}`+(isFe(k)?personForm(id):`<div class="row">${av(id,52,'span')}<span class="nm">${esc(pname(id))}<small>${p.dob?'Lahir '+fmtD(p.dob)+' · '+fYMD(ymd(p.dob)):'Tarikh lahir belum diisi'}</small></span><button class="amt" data-person="${id}">Dashboard ›</button></div>`+(contactRow(id)||(isAdult(id)?`<p class="note">Tekan Edit untuk isi phone, email dan pekerjaan.</p>`:'')))+`</div>`});
   const M=S.family.meta||{};
   h+=`<div class="card">${sh('Tarikh kahwin','anniv')}`+(isFe('anniv')?`<div class="form">${fl('Tarikh kahwin',fin('anniv',S.fe.d.anniv,'','date'),1)}</div>${acts()}`
    :`<div class="row"><span class="ic pa">💍</span><span class="nm">${M.anniv?fmtD(M.anniv):'Belum diisi'}<small>${M.anniv?fYMD(ymd(M.anniv))+' bersama':'Untuk "tahun bersama" dan countdown anniversary'}</small></span></div>`)+`</div>`;
@@ -724,16 +728,17 @@ function evRow(id,e,opt){const t=ETM[e.type]||ETM.lain,n=inDays(e.date);
   return`<div class="row evr"><button class="evb" data-evedit="${id}"><span class="evdot" style="background:${evCol(e.type||'lain')}">${t[2]}</span><span class="nm">${esc(e.title)}<small>${dLab(e.date)}${e.time?' · '+fmtT(e.time):''}${e.note?' · '+esc(e.note):''}</small><span class="whos">${whoPills(e)}</span></span></button>${n>=0&&n<=31?`<span class="cd ${n<=1?'now':''}">${n===0?'Hari ni':n===1?'Esok':n+' hari'}</span>`:''}<button class="amt ${e.tent?'tentp':'okp'}" data-tent="${id}" aria-label="Tukar status ${esc(e.title)}">${e.tent?'Tentative':'Confirm'}</button></div>`}
 function billsDue(days){const B=BILLS();if(!B)return[];const o=[],t=T0();
   (B.items||[]).forEach(it=>{if(!it.due||!it.a)return;for(const k of[0,1]){const d=new Date(t.getFullYear(),t.getMonth()+k,Math.min(it.due,28));const ds=iso(d),n=inDays(ds),ym=d.getFullYear()+'-'+pad(d.getMonth()+1);if(n>=0&&n<=days&&!(it.paid&&it.paid[ym])){o.push({date:ds,it});break}}});return o}
-function upcomingCard(){const end=isoAdd(14),items=[];
+function upcomingCard(){const end=isoAdd(14),items=[];                 // 29 Nov 2026: acara sahaja (tiada bill / birthday)
   Object.entries(S.events).forEach(([id,e])=>{if(e.date>=TODAY&&e.date<=end)items.push({d:e.date,t:e.time||'',h:evRow(id,e)})});
-  impDates().forEach(x=>{if(x.x&&x.x.days<=14)items.push({d:iso(x.x.date),t:'',h:drow(x)})});
-  billsDue(14).forEach(({date,it})=>items.push({d:date,t:'',h:`<div class="row"><span class="ic ${pc(it.w)}">💳</span><span class="nm">Bill ${esc(it.n)}<small>${dLab(date)} · ${rm(it.a)} · ${it.w==='s'?'Syafiq':'Mira'}</small></span><span class="cd">${inDays(date)===0?'Hari ni':inDays(date)+' hari'}</span></div>`}));
   items.sort((a,b)=>a.d===b.d?(a.t<b.t?-1:1):a.d<b.d?-1:1);
-  return`<div class="card"><div class="head"><h2>2 minggu akan datang</h2><button class="sedit" data-evnew="">+ Plan</button></div>`+(items.length?items.map(x=>x.h).join(''):`<p class="note">Tiada acara, birthday atau bill dalam 2 minggu ni.</p>`)+`</div>`}
-function checkAllCard(){const its=((L('checklist')||{}).items||[]).map((it,i)=>[it,i]),open=its.filter(([it])=>!it.done),done=its.filter(([it])=>it.done),sd=!!S.open.ckdone;
+  return`<div class="card upc" data-ck="upc"><div class="head"><h2>2 minggu akan datang</h2><button class="sedit" data-evnew="">+ Plan</button></div>`+(items.length?items.map(x=>x.h).join(''):`<p class="note">Tiada acara dalam 2 minggu ni.</p>`)+`</div>`}
+function checkAllCard(){const its0=((L('checklist')||{}).items||[]),nOpen=its0.filter(it=>!it.done).length;
+  if(!S.open.ckall)return`<div class="card ckdd" data-ck="ckall"><div class="head"><h2>Checklist semua</h2><div class="hr"><span class="tot">${nOpen?nOpen+' belum':its0.length?'Semua siap ✓':'Kosong'}</span><button class="sedit dd" data-open="ckall" aria-expanded="false">Buka ▾</button></div></div></div>`;
+  return checkAllOpen()}
+function checkAllOpen(){const its=((L('checklist')||{}).items||[]).map((it,i)=>[it,i]),open=its.filter(([it])=>!it.done),done=its.filter(([it])=>it.done),sd=!!S.open.ckdone;
   const order=['',...PPL.map(x=>x[0])],grp=order.map(w=>[w,open.filter(([it])=>(it.for||'')===w)]).filter(g=>g[1].length);
   const row=([it,i])=>`<div class="row ${it.done?'paid':''}"><label><input type="checkbox" id="hk-${i}" data-chk="c|${i}" ${it.done?'checked':''}><span class="nm">${esc(it.n)}</span></label>${it.for&&PC[it.for]?`<span class="who2 ${PC[it.for]}">${esc(pname(it.for))}</span>`:''}</div>`;
-  return`<div class="card"><div class="head"><h2>Checklist semua</h2><span class="tot">${done.length} / ${its.length}</span></div>`+
+  return`<div class="card ckdd" data-ck="ckall"><div class="head"><h2>Checklist semua</h2><div class="hr"><span class="tot">${done.length} / ${its.length}</span><button class="sedit dd on" data-open="ckall" aria-expanded="true">Tutup ▴</button></div></div>`+
    (open.length?grp.map(([w,g])=>`<p class="dayh">${w?esc(pname(w)):'Semua'}</p>`+g.map(row).join('')).join(''):`<p class="note">${its.length?'Semua dah siap ✓':'Belum ada item.'}</p>`)+
    (done.length?`<button class="lk" data-open="ckdone" style="margin-top:6px">${sd?'Sorok yang dah siap':'Tunjuk '+done.length+' yang dah siap'}</button>${sd?done.map(row).join(''):''}`:'')+
    `<div class="add"><input class="txt" id="add-check" placeholder="Tambah item" maxlength="80" autocomplete="off"><select class="txt sel" id="add-for" aria-label="Untuk siapa"><option value="">Semua</option>${PPL.map(x=>`<option value="${x[0]}">${esc(pname(x[0]))}</option>`).join('')}</select><button class="btn" data-add="check">Tambah</button></div></div>`}
