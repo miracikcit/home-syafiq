@@ -189,22 +189,40 @@ function mOpts(){if(wkid()){const P=WL()['p-menu']||{};return P.d===TODAY?(P.o||
 function mOpt(k){if(k.startsWith('r:')){const x=(menuDoc().items||[]).find(z=>'r:'+rkey(z)===k);return x?{n:x.n,x}:null}const m=MVX.find(z=>z.k===k);return m?{n:m.n,m}:null}
 const mThumb=(o,sz)=>o&&o.img?rimg(o.img,'mimg'):`<span class="mdood">${wfood(o?o.f||o.n:'',sz)}</span>`;
 const mNames=w=>w.map(id=>`<span class="who2 ${PC[id]||''}">${esc(pname(id))}</span>`).join('');
+/* 29 Nov 2026: tetapkan menu (tekan "Jadi menu" atau undi tutup pukul 5 petang). Tanda tracker makan, dan bahan resepi
+   yang tiada di rumah (bukan pantry, bukan bahan asas dapur) masuk Checklist sebagai "Beli: ...". */
+const MCLOSE=17,WSTAPLE=/^(air|ais|garam|gula|minyak|serbuk|kicap|sos|cuka|tepung|perasa|ajinomoto|rempah|lada hitam|lada sulah|stok|kiub|majerin|mentega)/i;
+const ingQ=q=>String(q||'').replace(/^[\s'"`\-–]+|[\s'"`\-–]+$/g,'');   // sukatan kosong kadang datang sebagai '' atau -
+function mGroc(x){const pan=menuDoc().pantry||[],C=S.lists.checklist=S.lists.checklist||{title:'Checklist',items:[]};C.items=C.items||[];let n=0;
+  const n0=C.items.length;C.items=C.items.filter(z=>!(z.am===TODAY&&!z.done));const gone=C.items.length!==n0;   // tukar menu hari sama: buang barang auto menu tadi yang belum ditick
+  (x.ing||[]).forEach(g=>{const nm=String(g.n||'').trim(),k=ingKey(nm);if(!k||pan.includes(k)||WSTAPLE.test(nm))return;
+    if(C.items.some(z=>!z.done&&/^Beli: /.test(z.n)&&ingKey(z.n.slice(6).replace(/\s*\(.*$/,''))===k))return;
+    const q=ingQ(g.q);C.items.push({n:'Beli: '+nm.replace(/^./,c=>c.toUpperCase())+(q?' ('+q+')':''),done:false,for:'',am:TODAY});n++});
+  if(n||gone)save('lists','checklist');return n}
+function mSet(k,auto){const o=mOpt(k);if(!o)return'';const me=(window.HS&&HS.who&&HS.who())||'',D=wdoc('menu',{plan:{},items:[]});D.plan=D.plan||{};
+  const cook=o.x?(auto?'':me==='Syafiq'?'Apak':'Bonda'):o.m.cook;D.plan[TODAY]=Object.assign({n:o.x?o.x.n:o.m.n,cook},auto?{auto:1}:{});wsave('menu');
+  const tk=o.x?(cook?cook.toLowerCase():''):o.m.k;if(tk){const t0=new Date(),mid='meal-'+t0.getFullYear()+'-'+pad(t0.getMonth()+1),M=wdoc(mid,{d:{}});M.d=M.d||{};M.d[t0.getDate()]=tk;wsave(mid)}   // tracker makan
+  const g=mGroc(o.x||{ing:[]});
+  return(auto?'Undi tutup pukul 5. Menu hari ni: ':'Menu hari ini: ')+o.n+(tk?' · tracker ditanda':'')+(g?' · '+g+' bahan masuk Checklist':'')}
+function mAutoClose(opts,V,t){if(wkid()||(t&&t.n)||new Date().getHours()<MCLOSE||W.mauto===TODAY)return;
+  const top=Object.entries(V).filter(([k])=>opts.some(o=>o.k===k)).sort((a,b)=>b[1].length-a[1].length||opts.findIndex(o=>o.k===a[0])-opts.findIndex(o=>o.k===b[0]))[0];   // seri: ikut susunan carousel (sama di semua phone)
+  if(!top)return;W.mauto=TODAY;setTimeout(()=>{if(menuOf(TODAY))return;const m=mSet(top[0],true);if(m){toast(m);render()}},0)}
 function menuSync(o,t){if(wkid()||!S.ready)return;const cur=WL()['p-menu']||{},nx={d:TODAY,o,t:t&&t.n?{n:t.n,cook:t.cook||''}:null};
   if(JSON.stringify([cur.d,cur.o,cur.t||null])===JSON.stringify([nx.d,nx.o,nx.t]))return;const P=wdoc('p-menu',{});Object.assign(P,nx);wsave('p-menu')}
 function menuHomeCard(){if(!S.ready)return'';const kid=wkid(),PM=WL()['p-menu']||{},t=kid?(PM.d===TODAY?PM.t:null):menuOf(TODAY),opts=mOpts(),V=mVotes(),me=wme();
-  if(!kid)menuSync(opts,t);
+  if(!kid){menuSync(opts,t);mAutoClose(opts,V,t)}
   const top=Object.entries(V).filter(([k])=>opts.some(o=>o.k===k)).sort((a,b)=>b[1].length-a[1].length||b[1].includes(me)-a[1].includes(me))[0],topO=top&&opts.find(o=>o.k===top[0]);
   const chosen=t&&t.n?(opts.find(o=>o.n===t.n)||{n:t.n,f:t.n,img:''}):null;
   const head=kid?`<div class="head"><h2>Menu hari ini</h2></div>`:`<div class="head"><h2>Menu hari ini</h2><div class="hr"><button class="sedit on" data-rbook="1">📖 Resepi Book</button><button class="sedit" data-rpaste="1" aria-label="Tampal link resepi">＋ Link</button></div></div>`;
   let hero;
-  if(chosen)hero=`<div class="mtop"><span class="mlab">Hari ni makan</span><div class="mbig glassf">${mThumb(chosen,92)}<span class="mok">✓</span></div><span class="cute mname">${esc(chosen.n)}</span><span class="note">${t.cook?esc(cookLab(t.cook))+' · ':''}yum!</span>`+
+  if(chosen)hero=`<div class="mtop"><span class="mlab">Hari ni makan</span><div class="mbig glassf">${mThumb(chosen,92)}<span class="mok">✓</span></div><span class="cute mname">${esc(chosen.n)}</span><span class="note">${t.cook?esc(cookLab(t.cook))+' · ':''}${t.auto?'dipilih ikut undi pukul 5 · ':''}yum!</span>`+
     (!kid&&topO&&topO.n!==chosen.n?`<button class="btn ghost" data-mset="${esc(top[0])}">Tukar ke ${esc(topO.n)} · ${top[1].length} undi</button>`:'')+`</div>`;
   else if(topO)hero=`<div class="mtop"><span class="mlab">Paling ramai pilih</span><div class="mbig glassf">${mThumb(topO,92)}</div><span class="cute mname">${esc(topO.n)}</span><span class="mvn">${mNames(top[1])}</span>${kid?'':`<button class="btn" data-mset="${esc(top[0])}">Jadi menu hari ni</button>`}</div>`;
   else hero=`<div class="mtop"><span class="mlab">Belum pilih</span><div class="mbig glassf">${mThumb({f:'bowl'},92)}</div><span class="cute mname">Nak makan apa hari ni?</span><span class="note">Tekan gambar di bawah</span></div>`;
   const car=opts.length?`<div class="mcar" role="list">${opts.map(o=>{const w=V[o.k]||[],mine=w.includes(me),on=!!chosen&&o.n===chosen.n;
       return`<div class="mci" role="listitem"><button class="glassf mcf ${mine?'mine':''} ${on?'on':''}" data-mvote="${esc(o.k)}" aria-pressed="${mine}" aria-label="Undi ${esc(o.n)}"><span class="mth">${mThumb(o,62)}${w.length?`<span class="mvb">${w.length}</span>`:''}${on?'<span class="mok">✓</span>':''}</span><b>${esc(o.n)}</b><small>${esc(o.sub||'')}</small></button><span class="mvn">${mNames(w)}</span></div>`}).join('')}</div>`+
-      (opts.length>3?`<p class="note mhint">Seret ke tepi untuk tengok semua · tekan gambar untuk undi</p>`:`<p class="note mhint">Tekan gambar untuk undi</p>`)
-    :`<p class="note mhint">${kid?'Pilihan menu keluar bila Bonda atau Apak buka app hari ni.':'Belum ada pilihan.'}</p>`;
+      `<p class="note mhint">${opts.length>3?'Seret ke tepi untuk tengok semua · ':''}tekan gambar untuk undi${chosen?'':' · undi tutup pukul 5 petang'}</p>`
+    :`<p class="note mhint">${kid?'Pilihan menu hari ni belum siap. Cuba lagi sekejap.':'Belum ada pilihan.'}</p>`;
   return`<div class="card mhome mcarc" data-ck="menu">${head}${hero}${car}</div>`}
 function vMenu(){if(!S.ready)return wait();const D=menuDoc(),t=menuOf(TODAY),tm=new Date();tm.setDate(tm.getDate()+1);const e=menuOf(iso(tm)),cat=W.cat.menu||'',items=(D.items||[]).map((x,i)=>[x,i]).filter(([x])=>!cat||x.cat===cat),f=W.form;
   let h=`<div class="card"><div class="head"><h2>Menu hari ini</h2><button class="sedit" data-wform="plan">${t&&t.n?'Tukar':'Pilih'}</button></div>`+
@@ -274,10 +292,7 @@ function moreClick(b,d){const v=id=>{const e=document.getElementById(id);return 
     render(true);setTimeout(()=>{const e=document.getElementById('rbook');if(e)e.scrollIntoView({block:'start'})},80);return true}
   if(d.mvote){const me=wme();if(!me)return true;const id='p-'+me,P=wdoc(id,{}),cur=P.mv&&P.mv.d===TODAY?P.mv.k:'';
     if(cur===d.mvote)delete P.mv;else P.mv={d:TODAY,k:d.mvote};wsave(id);return R()}
-  if(d.mset){const o=mOpt(d.mset);if(!o)return R();const D=wdoc('menu',{plan:{},items:[]});D.plan=D.plan||{};
-    D.plan[TODAY]=o.x?{n:o.x.n,cook:who()==='Syafiq'?'Apak':'Bonda'}:{n:o.m.n,cook:o.m.cook};wsave('menu');
-    const t0=new Date(),mid='meal-'+t0.getFullYear()+'-'+pad(t0.getMonth()+1),M=wdoc(mid,{d:{}});M.d=M.d||{};M.d[t0.getDate()]=o.x?(who()==='Syafiq'?'apak':'bonda'):o.m.k;wsave(mid);   // tracker makan ikut menu
-    toast('Menu hari ini: '+o.n+' · tracker makan ditanda');return R()}
+  if(d.mset){const m=mSet(d.mset,false);if(m)toast(m);return R()}
   if(d.setmenu){const D=wdoc('menu',{plan:{},items:[]}),x=(D.items||[])[+d.setmenu];if(x){D.plan=D.plan||{};D.plan[TODAY]={n:x.n,cook:x.cat==='Makan luar'?'':who()==='Syafiq'?'Apak':'Bonda'};wsave('menu');toast('Jadi menu hari ini.')}return R()}
   if(d.wpin){const D=wdoc('parenting',{items:[]}),x=D.items[+d.wpin];if(x){x.pin=!x.pin;wsave('parenting')}return R()}
   if(d.tst){const[i,s]=d.tst.split('|'),D=wdoc('trips',{items:[]}),x=D.items[+i];if(x){x.st=s;wsave('trips')}return R()}
@@ -463,7 +478,7 @@ function rCard(x,i,open){const ing=x.ing||[],f=W.form,lo=wtok('lo'),out=x.cat===
   if(!open)return h+'</div>';
   h+=`<div class="rbody">`+(x.st==='q'?`<p class="note">⏳ Mac mini sedang baca link ni (kapsyen, suara dan teks dalam video). Bahan masuk sendiri dalam beberapa minit.</p>`:'')+
    (x.st==='x'&&x.err?`<p class="note">⚠️ ${esc(x.err)}</p>`:'')+
-   (ing.length?`<div class="ings">${ing.map(g=>`<span class="${g.p?'fresh':''}">${esc(g.q?g.q+' ':'')}${esc(g.n)}</span>`).join('')}</div>`:'')+
+   (ing.length?`<div class="ings">${ing.map(g=>`<span class="${g.p?'fresh':''}">${esc(ingQ(g.q)?ingQ(g.q)+' ':'')}${esc(g.n)}</span>`).join('')}</div>`:'')+
    (x.note?`<p class="note">${esc(x.note)}</p>`:'')+(x.via?`<p class="note">Dibaca dari: ${esc(x.via)}</p>`:'');
   if(f&&f.t==='rcap'&&f.i===i)return h+`<label class="fl full">Kapsyen atau senarai bahan<textarea class="txt" id="wf-cap" rows="6" maxlength="5000" placeholder="Salin kapsyen dari post tu dan tampal di sini"></textarea></label><div class="racts"><button class="sedit on" data-rcapq="${i}">Mac mini susun ${lo}</button><button class="sedit" data-rcapf="${i}">Setiap baris = satu bahan</button><button class="sedit" data-wcancel="1">Batal</button></div><p class="note">"Setiap baris = satu bahan" tak guna token: sesuai kalau kau tampal senarai bahan sahaja.</p></div></div>`;
   if(f&&f.t==='redit'&&f.i===i)return h+`<div class="form">${wfl('Nama',wIn('wf-n','',x.n))}${wfl('Kategori',wSel('wf-cat',WMCAT,x.cat||'Lain-lain'))}<label class="fl full">Bahan (satu baris satu bahan)<textarea class="txt" id="wf-ing" rows="6" maxlength="2500">${esc(ing.map(g=>(g.q?g.q+' ':'')+g.n).join('\n'))}</textarea></label>${wfl('Nota (pilihan)',wIn('wf-note','masa, harga',x.note))}</div>${wAct('redit')}</div></div>`;
