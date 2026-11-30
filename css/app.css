@@ -1218,3 +1218,39 @@ button.mbig{-webkit-appearance:none; appearance:none; color:inherit}
 .blkin{width:70px;padding:3px 6px!important;font-size:13px!important}
 .blst{font-size:13px;padding:4px 0}
 @media (prefers-reduced-motion:reduce){.bldots i,.blrv,.blscore{animation:none}}
+
+/* ---------- Cikgu Hero (watak kartun) + penunjuk kos token (30 Nov 2026) ---------- */
+.blhero{width:96px;height:auto;flex:0 0 auto;overflow:visible}
+.blhero.big{width:130px;display:block;margin:0 auto}
+.blhero.pop{width:104px;margin:-6px 0 -4px}
+.blhero.foc{width:84px;position:absolute;right:0;top:40px}
+.blh-all{transform-origin:60px 140px;animation:blhbob 2.4s ease-in-out infinite}
+.blh-cape{transform-origin:60px 72px;animation:blhcape 1.8s ease-in-out infinite}
+.blh-eyes{transform-origin:60px 45px;animation:blhblink 4s infinite}
+.blh-wave{transform-origin:78px 80px;animation:blhwave .9s ease-in-out infinite}
+.blh-gest{transform-origin:78px 80px;animation:blhgest 1.4s ease-in-out infinite}
+.blh-up{animation:blhup .7s ease-in-out infinite alternate}
+.blh-mouth{transform-origin:60px 58px;animation:blhtalk .32s ease-in-out infinite alternate}
+.blh-bub circle{animation:blhbub 1.6s ease-in-out infinite}.blh-bub circle:nth-child(2){animation-delay:.3s}
+.blh-spark path{transform-box:fill-box;transform-origin:center;animation:blhspark .9s ease-in-out infinite alternate}
+.blhero.cheer .blh-all{animation:blhjump .7s ease-in-out infinite alternate}
+@keyframes blhbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes blhcape{0%,100%{transform:skewX(0)}50%{transform:skewX(-6deg)}}
+@keyframes blhblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes blhwave{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg)}}
+@keyframes blhgest{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
+@keyframes blhup{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+@keyframes blhtalk{from{transform:scaleY(.35)}to{transform:scaleY(1.1)}}
+@keyframes blhbub{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes blhspark{from{transform:scale(.7) rotate(0)}to{transform:scale(1.15) rotate(20deg)}}
+@keyframes blhjump{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+.blsay{display:flex;align-items:flex-end;gap:8px}
+.blbub{position:relative;flex:1;min-width:0;background:#fff;border:2.5px solid #1B1B1F;border-radius:18px;padding:12px 14px;font-size:18px;line-height:1.45;box-shadow:3px 3px 0 #1B1B1F;animation:cjpopin .45s cubic-bezier(.2,1.6,.4,1) both;display:flex;flex-direction:column;gap:6px}
+.blbub::before{content:"";position:absolute;left:-14px;bottom:18px;border:7px solid transparent;border-right:12px solid #1B1B1F}
+.blbub b{color:#2F6BD8}
+.bltok{display:inline-flex;align-items:center;gap:4px;font:600 12px "Fredoka",system-ui,sans-serif;padding:1px 8px;border-radius:999px;border:1.5px solid #1B1B1F;background:#fff;color:#1B1B1F;white-space:nowrap;vertical-align:middle}
+.bltok.lo{background:#DDF1E4}.bltok.mid{background:#F7EBC8}.bltok.hi{background:#F6D5D3}.bltok.free{background:#EEF1F6}
+.bltok .tokd{box-shadow:none;border:1px solid #1B1B1F}
+.bltokl{font-size:12.5px;color:#4B4B55;margin:0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.blcard .bltok{font-size:11px}
+@media (prefers-reduced-motion:reduce){.blhero *{animation:none!important}.blbub{animation:none}}

@@ -19,6 +19,33 @@
 const BLS={v:null,o:{},sb:null,lt:null,wait:null,help:null,foc:null,tm:null};
 const BL_SUBJ=[['mt','Matematik'],['bm','Bahasa Melayu'],['en','English'],['sn','Sains'],['ln','Lain-lain']];
 const BL_SN=k=>(BL_SUBJ.find(x=>x[0]===k)||[,k])[1];
+/* penunjuk kos token (30 Nov 2026, Mira): Rendah bawah 2,000 · Sederhana 2,000–6,000 · Tinggi lebih 6,000 · Percuma = 0 (dikira dalam app).
+   Angka sebenar datang dari Mac mini (usage claude -p, konteks minimum). Anggaran: terangkan / tolong ~1,500, semak 1 muka surat ~2,700, baca 1 muka surat Jawapan ~2,500. */
+const BL_TIER=t=>!t?'':t<2000?'lo':t<6000?'mid':'hi';
+const BL_TL={lo:'Rendah',mid:'Sederhana',hi:'Tinggi'};
+const blTok=(l,extra)=>l?`<span class="bltok ${l}">${wtok(l)}${BL_TL[l]}${extra?' · '+extra:''}</span>`:`<span class="bltok free">Percuma${extra?' · '+extra:''}</span>`;
+const blTokN=n=>n?blTok(BL_TIER(n),(+n).toLocaleString('en')+' token'):'';
+/* Cikgu Hero: watak kartun asal (cermin mata, jubah merah, baju kuning bintang). mood: wave | talk | think | cheer | point */
+function blHero(mood,cls){const K='stroke="#1B1B1F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"',sk='#C68B59';
+  const arm=(x1,y1,x2,y2,c)=>`<g class="${c||''}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1B1B1F" stroke-width="12" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#FFD23F" stroke-width="6.5" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="6" fill="${sk}" ${K}/></g>`;
+  const A={wave:[arm(42,80,30,108),arm(78,80,98,52,'blh-wave')],talk:[arm(42,80,30,108),arm(78,80,100,94,'blh-gest')],think:[arm(42,80,30,108),arm(78,82,66,66)],cheer:[arm(42,80,22,52,'blh-up'),arm(78,80,98,52,'blh-up')],point:[arm(42,80,30,108),arm(78,80,108,72,'blh-gest')]}[mood]||[arm(42,80,30,108),arm(78,80,90,108)];
+  const mouth=mood==='talk'?'<ellipse class="blh-mouth" cx="60" cy="58" rx="6" ry="4" fill="#7A2E1F" stroke="#1B1B1F" stroke-width="2.5"/>':mood==='think'?'<path d="M54 59 q6 -3 12 0" fill="none" '+K+'/>':'<path d="M50 55 q10 10 20 0" fill="#fff" '+K+'/>';
+  return`<svg class="blhero ${mood} ${cls||''}" viewBox="0 0 120 150" role="img" aria-label="Cikgu Hero"><g class="blh-all">
+   <path class="blh-cape" d="M44 72 Q30 110 26 140 L94 140 Q90 110 76 72 Z" fill="#E8443A" ${K}/>
+   <rect x="47" y="122" width="10" height="20" rx="4" fill="#2F3A73" ${K}/><rect x="63" y="122" width="10" height="20" rx="4" fill="#2F3A73" ${K}/>
+   <path d="M40 78 Q40 70 50 70 L70 70 Q80 70 80 78 L80 124 L40 124 Z" fill="#FFD23F" ${K}/>
+   <path d="M60 84 l3.5 7.5 8 .8 -6 5.4 1.8 8 -7.3 -4.2 -7.3 4.2 1.8 -8 -6 -5.4 8 -.8 z" fill="#2F6BD8" stroke="#1B1B1F" stroke-width="2"/>
+   ${A[0]}${A[1]}
+   <circle cx="60" cy="44" r="24" fill="${sk}" ${K}/>
+   <path d="M36 42 Q36 16 60 18 Q84 16 84 40 Q76 30 62 31 Q66 24 58 22 Q52 30 36 42 Z" fill="#1B1B1F"/>
+   <g class="blh-eyes"><circle cx="51" cy="45" r="2.8" fill="#1B1B1F"/><circle cx="69" cy="45" r="2.8" fill="#1B1B1F"/></g>
+   <circle cx="51" cy="45" r="8" fill="rgba(255,255,255,.25)" ${K}/><circle cx="69" cy="45" r="8" fill="rgba(255,255,255,.25)" ${K}/><line x1="59" y1="45" x2="61" y2="45" ${K}/>
+   <circle cx="44" cy="53" r="3" fill="#F28B82" opacity=".7"/><circle cx="76" cy="53" r="3" fill="#F28B82" opacity=".7"/>
+   ${mouth}
+   ${mood==='think'?'<g class="blh-bub"><circle cx="96" cy="26" r="4" fill="#fff" '+K+'/><circle cx="106" cy="14" r="6" fill="#fff" '+K+'/></g>':''}
+   ${mood==='cheer'?'<g class="blh-spark" fill="#FFD23F" stroke="#1B1B1F" stroke-width="2"><path d="M14 30 l3 6 6 1 -5 4 1 6 -5 -3 -5 3 1 -6 -5 -4 6 -1z"/><path d="M104 24 l2.5 5 5 .7 -3.8 3.4 1 5 -4.7 -2.6 -4.7 2.6 1 -5 -3.8 -3.4 5 -.7z"/></g>':''}
+  </g></svg>`}
+const blSays=(mood,html,extra)=>`<div class="blsay">${blHero(mood)}<div class="blbub">${html}${extra||''}</div></div>`;
 
 /* ---------- data ---------- */
 const blS=()=>WL()['p-maliq-sb']||{};
@@ -70,7 +97,7 @@ function blAsk(k,body){if(blAiToday()>=blAiLim())return null;const id=newId(),P=
 function blPoll(){clearInterval(BLS.tm);BLS.tm=setInterval(()=>{const w=BLS.wait;if(!w){clearInterval(BLS.tm);return}
   if(blA()[w.id]){BLS.wait=null;clearInterval(BLS.tm);blDraw();return}
   if(Date.now()-w.t0>150000){w.late=1;blDraw()}try{HS.pullNow&&HS.pullNow()}catch(_){}},3000)}
-const blWaitBox=()=>`<div class="blthink"><span class="bldots"><i></i><i></i><i></i></span><b>Cikgu Hero sedang fikir…</b>${BLS.wait&&BLS.wait.late?'<p class="note">Lambat sikit. Mac mini mungkin sibuk. <button class="lk" data-bl="helpnow">Minta tolong Mama</button></p>':'<p class="note">Biasanya 10 hingga 40 saat.</p>'}</div>`;
+const blWaitBox=()=>`<div class="blthink">${blHero('think','big')}<span class="bldots"><i></i><i></i><i></i></span><b>Cikgu Hero sedang fikir…</b>${BLS.wait&&BLS.wait.late?'<p class="note">Lambat sikit. Mac mini mungkin sibuk. <button class="lk" data-bl="helpnow">Minta tolong Mama</button></p>':'<p class="note">Biasanya 10 hingga 40 saat.</p>'}</div>`;
 
 /* ---------- panel penuh skrin ---------- */
 function blOpen(v,o){BLS.v=v;BLS.o=o||{};let el=document.getElementById('blv');
@@ -87,7 +114,7 @@ const blSay=t=>{try{const u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.g
 const blMic='<span class="blmic">🎤 Tekan mic pada papan kekunci untuk cakap</span>';
 
 function blHome(){const lt=(blS().lt||[]).filter(x=>x.d===cjToday()).length,sb=(blS().s||[]).filter(x=>x.d===cjToday()).length;
-  return`<p class="blq">Nak buat apa untuk Misi Otak?</p><div class="blbig2"><button class="blcard y" data-bl="sb">📘<b>Semak buku latihan</b><small>Kamu cakap jawapan dulu, lepas tu tengok jawapan betul</small></button><button class="blcard b" data-bl="lt">📝<b>Latihan dalam app</b><small>10 soalan, markah terus</small></button></div>
+  return blSays('wave','<b>Hai Maliq!</b> Cikgu Hero sini. Nak buat apa untuk Misi Otak?')+`<div class="blbig2"><button class="blcard y" data-bl="sb">📘<b>Semak buku latihan</b><small>Kamu cakap jawapan dulu, lepas tu tengok jawapan betul</small>${blTok(null,'kalau ada kunci')}</button><button class="blcard b" data-bl="lt">📝<b>Latihan dalam app</b><small>10 soalan, markah terus</small>${blTok(null)}</button></div>
    ${lt||sb?`<p class="note">Hari ni: ${sb?sb+' semak buku':''}${sb&&lt?' · ':''}${lt?lt+' latihan':''}</p>`:''}`}
 
 /* ---------- Semak buku ---------- */
@@ -107,20 +134,20 @@ function blSbView(){const s=BLS.sb;if(!s)return'';const ks=blKeys();
   if(s.step==='nq'){const n=s.items.length;
     return`<p class="blnum">SOALAN ${n+1} <small>· ${esc(BL_SN(s.sub))} · m/s ${esc(s.pg)}</small></p><label class="bllab" for="bl-q">Baca soalan dengan kuat (atau taip)</label><textarea class="txt blin1" id="bl-q" data-bli="q" rows="2" data-autofocus>${esc(s.cur.q)}</textarea>
       <label class="bllab" for="bl-ans">Jawapan kamu</label><input class="txt blin1" id="bl-ans" data-bli="ans" value="${esc(s.cur.ans)}" autocomplete="off">${blMic}
-      ${s.err?`<p class="blerr">${esc(s.err)}</p>`:''}<div class="blrow2"><button class="blgo" data-bl="nqadd" data-enter>SETERUSNYA</button>${n?`<button class="blgo2" data-bl="nqdone">HABIS, SEMAK! ${s.sub==='mt'?'':wtok('lo')}</button>`:''}</div>
+      ${s.err?`<p class="blerr">${esc(s.err)}</p>`:''}<div class="blrow2"><button class="blgo" data-bl="nqadd" data-enter>SETERUSNYA</button>${n?`<button class="blgo2" data-bl="nqdone">HABIS, SEMAK!</button>`:''}</div>${n?`<p class="bltokl">Kos semak: ${s.sub==='mt'?blTok(null,'Matematik dikira dalam app'):blTok('mid','~2,700 token untuk 10 soalan')}</p>`:''}
       ${n?`<p class="note">${n} soalan dah dimasukkan.</p>`:''}`}
   if(s.step==='wait'){const r=blA()[s.aid];if(!r)return blWaitBox();blSbApply(r);return blSbView()}
   if(s.step==='sum'){const ok=s.items.filter(x=>x.ok).length,n=s.items.length,wr=n-ok;
-    return`<div class="blscore"><b>${ok} / ${n}</b><span>${ok===n?'SEMPURNA!':ok>=n*.8?'HEBAT!':ok>=n/2?'BAGUS!':'TERUSKAN USAHA!'}</span></div>${wr?`<p class="blq">${wr} soalan perlu dibetulkan. Jom!</p><button class="blgo" data-bl="fixgo" data-enter>JOM BETULKAN</button>`:`<button class="blgo" data-bl="sbsend" data-enter>HANTAR KEPADA MAMA</button>`}`}
+    return blHero(ok===n?'cheer':'wave','big')+(s.tok?`<p class="bltokl" style="text-align:center">Semakan Cikgu Hero: ${blTokN(s.tok)}</p>`:'')+`<div class="blscore"><b>${ok} / ${n}</b><span>${ok===n?'SEMPURNA!':ok>=n*.8?'HEBAT!':ok>=n/2?'BAGUS!':'TERUSKAN USAHA!'}</span></div>${wr?`<p class="blq">${wr} soalan perlu dibetulkan. Jom!</p><button class="blgo" data-bl="fixgo" data-enter>JOM BETULKAN</button>`:`<button class="blgo" data-bl="sbsend" data-enter>HANTAR KEPADA MAMA</button>`}`}
   if(s.step==='fix'){const w=s.items.filter(x=>!x.ok),it=w[s.fix];if(!it){s.step='done';return blSbView()}
     let h=`<div class="blprog"><i style="width:${(s.fix/w.length*100).toFixed(0)}%"></i></div><p class="blnum">BETULKAN SOALAN ${esc(it.n)} <small>(${s.fix+1} / ${w.length})</small></p><div class="blrv no sm"><span>Jawapan kamu</span><b>${esc(it.ans||'(kosong)')}</b><span>Jawapan betul</span><b class="cor">${esc(it.cor)}</b></div>`;
-    if(it.ex)return h+`<div class="blex"><b>Cikgu Hero:</b> ${esc(it.ex)} <button class="lk" data-bl="say">🔊 Dengar</button></div><p class="note">Betulkan jawapan dalam buku sekarang.</p><button class="blgo" data-bl="fixed" data-enter>✓ AKU DAH BETULKAN</button>`;
-    if(it.aid){const r=blA()[it.aid];if(!r)return h+blWaitBox();it.ex=String(r.txt||'').trim()||'Cuba baca soalan sekali lagi perlahan-lahan.';return blSbView()}
+    if(it.ex)return h+blSays('talk',`<b>Cikgu Hero:</b> ${esc(it.ex)} <button class="lk" data-bl="say">🔊 Dengar</button>`,`<span class="bltokl">${it.tok?blTokN(it.tok):it.ai?'':blTok(null,'dikira dalam app')}</span>`)+`<p class="note">Betulkan jawapan dalam buku sekarang.</p><button class="blgo" data-bl="fixed" data-enter>✓ AKU DAH BETULKAN</button>`;
+    if(it.aid){const r=blA()[it.aid];if(!r)return h+blWaitBox();it.ex=String(r.txt||'').trim()||'Cuba baca soalan sekali lagi perlahan-lahan.';it.tok=r.tok||0;it.ai=1;return blSbView()}
     return h+`<label class="bllab" for="bl-q">Baca soalan ${esc(it.n)} dengan kuat</label><textarea class="txt blin1" id="bl-q" data-bli="fq" rows="2" data-autofocus>${esc(it.q||'')}</textarea>${blMic}
-      ${s.err?`<p class="blerr">${esc(s.err)}</p>`:''}<button class="blgo" data-bl="explain" data-enter>KENAPA SALAH? ${wtok('lo')}</button>`}
-  if(s.step==='done'){const ok=s.items.filter(x=>x.ok).length;return`<div class="blscore"><b>✓</b><span>SEMUA DAH DIBETULKAN!</span></div><p class="blq">Markah asal ${ok} / ${s.items.length}. Hantar kepada Mama untuk sahkan.</p><button class="blgo" data-bl="sbsend" data-enter>HANTAR KEPADA MAMA</button>`}
+      ${s.err?`<p class="blerr">${esc(s.err)}</p>`:''}<button class="blgo" data-bl="explain" data-enter>KENAPA SALAH?</button><p class="bltokl">Kos: ${blTok('lo','~1,500 token')} · Matematik ${blTok(null)}</p>`}
+  if(s.step==='done'){const ok=s.items.filter(x=>x.ok).length;return blHero('cheer','big')+`<div class="blscore"><b>✓</b><span>SEMUA DAH DIBETULKAN!</span></div><p class="blq">Markah asal ${ok} / ${s.items.length}. Hantar kepada Mama untuk sahkan.</p><button class="blgo" data-bl="sbsend" data-enter>HANTAR KEPADA MAMA</button>`}
   return''}
-function blSbApply(r){const s=BLS.sb,res=(r&&r.res)||[];s.items.forEach(it=>{if(it.local)return;const x=res.find(z=>String(z.n)===String(it.n));if(x){it.cor=String(x.cor??'');it.ex=String(x.ex||'');it.ai=1}else{it.cor=it.cor||'(Cikgu Hero tak pasti, tanya Mama)';it.ex=it.ex||''}});
+function blSbApply(r){const s=BLS.sb,res=(r&&r.res)||[];s.tok=(r&&r.tok)||0;s.items.forEach(it=>{if(it.local)return;const x=res.find(z=>String(z.n)===String(it.n));if(x){it.cor=String(x.cor??'');it.ex=String(x.ex||'');it.ai=1}else{it.cor=it.cor||'(Cikgu Hero tak pasti, tanya Mama)';it.ex=it.ex||''}});
   s.step='q';s.i=0;s.rv=false;s.items.forEach(it=>{it.revealed=false})}
 function blSbClick(a,x){const s=BLS.sb;s.err='';
   if(a==='bk'){s.bk=x;return}
@@ -166,12 +193,12 @@ function blLtStart(sub){const bank=(typeof SB_BANK!=='undefined'?SB_BANK:[]).fil
 function blLtView(){const L=BLS.lt;
   if(!L)return`<p class="blq">Pilih subjek</p><div class="blbig2 three"><button class="blcard y" data-bl="ltgo|mt">🔢<b>Matematik</b><small>Tambah, tolak, darab, bahagi, wang, masa</small></button><button class="blcard b" data-bl="ltgo|bm">📖<b>Bahasa Melayu</b><small>Imbuhan, penjodoh bilangan, peribahasa</small></button><button class="blcard g" data-bl="ltgo|en">🔤<b>English</b><small>Grammar, vocabulary, spelling</small></button></div>`;
   const q=L.qs[L.i];
-  if(!q){const ok=L.res.filter(r=>r.ok).length;return`<div class="blscore"><b>${ok} / ${L.qs.length}</b><span>${ok===L.qs.length?'SEMPURNA!':ok>=8?'HEBAT!':ok>=5?'BAGUS!':'TERUSKAN USAHA!'}</span></div><p class="note">Soalan yang salah akan keluar semula lain kali.</p><button class="blgo" data-bl="ltsend" data-enter>HANTAR KEPADA MAMA</button>`}
+  if(!q){const ok=L.res.filter(r=>r.ok).length;return blHero(ok>=8?'cheer':'wave','big')+`<p class="bltokl" style="text-align:center">${blTok(null,'latihan dalam app')}</p><div class="blscore"><b>${ok} / ${L.qs.length}</b><span>${ok===L.qs.length?'SEMPURNA!':ok>=8?'HEBAT!':ok>=5?'BAGUS!':'TERUSKAN USAHA!'}</span></div><p class="note">Soalan yang salah akan keluar semula lain kali.</p><button class="blgo" data-bl="ltsend" data-enter>HANTAR KEPADA MAMA</button>`}
   let h=`<div class="blprog"><i style="width:${(L.i/L.qs.length*100).toFixed(0)}%"></i></div><p class="blnum">SOALAN ${L.i+1} <small>/ ${L.qs.length} · ${esc(q.t)}</small></p><p class="blqq">${esc(q.q)}</p>`;
   if(!L.rv){if(q.o)return h+`<div class="blopts">${q.o.map((o,i)=>`<button class="blopt big" data-bl="ltans|${i}">${esc(o)}</button>`).join('')}</div>`;
     return h+`<input class="txt blin1 bignum" id="bl-lans" data-bli="lans" inputmode="decimal" value="${esc(L.ans)}" autocomplete="off" data-autofocus><button class="blgo" data-bl="ltans|" data-enter>JAWAB</button>`}
   const r=L.res[L.i];
-  return h+`<div class="blrv ${r.ok?'ok':'no'}"><span>Jawapan kamu</span><b>${esc(r.ans||'(kosong)')}</b>${r.ok?'':`<span>Jawapan betul</span><b class="cor">${esc(q.a)}</b>`}<p>${r.ok?'BETUL! ⭐':esc(q.e||'')}</p></div>${r.ok?'':`<button class="lk" data-bl="lsay">🔊 Dengar penerangan</button>`}<button class="blgo" data-bl="ltnext" data-enter>${L.i+1<L.qs.length?'SETERUSNYA':'TENGOK MARKAH'}</button>`}
+  return h+`<div class="blrv ${r.ok?'ok':'no'}"><span>Jawapan kamu</span><b>${esc(r.ans||'(kosong)')}</b>${r.ok?'':`<span>Jawapan betul</span><b class="cor">${esc(q.a)}</b>`}<p>${r.ok?'BETUL! ⭐':''}</p></div>${r.ok?'':blSays('talk','<b>Cikgu Hero:</b> '+esc(q.e||''))}${r.ok?'':`<button class="lk" data-bl="lsay">🔊 Dengar penerangan</button>`}<button class="blgo" data-bl="ltnext" data-enter>${L.i+1<L.qs.length?'SETERUSNYA':'TENGOK MARKAH'}</button>`}
 function blLtClick(a,x){const L=BLS.lt;
   if(a==='ltgo'){blLtStart(x);return 'keep'}
   if(!L)return;const q=L.qs[L.i];
@@ -186,15 +213,15 @@ function blLtClick(a,x){const L=BLS.lt;
 /* ---------- Tolong aku ---------- */
 const BL_HK=[['q','🤔','Tak faham soalan / kerja'],['w','🧭','Tak tahu nak buat apa'],['b','🧺','Barang / bahan tak ada'],['t','😮‍💨','Penat / bosan']];
 function blHelpView(){const H=BLS.help||(BLS.help={k:'',msg:'',aid:'',stage:'pick'}),b=BLS.o.b||{};
-  if(H.stage==='pick')return`<p class="blq">${b.n?esc(b.n)+': ':''}Apa yang susah?</p><div class="blopts">${BL_HK.map(x=>`<button class="blopt big" data-bl="hk|${x[0]}">${x[1]} ${x[2]}</button>`).join('')}</div>`;
-  if(H.k==='q'&&H.stage==='ask')return`<label class="bllab" for="bl-hm">Baca atau taip soalan yang kamu tak faham</label><textarea class="txt blin1" id="bl-hm" data-bli="hm" rows="3" data-autofocus>${esc(H.msg)}</textarea>${blMic}${H.err?`<p class="blerr">${esc(H.err)}</p>`:''}<button class="blgo" data-bl="hask" data-enter>TANYA CIKGU HERO ${wtok('lo')}</button><button class="blno" data-bl="hesc">Terus minta tolong Mama</button>`;
-  if(H.k==='q'&&H.stage==='wait'){const r=blA()[H.aid];if(!r)return blWaitBox();H.ai=String(r.txt||'').trim();H.stage='ans';return blHelpView()}
-  if(H.stage==='ans')return`<div class="blex"><b>Cikgu Hero:</b> ${esc(H.ai)} <button class="lk" data-bl="hsay">🔊 Dengar</button></div><div class="blrow2"><button class="blmark ok" data-bl="hok">👍 Dah faham!</button><button class="blmark no" data-bl="hesc">Masih tak faham</button></div>`;
-  if(H.k==='w'&&H.stage==='tip'){const st=(b.st&&b.st.length?b.st:CJ_STEPS[b.n])||[];return`<div class="blex"><b>Misi sekarang: ${esc(b.n||'')}</b><br>${esc(b.d||'')}${st.length?`<ol class="blsteps">${st.map(z=>`<li>${esc(z)}</li>`).join('')}</ol>`:''}<p>Mula dengan langkah pertama sahaja. Guna Mod Fokus supaya senang.</p></div><div class="blrow2"><button class="blmark ok" data-bl="focus">🎯 Mod Fokus</button><button class="blmark no" data-bl="hesc">Masih tak tahu</button></div>`}
-  if(H.k==='t'&&H.stage==='tip')return`<div class="blex"><b>Rehat 2 minit dulu!</b><br>Minum air, regang badan, lompat 10 kali. Lepas tu cuba Mod Fokus: 10 minit kerja, kemudian rehat lagi.</div><div class="blrow2"><button class="blmark ok" data-bl="focus">🎯 Mod Fokus</button><button class="blmark no" data-bl="hesc">Masih penat</button></div>`;
+  if(H.stage==='pick')return blSays('wave',`<b>Jangan risau!</b> Cikgu Hero tolong. ${b.n?esc(b.n)+': ':''}apa yang susah?`)+`<div class="blopts">${BL_HK.map(x=>`<button class="blopt big" data-bl="hk|${x[0]}">${x[1]} ${x[2]}</button>`).join('')}</div>`;
+  if(H.k==='q'&&H.stage==='ask')return`<label class="bllab" for="bl-hm">Baca atau taip soalan yang kamu tak faham</label><textarea class="txt blin1" id="bl-hm" data-bli="hm" rows="3" data-autofocus>${esc(H.msg)}</textarea>${blMic}${H.err?`<p class="blerr">${esc(H.err)}</p>`:''}<button class="blgo" data-bl="hask" data-enter>TANYA CIKGU HERO</button><p class="bltokl">Kos: ${blTok('lo','~1,500 token')}</p><button class="blno" data-bl="hesc">Terus minta tolong Mama</button>`;
+  if(H.k==='q'&&H.stage==='wait'){const r=blA()[H.aid];if(!r)return blWaitBox();H.ai=String(r.txt||'').trim();H.tok=r.tok||0;H.stage='ans';return blHelpView()}
+  if(H.stage==='ans')return blSays('talk',`<b>Cikgu Hero:</b> ${esc(H.ai)} <button class="lk" data-bl="hsay">🔊 Dengar</button>`,H.tok?`<span class="bltokl">${blTokN(H.tok)}</span>`:'')+`<div class="blrow2"><button class="blmark ok" data-bl="hok">👍 Dah faham!</button><button class="blmark no" data-bl="hesc">Masih tak faham</button></div>`;
+  if(H.k==='w'&&H.stage==='tip'){const st=(b.st&&b.st.length?b.st:CJ_STEPS[b.n])||[];return blHero('point','big')+`<div class="blex"><b>Misi sekarang: ${esc(b.n||'')}</b><br>${esc(b.d||'')}${st.length?`<ol class="blsteps">${st.map(z=>`<li>${esc(z)}</li>`).join('')}</ol>`:''}<p>Mula dengan langkah pertama sahaja. Guna Mod Fokus supaya senang.</p></div><div class="blrow2"><button class="blmark ok" data-bl="focus">🎯 Mod Fokus</button><button class="blmark no" data-bl="hesc">Masih tak tahu</button></div>`}
+  if(H.k==='t'&&H.stage==='tip')return blHero('cheer','big')+`<div class="blex"><b>Rehat 2 minit dulu!</b><br>Minum air, regang badan, lompat 10 kali. Lepas tu cuba Mod Fokus: 10 minit kerja, kemudian rehat lagi.</div><div class="blrow2"><button class="blmark ok" data-bl="focus">🎯 Mod Fokus</button><button class="blmark no" data-bl="hesc">Masih penat</button></div>`;
   if(H.k==='b'&&H.stage==='ask')return`<label class="bllab" for="bl-hm">Barang apa yang tak ada?</label><input class="txt blin1" id="bl-hm" data-bli="hm" value="${esc(H.msg)}" autocomplete="off" data-autofocus>${blMic}<button class="blgo" data-bl="hesc" data-enter>BAGITAHU MAMA</button>`;
   if(H.stage==='sent')return`<div class="blscore"><b>🆘</b><span>DAH BAGITAHU MAMA & PAPA</span></div><p class="blq">Mereka dapat notifikasi di phone. Sementara tunggu, cuba bahagian yang kamu boleh buat dulu.</p><button class="blgo" data-bl="close">OKAY</button>`;
-  if(H.stage==='okdone')return`<div class="blscore"><b>💪</b><span>HEBAT! JOM SAMBUNG</span></div><button class="blgo" data-bl="close">OKAY</button>`;
+  if(H.stage==='okdone')return blHero('cheer','big')+`<div class="blscore"><b>💪</b><span>HEBAT! JOM SAMBUNG</span></div><button class="blgo" data-bl="close">OKAY</button>`;
   return''}
 function blHelpClick(a,x){const H=BLS.help,b=BLS.o.b||{};H.err='';
   if(a==='hk'){H.k=x;H.stage=x==='q'||x==='b'?'ask':'tip';return}
@@ -213,7 +240,7 @@ function blFocusTick(){const F=BLS.foc;if(!F||BLS.v!=='focus'){clearInterval(BLS
   if(ring){const tot=F.ph==='w'?600e3:120e3;ring.style.strokeDashoffset=String(565.5*(1-left/tot))}}
 function blFocusView(){const F=BLS.foc;if(!F)return'';const left=Math.max(0,F.end-Date.now()),tot=F.ph==='w'?600e3:120e3;
   return`<div class="blfoc ${F.ph}"><p class="blnum">${F.ph==='w'?'KERJA':'REHAT'} · PUSINGAN ${F.round}</p><svg viewBox="0 0 200 200" class="blring" aria-hidden="true"><circle cx="100" cy="100" r="90" class="bg"/><circle id="bl-fring" cx="100" cy="100" r="90" class="fg" style="stroke-dasharray:565.5;stroke-dashoffset:${(565.5*(1-left/tot)).toFixed(1)}"/></svg>
-   <b class="bltime" id="bl-ftime">${Math.floor(left/60e3)}:${pad(Math.floor(left/1e3)%60)}</b><p class="blq">${F.ph==='w'?esc(F.n)+'. Buat sampai jam habis, jangan pegang benda lain.':'Rehat! Minum air dan regang badan.'}</p><button class="blgo2" data-bl="close">HABIS MOD FOKUS</button></div>`}
+   ${blHero(F.ph==='w'?'point':'cheer','foc')}<b class="bltime" id="bl-ftime">${Math.floor(left/60e3)}:${pad(Math.floor(left/1e3)%60)}</b><p class="blq">${F.ph==='w'?esc(F.n)+'. Buat sampai jam habis, jangan pegang benda lain.':'Rehat! Minum air dan regang badan.'}</p><button class="blgo2" data-bl="close">HABIS MOD FOKUS</button></div>`}
 
 /* ---------- klik / taip dalam panel ---------- */
 function blIn(e){const t=e.target,k=t.dataset&&t.dataset.bli;if(!k)return;const v=t.value;
@@ -236,14 +263,20 @@ function blOpenHelp(b){BLS.help=null;blOpen('help',{b})}
 const BLP={bk:'',n:'',busy:false,msg:''};
 function blKeyCard(){const ks=blKeys(),Q=((WL()['sb-keyq']||{}).q)||[],R=((WL()['sb-keyr']||{}).r)||{},pend=Q.filter(q=>!R[q.id]).length;
   return`<details class="cjdet" data-dk="key" ${CJ.dk.key?'open':''}><summary>📗 Kunci jawapan buku (${ks.length} buku)${pend?' · '+pend+' sedang dibaca':''}</summary>
-   <p class="note">Snap muka surat "Jawapan" di belakang buku latihan. Mac mini baca tulisan (OCR percuma) dan susun ikut muka surat ${wtok('lo')}. Maliq guna untuk semak sendiri.</p>
+   <p class="note">Snap muka surat "Jawapan" di belakang buku latihan. Mac mini baca tulisan (OCR percuma) dan susun ikut muka surat. Maliq guna untuk semak sendiri. Kos: ${blTok('mid','~2,500 token setiap muka surat Jawapan, sekali sahaja')}</p>
    ${ks.map(k=>`<div class="row"><span class="nm">${esc(k.n)}<small>${Object.keys(k.pg||{}).length} muka surat · ${Object.keys(k.pg||{}).sort(blNat).slice(0,8).join(', ')}${Object.keys(k.pg||{}).length>8?'…':''}</small></span><button class="sedit" data-blp="kview|${esc(k.id)}">${BLP.view===k.id?'Tutup':'Tengok'}</button></div>${BLP.view===k.id?blKeyView(k):''}`).join('')}
-   ${Q.slice(-5).reverse().map(q=>{const r=R[q.id];return`<p class="note">${esc(q.n)} · ${q.img.length} gambar · ${r?r.st==='ok'?'✓ '+esc(r.msg||'siap'):'✕ '+esc(r.msg||'gagal'):'⏳ Mac mini sedang baca'}</p>`}).join('')}
+   ${Q.slice(-5).reverse().map(q=>{const r=R[q.id];return`<p class="note">${esc(q.n)} · ${q.img.length} gambar · ${r?r.st==='ok'?'✓ '+esc(r.msg||'siap')+' '+blTokN(r.tok):'✕ '+esc(r.msg||'gagal'):'⏳ Mac mini sedang baca'}</p>`}).join('')}
    <div class="cjrow wrap"><input class="txt" id="blp-n" placeholder="Nama buku, contoh: Matematik Tahun 4 (Sasbadi)" maxlength="60" value="${esc(BLP.n)}" list="blp-books" autocomplete="off"><datalist id="blp-books">${ks.map(k=>`<option value="${esc(k.n)}">`).join('')}</datalist>
    <button class="btn" data-blp="snap" ${BLP.busy?'disabled':''}>${BLP.busy?'Menghantar…':'📷 Snap / pilih gambar'}</button></div>${BLP.msg?`<p class="note">${esc(BLP.msg)}</p>`:''}</details>`}
 function blKeyView(k){return`<div class="blkv">${Object.keys(k.pg).sort(blNat).map(p=>`<div><b>m/s ${esc(p)}</b> ${Object.keys(k.pg[p]).sort(blNat).map(q=>`<span>${esc(q)}. <input class="txt blkin" id="blk-${esc(k.id)}-${esc(p)}-${esc(q)}" data-blk="${esc(k.id)}|${esc(p)}|${esc(q)}" value="${esc(k.pg[p][q])}" aria-label="Muka surat ${esc(p)} soalan ${esc(q)}"></span>`).join('')}</div>`).join('')}<p class="note">Betulkan jawapan yang tersalah baca terus dalam kotak (disimpan automatik). <button class="lk" data-blp="kdel|${esc(k.id)}">Buang buku ni</button></p></div>`}
 function blHelpCard(){const D=hpDoc()||{},ack=D.hlp||{},H=((WL()['p-maliq-help']||{}).h)||[],open=H.filter(h=>!ack[h.id]&&Date.now()-h.t<3*864e5);if(!open.length)return'';
   return`<div class="card cjh" data-ck="cjhelp"><div class="head"><h2>🆘 Maliq minta tolong</h2></div>${open.map(h=>`<div class="cjp"><div class="cjp-m"><b>${esc(h.blk||'Misi')}</b> · ${esc((BL_HK.find(x=>x[0]===h.k)||[,,''])[2])}<small>${cjWhen(h.t)}</small>${h.msg?`<span class="cjnt">"${esc(h.msg)}"</span>`:''}${h.ai?`<small>Cikgu Hero dah cuba: ${esc(h.ai.slice(0,160))}${h.ai.length>160?'…':''}</small>`:''}</div><div class="cjp-a"><button class="mini hpyes" data-blp="hack|${h.id}">Dah tolong ✓</button></div></div>`).join('')}</div>`}
+/* kos Cikgu Hero (token sebenar) untuk satu tarikh atau senarai tarikh */
+function blAiUse(days){const Q=((WL()['p-maliq-aiq']||{}).q)||[],A=blA(),R=((WL()['sb-keyr']||{}).r)||{},u={n:0,tok:0,lo:0,mid:0,hi:0};
+  Q.filter(r=>days.includes(iso(new Date(r.t)))).forEach(r=>{const a=A[r.id];if(!a)return;u.n++;u.tok+=+a.tok||0;const t=BL_TIER(+a.tok||0);if(t)u[t]++});
+  Object.values(R).filter(r=>days.includes(iso(new Date(r.t)))&&r.tok).forEach(r=>{u.n++;u.tok+=+r.tok;u[BL_TIER(+r.tok)]++});return u}
+function blAiLine(days,lab){const u=blAiUse(days);return`<p class="bltokl">🤖 Cikgu Hero ${lab}: ${u.n?`${u.n} kali · ${u.tok.toLocaleString('en')} token · ${u.lo?wtok('lo')+u.lo+' ':''}${u.mid?wtok('mid')+u.mid+' ':''}${u.hi?wtok('hi')+u.hi:''}`:'belum guna (0 token)'}</p>`}
+const blTokLegend=()=>`<p class="bltokl">${blTok('lo','bawah 2,000')} ${blTok('mid','2,000–6,000')} ${blTok('hi','lebih 6,000')} ${blTok(null,'0 token')}</p>`;
 /* ringkasan belajar untuk kad sahkan dan laporan */
 function blDayStudy(d){const P=blS();return{sb:(P.s||[]).filter(x=>x.d===d),lt:(P.lt||[]).filter(x=>x.d===d)}}
 function blStudyRows(d){const{sb,lt}=blDayStudy(d);if(!sb.length&&!lt.length)return'';const op=BLP.st===d;
