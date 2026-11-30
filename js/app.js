@@ -1081,7 +1081,7 @@ function render(force){const ae=document.activeElement;
   let h='';
   if(wkid()&&KTMAIN(S.main))h=vKidMain();else if(S.main==='home')h=S.person?vPerson():vHome();else if(S.main==='check')h=vCheck();else if(S.main==='goals')h=vGoals();else if(S.main==='well')h=vWell();else if(S.main==='menu')h=vMenu();else if(S.main==='kids')h=typeof vKids==='function'?vKids():'';else if(S.main==='lagi')h=vLagi();else if(S.main==='parenting')h=vParenting();else if(S.main==='trips')h=vTrips();else if(S.main==='tetapan')h=vTetapan();else if(S.main==='chores')h=vChores();
   else if(finLocked(S.fp))h=finSwitch()+vFinLock(S.fp);else{const P=S.fp;h=finSwitch()+`<div class="menu glass">${fTabs().map(t=>`<button class="mi" data-ft="${t[0]}" aria-pressed="${S.ft===t[0]}">${t[1]}</button>`).join('')}</div>`+({dash:()=>vFinDash(P),overview:()=>P==='b'?vOverview():vPOver(P),tanggung:vTanggung,bill:vBill,breakdown:vBreak,commitment:()=>vCommitP(P),reserve:()=>vReserveP(P),debt:()=>vDebtP(P),cukai:vTax,yearly:vYearly}[S.ft]||vOverview)()}
-  const th=(S.main==='home'&&S.person&&PTH[S.person])||(S.main==='kids'&&S.kidv==='hp'?'maliq':'')||(wkid()?PTH[wme()]||'':'');document.body.dataset.th=th;
+  const th=(S.main==='home'&&S.person&&PTH[S.person])||(S.main==='finance'&&S.fp!=='b'&&!finLocked(S.fp)?PTH[WHO[S.fp]]:'')||(S.main==='kids'&&S.kidv==='hp'?'maliq':'')||(wkid()?PTH[wme()]||'':'');document.body.dataset.th=th;
   $('#app').innerHTML=h;let pb=$('#pvban');if(pvOn()){if(!pb){pb=document.createElement('div');pb.id='pvban';document.body.appendChild(pb)}pb.innerHTML=`👁 Preview sebagai <b>${esc(HS.pv())}</b> · tak disimpan <button type="button" data-pvset="">Keluar</button>`}else if(pb)pb.remove();if(window.layApply)layApply();const on=$('.menu [aria-pressed="true"]');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'})}
 
 /* Bills: one source, the BILL tab of the SPENDING sheet (shared with Planner Mira) */
@@ -1141,6 +1141,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(window.blpClick&&blpClick(b,d))return;
   if(window.kidsClick&&kidsClick(b,d))return;
   if(window.trClick&&trClick(b,d))return;
+  if(typeof fnClick==='function'&&fnClick(b,d))return;
   if(moreClick(b,d))return;
   if(famClick(b,d))return;
   if(taxClick(b,d))return;
