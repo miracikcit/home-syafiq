@@ -883,12 +883,12 @@ function tfModel(){const tot=r2(sum(mbItems().map(x=>x.it.a))),t=tfAmt();return{
 const finTop=(a,b)=>`<div class="fnbx">${[a,b].filter(Boolean).map(x=>`<div class="${x[3]||''}"><small>${x[0]}</small>${x[4]||`<b>${x[1]}</b>`}${x[2]?`<i>${x[2]}</i>`:''}</div>`).join('')}</div>`;
 function tfCard(w){const M=tfModel(),its=mbItems(),mn=MFULL[now.getMonth()],me=w==='s';
   if(!its.length&&!S.edit&&M.t==null)return'';
-  return`<div class="card tfc" data-ck="tfc"><div class="head"><h2>${me?'Transfer Mira bayar':'Bayar bagi pihak Syafiq'}</h2><span class="tag ylw">${mn}</span></div>`+
-   finTop([M.t?'Baki belum transfer':'Jumlah Mira bayar',rm(Math.max(0,M.bal)),M.t?(M.bal<0?'terlebih '+rm(-M.bal):'dari '+rm(M.tot)):its.length+' item','ylw'],
+  return`<div class="card tfc" data-ck="tfc"><div class="head"><h2>${me?'Transfer Mira bayar':'Tolong bayar untuk Syafiq'}</h2><span class="tag ylw">${mn}</span></div>`+
+   finTop([M.t?'Baki belum transfer':'Perlu transfer ke Mira',rm(Math.max(0,M.bal)),M.t?(M.bal<0?'terlebih '+rm(-M.bal):'dari '+rm(M.tot)):its.length+' item','ylw'],
           [me?'Transfer ke akaun Mira':'Syafiq dah transfer','','','',`<input class="amtin" id="tf-in" data-tfin="1" inputmode="decimal" placeholder="isi RM" value="${M.t==null?'':M.t}" aria-label="Jumlah transfer ke akaun Mira bulan ${mn}">`])+
    (M.tot&&M.t!=null?`<div class="bar"><i style="width:${Math.min(100,Math.round(M.t/M.tot*100))}%;background:#E2B93B"></i></div>`:'')+
-   (its.length?its.map(x=>`<div class="row"><span class="nm">${esc(x.it.n)}<small>untuk ${esc(forLabel(x.d))}</small></span><span class="amt ylw">${x.it.a==null?'—':rm(x.it.a)}</span></div>`).join(''):`<p class="note">Belum ada item kuning. Dalam tab Komitmen Syafiq tekan Edit, kemudian tekan butang bulat kuning pada item yang Mira bayar bagi pihak Syafiq.</p>`)+
-   `<p class="note">${M.t!=null&&M.bal<=0&&M.tot?'Dah cukup transfer bulan ni ✓ ':''}Jumlah transfer direkod setiap bulan; bulan baru mula kosong.</p></div>`}
+   (its.length?its.map(x=>`<div class="row"><span class="nm">${esc(x.it.n)}<small>untuk ${esc(forLabel(x.d))}</small></span><span class="amt ylw">${x.it.a==null?'—':rm(x.it.a)}</span></div>`).join(''):`<p class="note">Belum ada item kuning. Dalam tab Komitmen Syafiq tekan Edit, kemudian tekan butang bulat kuning pada item yang Mira tolong bayarkan guna duit Syafiq.</p>`)+
+   `<p class="note">${M.t!=null&&M.bal<=0&&M.tot?'Dah cukup transfer bulan ni ✓ ':''}Kuning = komitmen Syafiq, guna duit Syafiq. Syafiq transfer, Mira tolong bayarkan bill. Jumlah transfer direkod setiap bulan; bulan baru mula kosong.</p></div>`}
 /* Suis orang */
 function finSwitch(){return`<div class="fsw glass" role="tablist">${FP.map(p=>`<button class="fsb ${p[0]==='s'?'ps':p[0]==='m'?'pm':''}" data-fp="${p[0]}" role="tab" aria-selected="${S.fp===p[0]}">${p[1]}</button>`).join('')}</div>`}
 
@@ -910,15 +910,15 @@ function vPOver(w){if(!S.ready)return wait();loadInc();const C=cash(w),I=C.I,ym=
   return h+fsCard(w)}
 
 function vCommitP(w){if(!S.ready)return wait();const all=comItems(w),au=ansAuto(w),am=ansMo(w),tot=r2(sum(all.map(x=>x.it.a))+am),o=w==='s'?'m':'s',M=tfModel();
-  let h=finTop(['Komitmen sebulan',rm(tot),all.length+au.length+' item',pc(w)],w==='s'?['Mira bayar (kuning)',rm(M.tot),M.t!=null?(M.bal>0?'baki transfer '+rm(M.bal):'dah transfer ✓'):'belum transfer','ylw']:['Ansuran hutang',rm(am),au.length+' ansuran'])+`<div class="grid">`;
+  let h=finTop(['Komitmen sebulan',rm(tot),all.length+au.length+' item',pc(w)],w==='s'?['Mira tolong bayar (kuning)',rm(M.tot),M.t!=null?(M.bal>0?'baki transfer '+rm(M.bal):'dah transfer ✓'):'belum transfer','ylw']:['Ansuran hutang',rm(am),au.length+' ansuran'])+`<div class="grid">`;
   sec('commitment').forEach(([id,d])=>{const rows=(d.items||[]).map((it,i)=>[it,i]).filter(([it])=>it.w===w);if(!rows.length&&!S.edit)return;
     const mine=docOwner(id)===w;
     h+=`<div class="card"><div class="head"><h2>Untuk ${esc(forLabel(d))}</h2><span class="tot">${rm(sum(rows.map(([it])=>it.a)))}</span></div>`+
-     (rows.length?rows.map(([it,i])=>`<div class="row"><span class="nm">${esc(it.n)}${it.mb&&w==='s'?'<small>Mira bayar bagi pihak</small>':it.note?`<small>${esc(it.note)}</small>`:''}</span>${S.edit&&w==='s'?`<button class="who ylwb" data-mb="${id}|${i}" aria-pressed="${!!it.mb}" aria-label="${it.mb?'Buang tanda Mira bayar':'Tanda Mira bayar bagi pihak Syafiq'}"></button>`:''}${S.edit?`<button class="mini" data-who="${id}|${i}" aria-label="Pindah ${esc(it.n)} ke ${PN[o]}">→ ${PN[o]}</button>`:''}${amtBtn('lists|'+id+'|'+i+'|a',it.a,it.mb&&w==='s'?'ylw':pc(w))}${delBtn('lists|'+id+'|'+i,it.n)}</div>`).join(''):`<p class="note">Belum ada item yang ${PN[w]} bayar untuk ${esc(forLabel(d))}.</p>`)+
+     (rows.length?rows.map(([it,i])=>`<div class="row"><span class="nm">${esc(it.n)}${it.mb&&w==='s'?'<small>Duit Syafiq · Mira tolong bayarkan</small>':it.note?`<small>${esc(it.note)}</small>`:''}</span>${S.edit&&w==='s'?`<button class="who ylwb" data-mb="${id}|${i}" aria-pressed="${!!it.mb}" aria-label="${it.mb?'Buang tanda Mira bayar':'Tanda Mira bayar bagi pihak Syafiq'}"></button>`:''}${S.edit?`<button class="mini" data-who="${id}|${i}" aria-label="Pindah ${esc(it.n)} ke ${PN[o]}">→ ${PN[o]}</button>`:''}${amtBtn('lists|'+id+'|'+i+'|a',it.a,it.mb&&w==='s'?'ylw':pc(w))}${delBtn('lists|'+id+'|'+i,it.n)}</div>`).join(''):`<p class="note">Belum ada item yang ${PN[w]} bayar untuk ${esc(forLabel(d))}.</p>`)+
      addRow('lists|'+id,'Item baru '+PN[w]+' bayar')+(mine||!rows.length?'':`<p class="note" style="margin-top:4px">${PN[w]} tanggung untuk ${esc(forLabel(d))}.</p>`)+`</div>`});
   if(au.length)h+=`<div class="card"><div class="head"><h2>Ansuran hutang</h2><span class="tot">${rm(am)}</span></div>`+au.map(i=>{const c=ansCalc(i);return`<div class="row"><span class="nm">${esc(i.n)}<small>${c.left!=null?c.left+' bulan lagi':'ansuran'}${c.end?' · habis '+c.end:''}</small></span><span class="amt ${pc(w)}">${rm(+i.monthly||0)}</span></div>`}).join('')+`<div class="acts"><button class="sedit" data-ft="debt">Edit dalam Hutang ›</button></div><p class="note">Masuk sendiri dari tab Hutang dan keluar sendiri bila ansuran habis.</p></div>`;
   h+=tfCard(w);
-  return h+`</div><p class="note">Tekan nombor untuk ubah. Tekan Edit untuk tambah, buang${w==='s'?', tanda kuning (Mira bayar bagi pihak Syafiq)':''} atau pindah item ke ${PN[o]}.</p>`}
+  return h+`</div><p class="note">Tekan nombor untuk ubah. Tekan Edit untuk tambah, buang${w==='s'?', tanda kuning (duit Syafiq, Mira tolong bayarkan)':''} atau pindah item ke ${PN[o]}.</p>`}
 
 function vReserveP(w){if(!S.ready)return wait();const id=rId(w);if(!L(id))S.lists[id]={title:'Reserve '+PN[w],section:'reserve',w,order:w==='s'?2:1,items:[]};
   return finTop(['Jumlah reserve',rm(sum(its(id).map(i=>i.a))),'','ok'],['Item',String(its(id).length),'dalam reserve'])+`<div class="grid">${plainCard(id,L(id),pc(w))}</div>`}
