@@ -347,7 +347,7 @@ function finDashKid(id){return`<div class="card fdash fdk" data-ck="fdash"><div 
 function vAdult(id){const mine=id===wme();
   const mh=id==='mira'?`<div class="mhead" data-ck="mhead"><p class="hand">${DAYS[now.getDay()]}, ${now.getDate()} ${MFULL[now.getMonth()]}</p><h1>Hari ini</h1></div>`:'';
   let h=mh+heroCard(id)+finDash(id)+wellWeek(id)+(id==='mira'&&wme()==='mira'?sheetsCard():'')+(mine?hpParent()+apParentMini():'')+(id==='syafiq'?vWork():'')+chToday(id)+personEvCard(id);
-  return h+ckCard(id)+hajatCard(id)+(window.treeCard?treeCard():'')}
+  return h+ckCard(id)+hajatCard(id)+(window.treeCard?treeCard(id):'')}
 function vProfile(){let h=`<button class="back" data-person="">‹ Home</button><p class="note">Isi butiran keluarga di sini. Setiap bahagian ada butang Edit sendiri.</p>`;
   PPL.forEach(([id])=>{const p=FM(id),k='p:'+id;
     h+=`<div class="card">${sh(esc(pname(id)),k)}`+(isFe(k)?personForm(id):`<div class="row">${av(id,52,'span')}<span class="nm">${esc(pname(id))}<small>${p.dob?'Lahir '+fmtD(p.dob)+' · '+fYMD(ymd(p.dob)):'Tarikh lahir belum diisi'}</small></span><button class="amt" data-person="${id}">Dashboard ›</button></div>`+(contactRow(id)||(isAdult(id)?`<p class="note">Tekan Edit untuk isi phone, email dan pekerjaan.</p>`:'')))+`</div>`});
@@ -359,7 +359,7 @@ function vProfile(){let h=`<button class="back" data-person="">‹ Home</button>
   return h+`<p class="note">Gambar dan salinan IC disimpan dalam app ni sahaja. Sesiapa yang kau share app ni boleh tengok.</p>`}
 function vPerson(){const id=S.person;if(id==='profile')return vProfile();const P=PPL.find(x=>x[0]===id);if(!P){S.person=null;return vHome()}
   const back=`<button class="back" data-person="">‹ Home</button>`+(S.evf?evForm():'');
-  if(wkid()&&P[2]==='adult')return back+(S.ready?heroCard(id)+wellWeek(id)+(window.treeCard?treeCard():''):wait());
+  if(wkid()&&P[2]==='adult')return back+(S.ready?heroCard(id)+wellWeek(id)+(window.treeCard?treeCard(id):''):wait());
   if(wkid())return back+(S.ready?heroCard(id)+(wme()===id?hpKid(id):'')+finDashKid(id)+(wme()===id?kidToday(id)+vKSek(id).replace(/<div class="card kbag">[\s\S]*$/,''):'')+wellWeek(id):wait());
   if(!S.ready)return back+wait();
   if(P[2]==='adult')return back+vAdult(id);
