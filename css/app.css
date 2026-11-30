@@ -1266,3 +1266,20 @@ button.mbig{-webkit-appearance:none; appearance:none; color:inherit}
 @keyframes blhbrow{from{transform:translateY(0)}to{transform:translateY(-3px)}}
 .blline{font:italic 600 14px "Fredoka",system-ui,sans-serif;color:#E8443A;margin:0;text-align:center}
 .blhero.big{width:140px}.blhero.pop{width:112px}
+
+/* ---------- tab KIDS (kids.js, 30 Nov 2026) ---------- */
+.tabs button{position:relative}
+.tabn{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#E8443A;color:#fff;font:700 10.5px/17px "Jost",system-ui,sans-serif;font-style:normal;box-shadow:0 0 0 2px var(--solid,#fff)}
+.kidsw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kidsb{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;border:1.5px solid var(--line,rgba(0,0,0,.12));background:var(--glass2,rgba(255,255,255,.6));cursor:pointer;color:var(--fg);font:500 15px "Jost",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.kidsb[aria-selected="true"]{border-color:var(--fg);box-shadow:0 4px 14px rgba(0,0,0,.08);background:var(--solid,#fff)}
+.kidsb.pk1[aria-selected="true"]{background:#FFF3C4}.kidsb.pk2[aria-selected="true"]{background:#FFE4CC}
+.kidsav{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:0 0 auto;background:#F4EBDD;display:grid;place-items:center;font:600 18px "Jost",system-ui,sans-serif}
+.kidsav img{width:100%;height:100%;object-fit:cover}
+.kidsn{position:absolute;top:6px;right:8px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#E8443A;color:#fff;font:700 11.5px/20px "Jost",system-ui,sans-serif;font-style:normal;text-align:center}
+.kidsatt h2{margin-bottom:6px}
+.kidschips{display:flex;flex-wrap:wrap;gap:6px}
+.kidschips span{font-size:13px;padding:4px 10px;border-radius:999px;background:#FDE3E1;border:1px solid rgba(232,68,58,.35)}
+.kidschips b{color:#C0392B}
+.kidsatt.ok p{margin:0;font-size:14px;color:#1F8A4C}
+.kidsprof{width:100%;margin:6px 0 18px}

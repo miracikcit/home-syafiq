@@ -659,15 +659,15 @@ function kTiles(id){const w=kwW(id),n=new Date(),ym=ymOf(n),nm=pname(id);
 function kwEst(id){const w=kwW(id),n=new Date(),y=n.getFullYear(),m=n.getMonth(),dim=new Date(y,m+1,0).getDate(),ny=m===11?y+1:y,m2=(m+1)%12;let left=0;
   for(let d=n.getDate();d<=dim;d++){const dt=new Date(y,m,d);if(w.days.includes(hIdx(dt))&&!(d===n.getDate()&&w.log[TODAY]))left++}
   left=Math.max(0,left-Math.max(0,(+w.cuti[y+'-'+pad(m+1)]||0)-0));const need=kwMon(w,ny,m2),end=kwBal(w)-left*(+w.daily||0);return{need,end,add:Math.max(0,Math.ceil(need-end)),mon:KM[m2],y:ny,m2}}
-function kDadWallet(){if(!S.ready)return'';const n=new Date(),d26=n.getDate()>=26,me=wme();
-  const rows=['maliq','musa'].map(id=>{const w=kwW(id),b=kwBal(w),e=kwEst(id),seen=(w.seen||{})[me]||0,nw=Object.entries(w.log).filter(([,l])=>(l.at||0)>seen).sort((a,c)=>a[0]<c[0]?1:-1),low=w.daily>0&&b<w.daily*3,ym=ymOf(n);
+function kDadWallet(only){if(!S.ready)return'';const n=new Date(),d26=n.getDate()>=26,me=wme();
+  const rows=['maliq','musa'].filter(x=>!only||x===only).map(id=>{const w=kwW(id),b=kwBal(w),e=kwEst(id),seen=(w.seen||{})[me]||0,nw=Object.entries(w.log).filter(([,l])=>(l.at||0)>seen).sort((a,c)=>a[0]<c[0]?1:-1),low=w.daily>0&&b<w.daily*3,ym=ymOf(n);
     return`<div class="kdw"><div class="kdwh"><button class="lk" data-person="${id}" data-kwgo="1">${esc(pname(id))}</button><b class="${low?'neg':''}">${rm(b)}</b></div>
      <div class="kwgrid"><div><b>${rm(kwOutM(w,ym))}</b><small>dibelanja ${KM[n.getMonth()]}</small></div><div><b>${rm(kwTopM(w,ym))}</b><small>dimasukkan ${KM[n.getMonth()]}</small></div><div><b>${rm(w.daily)}</b><small>sehari</small></div></div>
      ${nw.length?`<div class="row"><span class="nm">Belanja baru: ${nw.slice(0,3).map(([d,l])=>rm(l.s)+' ('+(d===TODAY?'hari ni':dLab(d))+')').join(', ')}</span><button class="sedit" data-kwseen="${id}">Okay</button></div>`:''}
      ${low?`<p class="kwwarn">Baki tinggal kurang dari 3 hari belanja</p>`:''}
      <div class="kwneed ${d26?'hot':''}"><span>${d26?'Tambah untuk '+e.mon:'Anggaran tambah '+e.mon}<small>${e.mon}: ${rm(e.need)} · dijangka tinggal ${rm(Math.max(0,e.end))} hujung bulan</small></span><b>${rm(e.add)}</b></div>
      ${d26&&e.add>0?`<button class="sedit on" data-kwquick="${id}|${e.add}">Dah masuk ${rm(e.add)} untuk ${e.mon}</button>`:''}</div>`}).join('');
-  return`<div class="card kdwal"><div class="head"><h2>Wallet anak</h2><span class="tot">${rm(kwBal(kwW('maliq'))+kwBal(kwW('musa')))}</span></div>${rows}<p class="note">${d26?'Hari ni 26hb atau selepas: masa tambah duit belanja bulan depan.':'Setiap 26hb kotak ni bertukar warna dan tunjuk berapa perlu ditambah untuk bulan depan.'}</p></div>`}
+  return`<div class="card kdwal"><div class="head"><h2>Wallet ${only?esc(pname(only)):'anak'}</h2><span class="tot">${rm(only?kwBal(kwW(only)):kwBal(kwW('maliq'))+kwBal(kwW('musa')))}</span></div>${rows}<p class="note">${d26?'Hari ni 26hb atau selepas: masa tambah duit belanja bulan depan.':'Setiap 26hb kotak ni bertukar warna dan tunjuk berapa perlu ditambah untuk bulan depan.'}</p></div>`}
 
 /* ---------- wellness anak: butang besar untuk satu hari ---------- */
 function kWellBig(id){const wk=wWeek(),can=wCan(id),tm=new Date();tm.setHours(0,0,0,0);W.kday=W.kday||{};const sel=W.kday[id]&&wk.some(d=>iso(d)===W.kday[id])?W.kday[id]:iso(tm),sd=wk.find(d=>iso(d)===sel)||tm,

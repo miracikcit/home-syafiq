@@ -15,6 +15,7 @@ function buildArch(RAW){ARCH={};ARCHRAW=RAW;let y,g,st;RAW.trim().split('\n').fo
 const now=new Date(),pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),TODAY=iso(now);
 const MFULL=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'],DAYS=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
 const MAIN=[['home','Home','<path d="M3 10.500 12 3l9 7.500V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
+['kids','Kids','<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3 20c0-3 2.2-5.5 5-5.5s5 2.5 5 5.5M12.5 20c.3-2.6 2-4.5 4-4.5s3.5 1.9 3.5 4.5"/>'],
 ['finance','Finance','<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.500h18M7 15h4"/>'],
 ['well','Wellness','<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'],
 ['menu','Menu','<path d="M4 11h16a8 8 0 0 1-16 0zM9 4v3M12 3v4M15 4v3"/>'],
@@ -138,7 +139,7 @@ function vHome(){const{y,m}=S.cal,first=new Date(y,m,1).getDay(),dim=new Date(y,
   for(let d=1;d<=dim;d++){const k=y+'-'+pad(m+1)+'-'+pad(d),ev=(by[k]||[]).sort((a,b)=>(a.time||'')<(b.time||'')?-1:1);
     cells+=`<button class="day ${k===TODAY?'today':''} ${k===S.sel?'sel':''}" data-day="${k}" aria-label="${d} ${MFULL[m]}${ev.length?', '+ev.length+' acara':''}"><span class="n">${d}</span>${ev.slice(0,2).map(e=>`<span class="ev ${e.tent?'tent':''}" style="--evc:${evCol(e.type||'lain')}">${esc(e.title)}</span>`).join('')}${ev.length>2?`<span class="more">+${ev.length-2}</span>`:''}</button>`}
   if(wkid())return pvSwitch()+(window.cjKid?cjKid():'')+famCard()+menuHomeCard()+kTiles(wme())+kidToday(wme());
-  let h=pvSwitch()+(window.cjHome?cjHome():'')+(window.blHelpCard?blHelpCard():'')+(S.evf?evForm():'')+famCard()+inboxCard()+menuHomeCard()+(S.ready?upcomingCard()+checkAllCard():'')+taxAlert()+`<div class="card"><div class="head"><h2>${MFULL[m]} ${y}</h2><div style="display:flex;gap:8px"><button class="round" data-cal="-1" aria-label="Bulan sebelum">‹</button><button class="round" data-cal="1" aria-label="Bulan depan">›</button></div></div><div class="cal">${cells}</div>${calLegend()}</div>`;
+  let h=pvSwitch()+(S.evf?evForm():'')+famCard()+inboxCard()+menuHomeCard()+(S.ready?upcomingCard()+checkAllCard():'')+taxAlert()+`<div class="card"><div class="head"><h2>${MFULL[m]} ${y}</h2><div style="display:flex;gap:8px"><button class="round" data-cal="-1" aria-label="Bulan sebelum">‹</button><button class="round" data-cal="1" aria-label="Bulan depan">›</button></div></div><div class="cal">${cells}</div>${calLegend()}</div>`;
   const list=Object.entries(S.events).filter(([,e])=>S.sel?e.date===S.sel:e.date>=TODAY).sort((a,b)=>a[1].date===b[1].date?((a[1].time||'')<(b[1].time||'')?-1:1):a[1].date<b[1].date?-1:1);
   h+=`<div class="card"><div class="head"><h2>${S.sel?dLab(S.sel):'Semua plan akan datang'}</h2><div class="hr">${S.sel?`<button class="lk" data-day="">Tengok semua</button>`:''}<button class="sedit" data-evnew="">+ Plan</button></div></div>`+
    (!S.ready?`<p class="note">${esc(S.msg)}</p>`:list.length?list.map(([id,e])=>evRow(id,e)).join(''):`<p class="note">${S.sel?'Tiada plan pada hari ni.':'Belum ada plan akan datang.'}</p>`)+
@@ -346,7 +347,7 @@ function finDash(id){const w=id==='syafiq'?'s':'m',nm=pname(id),com=[];
 function finDashKid(id){return`<div class="card fdash fdk" data-ck="fdash"><div class="head"><h2>Financial Dashboard</h2>${wkid()?'':'<button class="sedit" data-ptab="wallet">Duit belanja ›</button>'}</div>${kTiles(id).replace('<div class="tiles">','<div class="tiles fdt">').replace(/card tile/g,'tile')}</div>`}
 function vAdult(id){const mine=id===wme();
   const mh=id==='mira'?`<div class="mhead" data-ck="mhead"><p class="hand">${DAYS[now.getDay()]}, ${now.getDate()} ${MFULL[now.getMonth()]}</p><h1>Hari ini</h1></div>`:'';
-  let h=mh+heroCard(id)+finDash(id)+wellWeek(id)+(id==='mira'&&wme()==='mira'?sheetsCard():'')+(mine?(window.cjParent?cjParent():'')+hpParent()+apParentMini():'')+(id==='syafiq'?vWork():'')+chToday(id)+personEvCard(id);
+  let h=mh+heroCard(id)+finDash(id)+wellWeek(id)+(id==='mira'&&wme()==='mira'?sheetsCard():'')+(mine&&typeof vKids!=='function'?hpParent()+apParentMini():'')+(id==='syafiq'?vWork():'')+chToday(id)+personEvCard(id);
   return h+ckCard(id)+hajatCard(id)+(window.treeCard?treeCard(id):'')}
 function vProfile(){let h=`<button class="back" data-person="">‹ Home</button><p class="note">Isi butiran keluarga di sini. Setiap bahagian ada butang Edit sendiri.</p>`;
   PPL.forEach(([id])=>{const p=FM(id),k='p:'+id;
@@ -1063,13 +1064,15 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
 
 function render(force){const ae=document.activeElement;
   if(!force&&ae&&ae.tagName==='INPUT'&&ae.type!=='checkbox'&&$('#app').contains(ae)){dirty=true;return}dirty=false;
-  const TB=wkid()?[MAIN[0]].concat(KMAIN):MAIN;if(wkid()&&!TB.some(t=>t[0]===S.main))S.main='home';$('#tabs').classList.toggle('t6',TB.length>5);$('#tabs').innerHTML=TB.map(t=>`<button type="button" data-main="${t[0]}" ${(TB.some(x=>x[0]===S.main)?S.main:'lagi')===t[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}</button>`).join('');
+  if(!wkid()&&S.ready){try{hpSync();if(typeof cjSync==='function')cjSync()}catch(_){}}
+  const kb=typeof kidsBadge==='function'?kidsBadge():0;   /* 30 Nov 2026: lencana tab Kids */
+  const TB=wkid()?[MAIN[0]].concat(KMAIN):MAIN;if(wkid()&&!TB.some(t=>t[0]===S.main))S.main='home';$('#tabs').classList.toggle('t6',TB.length>5);$('#tabs').innerHTML=TB.map(t=>`<button type="button" data-main="${t[0]}" ${(TB.some(x=>x[0]===S.main)?S.main:'lagi')===t[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}${t[0]==='kids'&&kb?`<i class="tabn" aria-label="${kb} perlu perhatian">${kb}</i>`:''}</button>`).join('');
   if(S.main==='finance'&&!fTabs().some(t=>t[0]===S.ft))S.ft='overview';if(S.fp!=='b')S.tw=S.fp;
-  const F=fTabs().find(t=>t[0]===S.ft)||fTabs()[0],T=S.main==='home'&&S.person?['Keluarga',S.person==='profile'?'Butiran keluarga':pname(S.person)]:{home:[DAYS[now.getDay()]+', '+now.getDate()+' '+MFULL[now.getMonth()],'Home Syafiq'],finance:['Finance · '+(S.fp==='b'?'Bersama':PN[S.fp]),F[2]],check:['Sama-sama settle','Checklist'],goals:['Simpan sama-sama','Goals'],well:['Sihat sama-sama','Wellness'],menu:['Apa masak hari ni?','Menu'],lagi:['Semua yang lain','Lagi'],tetapan:['Telegram, kod anak, Apple Pay','Bot & tetapan'],kp:['Hero Points & wellness','Points'],kj:['Sekolah & beg esok','Jadual'],kb:['Duit belanja aku','Belanja'],ka:['Setiap minggu','Aktiviti'],ki:['Tentang aku','Info'],chores:['Tugas rumah bergilir','Chores'],parenting:['Doa dan tips','Parenting'],trips:['Bucket list keluarga','Trips']}[S.main]||['','Home Syafiq'];
+  const F=fTabs().find(t=>t[0]===S.ft)||fTabs()[0],T=S.main==='home'&&S.person?['Keluarga',S.person==='profile'?'Butiran keluarga':pname(S.person)]:{home:[DAYS[now.getDay()]+', '+now.getDate()+' '+MFULL[now.getMonth()],'Home Syafiq'],finance:['Finance · '+(S.fp==='b'?'Bersama':PN[S.fp]),F[2]],check:['Sama-sama settle','Checklist'],goals:['Simpan sama-sama','Goals'],well:['Sihat sama-sama','Wellness'],menu:['Apa masak hari ni?','Menu'],kids:['Maliq & Musa','Kids'],lagi:['Semua yang lain','Lagi'],tetapan:['Telegram, kod anak, Apple Pay','Bot & tetapan'],kp:['Hero Points & wellness','Points'],kj:['Sekolah & beg esok','Jadual'],kb:['Duit belanja aku','Belanja'],ka:['Setiap minggu','Aktiviti'],ki:['Tentang aku','Info'],chores:['Tugas rumah bergilir','Chores'],parenting:['Doa dan tips','Parenting'],trips:['Bucket list keluarga','Trips']}[S.main]||['','Home Syafiq'];
   $('#hd-sub').textContent=T[0];$('#hd-title').textContent=T[1];
-  const eb=$('#editBtn');eb.setAttribute('aria-pressed',S.edit);eb.textContent=S.edit?'Siap':'Edit';eb.hidden=wkid()||['well','lagi','tetapan'].includes(S.main)||(S.main==='finance'&&['overview','yearly','cukai','debt','tanggung'].includes(S.ft))||(S.main==='home'&&!!S.person);
+  const eb=$('#editBtn');eb.setAttribute('aria-pressed',S.edit);eb.textContent=S.edit?'Siap':'Edit';eb.hidden=wkid()||['well','lagi','tetapan','kids'].includes(S.main)||(S.main==='finance'&&['overview','yearly','cukai','debt','tanggung'].includes(S.ft))||(S.main==='home'&&!!S.person);
   let h='';
-  if(wkid()&&KTMAIN(S.main))h=vKidMain();else if(S.main==='home')h=S.person?vPerson():vHome();else if(S.main==='check')h=vCheck();else if(S.main==='goals')h=vGoals();else if(S.main==='well')h=vWell();else if(S.main==='menu')h=vMenu();else if(S.main==='lagi')h=vLagi();else if(S.main==='parenting')h=vParenting();else if(S.main==='trips')h=vTrips();else if(S.main==='tetapan')h=vTetapan();else if(S.main==='chores')h=vChores();
+  if(wkid()&&KTMAIN(S.main))h=vKidMain();else if(S.main==='home')h=S.person?vPerson():vHome();else if(S.main==='check')h=vCheck();else if(S.main==='goals')h=vGoals();else if(S.main==='well')h=vWell();else if(S.main==='menu')h=vMenu();else if(S.main==='kids')h=typeof vKids==='function'?vKids():'';else if(S.main==='lagi')h=vLagi();else if(S.main==='parenting')h=vParenting();else if(S.main==='trips')h=vTrips();else if(S.main==='tetapan')h=vTetapan();else if(S.main==='chores')h=vChores();
   else if(finLocked(S.fp))h=finSwitch()+vFinLock(S.fp);else{const P=S.fp;h=finSwitch()+`<div class="menu glass">${fTabs().map(t=>`<button class="mi" data-ft="${t[0]}" aria-pressed="${S.ft===t[0]}">${t[1]}</button>`).join('')}</div>`+({dash:()=>vFinDash(P),overview:()=>P==='b'?vOverview():vPOver(P),tanggung:vTanggung,bill:vBill,breakdown:vBreak,commitment:()=>vCommitP(P),reserve:()=>vReserveP(P),debt:()=>vDebtP(P),cukai:vTax,yearly:vYearly}[S.ft]||vOverview)()}
   const th=(S.main==='home'&&S.person&&PTH[S.person])||(wkid()?PTH[wme()]||'':'');document.body.dataset.th=th;
   $('#app').innerHTML=h;let pb=$('#pvban');if(pvOn()){if(!pb){pb=document.createElement('div');pb.id='pvban';document.body.appendChild(pb)}pb.innerHTML=`👁 Preview sebagai <b>${esc(HS.pv())}</b> · tak disimpan <button type="button" data-pvset="">Keluar</button>`}else if(pb)pb.remove();if(window.layApply)layApply();const on=$('.menu [aria-pressed="true"]');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'})}
@@ -1129,6 +1132,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(window.apClick&&apClick(b,d))return;
   if(window.cjClick&&cjClick(b,d))return;
   if(window.blpClick&&blpClick(b,d))return;
+  if(window.kidsClick&&kidsClick(b,d))return;
   if(window.trClick&&trClick(b,d))return;
   if(moreClick(b,d))return;
   if(famClick(b,d))return;
@@ -1171,6 +1175,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='
 document.addEventListener('focusout',()=>setTimeout(()=>{if(dirty)render()},0));
 
 try{const a=localStorage.getItem('main'),f=localStorage.getItem('ft');if(MAIN.some(x=>x[0]===a))S.main=a;if(FTP.concat(FTB).some(x=>x[0]===f))S.ft=f;const fp=localStorage.getItem('fp');if(FP.some(x=>x[0]===fp))S.fp=fp}catch(_){}
+try{if(/[?&]kids=1/.test(location.search)){S.main='kids';history.replaceState(null,'',location.pathname)}const k=localStorage.getItem('kid');if(['maliq','musa'].includes(k))S.kid=k}catch(_){}   /* tab Kids (kids.js) */
 render(true);
 (async()=>{await HS.ready();db=await (window.claude&&window.claude.use?window.claude.use('db'):null);
   if(!db){S.msg='Data tak dapat dibuka. Tutup dan buka semula app.';return render(true)}

@@ -280,7 +280,7 @@ const AP_TPL={'Doa harian':['h',"Doa sebelum makan\nDoa selepas makan\nDoa sebel
 function apPend(){const R=apK().req||{},out=[];Object.keys(R).forEach(k=>{if(apSt(k)==='wait')out.push({k,t:R[k],n:apName(k)})});return out.sort((a,b)=>a.t-b.t)}
 function apParentMini(){if(wkid()||!S.ready)return'';const p=apPend();if(!p.length)return'';
   return`<div class="card" data-ck="apmini"><div class="head"><h2>A+ Maliq</h2><span class="tot">${p.length}</span></div><p class="note">${p.map(x=>esc(x.n)).join(', ')} tunggu diuji.</p><button class="btn" data-ap="open|1">Buka A+ Maliq ›</button></div>`}
-function apParent(){const D=hpDoc();if(!D)return`<div class="card"><h2>Mama / Papa</h2><p class="note">Buka tab sendiri (Mira atau Syafiq) sekali untuk mulakan Hero Points dulu.</p></div>`;
+function apParent(){const D=hpDoc();if(!D)return`<div class="card"><h2>Mama / Papa</h2><p class="note">Buka tab Kids sekali untuk mulakan Hero Points dulu.</p></div>`;
   const A=apD(),O=A.ok||{},p=apPend(),cf=apCfg(),REC=apK().rec||{};
   let h=`<h2 class="apsec">Mama / Papa</h2><div class="card" data-ck="append"><div class="head"><h2>Tunggu uji</h2><span class="tot">${p.length}</span></div>`+
    (p.length?p.map(x=>{const r=REC[x.k],ps=AP.ps[x.k]||3,sur=AP_SUR.some(s=>s.k===x.k),pt=sur?AP_PT.s[ps]:apChPts(x.k);return`<div class="appd"><b>${esc(x.n)}</b><small>Maliq minta diuji · ${dm(new Date(x.t))}${r?' · ada rakaman':''}</small>
@@ -360,7 +360,7 @@ function apClick(b,d){if(!d.ap)return false;const[a,x,y]=d.ap.split('|'),R=()=>(
     return R()}
   if(wkid())return R();
   /* ibu bapa */
-  const A=apDW();if(!A){toast('Buka tab sendiri sekali untuk mulakan Hero Points.');return R()}const D=hpDoc();
+  const A=apDW();if(!A){toast('Buka tab Kids sekali untuk mulakan Hero Points.');return R()}const D=hpDoc();
   if(a==='ps'){AP.ps[x]=+y;return R()}
   if(a==='ok'){const sur=AP_SUR.some(s=>s.k===x),s=AP.ps[x]||3,v=sur?AP_PT.s[s]:apChPts(x);A.ok[x]={s,t:Date.now(),w:hpWho()};
     D.log=D.log||[];D.log.push({id:newId(),t:Date.now(),w:hpWho(),v,n:'A+ · '+apName(x)+' '+'★'.repeat(s),k:'ap',ref:'ap:'+x});hpSaveD();hpPop('+'+v);return R()}

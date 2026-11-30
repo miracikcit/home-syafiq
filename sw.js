@@ -1,6 +1,6 @@
 /* Home Syafiq: simpan app dalam phone (buka tanpa internet) dan hidang gambar dari Drive private (laluan blob/<id>). */
-const V = '2026.11.30-5';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css?v=' + V, 'js/config.js?v=' + V, 'js/runtime.js?v=' + V, 'js/more.js?v=' + V, 'js/hero.js?v=' + V, 'js/aplus.js?v=' + V, 'js/sbank.js?v=' + V, 'js/cuti.js?v=' + V, 'js/belajar.js?v=' + V, 'js/layout.js?v=' + V, 'js/tree.js?v=' + V, 'js/app.js?v=' + V, 'icons/icon-180.png', 'icons/icon-192.png'];
+const V = '2026.11.30-6';
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css?v=' + V, 'js/config.js?v=' + V, 'js/runtime.js?v=' + V, 'js/more.js?v=' + V, 'js/hero.js?v=' + V, 'js/aplus.js?v=' + V, 'js/sbank.js?v=' + V, 'js/cuti.js?v=' + V, 'js/belajar.js?v=' + V, 'js/layout.js?v=' + V, 'js/tree.js?v=' + V, 'js/app.js?v=' + V, 'js/kids.js?v=' + V, 'icons/icon-180.png', 'icons/icon-192.png'];
 let CFG = null;
 
 self.addEventListener('install', e => { e.waitUntil(caches.open('hs-' + V).then(c => c.addAll(CORE))); });
@@ -58,7 +58,7 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    for (const c of cs) { if (c.url.startsWith(self.registration.scope) && 'focus' in c) return c.focus(); }
+    for (const c of cs) { if (c.url.startsWith(self.registration.scope) && 'focus' in c) { if (/kids=1/.test(url)) c.postMessage({ t: 'go', main: 'kids' }); return c.focus(); } }
     return self.clients.openWindow ? self.clients.openWindow(url) : null;
   }));
 });
