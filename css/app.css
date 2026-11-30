@@ -1254,3 +1254,15 @@ button.mbig{-webkit-appearance:none; appearance:none; color:inherit}
 .bltokl{font-size:12.5px;color:#4B4B55;margin:0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .blcard .bltok{font-size:11px}
 @media (prefers-reduced-motion:reduce){.blhero *{animation:none!important}.blbub{animation:none}}
+/* Cikgu Hero v2: misai dan kening bergerak, ayat lucu */
+.blh-mous{transform-origin:70px 63px;animation:blhmous 2.6s ease-in-out infinite}
+.blhero.talk .blh-mous{animation:blhmoust .32s ease-in-out infinite alternate}
+.blhero.talk .blh-brow,.blhero.cheer .blh-brow{animation:blhbrow .64s ease-in-out infinite alternate}
+.blh-mouth{transform-origin:70px 68px}
+.blh-wave{transform-origin:94px 88px}.blh-gest{transform-origin:94px 88px}
+.blhero.hero .blh-all{animation:blhbob 1.8s ease-in-out infinite}
+@keyframes blhmous{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-5deg)}96%{transform:rotate(5deg)}}
+@keyframes blhmoust{from{transform:translateY(0) scaleX(1)}to{transform:translateY(1.5px) scaleX(1.06)}}
+@keyframes blhbrow{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.blline{font:italic 600 14px "Fredoka",system-ui,sans-serif;color:#E8443A;margin:0;text-align:center}
+.blhero.big{width:140px}.blhero.pop{width:112px}

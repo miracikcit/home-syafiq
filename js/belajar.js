@@ -25,26 +25,53 @@ const BL_TIER=t=>!t?'':t<2000?'lo':t<6000?'mid':'hi';
 const BL_TL={lo:'Rendah',mid:'Sederhana',hi:'Tinggi'};
 const blTok=(l,extra)=>l?`<span class="bltok ${l}">${wtok(l)}${BL_TL[l]}${extra?' · '+extra:''}</span>`:`<span class="bltok free">Percuma${extra?' · '+extra:''}</span>`;
 const blTokN=n=>n?blTok(BL_TIER(n),(+n).toLocaleString('en')+' token'):'';
-/* Cikgu Hero: watak kartun asal (cermin mata, jubah merah, baju kuning bintang). mood: wave | talk | think | cheer | point */
-function blHero(mood,cls){const K='stroke="#1B1B1F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"',sk='#C68B59';
-  const arm=(x1,y1,x2,y2,c)=>`<g class="${c||''}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1B1B1F" stroke-width="12" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#FFD23F" stroke-width="6.5" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="6" fill="${sk}" ${K}/></g>`;
-  const A={wave:[arm(42,80,30,108),arm(78,80,98,52,'blh-wave')],talk:[arm(42,80,30,108),arm(78,80,100,94,'blh-gest')],think:[arm(42,80,30,108),arm(78,82,66,66)],cheer:[arm(42,80,22,52,'blh-up'),arm(78,80,98,52,'blh-up')],point:[arm(42,80,30,108),arm(78,80,108,72,'blh-gest')]}[mood]||[arm(42,80,30,108),arm(78,80,90,108)];
-  const mouth=mood==='talk'?'<ellipse class="blh-mouth" cx="60" cy="58" rx="6" ry="4" fill="#7A2E1F" stroke="#1B1B1F" stroke-width="2.5"/>':mood==='think'?'<path d="M54 59 q6 -3 12 0" fill="none" '+K+'/>':'<path d="M50 55 q10 10 20 0" fill="#fff" '+K+'/>';
-  return`<svg class="blhero ${mood} ${cls||''}" viewBox="0 0 120 150" role="img" aria-label="Cikgu Hero"><g class="blh-all">
-   <path class="blh-cape" d="M44 72 Q30 110 26 140 L94 140 Q90 110 76 72 Z" fill="#E8443A" ${K}/>
-   <rect x="47" y="122" width="10" height="20" rx="4" fill="#2F3A73" ${K}/><rect x="63" y="122" width="10" height="20" rx="4" fill="#2F3A73" ${K}/>
-   <path d="M40 78 Q40 70 50 70 L70 70 Q80 70 80 78 L80 124 L40 124 Z" fill="#FFD23F" ${K}/>
-   <path d="M60 84 l3.5 7.5 8 .8 -6 5.4 1.8 8 -7.3 -4.2 -7.3 4.2 1.8 -8 -6 -5.4 8 -.8 z" fill="#2F6BD8" stroke="#1B1B1F" stroke-width="2"/>
+/* Cikgu Hero (reka semula 30 Nov 2026, Mira minta gaya pakcik cikgu hero kelakar): watak ASAL, bukan salinan watak kartun lain.
+   Pakcik boroi bermisai tebal, cermin mata bulat, ikat kepala merah berbintang, sut oren, jubah hijau, tali pinggang emas.
+   mood: hero (tangan di pinggang) | wave | talk (jari telunjuk, misai bergoyang) | think | cheer | point */
+function blHero(mood,cls){const K='stroke="#1B1B1F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"',sk='#D29A6A',su='#FF8A1F';
+  const arm=(pts,c,glove)=>`<g class="${c||''}"><polyline points="${pts}" fill="none" stroke="#1B1B1F" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="${su}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>${glove}</g>`;
+  const gl=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#fff" ${K}/>`;
+  const fist=(x,y)=>`<circle cx="${x}" cy="${y}" r="7.5" fill="#fff" ${K}/><path d="M${x-4} ${y-2} h8" ${K} stroke-width="2"/>`;
+  const fing=(x,y,dx,dy)=>`<circle cx="${x}" cy="${y}" r="6.5" fill="#fff" ${K}/><line x1="${x}" y1="${y}" x2="${x+dx}" y2="${y+dy}" stroke="#1B1B1F" stroke-width="7" stroke-linecap="round"/><line x1="${x}" y1="${y}" x2="${x+dx}" y2="${y+dy}" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`;
+  const L0=arm('46,88 34,108 40,122','',gl(40,122)),R0=arm('94,88 106,108 100,122','',gl(100,122));
+  const A={hero:[arm('46,88 30,104 46,112','',gl(46,112)),arm('94,88 110,104 94,112','',gl(94,112))],
+    wave:[L0,arm('94,88 112,72 116,50','blh-wave',gl(116,48))],
+    talk:[L0,arm('94,88 114,80 118,62','blh-gest',fing(118,60,2,-12))],
+    think:[L0,arm('94,90 100,74 86,70','',gl(86,70))],
+    cheer:[arm('46,88 28,70 24,46','blh-up',fist(24,44)),arm('94,88 112,70 116,46','blh-up',fist(116,44))],
+    point:[L0,arm('94,88 116,82 132,76','blh-gest',fing(130,76,12,-3))]}[mood]||[L0,R0];
+  const mouth=mood==='talk'||mood==='cheer'?'<ellipse class="blh-mouth" cx="70" cy="68" rx="6" ry="4.5" fill="#7A2E1F" stroke="#1B1B1F" stroke-width="2.5"/>':mood==='think'?'<path d="M65 69 q5 -2 10 0" fill="none" '+K+'/>':'<path d="M63 66 q7 7 14 0" fill="#fff" '+K+'/>';
+  return`<svg class="blhero ${mood} ${cls||''}" viewBox="0 0 140 165" role="img" aria-label="Cikgu Hero"><g class="blh-all">
+   <path class="blh-cape" d="M48 82 Q30 120 24 158 L116 158 Q110 120 92 82 Z" fill="#2FA36B" ${K}/>
+   <rect x="54" y="132" width="12" height="18" rx="4" fill="${su}" ${K}/><rect x="74" y="132" width="12" height="18" rx="4" fill="${su}" ${K}/>
+   <path d="M50 148 h18 v8 h-22 q-2 -8 4 -8z" fill="#1F6B45" ${K}/><path d="M72 148 h18 q6 0 4 8 h-22z" fill="#1F6B45" ${K}/>
+   <ellipse cx="70" cy="110" rx="30" ry="28" fill="${su}" ${K}/>
+   <path d="M56 98 l14 -8 14 8 -14 22z" fill="#FFC928" stroke="#1B1B1F" stroke-width="2.5" stroke-linejoin="round"/><path d="M70 96 v18" stroke="#1B1B1F" stroke-width="2"/>
+   <path d="M41 122 Q70 134 99 122 L98 129 Q70 141 42 129 Z" fill="#FFC928" ${K}/><rect x="63" y="124" width="14" height="10" rx="2" fill="#FFF3B0" ${K} stroke-width="2.2"/>
    ${A[0]}${A[1]}
-   <circle cx="60" cy="44" r="24" fill="${sk}" ${K}/>
-   <path d="M36 42 Q36 16 60 18 Q84 16 84 40 Q76 30 62 31 Q66 24 58 22 Q52 30 36 42 Z" fill="#1B1B1F"/>
-   <g class="blh-eyes"><circle cx="51" cy="45" r="2.8" fill="#1B1B1F"/><circle cx="69" cy="45" r="2.8" fill="#1B1B1F"/></g>
-   <circle cx="51" cy="45" r="8" fill="rgba(255,255,255,.25)" ${K}/><circle cx="69" cy="45" r="8" fill="rgba(255,255,255,.25)" ${K}/><line x1="59" y1="45" x2="61" y2="45" ${K}/>
-   <circle cx="44" cy="53" r="3" fill="#F28B82" opacity=".7"/><circle cx="76" cy="53" r="3" fill="#F28B82" opacity=".7"/>
+   <circle cx="43" cy="56" r="6" fill="${sk}" ${K}/><circle cx="97" cy="56" r="6" fill="${sk}" ${K}/>
+   <path d="M46 58 q-8 -14 2 -24 M94 58 q8 -14 -2 -24" fill="none" stroke="#9AA0A6" stroke-width="7" stroke-linecap="round"/>
+   <circle cx="70" cy="52" r="27" fill="${sk}" ${K}/>
+   <path d="M45 36 Q70 24 95 36 L95 44 Q70 33 45 44 Z" fill="#E8443A" ${K}/><path d="M70 30.5 l2 4.2 4.6 .5 -3.4 3.1 1 4.5 -4.2 -2.4 -4.2 2.4 1 -4.5 -3.4 -3.1 4.6 -.5z" fill="#FFD23F" stroke="#1B1B1F" stroke-width="1.4"/>
+   <path d="M60 20 q10 -8 20 0" fill="none" stroke="#1B1B1F" stroke-width="4" stroke-linecap="round"/>
+   <g class="blh-brow"><path d="M52 44 q6 -4 12 0" fill="none" stroke="#1B1B1F" stroke-width="4.5" stroke-linecap="round"/><path d="M76 44 q6 -4 12 0" fill="none" stroke="#1B1B1F" stroke-width="4.5" stroke-linecap="round"/></g>
+   <g class="blh-eyes"><circle cx="59" cy="52" r="2.8" fill="#1B1B1F"/><circle cx="81" cy="52" r="2.8" fill="#1B1B1F"/></g>
+   <circle cx="59" cy="52" r="8.5" fill="rgba(255,255,255,.3)" stroke="#1B1B1F" stroke-width="3.5"/><circle cx="81" cy="52" r="8.5" fill="rgba(255,255,255,.3)" stroke="#1B1B1F" stroke-width="3.5"/><line x1="67.5" y1="52" x2="72.5" y2="52" ${K}/>
+   <circle cx="50" cy="63" r="4" fill="#F28B82" opacity=".7"/><circle cx="90" cy="63" r="4" fill="#F28B82" opacity=".7"/>
+   <path d="M70 55 q-3 5 0 7" fill="none" stroke="#1B1B1F" stroke-width="2.4" stroke-linecap="round"/>
    ${mouth}
-   ${mood==='think'?'<g class="blh-bub"><circle cx="96" cy="26" r="4" fill="#fff" '+K+'/><circle cx="106" cy="14" r="6" fill="#fff" '+K+'/></g>':''}
-   ${mood==='cheer'?'<g class="blh-spark" fill="#FFD23F" stroke="#1B1B1F" stroke-width="2"><path d="M14 30 l3 6 6 1 -5 4 1 6 -5 -3 -5 3 1 -6 -5 -4 6 -1z"/><path d="M104 24 l2.5 5 5 .7 -3.8 3.4 1 5 -4.7 -2.6 -4.7 2.6 1 -5 -3.8 -3.4 5 -.7z"/></g>':''}
+   <path class="blh-mous" d="M70 62 Q62 58 54 61 Q46 64 42 58 Q42 68 54 68 Q64 68 70 64 Q76 68 86 68 Q98 68 98 58 Q94 64 86 61 Q78 58 70 62 Z" fill="#3A2A20" ${K} stroke-width="2.5"/>
+   ${mood==='think'?'<g class="blh-bub"><circle cx="112" cy="30" r="4.5" fill="#fff" '+K+'/><circle cx="124" cy="16" r="7" fill="#fff" '+K+'/></g>':''}
+   ${mood==='cheer'||mood==='hero'?'<g class="blh-spark" fill="#FFD23F" stroke="#1B1B1F" stroke-width="2"><path d="M12 34 l3 6 6 1 -5 4 1 6 -5 -3 -5 3 1 -6 -5 -4 6 -1z"/><path d="M126 30 l2.5 5 5 .7 -3.8 3.4 1 5 -4.7 -2.6 -4.7 2.6 1 -5 -3.8 -3.4 5 -.7z"/></g>':''}
   </g></svg>`}
+/* ayat lucu Cikgu Hero (asal) */
+const BL_LINES={greet:['Assalamualaikum, anak muridku yang hebat!','Hero sejati sentiasa bersedia! Jom!','Cikgu Hero dah sampai! Misai pun dah sikat!'],
+  think:['Hmm… misai Cikgu tengah berfikir…','Sekejap, otak hero sedang panaskan enjin!','Tunggu… Cikgu cari jawapan dalam poket jubah!'],
+  win:['Fuhh! Hebat macam hero sejati!','Misai Cikgu pun bergoyang tengok kamu!','Itulah anak murid Cikgu Hero!'],
+  wrong:['Tak apa, hero pun pernah tersilap!','Salah sikit je, jom betulkan sama-sama!'],
+  nag:['Hoi hoi! Hero tak lengah-lengah!','Jam dah berdetik, hero!'],
+  focus:['Fokus macam laser!','Jangan pandang tempat lain, hero!']};
+const blLine=k=>{const L=BL_LINES[k]||[''];return L[Math.floor(Math.random()*L.length)]};
 const blSays=(mood,html,extra)=>`<div class="blsay">${blHero(mood)}<div class="blbub">${html}${extra||''}</div></div>`;
 
 /* ---------- data ---------- */
@@ -97,7 +124,7 @@ function blAsk(k,body){if(blAiToday()>=blAiLim())return null;const id=newId(),P=
 function blPoll(){clearInterval(BLS.tm);BLS.tm=setInterval(()=>{const w=BLS.wait;if(!w){clearInterval(BLS.tm);return}
   if(blA()[w.id]){BLS.wait=null;clearInterval(BLS.tm);blDraw();return}
   if(Date.now()-w.t0>150000){w.late=1;blDraw()}try{HS.pullNow&&HS.pullNow()}catch(_){}},3000)}
-const blWaitBox=()=>`<div class="blthink">${blHero('think','big')}<span class="bldots"><i></i><i></i><i></i></span><b>Cikgu Hero sedang fikir…</b>${BLS.wait&&BLS.wait.late?'<p class="note">Lambat sikit. Mac mini mungkin sibuk. <button class="lk" data-bl="helpnow">Minta tolong Mama</button></p>':'<p class="note">Biasanya 10 hingga 40 saat.</p>'}</div>`;
+const blWaitBox=()=>`<div class="blthink">${blHero('think','big')}<span class="bldots"><i></i><i></i><i></i></span><b>Cikgu Hero sedang fikir…</b><p class="blline">"${esc(blLine('think'))}"</p>${BLS.wait&&BLS.wait.late?'<p class="note">Lambat sikit. Mac mini mungkin sibuk. <button class="lk" data-bl="helpnow">Minta tolong Mama</button></p>':'<p class="note">Biasanya 10 hingga 40 saat.</p>'}</div>`;
 
 /* ---------- panel penuh skrin ---------- */
 function blOpen(v,o){BLS.v=v;BLS.o=o||{};let el=document.getElementById('blv');
@@ -114,7 +141,7 @@ const blSay=t=>{try{const u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.g
 const blMic='<span class="blmic">🎤 Tekan mic pada papan kekunci untuk cakap</span>';
 
 function blHome(){const lt=(blS().lt||[]).filter(x=>x.d===cjToday()).length,sb=(blS().s||[]).filter(x=>x.d===cjToday()).length;
-  return blSays('wave','<b>Hai Maliq!</b> Cikgu Hero sini. Nak buat apa untuk Misi Otak?')+`<div class="blbig2"><button class="blcard y" data-bl="sb">📘<b>Semak buku latihan</b><small>Kamu cakap jawapan dulu, lepas tu tengok jawapan betul</small>${blTok(null,'kalau ada kunci')}</button><button class="blcard b" data-bl="lt">📝<b>Latihan dalam app</b><small>10 soalan, markah terus</small>${blTok(null)}</button></div>
+  return blSays('hero','<b>'+esc(blLine('greet'))+'</b> Nak buat apa untuk Misi Otak?')+`<div class="blbig2"><button class="blcard y" data-bl="sb">📘<b>Semak buku latihan</b><small>Kamu cakap jawapan dulu, lepas tu tengok jawapan betul</small>${blTok(null,'kalau ada kunci')}</button><button class="blcard b" data-bl="lt">📝<b>Latihan dalam app</b><small>10 soalan, markah terus</small>${blTok(null)}</button></div>
    ${lt||sb?`<p class="note">Hari ni: ${sb?sb+' semak buku':''}${sb&&lt?' · ':''}${lt?lt+' latihan':''}</p>`:''}`}
 
 /* ---------- Semak buku ---------- */
@@ -141,7 +168,7 @@ function blSbView(){const s=BLS.sb;if(!s)return'';const ks=blKeys();
     return blHero(ok===n?'cheer':'wave','big')+(s.tok?`<p class="bltokl" style="text-align:center">Semakan Cikgu Hero: ${blTokN(s.tok)}</p>`:'')+`<div class="blscore"><b>${ok} / ${n}</b><span>${ok===n?'SEMPURNA!':ok>=n*.8?'HEBAT!':ok>=n/2?'BAGUS!':'TERUSKAN USAHA!'}</span></div>${wr?`<p class="blq">${wr} soalan perlu dibetulkan. Jom!</p><button class="blgo" data-bl="fixgo" data-enter>JOM BETULKAN</button>`:`<button class="blgo" data-bl="sbsend" data-enter>HANTAR KEPADA MAMA</button>`}`}
   if(s.step==='fix'){const w=s.items.filter(x=>!x.ok),it=w[s.fix];if(!it){s.step='done';return blSbView()}
     let h=`<div class="blprog"><i style="width:${(s.fix/w.length*100).toFixed(0)}%"></i></div><p class="blnum">BETULKAN SOALAN ${esc(it.n)} <small>(${s.fix+1} / ${w.length})</small></p><div class="blrv no sm"><span>Jawapan kamu</span><b>${esc(it.ans||'(kosong)')}</b><span>Jawapan betul</span><b class="cor">${esc(it.cor)}</b></div>`;
-    if(it.ex)return h+blSays('talk',`<b>Cikgu Hero:</b> ${esc(it.ex)} <button class="lk" data-bl="say">🔊 Dengar</button>`,`<span class="bltokl">${it.tok?blTokN(it.tok):it.ai?'':blTok(null,'dikira dalam app')}</span>`)+`<p class="note">Betulkan jawapan dalam buku sekarang.</p><button class="blgo" data-bl="fixed" data-enter>✓ AKU DAH BETULKAN</button>`;
+    if(it.ex)return h+blSays('talk',`<b>${esc(blLine('wrong'))}</b> ${esc(it.ex)} <button class="lk" data-bl="say">🔊 Dengar</button>`,`<span class="bltokl">${it.tok?blTokN(it.tok):it.ai?'':blTok(null,'dikira dalam app')}</span>`)+`<p class="note">Betulkan jawapan dalam buku sekarang.</p><button class="blgo" data-bl="fixed" data-enter>✓ AKU DAH BETULKAN</button>`;
     if(it.aid){const r=blA()[it.aid];if(!r)return h+blWaitBox();it.ex=String(r.txt||'').trim()||'Cuba baca soalan sekali lagi perlahan-lahan.';it.tok=r.tok||0;it.ai=1;return blSbView()}
     return h+`<label class="bllab" for="bl-q">Baca soalan ${esc(it.n)} dengan kuat</label><textarea class="txt blin1" id="bl-q" data-bli="fq" rows="2" data-autofocus>${esc(it.q||'')}</textarea>${blMic}
       ${s.err?`<p class="blerr">${esc(s.err)}</p>`:''}<button class="blgo" data-bl="explain" data-enter>KENAPA SALAH?</button><p class="bltokl">Kos: ${blTok('lo','~1,500 token')} · Matematik ${blTok(null)}</p>`}
@@ -213,7 +240,7 @@ function blLtClick(a,x){const L=BLS.lt;
 /* ---------- Tolong aku ---------- */
 const BL_HK=[['q','🤔','Tak faham soalan / kerja'],['w','🧭','Tak tahu nak buat apa'],['b','🧺','Barang / bahan tak ada'],['t','😮‍💨','Penat / bosan']];
 function blHelpView(){const H=BLS.help||(BLS.help={k:'',msg:'',aid:'',stage:'pick'}),b=BLS.o.b||{};
-  if(H.stage==='pick')return blSays('wave',`<b>Jangan risau!</b> Cikgu Hero tolong. ${b.n?esc(b.n)+': ':''}apa yang susah?`)+`<div class="blopts">${BL_HK.map(x=>`<button class="blopt big" data-bl="hk|${x[0]}">${x[1]} ${x[2]}</button>`).join('')}</div>`;
+  if(H.stage==='pick')return blSays('hero',`<b>Jangan risau! Cikgu Hero datang menyelamat!</b> ${b.n?esc(b.n)+': ':''}apa yang susah?`)+`<div class="blopts">${BL_HK.map(x=>`<button class="blopt big" data-bl="hk|${x[0]}">${x[1]} ${x[2]}</button>`).join('')}</div>`;
   if(H.k==='q'&&H.stage==='ask')return`<label class="bllab" for="bl-hm">Baca atau taip soalan yang kamu tak faham</label><textarea class="txt blin1" id="bl-hm" data-bli="hm" rows="3" data-autofocus>${esc(H.msg)}</textarea>${blMic}${H.err?`<p class="blerr">${esc(H.err)}</p>`:''}<button class="blgo" data-bl="hask" data-enter>TANYA CIKGU HERO</button><p class="bltokl">Kos: ${blTok('lo','~1,500 token')}</p><button class="blno" data-bl="hesc">Terus minta tolong Mama</button>`;
   if(H.k==='q'&&H.stage==='wait'){const r=blA()[H.aid];if(!r)return blWaitBox();H.ai=String(r.txt||'').trim();H.tok=r.tok||0;H.stage='ans';return blHelpView()}
   if(H.stage==='ans')return blSays('talk',`<b>Cikgu Hero:</b> ${esc(H.ai)} <button class="lk" data-bl="hsay">🔊 Dengar</button>`,H.tok?`<span class="bltokl">${blTokN(H.tok)}</span>`:'')+`<div class="blrow2"><button class="blmark ok" data-bl="hok">👍 Dah faham!</button><button class="blmark no" data-bl="hesc">Masih tak faham</button></div>`;
@@ -240,7 +267,7 @@ function blFocusTick(){const F=BLS.foc;if(!F||BLS.v!=='focus'){clearInterval(BLS
   if(ring){const tot=F.ph==='w'?600e3:120e3;ring.style.strokeDashoffset=String(565.5*(1-left/tot))}}
 function blFocusView(){const F=BLS.foc;if(!F)return'';const left=Math.max(0,F.end-Date.now()),tot=F.ph==='w'?600e3:120e3;
   return`<div class="blfoc ${F.ph}"><p class="blnum">${F.ph==='w'?'KERJA':'REHAT'} · PUSINGAN ${F.round}</p><svg viewBox="0 0 200 200" class="blring" aria-hidden="true"><circle cx="100" cy="100" r="90" class="bg"/><circle id="bl-fring" cx="100" cy="100" r="90" class="fg" style="stroke-dasharray:565.5;stroke-dashoffset:${(565.5*(1-left/tot)).toFixed(1)}"/></svg>
-   ${blHero(F.ph==='w'?'point':'cheer','foc')}<b class="bltime" id="bl-ftime">${Math.floor(left/60e3)}:${pad(Math.floor(left/1e3)%60)}</b><p class="blq">${F.ph==='w'?esc(F.n)+'. Buat sampai jam habis, jangan pegang benda lain.':'Rehat! Minum air dan regang badan.'}</p><button class="blgo2" data-bl="close">HABIS MOD FOKUS</button></div>`}
+   ${blHero(F.ph==='w'?'point':'cheer','foc')}<p class="blline">"${esc(blLine(F.ph==='w'?'focus':'win'))}"</p><b class="bltime" id="bl-ftime">${Math.floor(left/60e3)}:${pad(Math.floor(left/1e3)%60)}</b><p class="blq">${F.ph==='w'?esc(F.n)+'. Buat sampai jam habis, jangan pegang benda lain.':'Rehat! Minum air dan regang badan.'}</p><button class="blgo2" data-bl="close">HABIS MOD FOKUS</button></div>`}
 
 /* ---------- klik / taip dalam panel ---------- */
 function blIn(e){const t=e.target,k=t.dataset&&t.dataset.bli;if(!k)return;const v=t.value;
