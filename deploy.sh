@@ -7,6 +7,8 @@ MSG="${1:-Kemaskini Home Syafiq}"
 for f in js/*.js sw.js; do
   node -e "new Function(require('fs').readFileSync(process.argv[1],'utf8'))" "$f" || { echo "RALAT JS dalam $f, tak dihantar"; exit 1; }
 done
+# semua skrip berkongsi satu skop global: nama const / let yang sama dalam dua fail = app tak jalan (30 Nov 2026)
+node -e "const fs=require('fs');const fl=[...fs.readFileSync('index.html','utf8').matchAll(/src=\"(js\/[^\"?]+)/g)].map(m=>m[1]);new (require('vm').Script)(fl.map(f=>fs.readFileSync(f,'utf8')).join('\\n;\\n'))" || { echo "RALAT: nama global bertindih antara fail JS, tak dihantar"; exit 1; }
 grep -q "APPS_SCRIPT_URL" js/config.js && { echo "Alamat Apps Script belum diisi dalam js/config.js"; exit 1; }
 if [ -z "$(git status --porcelain)" ]; then echo "Tiada perubahan."; exit 0; fi
 ./bump.sh

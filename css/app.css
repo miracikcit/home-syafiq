@@ -1124,3 +1124,97 @@ button.mbig{-webkit-appearance:none; appearance:none; color:inherit}
 .cjconf i{position:absolute;top:-30px;border:1.5px solid #1B1B1F;border-radius:2px;animation-name:cjfall;animation-timing-function:linear;animation-iteration-count:2}
 @keyframes cjfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(115vh) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){.cjrays,.cjburst,.cjdone,.cjconf{animation:none!important}.cjconf{display:none}.cjbox,.cjwin{animation:none}}
+
+/* ---------- Jadual Cuti: penambahbaikan (30 Nov 2026) ---------- */
+.cjtbar{position:relative;height:14px;border:2px solid #1B1B1F;border-radius:999px;background:#fff;overflow:hidden}
+.cjtbar i{position:absolute;inset:0 auto 0 0;background:#E8443A;transition:width 1s linear}
+.cjtbar span{position:absolute;right:6px;top:-3px;font-size:12px}
+.cjsteps{display:flex;flex-direction:column;gap:5px}
+.cjstep{display:flex;align-items:center;gap:8px;text-align:left;font:600 15px "Fredoka",system-ui,sans-serif;background:#fff;border:2px solid #1B1B1F;border-radius:12px;padding:7px 10px;cursor:pointer;color:#1B1B1F}
+.cjstep i{font-style:normal;width:26px;height:26px;border-radius:50%;border:2px solid #1B1B1F;display:grid;place-items:center;font-family:"Bangers",Impact,sans-serif;font-size:15px;background:#FFF6D6;flex:0 0 auto}
+.cjstep[aria-pressed="true"]{background:#D6F3DF}.cjstep[aria-pressed="true"] i{background:#3FB56B;color:#fff}
+.cjdone[disabled]{background:#ddd;color:#555;animation:none;-webkit-text-stroke:0;font-size:18px;cursor:default}
+.cjotak{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cjob{font-family:"Bangers",Impact,sans-serif;font-size:20px;letter-spacing:.05em;border:2.5px solid #1B1B1F;border-radius:14px;box-shadow:3px 3px 0 #1B1B1F;padding:10px 6px;cursor:pointer;color:#1B1B1F}
+.cjob.y{background:#FFF6D6}.cjob.b{background:#DCE8FF}
+.cjtools{display:flex;gap:8px}
+.cjtool{flex:1;font:600 14px "Fredoka",system-ui,sans-serif;background:#fff;border:2px solid #1B1B1F;border-radius:12px;padding:7px;cursor:pointer;color:#1B1B1F}
+.cjtool.help{background:#FFE0DA}
+.cjmk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cjmkb{font:600 14px "Fredoka",system-ui,sans-serif;background:#fff;border:2px solid #1B1B1F;border-radius:12px;padding:10px 4px;cursor:pointer;color:#1B1B1F}
+.cjmkb[aria-pressed="true"]{background:#FFD23F}
+.cjbh{font-size:13px;background:#FFF6D6;border:1.5px dashed #C9C2A8;border-radius:10px;padding:6px 8px;margin:0}
+.cjdet{border-top:1px dashed rgba(0,0,0,.15);padding-top:8px}
+.cjdet summary{cursor:pointer;font-weight:600;font-size:14px}
+.cjrep{display:flex;gap:6px;align-items:flex-end;padding:8px 0}
+.cjrb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px}
+.cjrbar{width:100%;max-width:34px;height:70px;border:1.5px solid rgba(0,0,0,.3);border-radius:8px;position:relative;overflow:hidden;background:rgba(255,255,255,.6)}
+.cjrbar i{position:absolute;left:0;right:0;bottom:0;background:#3FB56B}
+.cjrb small{color:var(--mute)}
+.cjwbox{padding-top:24px}
+.cjwheel{position:relative;width:min(300px,72vw);aspect-ratio:1;max-width:100%}
+.cjwd{position:absolute;inset:0;border-radius:50%;border:4px solid #1B1B1F;box-shadow:4px 4px 0 #1B1B1F;transition:transform 4s cubic-bezier(.15,.85,.2,1)}
+.cjwd span{position:absolute;left:50%;top:0;height:50%;width:0;transform-origin:50% 100%}
+.cjwd em{position:absolute;top:10px;left:50%;transform:translateX(-50%);writing-mode:vertical-rl;font:700 11px "Fredoka",system-ui,sans-serif;font-style:normal;color:#1B1B1F;max-height:42%;overflow:hidden;text-shadow:0 0 3px #fff}
+.cjwp{position:absolute;top:-14px;left:50%;margin-left:-14px;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid #1B1B1F}
+@media (prefers-reduced-motion:reduce){.cjwd{transition:transform .2s}}
+
+/* ---------- belajar.js: panel Misi Otak / Tolong aku / Mod Fokus ---------- */
+.blv{position:fixed;inset:0;z-index:9990;background:#FFF6D6 radial-gradient(circle,rgba(27,27,31,.07) 1.2px,transparent 1.6px) 0 0/12px 12px;overflow-y:auto;color:#1B1B1F;font-family:"Fredoka",system-ui,sans-serif;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.blin{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.blbar{display:flex;justify-content:space-between;align-items:center}
+.blbar b{font-family:"Bangers",Impact,sans-serif;font-size:28px;letter-spacing:.06em;color:#E8443A;-webkit-text-stroke:1px #1B1B1F;text-shadow:2px 2px 0 #1B1B1F}
+.blx{width:44px;height:44px;border-radius:50%;border:2.5px solid #1B1B1F;background:#fff;font-size:20px;cursor:pointer;color:#1B1B1F}
+.blq{font-size:19px;font-weight:600;margin:0}
+.blqq{font-size:22px;font-weight:600;margin:0;background:#fff;border:2px solid #1B1B1F;border-radius:14px;padding:12px}
+.blnum{font-family:"Bangers",Impact,sans-serif;font-size:26px;letter-spacing:.05em;margin:0}
+.blnum small{font-family:"Fredoka",system-ui,sans-serif;font-size:14px;letter-spacing:0;color:#4B4B55}
+.bllab{font-size:14px;font-weight:600;color:#4B4B55;margin:0}
+.blin1{font-size:22px!important;padding:12px!important;border:2.5px solid #1B1B1F!important;border-radius:14px!important;background:#fff!important;width:100%;color:#1B1B1F}
+.blin1.bignum{font-family:"Bangers",Impact,sans-serif;font-size:34px!important;text-align:center;letter-spacing:.06em}
+.blmic{font-size:12.5px;color:#4B4B55;margin-top:-8px}
+.blgo,.blgo2{font-family:"Bangers",Impact,sans-serif;font-size:26px;letter-spacing:.06em;border:3px solid #1B1B1F;border-radius:16px;box-shadow:4px 4px 0 #1B1B1F;padding:12px;cursor:pointer;color:#fff;background:#E8443A;-webkit-text-stroke:.6px #1B1B1F;flex:1}
+.blgo2{background:#2F6BD8}
+.blgo:active,.blgo2:active,.blmark:active,.blcard:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #1B1B1F}
+.blno{background:none;border:0;text-decoration:underline;font:600 15px "Fredoka",system-ui,sans-serif;color:#4B4B55;cursor:pointer}
+.blrow2{display:flex;gap:10px;flex-wrap:wrap}
+.blbig2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.blbig2.three{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.blcard{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:44px;border:3px solid #1B1B1F;border-radius:20px;box-shadow:4px 4px 0 #1B1B1F;padding:16px 10px;cursor:pointer;color:#1B1B1F}
+.blcard b{font-family:"Bangers",Impact,sans-serif;font-weight:400;font-size:22px;letter-spacing:.05em}
+.blcard small{font-size:13px;text-align:center}
+.blcard.y{background:#FFD23F}.blcard.b{background:#A9C8FF}.blcard.g{background:#9BE3B0}
+.blopts{display:flex;flex-direction:column;gap:8px}.blopts.sm{flex-direction:row;flex-wrap:wrap}
+.blopt{text-align:left;font:600 17px "Fredoka",system-ui,sans-serif;background:#fff;border:2.5px solid #1B1B1F;border-radius:14px;padding:12px;cursor:pointer;color:#1B1B1F;display:flex;flex-direction:column}
+.blopt small{font-size:12.5px;font-weight:500;color:#4B4B55}
+.blopt.big{font-size:20px;padding:14px}
+.blopts.sm .blopt{font-size:15px;padding:8px 12px}
+.blopt[aria-pressed="true"]{background:#FFD23F}
+.blerr{color:#C0392B;font-weight:600;margin:0}
+.blprog{height:12px;border:2px solid #1B1B1F;border-radius:999px;background:#fff;overflow:hidden}
+.blprog i{display:block;height:100%;background:#3FB56B}
+.blrv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:baseline;background:#fff;border:3px solid #1B1B1F;border-radius:16px;padding:14px;animation:cjpopin .45s cubic-bezier(.2,1.6,.4,1) both}
+.blrv span{font-size:14px;color:#4B4B55}.blrv b{font-family:"Bangers",Impact,sans-serif;font-weight:400;font-size:30px;letter-spacing:.04em;word-break:break-word}
+.blrv b.cor{color:#1F8A4C}.blrv p{grid-column:1/-1;margin:0;font-size:16px;font-weight:600}
+.blrv.ok{background:#D6F3DF}.blrv.no{background:#FFE0DA}.blrv.sm b{font-size:22px}
+.blmark{flex:1;font-family:"Bangers",Impact,sans-serif;font-size:20px;letter-spacing:.05em;border:3px solid #1B1B1F;border-radius:14px;box-shadow:3px 3px 0 #1B1B1F;padding:12px 6px;cursor:pointer;color:#1B1B1F}
+.blmark.ok{background:#9BE3B0}.blmark.no{background:#FFB3A7}
+.blscore{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;animation:cjpopin .55s cubic-bezier(.2,1.6,.4,1) both}
+.blscore b{font-family:"Bangers",Impact,sans-serif;font-weight:400;font-size:72px;color:#FFD23F;-webkit-text-stroke:2.5px #1B1B1F;text-shadow:5px 5px 0 #E8443A;line-height:1}
+.blscore span{font-family:"Bangers",Impact,sans-serif;font-size:28px;letter-spacing:.06em}
+.blex{background:#fff;border:2.5px solid #1B1B1F;border-left:8px solid #2F6BD8;border-radius:14px;padding:12px 14px;font-size:18px;line-height:1.45}
+.blex b{color:#2F6BD8}.blsteps{margin:6px 0;padding-left:22px}
+.blthink{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px;background:#fff;border:2.5px dashed #1B1B1F;border-radius:16px}
+.blthink b{font-family:"Bangers",Impact,sans-serif;font-weight:400;font-size:24px;letter-spacing:.05em}
+.bldots{display:flex;gap:8px}.bldots i{width:14px;height:14px;border-radius:50%;background:#E8443A;border:2px solid #1B1B1F;animation:bldot 1s ease-in-out infinite}
+.bldots i:nth-child(2){animation-delay:.15s;background:#FFD23F}.bldots i:nth-child(3){animation-delay:.3s;background:#2F6BD8}
+@keyframes bldot{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.blfoc{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;position:relative}
+.blring{width:min(320px,80vw);height:auto;transform:rotate(-90deg)}
+.blring circle{fill:none;stroke-width:16}.blring .bg{stroke:#fff}.blring .fg{stroke:#E8443A;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.blfoc.r .blring .fg{stroke:#3FB56B}
+.bltime{font-family:"Bangers",Impact,sans-serif;font-weight:400;font-size:64px;letter-spacing:.04em;margin-top:calc(-1 * min(320px,80vw) / 2 - 40px);margin-bottom:calc(min(320px,80vw) / 2 - 50px)}
+.blkv{display:flex;flex-direction:column;gap:6px;font-size:13px;padding:6px 0}
+.blkv span{display:inline-flex;align-items:center;gap:2px;margin:2px 6px 2px 0}
+.blkin{width:70px;padding:3px 6px!important;font-size:13px!important}
+.blst{font-size:13px;padding:4px 0}
+@media (prefers-reduced-motion:reduce){.bldots i,.blrv,.blscore{animation:none}}

@@ -225,6 +225,7 @@
       await pull(); ready = true;
     },
     lock() { lsSet('code', ''); location.reload(); },
+    pullNow: () => pull(),   // 30 Nov 2026: belajar.js tarik data cepat semasa tunggu jawapan Cikgu Hero
     who: () => PV || WHO,
     role: () => PV ? (PV === 'Maliq' || PV === 'Musa' ? 'kid' : 'family') : lsGet('role', 'family'),
     realWho: () => WHO,

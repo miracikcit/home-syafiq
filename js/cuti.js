@@ -15,13 +15,22 @@ const CJK='maliq',CJ_VAPID='BLmDBHVHZjBUCr7-KvCPbfaXfHWCI5TFHdW689MyFyZUmdSE5BZE
 const CJ_TY={task:'Kerja',play:'Main',screen:'Skrin',rest:'Rehat'};
 const CJ_MO={a:'😀',b:'🙂',c:'😩'};
 const CJ_NO=['Belum siap lagi','Kurang kemas, buat semula','Mama nak tengok dulu'];
-const CJ={sheet:null,mo:'',nt:'',rej:null,ed:null,edt:'wd',push:''};
+const CJ={sheet:null,mo:'',nt:'',rej:null,ed:null,edt:'wd',push:'',dk:{}};
+/* <details> buka / tutup kekal bila app render semula (toggle tak bubble, jadi guna capture) */
+document.addEventListener('toggle',e=>{const t=e.target,k=t&&t.dataset&&t.dataset.dk;if(!k)return;const was=!!CJ.dk[k];CJ.dk[k]=t.open;if(t.open&&!was&&k==='rep')render(true)},true);
+/* langkah kecil lalai ikut nama blok (penambahbaikan 2) */
+const CJ_STEPS={'Hero Pagi':['Bangun','Solat Subuh','Kemas katil','Mandi','Sarapan'],'Misi Tolong':['Tanya Bonda nak tolong apa','Buat sampai siap','Simpan balik barang'],'Kemas & mandi':['Simpan mainan','Mandi','Baju kotor dalam bakul'],
+  'Maghrib + mengaji':['Ambil wuduk','Solat Maghrib','Mengaji / ulang surah'],'Siap tidur':['Gosok gigi','Solat Isyak','Simpan tablet','Baring'],'Misi Gerak':['Pakai kasut','Bergerak 30 minit','Minum air']};
+const CJ_MK=['🧱 Lego','🎨 Lukis','🚲 Basikal','🧩 Puzzle','👦 Main dengan Musa','🍳 Masak-masak'];
+const CJ_RW=['Pilih menu makan malam','Cerita tambahan sebelum tidur','Sticker pilihan','Board game dengan Papa','Aiskrim lepas makan','Pilih aktiviti hujung minggu'];
+const cjSteps=b=>(b.st&&b.st.length?b.st:CJ_STEPS[b.n])||[];
 
 function cjDefaults(){const b=(t,m,k,n,d,p,x)=>Object.assign({id:newId(),t,m,k,n,d,p:p||0},x||{});
-  return{start:'2026-12-05',end:'2027-01-03',wcap:100,full:5,stk:10,nag:15,free:{},
+  return{start:'2026-12-05',end:'2027-01-03',wcap:100,full:5,stk:10,nag:15,ailim:20,free:{},mk:CJ_MK.slice(),rw:CJ_RW.slice(),
+    bh:{'2026-12-08':'Bekas air, kain lap, pembaris','2026-12-10':'Kertas A4, pensel warna','2026-12-11':'Berus kasut, sabun','2026-12-14':'Soda penaik, cuka, pewarna makanan, botol kecil, dulang','2026-12-15':'Kacang hijau, kapas, bekas plastik','2026-12-16':'Kertas, syiling, besen air','2026-12-17':'Magnet','2026-12-18':'Gula, 3 gelas, pewarna makanan, sudu','2026-12-21':'Bahan sarapan esok','2026-12-23':'Duit kecil dan senarai barang pasar','2026-12-24':'Barang mainan / makanan untuk dijual, kertas harga','2026-12-25':'Bahan biskut (tepung, mentega, gula, telur)','2026-12-28':'Buku baru, plastik balut, pita pelekat, label nama','2026-12-29':'Kertas lukisan, pensel warna','2026-12-31':'Baju sekolah, seterika (dengan Bonda)','2027-01-01':'Kertas, sampul surat'},
     wd:[b('08:00',30,'task','Hero Pagi','Bangun, Subuh, kemas katil, mandi, sarapan',2),
       b('08:30',20,'play','Main bebas','Lego, puzzle, lukis atau main dengan Musa (bukan skrin)'),
-      b('08:50',30,'task','Misi Otak','1 muka surat latihan (Matematik / BM / English bergilir)',3),
+      b('08:50',30,'task','Misi Otak','1 muka surat buku latihan, kemudian semak sendiri dalam app. Atau Latihan dalam app',3,{bl:1}),
       b('09:20',20,'play','Main luar','Lompat tali, bola atau basikal depan rumah'),
       b('09:40',20,'task','Masa Baca','Baca buku 20 minit. Tulis tajuk buku bila hantar',2),
       b('10:00',60,'screen','Masa Skrin','Tablet / TV 1 jam sahaja. Bila habis, letak tablet'),
@@ -74,6 +83,9 @@ function cjDay(d,all){const C=cjD();if(!C||!cjOn(d)||(!all&&(C.free||{})[d]))ret
   return L.map(b=>Object.assign({},b,b.tm&&(C.th||{})[d]?{d:C.th[d]}:{})).sort((a,b)=>cjMin(a.t)-cjMin(b.t))}
 function cjCur(L){const m=cjNowMin();let c=null,nx=null;L.forEach(b=>{const s=cjMin(b.t);if(s<=m&&m<s+(+b.m||0))c=b;if(s>m&&!nx)nx=b});return{c,nx}}
 const cjSub=(d,id)=>((cjK().sub||{})[d]||{})[id];
+const cjStp=(d,id)=>(((cjK().stp||{})[d]||{})[id])||[];
+const cjPl=(d,id)=>((cjK().pl||{})[d]||{})[id];
+const cjWh=d=>(cjK().wh||{})[d];
 function cjSt(d,id){const s=cjSub(d,id),x=(cjDec()[d]||{})[id];
   if(x&&x.s==='ok')return'ok';if(s&&(!x||s.t>x.t))return'wait';if(x&&x.s==='no')return'no';return''}
 function cjWeekName(d){const C=cjD();return((C&&C.thw)||{})[cjWk(d)]||''}
@@ -113,18 +125,24 @@ function cjKid(){if(!cjMe()||!S.ready)return'';const C=cjD();if(!C)return'';cons
   const L=cjDay(d),{c,nx}=cjCur(L),m=cjNowMin(),wn=cjWeekName(d),pts=cjDayPts(d),mx=cjMax(d);
   let h=`<div class="card cjk" data-ck="cjk"><div class="cjk-h"><span class="cjk-t">CUTI HERO${wn?' · '+esc(wn.toUpperCase()):''}</span><span class="cjk-p">⚡ ${pts} / ${mx}</span></div>`;
   if(c){const left=Math.max(1,Math.ceil(cjMin(c.t)+(+c.m||0)-m));
-    h+=`<div class="cjnow cj-${c.k}"><span class="cjnow-l">SEKARANG · ${cjTs(c.t)} – ${cjTs(pad(Math.floor((cjMin(c.t)+(+c.m||0))/60))+':'+pad((cjMin(c.t)+(+c.m||0))%60))}</span><b class="cjnow-n">${esc(c.n.toUpperCase())}</b><span class="cjnow-d">${esc(c.d||'')}</span><span class="cjnow-left" id="cj-left">${left} minit lagi</span>${c.k==='task'?cjTaskAct(d,c,true):''}</div>`}
+    h+=`<div class="cjnow cj-${c.k}"><span class="cjnow-l">SEKARANG · ${cjTs(c.t)} – ${cjTs(pad(Math.floor((cjMin(c.t)+(+c.m||0))/60))+':'+pad((cjMin(c.t)+(+c.m||0))%60))}</span><b class="cjnow-n">${esc(c.n.toUpperCase())}</b><span class="cjnow-d">${esc(c.d||'')}</span><span class="cjnow-left" id="cj-left">${left} minit lagi</span><div class="cjtbar" aria-hidden="true"><i id="cj-tbar" style="width:${Math.min(100,left/Math.max(1,+c.m||1)*100).toFixed(1)}%"></i><span>⏳</span></div>${c.k==='task'?cjTaskAct(d,c,true):c.k==='play'?cjPlayBoard(d,c):''}</div>`}
   else h+=`<div class="cjnow cj-rest"><b class="cjnow-n">${nx?'REHAT DULU':'HARI DAH HABIS!'}</b><span class="cjnow-d">${nx?'Misi seterusnya pukul '+cjTm(nx.t):'Tidur awal, esok ada misi baru.'}</span></div>`;
   if(nx&&c)h+=`<p class="cjnx">Lepas ni <b>${cjTs(nx.t)} · ${esc(nx.n)}</b> (${CJ_TY[nx.k]})</p>`;
   h+=`<div class="cjlist">`+L.map(b=>{const s=cjMin(b.t),st=b.k==='task'?cjSt(d,b.id):'',past=m>=s+(+b.m||0),now=c&&c.id===b.id,miss=b.k==='task'&&past&&(st===''||st==='no');
     return`<div class="cjr cj-${b.k} ${now?'on':''} ${past&&!miss?'past':''}"><span class="cjr-t">${cjTs(b.t)}</span><span class="cjr-n">${esc(b.n)}${b.k==='task'?`<small>+${b.p}</small>`:''}</span><span class="cjr-s">${b.k==='task'?(st==='ok'?'<i class="ok">✓</i>':st==='wait'?'<i class="wt">⏳</i>':miss&&!now?`<button class="cjmini" data-cj="sheet|${d}|${b.id}">DAH SIAP</button>`:st==='no'?'<i class="no">↺</i>':''):`<i class="ty">${CJ_TY[b.k]}</i>`}</span></div>`+(CJ.sheet===d+'|'+b.id&&!now?cjSheet(d,b):'')}).join('')+`</div>`;
   return h+nb+`<p class="note">Tekan DAH SIAP lepas buat. Mama atau Papa akan sahkan, baru Hero Points masuk.</p></div>`}
+function cjPlayBoard(d,b){const C=cjD(),mk=(C&&C.mk&&C.mk.length?C.mk:CJ_MK),cur=cjPl(d,b.id);
+  return`<p class="cjq">${cur?'Kamu pilih: <b>'+esc(cur)+'</b>. Tukar?':'Nak main apa?'}</p><div class="cjmk">${mk.slice(0,8).map((m,i)=>`<button class="cjmkb" data-cj="pl|${d}|${b.id}|${i}" aria-pressed="${cur===m}">${esc(m)}</button>`).join('')}</div>`}
 function cjTaskAct(d,b,big){const st=cjSt(d,b.id),x=(cjDec()[d]||{})[b.id];
-  if(st==='ok')return`<p class="cjok">✓ JOB WELL DONE! +${x&&x.v!=null?x.v:b.p}</p>`;
-  if(st==='wait')return`<p class="cjwait">⏳ Dah hantar. Tunggu Mama / Papa sahkan.</p>`;
+  const otak=big&&(b.bl||/otak/i.test(b.n))?`<div class="cjotak"><button class="cjob y" data-cj="otak|sb">📘 Semak buku</button><button class="cjob b" data-cj="otak|lt">📝 Latihan app</button></div>`:'';
+  if(st==='ok')return`<p class="cjok">✓ JOB WELL DONE! +${x&&x.v!=null?x.v:b.p}</p>`+otak;
+  if(st==='wait')return`<p class="cjwait">⏳ Dah hantar. Tunggu Mama / Papa sahkan.</p>`+otak;
   const no=st==='no'?`<p class="cjno">↺ ${esc((x&&x.c)||'Cuba lagi')}${x&&x.w?' · '+esc(x.w):''}</p>`:'';
   if(CJ.sheet===d+'|'+b.id)return no+cjSheet(d,b);
-  return no+`<button class="cjdone" data-cj="sheet|${d}|${b.id}">DAH SIAP!</button>`}
+  const sp=cjSteps(b),tk=cjStp(d,b.id),all=sp.every((_,i)=>tk[i]);
+  const steps=sp.length?`<div class="cjsteps">${sp.map((z,i)=>`<button class="cjstep" data-cj="stp|${d}|${b.id}|${i}" aria-pressed="${!!tk[i]}"><i>${tk[i]?'✓':i+1}</i>${esc(z)}</button>`).join('')}</div>`:'';
+  const tools=big?`<div class="cjtools"><button class="cjtool" data-cj="focus|${d}|${b.id}">🎯 Mod Fokus</button><button class="cjtool help" data-cj="help|${d}|${b.id}">🆘 Tolong aku</button></div>`:'';
+  return no+steps+otak+`<button class="cjdone" data-cj="sheet|${d}|${b.id}" ${all?'':'disabled'}>${all?'DAH SIAP!':'Tick semua langkah dulu'}</button>`+tools}
 function cjSheet(d,b){return`<div class="cjsheet"><p class="cjq">Macam mana tadi?</p><div class="cjmood">${Object.keys(CJ_MO).map(k=>`<button data-cj="mo|${k}" aria-pressed="${CJ.mo===k}" aria-label="${k==='a'?'Seronok':k==='b'?'Okay':'Susah'}">${CJ_MO[k]}</button>`).join('')}</div>
   <label class="cjlab" for="cj-nt">Apa aku buat? (boleh tekan mic pada papan kekunci)</label><input class="txt" id="cj-nt" maxlength="120" autocomplete="off" value="${esc(CJ.nt)}" placeholder="${b.n==='Masa Baca'?'Tajuk buku':'Contoh: siap muka surat 12'}">
   <div class="cjrow"><button class="btn ghost" data-cj="cancel">Batal</button><button class="cjsend" data-cj="send|${d}|${b.id}">HANTAR</button></div></div>`}
@@ -144,8 +162,23 @@ function cjParent(){if(wkid()||!S.ready)return'';cjSync();const C=cjD();if(!C)re
   if(p.length)h+=`<p class="hpsub">Tunggu sahkan${p.length>1?` <button class="lk" data-cj="okall">✓ Semua</button>`:''}</p>`+cjPendRows(p);
   h+=`<div class="cjlist par">`+(fr?`<p class="note">Hari bebas. Tiada jadual, tiada peringatan.</p>`:L.filter(b=>b.k==='task').map(b=>{const st=cjSt(vd,b.id),s=cjSub(vd,b.id),x=(cjDec()[vd]||{})[b.id];
     return`<div class="cjr cj-task"><span class="cjr-t">${cjTs(b.t)}</span><span class="cjr-n">${esc(b.n)}<small>+${b.p}${s&&s.nt?' · "'+esc(s.nt)+'"':''}${st==='no'&&x&&x.c?' · '+esc(x.c):''}</small></span><span class="cjr-s">${st==='ok'?`<button class="cjmini ok" data-cj="undo|${vd}|${b.id}" aria-label="Batal sahkan ${esc(b.n)}">✓ ${x&&x.v!=null?'+'+x.v:''}</button>`:st==='wait'?'<i class="wt">⏳</i>':vd>d?'':`<button class="cjmini" data-cj="ok|${vd}|${b.id}" aria-label="Sahkan ${esc(b.n)}">Sahkan</button>`}</span></div>`}).join(''))+`</div>`;
-  h+=`<div class="cjrow wrap"><button class="btn ghost" data-cj="free|${vd}" aria-pressed="${fr}">${fr?'✓ Hari bebas':'Hari bebas (trip / kenduri)'}</button><button class="btn ghost" data-cj="ed">${CJ.ed?'Tutup ubah jadual':'Ubah jadual'}</button></div>${cjPushBtn('parent')}`;
+  if(window.blStudyRows)h+=blStudyRows(vd);
+  const wh=cjWh(vd);if(wh&&!(D.whg||{})[vd])h+=`<div class="cjp"><div class="cjp-m"><b>🎡 Hadiah roda: ${esc(wh.r)}</b><small>Hari Hero Penuh</small></div><div class="cjp-a"><button class="mini hpyes" data-cj="whg|${vd}">Dah tunaikan</button></div></div>`;
+  const tm=cjAddD(d<C.start?cjAddD(C.start,-1):d,1),bh=(C.bh||{})[tm];if(bh&&cjOn(tm)&&!(C.free||{})[tm])h+=`<p class="cjbh">🧺 Bahan Misi Tema ${tm===cjAddD(d,1)?'esok':esc(fmtD(tm))}: <b>${esc(bh)}</b></p>`;
+  h+=`<div class="cjrow wrap"><button class="btn ghost" data-cj="free|${vd}" aria-pressed="${fr}">${fr?'✓ Hari bebas':'Hari bebas (trip / kenduri)'}</button><button class="btn ghost" data-cj="ed">${CJ.ed?'Tutup ubah jadual':'Ubah jadual'}</button></div>${cjPushBtn('parent')}`+(window.blKeyCard?blKeyCard():'')+`<details class="cjdet" data-dk="rep" ${CJ.dk.rep?'open':''}><summary>📊 Laporan minggu</summary>${CJ.dk.rep?cjReport(vd):''}</details>`;
   return h+`</div>`+(CJ.ed?cjEditor():'')}
+/* penambahbaikan 8: laporan 7 hari */
+function cjReport(end){const days=[];for(let i=6;i>=0;i--){const x=cjAddD(end,-i);if(cjOn(x))days.push(x)}if(!days.length)return'<p class="note">Belum ada hari cuti.</p>';
+  const miss={},mood={a:0,b:0,c:0};let pts=0;
+  const rows=days.map(x=>{const L=cjDay(x).filter(b=>b.k==='task'),ok=L.filter(b=>cjSt(x,b.id)==='ok').length;pts+=cjDayPts(x);
+    if(x<cjToday())L.forEach(b=>{if(cjSt(x,b.id)!=='ok')miss[b.n]=(miss[b.n]||0)+1});Object.values((cjK().sub||{})[x]||{}).forEach(s=>{if(mood[s.mo]!=null)mood[s.mo]++});
+    const fr=(cjD().free||{})[x];return{x,ok,n:L.length,fr}});
+  const P=typeof blS==='function'?blS():{},sub={};(P.s||[]).concat((P.lt||[]).map(z=>Object.assign({},z,{bkn:'Latihan '+(typeof BL_SN==='function'?BL_SN(z.sub):z.sub)}))).filter(z=>days.includes(z.d)).forEach(z=>{const k=z.bkn||'Lain';sub[k]=sub[k]||[0,0];sub[k][0]+=z.ok;sub[k][1]+=z.n});
+  const mm=Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  return`<div class="cjrep">${rows.map(r=>`<div class="cjrb"><span class="cjrbar"><i style="height:${r.n?(r.ok/r.n*100).toFixed(0):0}%"></i></span><b>${r.fr?'bebas':r.ok+'/'+r.n}</b><small>${esc(DAYS[new Date(r.x+'T12:00').getDay()].slice(0,3))}</small></div>`).join('')}</div>
+   <p class="note">${pts} mata · mood ${CJ_MO.a} ${mood.a} · ${CJ_MO.b} ${mood.b} · ${CJ_MO.c} ${mood.c}</p>
+   ${mm.length?`<p class="note">Paling kerap terlepas: ${mm.map(m=>esc(m[0])+' ('+m[1]+')').join(', ')}</p>`:''}
+   ${Object.keys(sub).length?`<p class="note">Misi Otak: ${Object.entries(sub).map(([k,v])=>esc(k)+' '+Math.round(v[0]/Math.max(1,v[1])*100)+'%').join(' · ')}</p>`:''}`}
 
 /* ---------- ubah jadual (ibu bapa) ---------- */
 function cjDates(C){const out=[];for(let x=C.start;x<=C.end&&out.length<62;x=cjAddD(x,1))out.push(x);return out}
@@ -158,21 +191,27 @@ function cjEditor(){const E=CJ.ed,t=CJ.edt,tb=[['wd','Isnin – Jumaat'],['we','
        ${b.k==='task'?`<input class="txt cjnum" type="number" inputmode="numeric" min="0" max="15" id="cje-${t}-${i}-p" data-cje="${t}|${i}|p" value="${+b.p||0}" aria-label="Mata"><span class="cjmn">mata</span>`:''}</div>
       <input class="txt" id="cje-${t}-${i}-n" data-cje="${t}|${i}|n" value="${esc(b.n)}" maxlength="40" aria-label="Nama blok">
       <input class="txt" id="cje-${t}-${i}-d" data-cje="${t}|${i}|d" value="${esc(b.d||'')}" maxlength="120" placeholder="${b.tm?'Ikut Misi Tema hari tu':'Apa nak buat'}" aria-label="Penerangan">
+      ${b.k==='task'?`<input class="txt" id="cje-${t}-${i}-st" data-cje="${t}|${i}|st" value="${esc(cjSteps(b).join(', '))}" maxlength="200" placeholder="Langkah kecil, pisah dengan koma (pilihan)" aria-label="Langkah kecil">`:''}
       <div class="cjeb-a">${b.tm?'<span class="note">Guna Misi Tema</span>':''}<button class="mini" data-cj="emv|${t}|${i}|-1" aria-label="Naik">↑</button><button class="mini" data-cj="emv|${t}|${i}|1" aria-label="Turun">↓</button><button class="mini" data-cj="erm|${t}|${i}" aria-label="Buang ${esc(b.n)}">×</button></div></div>`).join('')+
       `<button class="btn ghost" data-cj="eadd|${t}">＋ Tambah blok</button>`;
     const scr=L.filter(b=>b.k==='screen').reduce((a,b)=>a+(+b.m||0),0);if(scr>60)h+=`<p class="cjwarn">Masa skrin ${scr} minit. Mira tetapkan 1 jam sahaja.</p>`}
   else if(t==='th'){h+=`<p class="note">Teks ni ganti penerangan blok Misi Tema pada hari tu.</p>`;let wk='';
     cjDates(E).forEach(x=>{const w=new Date(x+'T12:00').getDay();if(w===0||w===6)return;const k=cjWk(x);
       if(k!==wk){wk=k;h+=`<label class="fl cjwk">Nama minggu ${esc(dm(new Date(k+'T12:00')))}<input class="txt" id="cje-thw-${k}" data-cje="thw|${k}" value="${esc((E.thw||{})[k]||'')}" maxlength="30" placeholder="Contoh: Hero Sains"></label>`}
-      h+=`<label class="fl">${esc(DAYS[w].slice(0,3))} ${esc(dm(new Date(x+'T12:00')))}<input class="txt" id="cje-th-${x}" data-cje="th|${x}" value="${esc((E.th||{})[x]||'')}" maxlength="120"></label>`})}
+      h+=`<label class="fl">${esc(DAYS[w].slice(0,3))} ${esc(dm(new Date(x+'T12:00')))}<input class="txt" id="cje-th-${x}" data-cje="th|${x}" value="${esc((E.th||{})[x]||'')}" maxlength="120"><input class="txt" id="cje-bh-${x}" data-cje="bh|${x}" value="${esc((E.bh||{})[x]||'')}" maxlength="120" placeholder="Bahan perlu disediakan (dihantar ke phone 8 malam sebelumnya)"></label>`})}
   else if(t==='free')h+=`<p class="note">Hari bebas: tiada jadual, tiada peringatan, streak tak putus.</p><div class="cjfree">`+cjDates(E).map(x=>`<button class="pill" data-cj="efree|${x}" aria-pressed="${!!(E.free||{})[x]}">${esc(DAYS[new Date(x+'T12:00').getDay()].slice(0,3))} ${esc(dm(new Date(x+'T12:00')))}</button>`).join('')+`</div>`;
   else h+=`<div class="cjset"><label class="fl">Cuti mula<input class="txt" type="date" id="cje-start" data-cje="set|start" value="${esc(E.start)}"></label><label class="fl">Cuti habis<input class="txt" type="date" id="cje-end" data-cje="set|end" value="${esc(E.end)}"></label>
     <label class="fl">Had mata seminggu<input class="txt" type="number" inputmode="numeric" id="cje-wcap" data-cje="set|wcap" value="${+E.wcap||0}"></label><label class="fl">Bonus Hari Hero Penuh<input class="txt" type="number" inputmode="numeric" id="cje-full" data-cje="set|full" value="${+E.full||0}"></label>
-    <label class="fl">Bonus streak 5 hari penuh<input class="txt" type="number" inputmode="numeric" id="cje-stk" data-cje="set|stk" value="${+E.stk||0}"></label><label class="fl">Ingatkan semula setiap (minit, 0 = tutup)<input class="txt" type="number" inputmode="numeric" id="cje-nag" data-cje="set|nag" value="${+E.nag||0}"></label></div>
+    <label class="fl">Bonus streak 5 hari penuh<input class="txt" type="number" inputmode="numeric" id="cje-stk" data-cje="set|stk" value="${+E.stk||0}"></label><label class="fl">Ingatkan semula setiap (minit, 0 = tutup)<input class="txt" type="number" inputmode="numeric" id="cje-nag" data-cje="set|nag" value="${+E.nag||0}"></label>
+    <label class="fl">Had Cikgu Hero sehari (soalan AI)<input class="txt" type="number" inputmode="numeric" id="cje-ailim" data-cje="set|ailim" value="${E.ailim!=null?+E.ailim:20}"></label></div>
+    <label class="fl">Pilihan masa main (satu baris satu)<textarea class="txt" rows="4" id="cje-mk" data-cje="list|mk">${esc((E.mk||CJ_MK).join('\n'))}</textarea></label>
+    <label class="fl">Hadiah roda Hari Hero Penuh (satu baris satu, tanpa skrin)<textarea class="txt" rows="4" id="cje-rw" data-cje="list|rw">${esc((E.rw||CJ_RW).join('\n'))}</textarea></label>
     <button class="btn ghost" data-cj="ereset">Guna jadual asal Claude</button>`;
   return h+`<p class="note">Tekan Simpan bila siap. Tablet Maliq ikut dalam 15 saat.</p></div>`}
 function cjEdIn(t){const k=t.dataset&&t.dataset.cje;if(k==null||!CJ.ed)return;const[a,b,c]=k.split('|'),E=CJ.ed,v=t.value;
-  if(a==='wd'||a==='we'){const x=E[a][+b];if(!x)return;if(c==='m'||c==='p')x[c]=Math.max(0,Math.round(+v||0));else x[c]=v;if(c==='k'){if(v!=='task')x.p=0;render(true)}}
+  if(a==='wd'||a==='we'){const x=E[a][+b];if(!x)return;if(c==='m'||c==='p')x[c]=Math.max(0,Math.round(+v||0));else if(c==='st')x.st=v.split(',').map(z=>z.trim()).filter(Boolean).slice(0,8);else x[c]=v;if(c==='k'){if(v!=='task')x.p=0;render(true)}}
+  else if(a==='bh'){E.bh=E.bh||{};if(v.trim())E.bh[b]=v;else delete E.bh[b]}
+  else if(a==='list'){E[b]=v.split('\n').map(z=>z.trim()).filter(Boolean).slice(0,10)}
   else if(a==='th'){E.th=E.th||{};if(v.trim())E.th[b]=v;else delete E.th[b]}
   else if(a==='thw'){E.thw=E.thw||{};if(v.trim())E.thw[b]=v;else delete E.thw[b]}
   else if(a==='set'){if(b==='start'||b==='end'){if(/^\d{4}-\d{2}-\d{2}$/.test(v))E[b]=v}else E[b]=Math.max(0,Math.round(+v||0))}}
@@ -184,7 +223,12 @@ document.addEventListener('input',e=>{if(e.target.id==='cj-nt')CJ.nt=e.target.va
 function cjClick(b,d){if(d.cj==null)return false;const[a,x,y,z]=d.cj.split('|'),R=()=>(render(true),true);
   if(a==='push'){cjPushOn(x);return true}
   if(cjMe()){
-    if(a==='sheet'){CJ.sheet=x+'|'+y;CJ.mo='';CJ.nt='';return R()}
+    if(a==='sheet'){const b0=cjDay(x).find(q=>q.id===y),sp=b0?cjSteps(b0):[],tk=cjStp(x,y);if(sp.length&&!sp.every((_,i)=>tk[i])&&!b.classList.contains('cjmini')){toast('Tick semua langkah dulu.');return R()}CJ.sheet=x+'|'+y;CJ.mo='';CJ.nt='';return R()}
+    if(a==='stp'){const P=cjKW();P.stp=P.stp||{};const D2=P.stp[x]=P.stp[x]||{},L2=D2[y]=D2[y]||[];L2[+z]=!L2[+z];cjSaveK();try{if(L2[+z])cjSound('sent')}catch(_){}return R()}
+    if(a==='pl'){const C=cjD(),mk=(C&&C.mk&&C.mk.length?C.mk:CJ_MK),P=cjKW();P.pl=P.pl||{};(P.pl[x]=P.pl[x]||{})[y]=mk[+z]||'';cjSaveK();return R()}
+    if(a==='focus'){const b0=cjDay(x).find(q=>q.id===y);if(window.blFocusStart){BLS.o={b:b0};blFocusStart(b0)}return true}
+    if(a==='help'){const b0=cjDay(x).find(q=>q.id===y);if(window.blOpenHelp)blOpenHelp(b0);return true}
+    if(a==='otak'){if(!window.blOpen)return true;if(x==='sb'){blOpen('home');blSbStart()}else{BLS.lt=null;blOpen('lt')}return true}
     if(a==='cancel'){CJ.sheet=null;return R()}
     if(a==='mo'){CJ.mo=x;return R()}
     if(a==='send'){const blk=cjDay(x).find(q=>q.id===y);if(!blk||cjSt(x,y)==='ok'||cjSt(x,y)==='wait'){CJ.sheet=null;return R()}
@@ -198,6 +242,7 @@ function cjClick(b,d){if(d.cj==null)return false;const[a,x,y,z]=d.cj.split('|'),
   if(a==='rej'){CJ.rej=CJ.rej===x+'|'+y?null:x+'|'+y;return R()}
   if(a==='no'){cjDecide(x,y,false,CJ_NO[+z]||'');hpSaveD();CJ.rej=null;toast('Maliq diminta buat lagi.');return R()}
   if(a==='undo'){cjUndo(x,y);hpSaveD();toast('Pengesahan dibatalkan.');return R()}
+  if(a==='whg'){D.whg=D.whg||{};D.whg[x]=Date.now();hpSaveD();return R()}
   if(a==='free'){const C=D.cj;C.free=C.free||{};if(C.free[x])delete C.free[x];else C.free[x]=1;hpSaveD();return R()}
   if(a==='ed'){CJ.ed=CJ.ed?null:JSON.parse(JSON.stringify(D.cj));CJ.edt='wd';return R()}
   if(!CJ.ed)return R();const E=CJ.ed;
@@ -240,7 +285,19 @@ function cjSound(ty){if(!cjAC)return;try{const seq={start:[[660,0],[880,.14]],se
 function cjPopShow(o){CJQ.push(o);if(!cjShowing)cjNext()}
 function cjConfetti(n){const c=['#FFD23F','#E8443A','#2F6BD8','#3FB56B','#F6A6C1','#fff'];let s='';for(let i=0;i<n;i++){const l=Math.random()*100,dl=Math.random()*.8,du=1.8+Math.random()*1.6,r=Math.random()*360,w=6+Math.random()*8;
   s+=`<i style="left:${l.toFixed(1)}%;background:${c[i%c.length]};width:${w.toFixed(0)}px;height:${(w*1.6).toFixed(0)}px;animation-delay:${dl.toFixed(2)}s;animation-duration:${du.toFixed(2)}s;transform:rotate(${r.toFixed(0)}deg)"></i>`}return`<div class="cjconf" aria-hidden="true">${s}</div>`}
-function cjNext(){const o=CJQ.shift();if(!o){cjShowing=false;return}cjShowing=true;const b=o.b||{},M=window.hpModel?hpModel():null;
+function cjWheel(o){const C=cjD()||{},rw=(C.rw&&C.rw.length?C.rw:CJ_RW).slice(0,8),n=rw.length,cols=['#FFD23F','#E8443A','#2F6BD8','#3FB56B','#F6A6C1','#FF9F43','#9B59B6','#1ABC9C'],seg=360/n;
+  const el=document.createElement('div');el.id='cjpop';el.className='cjpop cj-win';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Roda bonus');
+  el.innerHTML=`<div class="cjrays" aria-hidden="true"></div><div class="cjbox cjwbox"><span class="cjbig">RODA BONUS!</span><span class="cjsub">Hari Hero Penuh. Pusing untuk hadiah!</span>
+   <div class="cjwheel"><div class="cjwd" id="cjwd" style="background:conic-gradient(${rw.map((_,i)=>cols[i%cols.length]+' '+(i*seg)+'deg '+((i+1)*seg)+'deg').join(',')})">${rw.map((r,i)=>`<span style="transform:rotate(${i*seg+seg/2}deg)"><em>${esc(r)}</em></span>`).join('')}</div><i class="cjwp" aria-hidden="true"></i></div>
+   <span class="cjsub" id="cjwr" aria-live="polite"></span><button class="cjgo" id="cjgo">PUSING!</button></div>`;
+  document.body.appendChild(el);cjSound('start');let done=false;
+  el.querySelector('#cjgo').addEventListener('click',e=>{e.stopPropagation();const btn=e.currentTarget;
+    if(done){el.classList.add('out');setTimeout(()=>{el.remove();cjNext()},220);return}
+    if(btn.dataset.spin)return;btn.dataset.spin=1;const k=Math.floor(Math.random()*n),rot=360*6+(360-(k*seg+seg/2));
+    const wd=el.querySelector('#cjwd');wd.style.transform='rotate('+rot+'deg)';
+    setTimeout(()=>{done=true;el.querySelector('#cjwr').innerHTML='Kamu dapat: <b>'+esc(rw[k])+'</b>';btn.textContent='YEAH!';cjSound('full');
+      const P=cjKW();P.wh=P.wh||{};if(!P.wh[o.d]){P.wh[o.d]={r:rw[k],t:Date.now()};cjSaveK()}},matchMedia('(prefers-reduced-motion: reduce)').matches?200:4200)})}
+function cjNext(){const o=CJQ.shift();if(!o){cjShowing=false;return}cjShowing=true;if(o.ty==='wheel'){if(cjWh(o.d)){cjNext();return}return cjWheel(o)}const b=o.b||{},M=window.hpModel?hpModel():null;
   const ttl={task:'MASA '+String(b.n||'').toUpperCase()+'!',play:'MASA MAIN!',screen:'MASA SKRIN',rest:String(b.n||'REHAT').toUpperCase()}[b.k]||'';
   let cls='',big='',sub='',btn='OKAY!',btn2='',extra='',burst='#FFD23F';
   if(o.ty==='start'){cls='cj-'+b.k;big=ttl;sub=(o.pre?o.pre+' ':'')+(b.k==='task'?esc(b.d||''):esc(b.n)+(b.d?' · '+esc(b.d):''))+(b.k!=='task'?` <b>${+b.m||0} minit</b>`:'');
@@ -272,13 +329,14 @@ function cjTick(){if(!cjMe()||!S.ready)return;const C=cjD();if(!C)return;const d
     if(r.s==='ok')wins.push({v:+r.v||0,n});else cjPopShow({ty:'no',c:r.c,w:r.w,n})}));
   if(wins.length)cjPopShow({ty:'win',v:wins.reduce((a,w)=>a+w.v,0),n:wins.map(w=>w.n).join(' · ')});   /* "Sahkan semua" = satu animasi */
   const D=hpDoc();((D&&D.log)||[]).forEach(e=>{if(e.k!=='cj'||!/(:full$|^cj:wk:)/.test(e.ref||''))return;const k='b'+e.ref;if(seen[k])return;seen[k]=1;ch=true;if(first||!e.v)return;
-    cjPopShow(/^cj:wk:/.test(e.ref)?{ty:'full',v:e.v,big:'STREAK 5 HARI!',sub:'5 Hari Hero Penuh minggu ni. Hebat!'}:{ty:'full',v:e.v})});
+    cjPopShow(/^cj:wk:/.test(e.ref)?{ty:'full',v:e.v,big:'STREAK 5 HARI!',sub:'5 Hari Hero Penuh minggu ni. Hebat!'}:{ty:'full',v:e.v});
+    const fd=(e.ref.match(/^cj:(\d{4}-\d{2}-\d{2}):full$/)||[])[1];if(fd&&!cjWh(fd))cjPopShow({ty:'wheel',d:fd})});
   if(cjOn(d)&&!(C.free||{})[d]){const L=cjDay(d),m=cjNowMin();
     L.forEach((b,i)=>{const s=cjMin(b.t),e=s+(+b.m||0),k=d+'|'+b.id;
       if(m>=s&&m<Math.min(e,s+20)&&!seen['s'+k]){seen['s'+k]=1;ch=true;const pv=L[i-1];cjPopShow({ty:'start',b,d,pre:pv&&pv.k==='screen'&&cjMin(pv.t)+(+pv.m||0)===s?'<b>Masa skrin habis, letak tablet.</b>':''})}
       if(b.k==='task'&&+C.nag>0){const st=cjSt(d,b.id);if(st===''||st==='no')for(let j=1;j<=3;j++){const t=s+C.nag*j;if(t<e&&m>=t&&m<Math.min(t+10,e)&&!seen['n'+j+k]){seen['n'+j+k]=1;ch=true;cjPopShow({ty:'nag',b,d})}}}
       if(b.k==='screen'&&e-s>10&&m>=e-5&&m<e&&!seen['w'+k]){seen['w'+k]=1;ch=true;cjPopShow({ty:'warn',b,d})}});
-    const el=document.getElementById('cj-left'),{c}=cjCur(L);if(el&&c)el.textContent=Math.max(1,Math.ceil(cjMin(c.t)+(+c.m||0)-m))+' minit lagi'}
+    const el=document.getElementById('cj-left'),{c}=cjCur(L);if(el&&c){const lf=Math.max(1,Math.ceil(cjMin(c.t)+(+c.m||0)-m));el.textContent=lf+' minit lagi';const tb=document.getElementById('cj-tbar');if(tb)tb.style.width=Math.min(100,lf/Math.max(1,+c.m||1)*100).toFixed(1)+'%'}}
   if(ch)cjSeenSave(seen)}
 setInterval(()=>{if(document.visibilityState==='visible')cjTick()},15000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(cjTick,1500)});
