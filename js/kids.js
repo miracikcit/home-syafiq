@@ -19,19 +19,37 @@ const kidsAttn=id=>kidsItems(id).reduce((a,x)=>a+x[0],0);
 const kidsBadge=()=>wkid()?0:KIDS.reduce((a,id)=>a+kidsAttn(id),0);
 function kidsAva(id){const p=FM(id),im=p.photo||p.cut,u=im?(im.id?'blob/'+encodeURIComponent(im.id):im.url||''):'';return u?`<img src="${esc(u)}" alt="" onerror="this.outerHTML='${esc(pname(id).slice(0,1))}'">`:`<span>${esc(pname(id).slice(0,1))}</span>`}
 function vKids(){if(!S.ready)return wait();const id=KIDS.includes(S.kid)?S.kid:'maliq';
+  /* tekan kad Hero Points = jalan Hero Points penuh (sama macam tablet Maliq) dengan butang back */
+  if(S.kidv==='hp')return`<button class="back" data-kidv="">‹ Kids</button>`+hpKid('maliq')+`<button class="back" data-kidv="">‹ Kembali ke Kids</button>`;
   let h=`<div class="kidsw" role="tablist">`+KIDS.map(k=>{const n=kidsAttn(k);return`<button class="kidsb ${PC[k]}" role="tab" data-kid="${k}" aria-selected="${k===id}"><span class="kidsav">${kidsAva(k)}</span><b>${esc(pname(k))}</b>${n?`<i class="kidsn">${n}</i>`:''}</button>`}).join('')+`</div>`;
   const it=kidsItems(id);
   h+=it.length?`<div class="card kidsatt"><h2>Perlu perhatian</h2><div class="kidschips">${it.map(x=>`<button data-kgo="${x[2]||''}"><b>${x[0]}</b> ${esc(x[1])} ›</button>`).join('')}</div></div>`:`<div class="card kidsatt ok"><p>✓ Tiada apa yang perlu perhatian untuk ${esc(pname(id))} sekarang.</p></div>`;
   if(id==='maliq'){
     const op=!!(typeof CJ!=='undefined'&&CJ.dk.hptr);
     h+=(typeof blHelpCard==='function'?blHelpCard():'')+(typeof apParentMini==='function'?apParentMini():'')+
-      `<div class="hpth">${hpWellCard()}<details class="card hptrk" data-dk="hptr" data-ck="hptr" ${op?'open':''}><summary><span>Tracker Hero Points</span>${(()=>{const M=hpModel();return M&&M.pend.length?`<i class="kidsn">${M.pend.length}</i>`:''})()}</summary><div class="hptrin">${hpParent()}</div></details></div>`+
+      `<div class="hpth">${hpWellCard().replace('data-person="maliq"','data-kidv="hp"')}<details class="card hptrk" data-dk="hptr" data-ck="hptr" ${op?'open':''}><summary><span>Tracker Hero Points</span>${(()=>{const M=hpModel();return M&&M.pend.length?`<i class="kidsn">${M.pend.length}</i>`:''})()}</summary><div class="hptrin">${hpParent()}</div></details></div>`+
       (typeof cjParent==='function'?cjParent():'')+
-      `<div class="card"><div class="head"><h2>A+ Maliq</h2><button class="sedit" data-kidgo="maliq|aplus">Buka ›</button></div><p class="note">Surah, sifir, Pop Quiz dan cabaran. Uji dan sahkan surah di sini.</p></div>`}
+      kidsAp()}
   else h+=`<div class="hpth">${hpMusa()}</div>`+(typeof apMusa==='function'?apMusa():'');
   h+=`<div data-ck="kidwal">${kDadWallet(id)}</div>`+chToday(id,'Tugas '+pname(id)+' hari ni');
   return h+`<button class="btn ghost kidsprof" data-person="${id}">Buka profil penuh ${esc(pname(id))} ›</button>`}
+/* kad A+ Maliq: 4 butang keputusan ujian, tekan untuk markah penuh (Mira 30 Nov 2026) */
+function kidsAp(){if(typeof apQStats!=='function')return'';const Q=apQStats(),Sm=apSum(),O=apD().ok||{},K=apK(),op=S.kap||'',d2=d=>esc(dm(new Date(d+'T12:00')));
+  const last=Q.ds.length?Q.q[Q.ds[Q.ds.length-1]]:null,sifs=AP_SIF.concat(['mx']),ko=sifs.filter(n=>apBz(n).ko).length;
+  const P=typeof blS==='function'?blS():{},ot=(P.s||[]).map(x=>Object.assign({k:'sb'},x)).concat((P.lt||[]).map(x=>Object.assign({k:'lt'},x))).sort((a,b)=>b.t-a.t),ol=ot[0];
+  const B=[['quiz','🧠','Pop Quiz',last?last[0]+'/20':'—',last?'Gred '+apGrade(last[0]):'belum main'],['sifir','🔢','Raksasa Sifir',ko+'/'+sifs.length,'dikalahkan'],
+    ['surah','📖','Surah',Sm.sur+'/'+AP_SUR.length,'lulus'],['otak','📘','Misi Otak',ol?ol.ok+'/'+ol.n:'—',ol?(ol.k==='lt'?'latihan':'semak buku'):'belum ada']];
+  let det='';
+  if(op==='quiz')det=Q.ds.length?`<div class="apkd"><p class="note">Terbaik ${Q.best?Q.best[0]+'/20 ('+d2(Q.best[2])+')':'—'} · purata 7 hari ${Q.avg??'—'} · streak ${Q.stk} hari</p><table><tr><th>Tarikh</th><th>Markah</th><th>Gred</th><th>Masa</th></tr>${Q.ds.slice(-14).reverse().map(d=>`<tr><td>${d2(d)}</td><td><b>${Q.q[d][0]}/20</b></td><td>${apGrade(Q.q[d][0])}</td><td>${apFmtS(Math.round(Q.q[d][1]))}</td></tr>`).join('')}</table></div>`:'<p class="note apkd">Maliq belum main Pop Quiz.</p>';
+  else if(op==='sifir')det=`<div class="apkd apkg">${sifs.map(n=>{const b=apBz(n);return`<div class="${b.ko?'ko':''}"><b>${n==='mx'?'Campur':'×'+n}</b><span>${b.b!=null?b.b+'/10':'—'}</span><small>${b.ko?'KALAH ✓':b.bt?b.bt+'s':''}</small></div>`}).join('')}</div><p class="note">KALAH = 10/10 dalam 40 saat, tiga kali.</p>`;
+  else if(op==='surah')det=`<div class="apkd">${AP_SUR.map(s=>{const st=apSt(s.k),o=O[s.k];return`<div class="row"><span class="nm">${esc(s.n)}<small>${o?'lulus '+(o.t?d2(iso(new Date(o.t))):'')+(o.w?' · '+esc(o.w):''):st==='wait'?'tunggu diuji':'belum'}</small></span><span class="apks">${o?(o.pre?'✓ dah hafal':'★'.repeat(+o.s||0)):st==='wait'?'⏳':''}</span></div>`}).join('')}</div>`;
+  else if(op==='otak')det=ot.length?`<div class="apkd"><table><tr><th>Tarikh</th><th>Apa</th><th>Markah</th></tr>${ot.slice(0,14).map(x=>`<tr><td>${d2(x.d)}</td><td>${x.k==='lt'?'Latihan '+esc(BL_SN(x.sub)):esc(x.bkn||'Buku')+' m/s '+esc(x.pg)}</td><td><b>${x.ok}/${x.n}</b></td></tr>`).join('')}</table></div>`:'<p class="note apkd">Belum ada latihan atau semak buku.</p>';
+  return`<div class="hpth"><div class="card apk" data-ck="apk"><div class="head"><h2>A+ Maliq</h2><span class="tot">${esc(Sm.rank)}</span></div>
+   <div class="apkb">${B.map(x=>`<button data-kap="${x[0]}" aria-pressed="${op===x[0]}"><i>${x[1]}</i><b>${x[3]}</b><span>${x[2]}</span><small>${x[4]}</small></button>`).join('')}</div>${det}
+   <button class="btn apkopen" data-kidgo="maliq|aplus">Buka A+ Maliq ›</button></div></div>`}
 function kidsClick(b,d){
+  if(d.kidv!=null){S.kidv=d.kidv;window.scrollTo(0,0);render(true);return true}
+  if(d.kap){S.kap=S.kap===d.kap?'':d.kap;render(true);return true}
   if(d.kgo!=null){const g=d.kgo;if(g==='hptr'&&typeof CJ!=='undefined')CJ.dk.hptr=true;render(true);setTimeout(()=>{const el=document.querySelector('[data-ck="'+g+'"]');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60);return true}if(d.kid){S.kid=d.kid;try{localStorage.setItem('kid',d.kid)}catch(_){}window.scrollTo(0,0);render(true);return true}
   if(d.kidgo){const[id,t]=d.kidgo.split('|');S.main='home';S.person=id;S.ptab=t;S.edit=false;window.scrollTo(0,0);render(true);return true}
   return false}
