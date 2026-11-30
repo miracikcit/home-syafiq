@@ -49,7 +49,7 @@ const delBtn=(k,n)=>S.edit?`<button class="del" data-del="${k}" aria-label="Buan
 const addRow=(k,ph)=>S.edit?`<div class="add"><input class="txt" id="add-${k.replace(/\|/g,'-')}" placeholder="${ph}" maxlength="60" autocomplete="off"><button class="btn" data-add="${k}">Tambah</button></div>`:'';
 const amtBtn=(k,v,cls,empty)=>`<button class="amt ${cls||''} ${v==null?'none':''}" data-amt="${k}">${v==null?(empty||'isi'):rm(v)}</button>`;
 
-function payTot(){let s=0,m=0;sec('commitment').forEach(([,d])=>(d.items||[]).forEach(i=>{if(i.w==='s')s+=+i.a||0;else m+=+i.a||0}));return{s,m}}
+function payTot(){let s=ansMo('s'),m=ansMo('m');sec('commitment').forEach(([,d])=>(d.items||[]).forEach(i=>{if(i.w==='s')s+=+i.a||0;else m+=+i.a||0}));return{s,m}}
 function donut(s,m){const t=s+m||1,C=2*Math.PI*46,a=s/t*C;
   return`<svg viewBox="0 0 120 120" class="donut" role="img" aria-label="Syafiq ${Math.round(s/t*100)} peratus, Mira ${Math.round(m/t*100)} peratus"><circle cx="60" cy="60" r="46" fill="none" stroke="var(--cm)" stroke-width="16"/><circle cx="60" cy="60" r="46" fill="none" stroke="var(--cs)" stroke-width="16" stroke-dasharray="${a} ${C-a}" transform="rotate(-90 60 60)"/><text x="60" y="57" text-anchor="middle" class="dt">${n2(s+m).split('.')[0]}</text><text x="60" y="73" text-anchor="middle" class="ds">RM sebulan</text></svg>`}
 
@@ -90,6 +90,7 @@ function vOverview(){if(!S.ready)return wait();
 
 function vBill(){let h=months();if(!S.ready)return h+wait();const B=BILLS(),ym=YM();if(!B)return h+`<div class="card"><p class="note">Belum ada bill.</p></div>`;
   const BA=billsAt(ym),lk=BA.some(x=>x[2]),BI=BA.map(x=>x[0]).filter(i=>S.fp==='b'||i.w===S.fp),its=BA.filter(([it])=>S.fp==='b'||it.w===S.fp).sort((a,b)=>(a[0].due||99)-(b[0].due||99)),tot=sum(BI.map(i=>i.a)),pd=sum(BI.map(i=>i.paid&&i.paid[ym]?i.a:0));
+  h+=finTop(['Dah bayar',rm(pd),BI.filter(i=>i.paid&&i.paid[ym]).length+' / '+BI.length+' bill','ok'],['Belum bayar',rm(tot-pd),MFULL[S.month],tot-pd>0?'bad':'']);
   h+=`<div class="card"><div class="head"><h2>Bill ${S.fp==='b'?'':PN[S.fp]+' · '}${MN[S.month]} 2026</h2><span class="tot">${rm(pd)} / ${n2(tot)}</span></div><div class="bar" style="margin-bottom:6px"><i style="width:${tot?Math.round(pd/tot*100):0}%"></i></div>`+
    its.map(([it,i])=>{const p=!!(it.paid&&it.paid[ym]);return`<div class="row ${p?'paid':''}"><input type="checkbox" id="b-${i}" data-chk="b|${i}" ${p?'checked':''} aria-label="${esc(it.n)} dah bayar">
      <span class="nm">${esc(it.n)}<small>${lk?(it.due?'Due '+it.due+' hb':''):`<button class="lk" data-amt="lists|bills|${i}|due">${it.due?'Due '+it.due+' hb':'Due: belum tahu'}</button>`}${it.hint?' · '+esc(it.hint):''}</small></span>
@@ -353,7 +354,7 @@ function hajatCard(id){const p=FM(id),k='hajat:'+id,its=p.hajat||[];let h=`<div 
 /* Financial Dashboard (29 Nov 2026): semua hal duit seseorang dalam satu kad, bawah gambar. Tab kecil Bill / Komitmen (+ Wallet anak untuk Syafiq). Anak: kTiles. */
 function finDash(id){const w=id==='syafiq'?'s':'m',nm=pname(id),com=[];
   sec('commitment').forEach(([,d])=>(d.items||[]).forEach(i=>{if(i.w===w)com.push(Object.assign({g:d.title},i))}));
-  const ct=sum(com.map(i=>i.a)),ym=YM(),bi=billsAt(ym).map(x=>x[0]).filter(i=>i.w===w),paid=bi.filter(i=>i.paid&&i.paid[ym]).length,un=bi.filter(i=>i.a&&!(i.paid&&i.paid[ym]));
+  const ct=sum(com.map(i=>i.a))+ansMo(w),ym=YM(),bi=billsAt(ym).map(x=>x[0]).filter(i=>i.w===w),paid=bi.filter(i=>i.paid&&i.paid[ym]).length,un=bi.filter(i=>i.a&&!(i.paid&&i.paid[ym]));
   const dv=sum(its('debt-'+id).map(dBal))+sum(its('ans-'+id).map(i=>ansCalc(i).bal||0)),pc0=bi.length?Math.round(paid/bi.length*100):0;
   const T=[['bill','Bill'],['com','Komitmen']].concat(id==='syafiq'?[['wal','Wallet anak']]:[]),def=id==='syafiq'&&new Date().getDate()>=26?'wal':'bill',seg=T.some(t=>t[0]===S.open['fd'+id])?S.open['fd'+id]:def;
   let body='';
@@ -870,15 +871,33 @@ function incOf(w){const m=(IDOC()[w]||{}).a;
 function cash(w){const I=incOf(w),com=r2(sum(comItems(w).map(x=>x.it.a))),ao=r2(sum(its(aId(w)).filter(i=>!i.inCom&&!ansCalc(i).done).map(i=>+i.monthly||0)));
   return{I,com,ao,bal:I.v==null?null:r2(I.v-com-ao)}}
 
+/* Ansuran hutang yang belum habis dan belum ada dalam Komitmen: auto dikira dalam komitmen bulanan (30 Nov 2026) */
+function ansAuto(w){return((S.lists[aId(w)]||{}).items||[]).filter(i=>!i.inCom&&(+i.monthly||0)>0&&!ansCalc(i).done)}
+function ansMo(w){return r2(sum(ansAuto(w).map(i=>+i.monthly||0)))}
+/* Mira bayar bagi pihak Syafiq (kuning): item komitmen Syafiq dengan mb:true. Transfer setiap bulan dalam lists/tf-syafiq {m:{ym:jumlah}} */
+const mbItems=()=>comItems('s').filter(x=>x.it.mb);
+const TFD=()=>S.lists['tf-syafiq']||{};
+const tfAmt=ym=>{const v=(TFD().m||{})[ym||TODAY.slice(0,7)];return v==null?null:+v};
+function tfModel(){const tot=r2(sum(mbItems().map(x=>x.it.a))),t=tfAmt();return{tot,t,bal:r2(tot-(t||0))}}
+/* dua kotak jumlah di atas setiap sub-tab Finance (gaya sama) */
+const finTop=(a,b)=>`<div class="fnbx">${[a,b].filter(Boolean).map(x=>`<div class="${x[3]||''}"><small>${x[0]}</small>${x[4]||`<b>${x[1]}</b>`}${x[2]?`<i>${x[2]}</i>`:''}</div>`).join('')}</div>`;
+function tfCard(w){const M=tfModel(),its=mbItems(),mn=MFULL[now.getMonth()],me=w==='s';
+  if(!its.length&&!S.edit&&M.t==null)return'';
+  return`<div class="card tfc" data-ck="tfc"><div class="head"><h2>${me?'Transfer Mira bayar':'Bayar bagi pihak Syafiq'}</h2><span class="tag ylw">${mn}</span></div>`+
+   finTop([M.t?'Baki belum transfer':'Jumlah Mira bayar',rm(Math.max(0,M.bal)),M.t?(M.bal<0?'terlebih '+rm(-M.bal):'dari '+rm(M.tot)):its.length+' item','ylw'],
+          [me?'Transfer ke akaun Mira':'Syafiq dah transfer','','','',`<input class="amtin" id="tf-in" data-tfin="1" inputmode="decimal" placeholder="isi RM" value="${M.t==null?'':M.t}" aria-label="Jumlah transfer ke akaun Mira bulan ${mn}">`])+
+   (M.tot&&M.t!=null?`<div class="bar"><i style="width:${Math.min(100,Math.round(M.t/M.tot*100))}%;background:#E2B93B"></i></div>`:'')+
+   (its.length?its.map(x=>`<div class="row"><span class="nm">${esc(x.it.n)}<small>untuk ${esc(forLabel(x.d))}</small></span><span class="amt ylw">${x.it.a==null?'—':rm(x.it.a)}</span></div>`).join(''):`<p class="note">Belum ada item kuning. Dalam tab Komitmen Syafiq tekan Edit, kemudian tekan butang bulat kuning pada item yang Mira bayar bagi pihak Syafiq.</p>`)+
+   `<p class="note">${M.t!=null&&M.bal<=0&&M.tot?'Dah cukup transfer bulan ni ✓ ':''}Jumlah transfer direkod setiap bulan; bulan baru mula kosong.</p></div>`}
 /* Suis orang */
 function finSwitch(){return`<div class="fsw glass" role="tablist">${FP.map(p=>`<button class="fsb ${p[0]==='s'?'ps':p[0]==='m'?'pm':''}" data-fp="${p[0]}" role="tab" aria-selected="${S.fp===p[0]}">${p[1]}</button>`).join('')}</div>`}
 
 function vPOver(w){if(!S.ready)return wait();loadInc();const C=cash(w),I=C.I,ym=YM(),bi=billsAt(ym).map(x=>x[0]).filter(i=>i.w===w),due=sum(bi.map(i=>i.a)),paid=sum(bi.map(i=>i.paid&&i.paid[ym]?i.a:0)),un=bi.filter(i=>i.a&&!(i.paid&&i.paid[ym]));
-  let h=`<div class="card"><div class="head"><h2>Cashflow sebulan</h2><span class="tot">${PN[w]}</span></div>
+  let h=finTop(['Pendapatan',I.v==null?'—':rm(I.v),'sebulan','ok'],['Baki sebulan',C.bal==null?'—':rm(C.bal),'lepas komitmen',C.bal!=null&&C.bal<0?'bad':''])+`<div class="card"><div class="head"><h2>Cashflow sebulan</h2><span class="tot">${PN[w]}</span></div>
    <div class="row"><span class="ic">💰</span><span class="nm">Pendapatan<small>${esc(I.src)}</small></span><input class="amtin" id="finc-${w}" data-finc="${w}" inputmode="decimal" placeholder="isi" value="${I.v==null?'':I.v}" aria-label="Pendapatan sebulan ${PN[w]}"></div>
    ${w==='m'&&I.man?`<p class="note" style="margin:-2px 0 4px 34px"><button class="lk" data-fincreset="m">Guna purata dari Sheet semula</button></p>`:''}
    <div class="row"><span class="ic">📋</span><span class="nm">Komitmen<small>${comItems(w).length} item</small></span><span class="amt ${pc(w)}">−${rm(C.com)}</span></div>
-   ${C.ao?`<div class="row"><span class="ic">📱</span><span class="nm">Ansuran luar komitmen</span><span class="amt">−${rm(C.ao)}</span></div>`:''}
+   ${C.ao?`<div class="row"><span class="ic">📱</span><span class="nm">Ansuran hutang<small>auto masuk komitmen</small></span><span class="amt">−${rm(C.ao)}</span></div>`:''}
    <div class="row"><span class="ic">🧮</span><span class="nm"><b>Baki sebulan</b><small>${C.bal==null?'Isi pendapatan untuk kira':C.bal<0?'Komitmen lebih dari pendapatan':'Untuk simpanan dan belanja harian'}</small></span><b class="amt ${C.bal!=null&&C.bal<0?'neg':''}">${C.bal==null?'—':rm(C.bal)}</b></div>
    ${I.v?`<div class="bar"><i style="width:${Math.min(100,Math.round((C.com+C.ao)/I.v*100))}%"></i></div><p class="note" style="margin-top:4px">${Math.round((C.com+C.ao)/I.v*100)}% pendapatan pergi ke komitmen.</p>`:''}</div>`;
   h+=`<div class="card"><div class="head"><h2>Bill ${MN[S.month]}</h2><span class="tot">${rm(paid)} / ${n2(due)}</span></div><div class="bar"><i style="width:${due?Math.round(paid/due*100):0}%"></i></div>`+
@@ -890,17 +909,19 @@ function vPOver(w){if(!S.ready)return wait();loadInc();const C=cash(w),I=C.I,ym=
    <div class="row"><span class="ic">🛟</span><span class="nm">Reserve</span><span class="amt">${rm(rs)}</span></div></div>`;
   return h+fsCard(w)}
 
-function vCommitP(w){if(!S.ready)return wait();const all=comItems(w),tot=sum(all.map(x=>x.it.a));
-  let h=`<div class="big ${pc(w)}" style="margin-bottom:12px"><span>${PN[w]} bayar sebulan</span><b>${rm(tot)}</b></div><div class="grid">`;
+function vCommitP(w){if(!S.ready)return wait();const all=comItems(w),au=ansAuto(w),am=ansMo(w),tot=r2(sum(all.map(x=>x.it.a))+am),o=w==='s'?'m':'s',M=tfModel();
+  let h=finTop(['Komitmen sebulan',rm(tot),all.length+au.length+' item',pc(w)],w==='s'?['Mira bayar (kuning)',rm(M.tot),M.t!=null?(M.bal>0?'baki transfer '+rm(M.bal):'dah transfer ✓'):'belum transfer','ylw']:['Ansuran hutang',rm(am),au.length+' ansuran'])+`<div class="grid">`;
   sec('commitment').forEach(([id,d])=>{const rows=(d.items||[]).map((it,i)=>[it,i]).filter(([it])=>it.w===w);if(!rows.length&&!S.edit)return;
     const mine=docOwner(id)===w;
     h+=`<div class="card"><div class="head"><h2>Untuk ${esc(forLabel(d))}</h2><span class="tot">${rm(sum(rows.map(([it])=>it.a)))}</span></div>`+
-     (rows.length?rows.map(([it,i])=>`<div class="row"><span class="nm">${esc(it.n)}${it.note?`<small>${esc(it.note)}</small>`:''}</span>${S.edit?`<button class="mini" data-who="${id}|${i}" aria-label="Pindah ${esc(it.n)} ke ${PN[w==='s'?'m':'s']}">→ ${PN[w==='s'?'m':'s']}</button>`:''}${amtBtn('lists|'+id+'|'+i+'|a',it.a,pc(w))}${delBtn('lists|'+id+'|'+i,it.n)}</div>`).join(''):`<p class="note">Belum ada item yang ${PN[w]} bayar untuk ${esc(forLabel(d))}.</p>`)+
+     (rows.length?rows.map(([it,i])=>`<div class="row"><span class="nm">${esc(it.n)}${it.mb&&w==='s'?'<small>Mira bayar bagi pihak</small>':it.note?`<small>${esc(it.note)}</small>`:''}</span>${S.edit&&w==='s'?`<button class="who ylwb" data-mb="${id}|${i}" aria-pressed="${!!it.mb}" aria-label="${it.mb?'Buang tanda Mira bayar':'Tanda Mira bayar bagi pihak Syafiq'}"></button>`:''}${S.edit?`<button class="mini" data-who="${id}|${i}" aria-label="Pindah ${esc(it.n)} ke ${PN[o]}">→ ${PN[o]}</button>`:''}${amtBtn('lists|'+id+'|'+i+'|a',it.a,it.mb&&w==='s'?'ylw':pc(w))}${delBtn('lists|'+id+'|'+i,it.n)}</div>`).join(''):`<p class="note">Belum ada item yang ${PN[w]} bayar untuk ${esc(forLabel(d))}.</p>`)+
      addRow('lists|'+id,'Item baru '+PN[w]+' bayar')+(mine||!rows.length?'':`<p class="note" style="margin-top:4px">${PN[w]} tanggung untuk ${esc(forLabel(d))}.</p>`)+`</div>`});
-  return h+`</div><p class="note">Tab ni hanya tunjuk apa yang ${PN[w]} bayar, dikumpul ikut untuk siapa. Tekan nombor untuk ubah. Tekan Edit untuk tambah, buang atau pindah item ke ${PN[w==='s'?'m':'s']}.</p>`}
+  if(au.length)h+=`<div class="card"><div class="head"><h2>Ansuran hutang</h2><span class="tot">${rm(am)}</span></div>`+au.map(i=>{const c=ansCalc(i);return`<div class="row"><span class="nm">${esc(i.n)}<small>${c.left!=null?c.left+' bulan lagi':'ansuran'}${c.end?' · habis '+c.end:''}</small></span><span class="amt ${pc(w)}">${rm(+i.monthly||0)}</span></div>`}).join('')+`<div class="acts"><button class="sedit" data-ft="debt">Edit dalam Hutang ›</button></div><p class="note">Masuk sendiri dari tab Hutang dan keluar sendiri bila ansuran habis.</p></div>`;
+  h+=tfCard(w);
+  return h+`</div><p class="note">Tekan nombor untuk ubah. Tekan Edit untuk tambah, buang${w==='s'?', tanda kuning (Mira bayar bagi pihak Syafiq)':''} atau pindah item ke ${PN[o]}.</p>`}
 
 function vReserveP(w){if(!S.ready)return wait();const id=rId(w);if(!L(id))S.lists[id]={title:'Reserve '+PN[w],section:'reserve',w,order:w==='s'?2:1,items:[]};
-  return`<div class="grid">${plainCard(id,L(id),pc(w))}</div>`}
+  return finTop(['Jumlah reserve',rm(sum(its(id).map(i=>i.a))),'','ok'],['Item',String(its(id).length),'dalam reserve'])+`<div class="grid">${plainCard(id,L(id),pc(w))}</div>`}
 
 /* Hutang: borang tambah / edit / bayar terus dalam app */
 function dfForm(){const f=S.df;if(!f)return'';const d=f.d,t={debt:'hutang',ans:'ansuran',pay:'bayaran'}[f.k];
@@ -932,7 +953,7 @@ function ansCardP(w){const id=aId(w),A=its(id),c=pc(w);
        (C.bal==null?`<p class="note warnt">Isi jumlah penuh (atau tempoh) dan bulan mula supaya app boleh kira baki.</p>`:'')+paysList(id,i,it)+
        `<div class="acts"><button class="btn ghost" data-dfedit="ans|${i}">Edit</button><button class="btn" data-dfpay="ans|${i}">Bayar lebih</button></div></div>`:'')}).join(''):`<p class="note">Tiada ansuran. Tekan + Ansuran untuk tambah.</p>`)+`</div>`}
 function vDebtP(w){if(!S.ready)return wait();
-  return dfForm()+`<div class="acts" style="justify-content:flex-start;padding:0 2px 10px"><button class="btn" data-dfnew="debt">+ Hutang</button><button class="btn" data-dfnew="ans">+ Ansuran</button></div>`+debtCardP(w)+ansCardP(w)+
+  return finTop(['Baki hutang',rm(debtBalTot(w)),its(dId(w)).length+' rekod','bad'],['Baki ansuran',rm(ansBalTot(w)),rm(ansMo(w))+' sebulan'])+dfForm()+`<div class="acts" style="justify-content:flex-start;padding:0 2px 10px"><button class="btn" data-dfnew="debt">+ Hutang</button><button class="btn" data-dfnew="ans">+ Ansuran</button></div>`+debtCardP(w)+ansCardP(w)+
    `<p class="note">Tekan satu hutang untuk buka. Dalam tu ada Edit, Bayar dan senarai item. Ansuran dikira ikut bulan mula (anggap auto debit setiap bulan); isi "Dah bayar" kalau lain.</p>`}
 function dfOpen(k,w,i,name){const id=k==='ans'?aId(w):dId(w),it=i!=null?its(id)[i]:null;
   if(k==='pay')S.df={k,w,i,kind:name.kind,name:name.n,d:{a:'',d:TODAY,note:''}};
@@ -968,14 +989,15 @@ function vTanggung(){if(!S.ready)return wait();
 const FTAB={s:'FINANCE SYAFIQ',m:'FINANCE MIRA'},FGID={s:882,m:883},FROWS=400,FRANGE=w=>`'${FTAB[w]}'!A1:J${FROWS}`;
 const FS={s:{},m:{},busy:false,t:0};
 const fsDoc=()=>S.lists['fin-sync']||(S.lists['fin-sync']={title:'Sync finance',section:'sys',s:{},m:{}});
-function finTouch(id){let ws=null;if(id==='income')ws=['s','m'];else{const m=/^(?:c-|r-|debt-|ans-)(syafiq|mira)$/.exec(id);if(m)ws=[m[1][0]];else if(/^k-/.test(id)||id==='split')ws=['s','m']}
+function finTouch(id){let ws=null;if(id==='income')ws=['s','m'];else{const m=/^(?:c-|r-|debt-|ans-|tf-)(syafiq|mira)$/.exec(id);if(m)ws=[m[1][0]];else if(/^k-/.test(id)||id==='split')ws=['s','m']}
   if(!ws||!db||!S.ready)return;const D=fsDoc();ws.forEach(w=>D[w]=Object.assign({},D[w],{dirty:Date.now()}));save('lists','fin-sync');finAuto()}
 const tx=s=>s?"'"+s:'';
 function finBlock(w){const rows=[],row=a=>rows.push(a.concat(Array(10).fill('')).slice(0,10)),bl=()=>row([]),C=cash(w);
   row(['FINANCE '+PN[w].toUpperCase(),'','','','','','','','','Ditulis oleh app Home Syafiq. Boleh ubah nama dan nombor; jangan ubah tajuk seksyen.']);
   row(['Dikemaskini',tx(TODAY+' '+pad(new Date().getHours())+':'+pad(new Date().getMinutes()))]);bl();
-  row(['RINGKASAN']);row(['Pendapatan sebulan',C.I.v??'',C.I.src]);row(['Komitmen',C.com]);row(['Ansuran luar komitmen',C.ao]);row(['Baki sebulan',C.bal??'']);bl();
-  row(['KOMITMEN']);row(['Item','Jumlah (RM)','Untuk','Nota']);comItems(w).forEach(x=>row([x.it.n,x.it.a??'',forLabel(x.d),x.it.note||'']));row(['JUMLAH',C.com]);bl();
+  row(['RINGKASAN']);row(['Pendapatan sebulan',C.I.v??'',C.I.src]);row(['Komitmen',C.com]);row(['Ansuran hutang (auto masuk komitmen)',C.ao]);row(['Jumlah komitmen bulanan',r2(C.com+C.ao)]);row(['Baki sebulan',C.bal??'']);bl();
+  row(['KOMITMEN']);row(['Item','Jumlah (RM)','Untuk','Nota','Mira bayar']);comItems(w).forEach(x=>row([x.it.n,x.it.a??'',forLabel(x.d),x.it.note||'',x.it.mb&&w==='s'?'YA':'']));row(['JUMLAH',C.com]);bl();
+  if(w==='s'){const M=tfModel();row(['TRANSFER MIRA BAYAR']);row(['Item','Jumlah (RM)','Untuk']);mbItems().forEach(x=>row([x.it.n,x.it.a??'',forLabel(x.d)]));row(['JUMLAH',M.tot]);row(['Dah transfer '+MN[now.getMonth()]+' '+now.getFullYear(),M.t??'']);row(['Baki belum transfer',M.bal]);bl()}
   row(['RESERVE']);row(['Item','Jumlah (RM)']);its(rId(w)).forEach(i=>row([i.n,i.a??'']));row(['JUMLAH',r2(sum(its(rId(w)).map(i=>i.a)))]);bl();
   row(['HUTANG']);row(['Hutang','Item','Jumlah (RM)','Dah bayar','Baki','Nota']);its(dId(w)).forEach(i=>{row([i.n,'JUMLAH',i.a??'',dPaid(i),dBal(i),i.note||'']);(i.sub||[]).forEach(x=>row(['',x.n,x.a??'']))});bl();
   row(['ANSURAN']);row(['Item','Bulanan','Jumlah penuh','Mula','Tempoh (bulan)','Dah bayar (bulan)','Baki','Habis','Dalam komitmen','Nota']);
@@ -986,12 +1008,12 @@ function finBlock(w){const rows=[],row=a=>rows.push(a.concat(Array(10).fill(''))
 function dNorm(s,mo){s=String(s||'').trim();let m=/^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?/.exec(s),y,M,D;
   if(m){y=+m[1];M=+m[2];D=+(m[3]||1)}else if((m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s))){y=+m[3];const a=+m[1],b=+m[2];if(a>12){D=a;M=b}else{M=a;D=b}}else return s;
   return mo?y+'-'+pad(M):y+'-'+pad(M)+'-'+pad(D)}
-function finPull(w,vals){const V=vals.map(r=>(r||[]).map(x=>String(x??'').trim())),HEAD={RINGKASAN:'sum',KOMITMEN:'com',RESERVE:'res',HUTANG:'debt',ANSURAN:'ans',BAYARAN:'pay'},o={com:[],res:[],debt:[],ans:[],pay:[]},seen={};let sc='',cur=null;
+function finPull(w,vals){const V=vals.map(r=>(r||[]).map(x=>String(x??'').trim())),HEAD={RINGKASAN:'sum','TRANSFER MIRA BAYAR':'tf',KOMITMEN:'com',RESERVE:'res',HUTANG:'debt',ANSURAN:'ans',BAYARAN:'pay'},o={com:[],res:[],debt:[],ans:[],pay:[]},seen={};let sc='',cur=null;
   for(const r of V){const a=r[0]||'',A=a.toUpperCase();
     if(HEAD[A]&&!r.slice(1).some(x=>x)){sc=HEAD[A];seen[sc]=1;continue}
-    if(!r.some(x=>x)||A==='JUMLAH'||sc==='sum'||!sc)continue;
+    if(!r.some(x=>x)||A==='JUMLAH'||sc==='sum'||sc==='tf'||!sc)continue;
     if(/^(item|hutang|tarikh)$/i.test(a)&&/jumlah|item|bulanan|hutang/i.test(r[1]||''))continue;
-    if(sc==='com'&&a)o.com.push({n:a,a:numS(r[1]),untuk:(r[2]||'').toLowerCase(),note:r[3]||''});
+    if(sc==='com'&&a)o.com.push({n:a,a:numS(r[1]),untuk:(r[2]||'').toLowerCase(),note:r[3]||'',mb:/^ya$/i.test(r[4]||'')});
     else if(sc==='res'&&a)o.res.push({n:a,a:numS(r[1])});
     else if(sc==='debt'){if(a){cur={n:a,a:numS(r[2]),note:r[5]||'',sub:[]};o.debt.push(cur)}else if(cur&&r[1])cur.sub.push({n:r[1],a:numS(r[2])})}
     else if(sc==='ans'&&a)o.ans.push({n:a,monthly:numS(r[1]),total:numS(r[2]),start:r[3]?dNorm(r[3],1):'',months:numS(r[4]),paidN:numS(r[5]),inCom:/^ya$/i.test(r[8]||''),note:r[9]||''});
@@ -1002,7 +1024,7 @@ function finPull(w,vals){const V=vals.map(r=>(r||[]).map(x=>String(x??'').trim()
   S.lists['fin-bak-'+w]=bak;save('lists','fin-bak-'+w);
   const own='c-'+WHO[w],docs=sec('commitment');
   docs.forEach(([id,d])=>{d.items=(d.items||[]).filter(i=>i.w!==w)});
-  o.com.forEach(x=>{const t=docs.find(([,d])=>forLabel(d).toLowerCase()===x.untuk)||docs.find(([id])=>id===own);if(!t)return;const it={n:x.n,a:x.a,w};if(x.note)it.note=x.note;t[1].items.push(it)});
+  o.com.forEach(x=>{const t=docs.find(([,d])=>forLabel(d).toLowerCase()===x.untuk)||docs.find(([id])=>id===own);if(!t)return;const it={n:x.n,a:x.a,w};if(x.note)it.note=x.note;if(x.mb&&w==='s')it.mb=true;t[1].items.push(it)});
   const pays=k=>n=>o.pay.filter(p=>p.k===k&&p.n===n&&p.a!=null).map(p=>{const q={a:p.a,d:p.d};if(p.note)q.note=p.note;return q});
   vReserveP(w);dfDoc('debt',w);dfDoc('ans',w);
   S.lists[rId(w)].items=o.res;
@@ -1081,6 +1103,7 @@ function finClick(b,d){
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.df;if(k&&S.df)S.df.d[k]=t.value});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
   if(d.dfc&&S.df){S.df.d[d.dfc]=t.checked;return}
+  if(d.tfin){const v=numIn(t.value);if(Number.isNaN(v)){toast('Masukkan nombor sahaja.');return render(true)}const D=S.lists['tf-syafiq']=S.lists['tf-syafiq']||{title:'Transfer Mira bayar',section:'sys',m:{}};D.m=D.m||{};const k=TODAY.slice(0,7);if(v==null)delete D.m[k];else D.m[k]=v;save('lists','tf-syafiq');toast(v==null?'Dikosongkan.':'Transfer direkod.');return render(true),true}
   if(d.finc){const v=numIn(t.value);if(Number.isNaN(v)){toast('Masukkan nombor sahaja.');return render(true)}const D=S.lists.income=S.lists.income||{title:'Pendapatan',section:'sys'};D[d.finc]={a:v};save('lists','income');render(true)}});
 
 function render(force){const ae=document.activeElement;
@@ -1096,7 +1119,7 @@ function render(force){const ae=document.activeElement;
   let h='';
   if(wkid()&&KTMAIN(S.main))h=vKidMain();else if(S.main==='home')h=S.person?vPerson():vHome();else if(S.main==='check')h=vCheck();else if(S.main==='goals')h=vGoals();else if(S.main==='well')h=vWell();else if(S.main==='menu')h=vMenu();else if(S.main==='kids')h=typeof vKids==='function'?vKids():'';else if(S.main==='lagi')h=vLagi();else if(S.main==='parenting')h=vParenting();else if(S.main==='trips')h=vTrips();else if(S.main==='tetapan')h=vTetapan();else if(S.main==='chores')h=vChores();
   else if(finLocked(S.fp))h=finSwitch()+vFinLock(S.fp);else{const P=S.fp;h=finSwitch()+`<div class="menu glass">${fTabs().map(t=>`<button class="mi" data-ft="${t[0]}" aria-pressed="${S.ft===t[0]}">${t[1]}</button>`).join('')}</div>`+({dash:()=>vFinDash(P),overview:()=>P==='b'?vOverview():vPOver(P),tanggung:vTanggung,bill:vBill,breakdown:vBreak,commitment:()=>vCommitP(P),reserve:()=>vReserveP(P),debt:()=>vDebtP(P),cukai:vTax,yearly:vYearly}[S.ft]||vOverview)()}
-  const th=(S.main==='home'&&S.person&&PTH[S.person])||(S.main==='finance'&&S.fp!=='b'&&!finLocked(S.fp)?PTH[WHO[S.fp]]:'')||(S.main==='kids'&&S.kidv==='hp'?'maliq':'')||(wkid()?PTH[wme()]||'':'');document.body.dataset.th=th;
+  const th=(S.main==='home'&&S.person&&PTH[S.person])||(S.main==='finance'&&S.fp!=='b'&&!finLocked(S.fp)?PTH[WHO[S.fp]]:'')||(S.main==='kids'&&S.kidv==='hp'?'maliq':'')||(wkid()?PTH[wme()]||'':'');document.body.dataset.th=th;document.body.dataset.pg=wkid()?'':S.main;
   $('#app').innerHTML=h;let pb=$('#pvban');if(pvOn()){if(!pb){pb=document.createElement('div');pb.id='pvban';document.body.appendChild(pb)}pb.innerHTML=`👁 Preview sebagai <b>${esc(HS.pv())}</b> · tak disimpan <button type="button" data-pvset="">Keluar</button>`}else if(pb)pb.remove();if(window.layApply)layApply();const on=$('.menu [aria-pressed="true"]');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'})}
 
 /* Bills: one source, the BILL tab of the SPENDING sheet (shared with Planner Mira) */
@@ -1171,7 +1194,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.open){S.open[d.open]=!S.open[d.open];return render(true)}
   if(d.amt)return startEdit(b);
   if(d.who&&d.who.split('|')[0]==='bills'){const it=BILLS().items[+d.who.split('|')[1]];if(SB.ready)it.w=it.w==='s'?'m':'s';bWrite(it,()=>sUpd('D'+it.row,[[it.w==='s'?'Syafiq':'Mira']]));return render(true)}
-  if(d.who){const[id,i]=d.who.split('|'),it=S.lists[id].items[+i];it.w=it.w==='s'?'m':'s';save('lists',id);return render(true)}
+  if(d.mb){const[id,i]=d.mb.split('|'),it=S.lists[id].items[+i];if(it.mb)delete it.mb;else it.mb=true;save('lists',id);return render(true)}
+  if(d.who){const[id,i]=d.who.split('|'),it=S.lists[id].items[+i];delete it.mb;it.w=it.w==='s'?'m':'s';save('lists',id);return render(true)}
   if(d.tent){const ev=S.events[d.tent];ev.tent=!ev.tent;save('events',d.tent);return render(true)}
   if(d.deldoc){const[col,id]=d.deldoc.split('|');delete S[col][id];if(db)db.collection(col).doc(id).delete().catch(fail);return render(true)}
   if(d.del){const[col,id,i,j]=d.del.split('|'),D=S[col][id];

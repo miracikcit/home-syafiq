@@ -1367,3 +1367,25 @@ body[data-th="mira"]{--fn-a:#9B7FD6; --fn-b:#E0A9B4}
 .fngl .gbar{margin:4px 0 6px} .fngin{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; font-size:12.5px} .fngin i{display:inline-block; width:9px; height:9px; border-radius:9px; margin-right:6px} .fngin .gin{width:130px}
 body[data-th="mira"] .fnbig,body[data-th="mira"] .fnseg button{font-family:var(--serif)} body[data-th="mira"] .fnseg button{font-style:italic; font-size:22px; font-weight:400} body[data-th="mira"] .fnbig{font-weight:400}
 body[data-th="syafiq"] .fnbig{font-weight:300; letter-spacing:.02em} body[data-th="syafiq"] .fnseg button{font-weight:300; letter-spacing:.14em; text-transform:uppercase; font-size:13px} body[data-th="syafiq"] .fnav{border-radius:8px}
+
+/* Finance: satu gaya untuk semua sub-tab (30 Nov 2026). Dua kotak jumlah `.fnbx` di atas, nombor dan kepala kad sama. */
+.fnbx{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px}
+.fnbx>div{min-width:0; border-radius:18px; padding:11px 12px; background:var(--glass2); border:1px solid var(--edge); box-shadow:0 6px 16px var(--shadow)}
+.fnbx small{display:block; font-size:10.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--mute); margin-bottom:3px}
+.fnbx b{display:block; font-family:var(--display); font-weight:500; font-size:20px; line-height:1.15; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.fnbx i{display:block; font-style:normal; font-size:11px; color:var(--mute); margin-top:2px}
+.fnbx .ok b{color:var(--fn-ok)} .fnbx .bad b{color:var(--fn-bad)} .fnbx .ps{border-color:var(--cs)} .fnbx .pm{border-color:var(--cm)}
+.fnbx .ylw,.card .fnbx .ylw{background:color-mix(in srgb,#F2C94C 26%,var(--glass2)); border-color:#E2B93B}
+.fnbx .amtin{width:100%; height:36px; margin-top:1px; font-weight:600}
+.card .fnbx>div{box-shadow:none}
+.amt.ylw{background:#F5D563!important; color:#4A3800!important; border-color:#E2B93B!important}
+.who.ylwb{background:transparent; border:2px dashed #E2B93B!important} .who.ylwb[aria-pressed="true"]{background:#F2C94C; border-style:solid!important}
+.tag.ylw{background:#F5D563; color:#4A3800}
+body[data-pg="finance"] .tot{font-family:var(--body); font-size:13px; font-weight:600; color:var(--fg)}
+body[data-pg="finance"] .hero,body[data-pg="finance"] .kpi b,body[data-pg="finance"] .fbig,body[data-pg="finance"] .fnbig:not(.c){font-family:var(--display); font-weight:500; font-size:30px; line-height:1.1}
+body[data-pg="finance"] .big{border-radius:18px; padding:11px 12px; box-shadow:0 6px 16px var(--shadow)} body[data-pg="finance"] .big span{font-family:var(--body); font-size:10.5px; font-weight:400; letter-spacing:.13em; text-transform:uppercase} body[data-pg="finance"] .big b{font-weight:500; font-size:20px}
+body[data-pg="finance"] .amt{font-size:12.5px; min-width:86px; text-align:right}
+body[data-pg="finance"] .hand{font-family:var(--body); font-size:12.5px; color:var(--fn-ok)}
+body[data-th="mira"] .fnbx b,body[data-th="mira"][data-pg="finance"] .hero,body[data-th="mira"][data-pg="finance"] .big b{font-family:var(--serif); font-weight:400}
+body[data-th="syafiq"] .fnbx b,body[data-th="syafiq"][data-pg="finance"] .hero,body[data-th="syafiq"][data-pg="finance"] .big b{font-weight:300}
+body[data-th="syafiq"] .fnbx>div{background:#16181B; border-color:#2A2D33; box-shadow:none} body[data-th="syafiq"] .fnbx .ylw{background:#3A3312; border-color:#E2B93B}
