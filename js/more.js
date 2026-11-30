@@ -126,7 +126,7 @@ function wMonth(){const open=!!W.open.wcal;
    <div class="wcal7">${wHead()}</div><div class="wcal7">${cells}</div>
    <div class="wleg">${WPID.map(p=>`<span><i style="background:${WCOL[p][3]}"></i>${esc(pname(p))}</span>`).join('')}<span>baris = orang · lajur:</span>${WA.map((a,i)=>`<span>${WAI[i]}${a}</span>`).join('')}</div>
    <div class="wdet"><b>${W.sel} ${MFULL[m]}</b>${WPID.map(p=>{const s=aStr(p,y,m,W.sel),q=(aGet(p,y,m).q||{})[W.sel];return`<div class="who3"><span class="wmini">${wBeads(p,s,'i')}</span><b>${esc(pname(p))}</b><span>${s?[...s].sort().map(c=>+c===3?'Puasa '+(WPT[q||0]||'').toLowerCase():WA[+c]).join(', '):'Belum ada'}</span></div>`}).join('')}</div></div>`}
-function vWell(){if(!S.ready)return wait();return(window.hpWellCard?hpWellCard():'')+wDash()+wMonth()+(wkid()?'':vPeriod())}
+function vWell(){if(!S.ready)return wait();return(window.hpWellCard&&wkid()?hpWellCard():'')+   /* 30 Nov 2026: kad Hero Points ibu bapa dipindah ke tab Kids */wDash()+wMonth()+(wkid()?'':vPeriod())}
 /* Wellness tab sendiri: semua orang guna kad butang besar (29 Nov 2026, dulu bulat kecil untuk dewasa) */
 function wellWeek(id){if(!S.ready||!WCOL[id])return'';return kWellBig(id)}
 
