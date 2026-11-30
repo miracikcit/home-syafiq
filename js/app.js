@@ -53,14 +53,27 @@ function payTot(){let s=0,m=0;sec('commitment').forEach(([,d])=>(d.items||[]).fo
 function donut(s,m){const t=s+m||1,C=2*Math.PI*46,a=s/t*C;
   return`<svg viewBox="0 0 120 120" class="donut" role="img" aria-label="Syafiq ${Math.round(s/t*100)} peratus, Mira ${Math.round(m/t*100)} peratus"><circle cx="60" cy="60" r="46" fill="none" stroke="var(--cm)" stroke-width="16"/><circle cx="60" cy="60" r="46" fill="none" stroke="var(--cs)" stroke-width="16" stroke-dasharray="${a} ${C-a}" transform="rotate(-90 60 60)"/><text x="60" y="57" text-anchor="middle" class="dt">${n2(s+m).split('.')[0]}</text><text x="60" y="73" text-anchor="middle" class="ds">RM sebulan</text></svg>`}
 
+
+/* Kunci bulan lepas (30 Nov 2026, Mira): edit jumlah / siapa bayar hanya ubah bulan ni ke depan. well/fin-hist {cur:{ym,c,b}, m:{ym:{c:{s,m},b:{nama:{a,w,due}}}}}:
+   salinan bulan semasa dikemas kini setiap render (ibu bapa); bila bulan bertukar, salinan bulan lepas dibekukan dalam m. */
+const FH=()=>(S.well||{})['fin-hist']||{};
+function fhLive(){const p=payTot(),b={};((BILLS()||{items:[]}).items||[]).forEach(i=>{if(i.n)b[i.n]={a:i.a??null,w:i.w,due:i.due??null}});return{c:{s:r2(p.s),m:r2(p.m)},b}}
+function fhTick(){if(wkid()||!S.ready||!BILLS()||(typeof pvOn==='function'&&pvOn()))return;const cym=TODAY.slice(0,7),H=FH(),L=fhLive(),o={cur:H.cur,m:Object.assign({},H.m||{})};let ch=false;
+  if(H.cur&&H.cur.ym<cym&&!o.m[H.cur.ym]){o.m[H.cur.ym]={c:H.cur.c,b:H.cur.b};ch=true}
+  if(!H.cur||H.cur.ym!==cym||JSON.stringify({c:H.cur.c,b:H.cur.b})!==JSON.stringify(L)){o.cur=Object.assign({ym:cym},L);ch=true}
+  if(ch){S.well=S.well||{};S.well['fin-hist']=o;save('well','fin-hist')}}
+const fhOf=ym=>ym<TODAY.slice(0,7)?(FH().m||{})[ym]||null:null;
+/* senarai bill untuk bulan ym: bulan lepas yang dibekukan guna jumlah dan siapa bayar masa tu */
+function billsAt(ym){const its=((BILLS()||{items:[]}).items||[]).map((it,i)=>[it,i]),F=fhOf(ym);if(!F)return its.map(([it,i])=>[it,i,false]);
+  return its.filter(([it])=>F.b[it.n]).map(([it,i])=>[Object.assign({},it,{a:F.b[it.n].a,w:F.b[it.n].w,due:F.b[it.n].due}),i,true])}
 function vOverview(){if(!S.ready)return wait();
-  const p=payTot(),ym=YM(),bi=(BILLS()||{items:[]}).items,due=sum(bi.map(i=>i.a)),paid=sum(bi.map(i=>i.paid&&i.paid[ym]?i.a:0)),un=bi.filter(i=>i.a&&!(i.paid&&i.paid[ym]));
+  const p=payTot(),ym=YM(),BA=billsAt(ym),lk=BA.some(x=>x[2]),bi=BA.map(x=>x[0]),due=sum(bi.map(i=>i.a)),paid=sum(bi.map(i=>i.paid&&i.paid[ym]?i.a:0)),un=bi.filter(i=>i.a&&!(i.paid&&i.paid[ym]));
   let h=`<div class="card"><div class="head"><h2>Komitmen ${MN[now.getMonth()]} ${now.getFullYear()}</h2></div><div class="split"><div class="grow">
     <b class="hero">${rm(p.s+p.m)}</b>
     <div class="row"><span class="nm">Syafiq</span><span class="amt ps">${rm(p.s)}</span></div>
-    <div class="row"><span class="nm">Mira</span><span class="amt pm">${rm(p.m)}</span></div></div>${donut(p.s,p.m)}</div></div>`;
+    <div class="row"><span class="nm">Mira</span><span class="amt pm">${rm(p.m)}</span></div></div>${donut(p.s,p.m)}</div>${S.edit?'<div class="acts"><button class="sedit" data-fpgo="s">Edit komitmen Syafiq ›</button><button class="sedit" data-fpgo="m">Edit komitmen Mira ›</button></div>':''}</div>`;
   h+=`<div class="card"><div class="head"><h2>Bill ${MN[S.month]}</h2><span class="tot">${rm(paid)} / ${n2(due)}</span></div><div class="bar"><i style="width:${due?Math.round(paid/due*100):0}%"></i></div>`+
-   (un.length?un.map(u=>`<div class="row"><span class="nm">${esc(u.n)}<small>${u.due?'Due '+u.due+' hb':'Belum bayar'}</small></span><span class="amt ${pc(u.w)}">${rm(u.a)}</span></div>`).join(''):`<p class="hand" style="margin:8px 0 0">${due?'Semua bill dah settle bulan ni ✓':'Belum ada bill.'}</p>`)+`</div>`;
+   (lk?'<p class="note">🔒 Jumlah '+MN[S.month]+' dikunci ikut bulan tu. Edit hanya ubah bulan ni ke depan.</p>':'')+(un.length?un.map(u=>{const i=BA.find(x=>x[0].n===u.n)[1];return`<div class="row"><span class="nm">${esc(u.n)}<small>${S.edit&&!lk?`<button class="lk" data-amt="lists|bills|${i}|due">${u.due?'Due '+u.due+' hb':'Due: belum tahu'}</button>`:u.due?'Due '+u.due+' hb':'Belum bayar'}</small></span>${S.edit&&!lk?`<button class="who ${pc(u.w)}" data-who="bills|${i}" aria-label="Tukar siapa bayar"></button>`+amtBtn('lists|bills|'+i+'|a',u.a,pc(u.w)):`<span class="amt ${pc(u.w)}">${rm(u.a)}</span>`}</div>`}).join(''):`<p class="hand" style="margin:8px 0 0">${due?'Semua bill dah settle bulan ni ✓':'Belum ada bill.'}</p>`)+`</div>`;
   const ys=[2018,2019,2020,2021,2022,2023,2024,2025,2026].map(y=>{const M=yearModel(y),g=M.groups.map(G=>[G.name,sum(G.items.map(i=>sum(i.a)))]);return{y,g,t:sum(g.map(x=>x[1]))}});
   const mx=Math.max(1,...ys.map(x=>x.t));
   h+=`<div class="card"><div class="head"><h2>Jumlah bil setiap tahun</h2><span class="tot">2018 – 2026</span></div>`+
@@ -76,11 +89,11 @@ function vOverview(){if(!S.ready)return wait();
   return h}
 
 function vBill(){let h=months();if(!S.ready)return h+wait();const B=BILLS(),ym=YM();if(!B)return h+`<div class="card"><p class="note">Belum ada bill.</p></div>`;
-  const BI=B.items.filter(i=>S.fp==='b'||i.w===S.fp),its=B.items.map((it,i)=>[it,i]).filter(([it])=>S.fp==='b'||it.w===S.fp).sort((a,b)=>(a[0].due||99)-(b[0].due||99)),tot=sum(BI.map(i=>i.a)),pd=sum(BI.map(i=>i.paid&&i.paid[ym]?i.a:0));
+  const BA=billsAt(ym),lk=BA.some(x=>x[2]),BI=BA.map(x=>x[0]).filter(i=>S.fp==='b'||i.w===S.fp),its=BA.filter(([it])=>S.fp==='b'||it.w===S.fp).sort((a,b)=>(a[0].due||99)-(b[0].due||99)),tot=sum(BI.map(i=>i.a)),pd=sum(BI.map(i=>i.paid&&i.paid[ym]?i.a:0));
   h+=`<div class="card"><div class="head"><h2>Bill ${S.fp==='b'?'':PN[S.fp]+' · '}${MN[S.month]} 2026</h2><span class="tot">${rm(pd)} / ${n2(tot)}</span></div><div class="bar" style="margin-bottom:6px"><i style="width:${tot?Math.round(pd/tot*100):0}%"></i></div>`+
    its.map(([it,i])=>{const p=!!(it.paid&&it.paid[ym]);return`<div class="row ${p?'paid':''}"><input type="checkbox" id="b-${i}" data-chk="b|${i}" ${p?'checked':''} aria-label="${esc(it.n)} dah bayar">
-     <span class="nm">${esc(it.n)}<small><button class="lk" data-amt="lists|bills|${i}|due">${it.due?'Due '+it.due+' hb':'Due: belum tahu'}</button>${it.hint?' · '+esc(it.hint):''}</small></span>
-     ${S.edit?`<button class="who ${pc(it.w)}" data-who="bills|${i}" aria-label="Tukar siapa bayar"></button>`:''}${amtBtn('lists|bills|'+i+'|a',it.a,pc(it.w))}</div>`}).join('')+addRow('lists|bills','Nama bill baru')+`</div>`;
+     <span class="nm">${esc(it.n)}<small>${lk?(it.due?'Due '+it.due+' hb':''):`<button class="lk" data-amt="lists|bills|${i}|due">${it.due?'Due '+it.due+' hb':'Due: belum tahu'}</button>`}${it.hint?' · '+esc(it.hint):''}</small></span>
+     ${S.edit&&!lk?`<button class="who ${pc(it.w)}" data-who="bills|${i}" aria-label="Tukar siapa bayar"></button>`:''}${lk?`<span class="amt ${pc(it.w)}">${it.a==null?'—':rm(it.a)}</span>`:amtBtn('lists|bills|'+i+'|a',it.a,pc(it.w))}</div>`}).join('')+(lk?'<p class="note">🔒 Jumlah '+MN[S.month]+' dikunci ikut bulan tu. Tick bayar masih boleh.</p>':addRow('lists|bills','Nama bill baru'))+`</div>`;
   return h+`<p class="note">${SB.ready?'Bill ni satu sumber dengan Planner Mira: tab BILL dalam sheet SPENDING. Tick, jumlah dan due terus ditulis ke Sheet.':'Tak dapat sambung ke Sheet sekarang, jadi ini salinan terakhir dan tak boleh diubah.'} Biru = Syafiq bayar, purple = Mira bayar. Untuk buang bill, padam barisnya dalam Sheet.</p>`}
 
 function vBreak(){let h=months();if(!S.ready)return h+wait();const m=S.month,docs=byOrder(S.tracker).filter(([,d])=>S.fp==='b'||String(d.owner||'').toUpperCase()===(S.fp==='s'?'SYAFIQ':'MIRA'));
@@ -340,7 +353,7 @@ function hajatCard(id){const p=FM(id),k='hajat:'+id,its=p.hajat||[];let h=`<div 
 /* Financial Dashboard (29 Nov 2026): semua hal duit seseorang dalam satu kad, bawah gambar. Tab kecil Bill / Komitmen (+ Wallet anak untuk Syafiq). Anak: kTiles. */
 function finDash(id){const w=id==='syafiq'?'s':'m',nm=pname(id),com=[];
   sec('commitment').forEach(([,d])=>(d.items||[]).forEach(i=>{if(i.w===w)com.push(Object.assign({g:d.title},i))}));
-  const ct=sum(com.map(i=>i.a)),ym=YM(),bi=((BILLS()||{items:[]}).items||[]).filter(i=>i.w===w),paid=bi.filter(i=>i.paid&&i.paid[ym]).length,un=bi.filter(i=>i.a&&!(i.paid&&i.paid[ym]));
+  const ct=sum(com.map(i=>i.a)),ym=YM(),bi=billsAt(ym).map(x=>x[0]).filter(i=>i.w===w),paid=bi.filter(i=>i.paid&&i.paid[ym]).length,un=bi.filter(i=>i.a&&!(i.paid&&i.paid[ym]));
   const dv=sum(its('debt-'+id).map(dBal))+sum(its('ans-'+id).map(i=>ansCalc(i).bal||0)),pc0=bi.length?Math.round(paid/bi.length*100):0;
   const T=[['bill','Bill'],['com','Komitmen']].concat(id==='syafiq'?[['wal','Wallet anak']]:[]),def=id==='syafiq'&&new Date().getDate()>=26?'wal':'bill',seg=T.some(t=>t[0]===S.open['fd'+id])?S.open['fd'+id]:def;
   let body='';
@@ -860,7 +873,7 @@ function cash(w){const I=incOf(w),com=r2(sum(comItems(w).map(x=>x.it.a))),ao=r2(
 /* Suis orang */
 function finSwitch(){return`<div class="fsw glass" role="tablist">${FP.map(p=>`<button class="fsb ${p[0]==='s'?'ps':p[0]==='m'?'pm':''}" data-fp="${p[0]}" role="tab" aria-selected="${S.fp===p[0]}">${p[1]}</button>`).join('')}</div>`}
 
-function vPOver(w){if(!S.ready)return wait();loadInc();const C=cash(w),I=C.I,ym=YM(),bi=((BILLS()||{items:[]}).items||[]).filter(i=>i.w===w),due=sum(bi.map(i=>i.a)),paid=sum(bi.map(i=>i.paid&&i.paid[ym]?i.a:0)),un=bi.filter(i=>i.a&&!(i.paid&&i.paid[ym]));
+function vPOver(w){if(!S.ready)return wait();loadInc();const C=cash(w),I=C.I,ym=YM(),bi=billsAt(ym).map(x=>x[0]).filter(i=>i.w===w),due=sum(bi.map(i=>i.a)),paid=sum(bi.map(i=>i.paid&&i.paid[ym]?i.a:0)),un=bi.filter(i=>i.a&&!(i.paid&&i.paid[ym]));
   let h=`<div class="card"><div class="head"><h2>Cashflow sebulan</h2><span class="tot">${PN[w]}</span></div>
    <div class="row"><span class="ic">💰</span><span class="nm">Pendapatan<small>${esc(I.src)}</small></span><input class="amtin" id="finc-${w}" data-finc="${w}" inputmode="decimal" placeholder="isi" value="${I.v==null?'':I.v}" aria-label="Pendapatan sebulan ${PN[w]}"></div>
    ${w==='m'&&I.man?`<p class="note" style="margin:-2px 0 4px 34px"><button class="lk" data-fincreset="m">Guna purata dari Sheet semula</button></p>`:''}
@@ -1053,6 +1066,7 @@ function rzOpen(f,kind){return new Promise(done=>{if(!f||!/^image\//.test(f.type
 
 /* Klik dan input */
 function finClick(b,d){
+  if(d.fpgo){S.fp=d.fpgo;S.tw=d.fpgo;S.ft='commitment';S.edit=true;window.scrollTo(0,0);return render(true),true}
   if(d.fp){S.fp=d.fp;S.edit=false;S.df=null;if(S.fp!=='b')S.tw=S.fp;if(!fTabs().some(t=>t[0]===S.ft))S.ft='overview';try{localStorage.setItem('fp',S.fp)}catch(_){}return render(true),true}
   if(d.dfnew){dfOpen(d.dfnew,S.fp,null);return true}
   if(d.dfedit){const[k,i]=d.dfedit.split('|');dfOpen(k,S.fp,+i);return true}
@@ -1071,13 +1085,14 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
 
 function render(force){const ae=document.activeElement;
   if(!force&&ae&&ae.tagName==='INPUT'&&ae.type!=='checkbox'&&$('#app').contains(ae)){dirty=true;return}dirty=false;
+  try{fhTick()}catch(_){}
   if(!wkid()&&S.ready){try{hpSync();if(typeof cjSync==='function')cjSync()}catch(_){}}
   const kb=typeof kidsBadge==='function'?kidsBadge():0;   /* 30 Nov 2026: lencana tab Kids */
   const TB=wkid()?[MAIN[0]].concat(KMAIN):MAIN;if(wkid()&&!TB.some(t=>t[0]===S.main))S.main='home';$('#tabs').classList.toggle('t6',TB.length>5);$('#tabs').innerHTML=TB.map(t=>`<button type="button" data-main="${t[0]}" ${(TB.some(x=>x[0]===S.main)?S.main:'lagi')===t[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}${t[0]==='kids'&&kb?`<i class="tabn" aria-label="${kb} perlu perhatian">${kb}</i>`:''}</button>`).join('');
   if(S.main==='finance'&&!fTabs().some(t=>t[0]===S.ft))S.ft='overview';if(S.fp!=='b')S.tw=S.fp;
   const F=fTabs().find(t=>t[0]===S.ft)||fTabs()[0],T=S.main==='home'&&S.person?['Keluarga',S.person==='profile'?'Butiran keluarga':pname(S.person)]:{home:[DAYS[now.getDay()]+', '+now.getDate()+' '+MFULL[now.getMonth()],'Home Syafiq'],finance:['Finance · '+(S.fp==='b'?'Bersama':PN[S.fp]),F[2]],check:['Sama-sama settle','Checklist'],goals:['Simpan sama-sama','Goals'],well:['Sihat sama-sama','Wellness'],menu:['Apa masak hari ni?','Menu'],kids:['Maliq & Musa','Kids'],lagi:['Semua yang lain','Lagi'],tetapan:['Telegram, kod anak, Apple Pay','Bot & tetapan'],kp:['Hero Points & wellness','Points'],kj:['Sekolah & beg esok','Jadual'],kb:['Duit belanja aku','Belanja'],ka:['Setiap minggu','Aktiviti'],ki:['Tentang aku','Info'],chores:['Tugas rumah bergilir','Chores'],parenting:['Doa dan tips','Parenting'],trips:['Bucket list keluarga','Trips']}[S.main]||['','Home Syafiq'];
   $('#hd-sub').textContent=T[0];$('#hd-title').textContent=T[1];
-  const eb=$('#editBtn');eb.setAttribute('aria-pressed',S.edit);eb.textContent=S.edit?'Siap':'Edit';eb.hidden=wkid()||['well','lagi','tetapan','kids'].includes(S.main)||(S.main==='finance'&&['overview','yearly','cukai','debt','tanggung'].includes(S.ft))||(S.main==='home'&&!!S.person);
+  const eb=$('#editBtn');eb.setAttribute('aria-pressed',S.edit);eb.textContent=S.edit?'Siap':'Edit';eb.hidden=wkid()||['well','lagi','tetapan','kids'].includes(S.main)||(S.main==='finance'&&[S.fp==='b'?'':'overview','yearly','cukai','debt','tanggung'].includes(S.ft))||(S.main==='home'&&!!S.person);
   let h='';
   if(wkid()&&KTMAIN(S.main))h=vKidMain();else if(S.main==='home')h=S.person?vPerson():vHome();else if(S.main==='check')h=vCheck();else if(S.main==='goals')h=vGoals();else if(S.main==='well')h=vWell();else if(S.main==='menu')h=vMenu();else if(S.main==='kids')h=typeof vKids==='function'?vKids():'';else if(S.main==='lagi')h=vLagi();else if(S.main==='parenting')h=vParenting();else if(S.main==='trips')h=vTrips();else if(S.main==='tetapan')h=vTetapan();else if(S.main==='chores')h=vChores();
   else if(finLocked(S.fp))h=finSwitch()+vFinLock(S.fp);else{const P=S.fp;h=finSwitch()+`<div class="menu glass">${fTabs().map(t=>`<button class="mi" data-ft="${t[0]}" aria-pressed="${S.ft===t[0]}">${t[1]}</button>`).join('')}</div>`+({dash:()=>vFinDash(P),overview:()=>P==='b'?vOverview():vPOver(P),tanggung:vTanggung,bill:vBill,breakdown:vBreak,commitment:()=>vCommitP(P),reserve:()=>vReserveP(P),debt:()=>vDebtP(P),cukai:vTax,yearly:vYearly}[S.ft]||vOverview)()}
