@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ujian Hero Baca</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ujian Baca">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+/* Ujian Hero Baca: halaman ujian SEMENTARA (satu muka surat) sebelum ciri penuh dibina. Gaya komik tab Maliq. */
+:root{color-scheme:light;--paper:#FFF6D6;--ink:#1B1B1F;--mute:#4B4B55;--blue:#2F6BD8;--red:#E8443A;--yellow:#FFD23F;--green:#2E9E5B;--white:#fff;--sky:#DCE8FF;--blush:#FFE0DA;--line:rgba(27,27,31,.22);
+  --disp:"Bangers",Impact,"Arial Narrow",sans-serif;--body:"Fredoka","Trebuchet MS",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--body);padding:16px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,p{margin:0}
+h1{font:400 44px/1 var(--disp);letter-spacing:.04em;color:var(--red);-webkit-text-stroke:1.5px var(--ink);text-shadow:3px 3px 0 var(--ink)}
+h2{font:400 22px/1.1 var(--disp);letter-spacing:.06em;color:var(--blue)}
+.card{background:var(--white);border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:14px;display:flex;flex-direction:column;gap:10px}
+.small{font-size:13px;color:var(--mute);font-weight:500}
+.btn{display:block;width:100%;border:2.5px solid var(--ink);border-radius:12px;background:var(--red);color:var(--white);font:400 22px/1 var(--disp);letter-spacing:.06em;padding:12px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;text-align:center;-webkit-appearance:none;appearance:none}
+.btn.y{background:var(--yellow);color:var(--ink)} .btn.w{background:var(--white);color:var(--ink)} .btn.s{font-size:18px;padding:9px}
+.btn:disabled{opacity:.45}
+.btn:focus-visible,.seg button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>.btn{flex:1;min-width:140px;width:auto}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:90px;border:2.5px solid var(--ink);border-radius:10px;background:var(--white);color:var(--ink);font:600 15px var(--body);padding:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--yellow);box-shadow:3px 3px 0 var(--ink)}
+.chk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:14px;font-weight:500}
+.chk b{font-weight:700}
+.dot{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--white)}
+.dot.v{background:var(--green);color:var(--white)} .dot.x{background:var(--red);color:var(--white)} .dot.q{background:var(--yellow)}
+.read{font-size:24px;line-height:1.9;font-weight:500;border:2.5px solid var(--ink);border-radius:14px;padding:12px;background:var(--white)}
+.w{padding:2px 5px;border-radius:7px}
+.w.ok{background:rgba(46,158,91,.22)} .w.bad{background:var(--red);color:var(--white)} .w.now{background:var(--yellow);outline:2.5px solid var(--ink)}
+.w.fixed{background:var(--yellow);border-bottom:3px solid var(--green)} .w.later{background:var(--blush);border-bottom:3px solid var(--red)}
+.status{font-weight:600;min-height:1.5em}
+.heard{font-size:13px;color:var(--mute);min-height:2.6em;overflow-wrap:anywhere}
+.fix{background:var(--blue) radial-gradient(circle,rgba(255,255,255,.2) 1.5px,transparent 2px) 0 0/10px 10px;border:2.5px solid var(--ink);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;color:var(--white)}
+.say{font:400 46px/1.05 var(--disp);letter-spacing:.08em;text-align:center;color:var(--ink);background:var(--white);border:2.5px solid var(--ink);border-radius:12px;padding:10px;overflow-wrap:anywhere}
+.tries{display:flex;gap:8px;justify-content:center}
+.try{width:40px;height:40px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-weight:700;background:var(--white);color:var(--ink)}
+.try.x{background:var(--red);color:var(--white)} .try.v{background:var(--green);color:var(--white)} .try.on{background:var(--yellow)}
+.fixs{text-align:center;font-weight:600}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat div{border:2.5px solid var(--ink);border-radius:12px;padding:8px 4px;text-align:center}
+.stat div:nth-child(1){background:var(--yellow)} .stat div:nth-child(3){background:var(--sky)}
+.stat b{display:block;font:400 34px/1 var(--disp);letter-spacing:.04em;font-variant-numeric:tabular-nums} .stat small{font-size:12px;font-weight:600}
+.stars{font-size:34px;letter-spacing:6px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--ink);border-radius:8px;padding:2px 8px;font-weight:600;font-size:14px;background:var(--blush)}
+.chip.g{background:var(--yellow)}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:500 12px/1.5 ui-monospace,Menlo,monospace;background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:8px}
+video{width:100%;border:2.5px solid var(--ink);border-radius:12px;background:var(--ink);max-height:60vh}
+textarea,input[type=text]{width:100%;font:500 16px/1.5 var(--body);border:2.5px solid var(--ink);border-radius:10px;padding:8px;color:var(--ink);background:var(--white)}
+textarea{min-height:120px}
+ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <h1>UJIAN HERO BACA</h1>
+    <p class="small">Halaman ujian sementara. Tiada apa disimpan atau dihantar; suara dan gambar kekal dalam iPad ni.</p>
+  </header>
+
+  <section class="card">
+    <h2>Cara uji</h2>
+    <ol>
+      <li>Tekan <b>MULA BACA</b>, benarkan mikrofon, dan minta anak baca ayat tu kuat-kuat.</li>
+      <li>Biar dia salah sebut satu perkataan dengan sengaja. Suara patut tegur sampai 3 kali.</li>
+      <li>Cuba juga <b>Kamera</b> dengan satu muka surat buku cerita dia.</li>
+      <li>Di hujung, tekan <b>Salin keputusan</b> dan hantar kepada Claude.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Semakan iPad</h2>
+    <div class="chk" id="chk"></div>
+  </section>
+
+  <section class="card">
+    <h2>Bacaan</h2>
+    <div class="seg" id="langseg"><button type="button" data-lang="ms" aria-pressed="true">Bahasa Melayu</button><button type="button" data-lang="en" aria-pressed="false">English</button></div>
+    <div class="seg" id="srcseg"><button type="button" data-src="contoh" aria-pressed="true">Ayat contoh</button><button type="button" data-src="kamera" aria-pressed="false">Kamera (buku sebenar)</button></div>
+
+    <div id="cambox" hidden style="display:flex;flex-direction:column;gap:10px">
+      <video id="vid" playsinline muted autoplay hidden></video>
+      <div class="row"><button class="btn w s" type="button" id="camopen">Buka kamera</button><button class="btn y s" type="button" id="camsnap" disabled>Ambil gambar</button></div>
+      <label class="small" for="camfile">Atau pilih gambar muka surat:</label><input type="file" id="camfile" accept="image/*">
+      <p class="status" id="camst"></p>
+      <label class="small" for="camtxt">Teks yang dibaca dari gambar (boleh betulkan):</label>
+      <textarea id="camtxt" placeholder="Teks muka surat akan keluar di sini."></textarea>
+      <button class="btn w s" type="button" id="camuse" disabled>Guna teks ni untuk baca</button>
+    </div>
+
+    <div class="read" id="read" aria-live="off"></div>
+
+    <div class="fix" id="fix" hidden>
+      <div class="say" id="fixw"></div>
+      <div class="tries"><div class="try" id="tr1">1</div><div class="try" id="tr2">2</div><div class="try" id="tr3">3</div></div>
+      <div class="fixs" id="fixs"></div>
+    </div>
+
+    <p class="status" id="st">Tekan MULA BACA.</p>
+    <p class="heard" id="heard"></p>
+    <div id="simbox" hidden><label class="small" for="simin">Mod simulasi: taip apa yang "didengar", kemudian Enter</label><input type="text" id="simin" autocomplete="off"></div>
+    <div class="row"><button class="btn" type="button" id="go">MULA BACA</button><button class="btn w" type="button" id="stop" disabled>BERHENTI</button></div>
+  </section>
+
+  <section class="card" id="res" hidden>
+    <h2>Keputusan</h2>
+    <div class="stars" id="stars"></div>
+    <div class="stat"><div><b id="rmark">0</b><small>Markah bacaan</small></div><div><b id="rwpm">0</b><small>Patah seminit</small></div><div><b id="rok">0</b><small>Betul kali pertama</small></div></div>
+    <p class="small">Kena baiki</p>
+    <div class="chips" id="rbad"></div>
+  </section>
+
+  <section class="card">
+    <h2>Untuk Claude</h2>
+    <p class="small">Lepas uji, tekan butang ni dan tampal dalam chat. Kalau butang tak jalan, screenshot kotak di bawah.</p>
+    <button class="btn y s" type="button" id="copy">Salin keputusan</button>
+    <pre id="rep"></pre>
+  </section>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SIM = /[?&]sim=1/.test(location.search);
+const TXT = {
+  ms: 'Sang Kancil berjalan di tepi sungai. Dia ternampak buah rambutan yang ranum di seberang. Tetapi sungai itu penuh dengan buaya yang lapar. Sang Kancil berfikir sejenak, lalu tersenyum.',
+  en: 'The little boat sailed across the quiet lake. A bright yellow bird landed on the mast. Together they watched the sun go down behind the mountains.'
+};
+const SAY = {
+  ms: { go: 'Jom baca.', t1: 'Cuba lagi. ', t2: 'Perlahan sikit. ', t3: 'Ikut saya. ', ok: 'Betul!', no: 'Tak apa. ', later: ' Kita latih nanti.', end: 'Tahniah! Habis baca.' },
+  en: { go: "Let's read.", t1: 'Try again. ', t2: 'Slowly. ', t3: 'Listen. ', ok: 'Correct!', no: "It's okay. ", later: " We'll practise later.", end: 'Well done! You finished.' }
+};
+const S = { lang: 'ms', src: 'contoh', E: [], base: 0, mode: 'idle', rec: null, onRes: null, onEnd: null, lastT: '', seg0: 0, active: 0, idle: 0, fix: null,
+  starts: 0, err: {}, blocked: false, log: [], voices: [], cam: null, ocr: null, worker: null, lastRes: null };
+
+/* ---------- teks dan padanan ---------- */
+const norm = w => w.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+const words = t => t.split(/\s+/).map(norm).filter(Boolean);
+function lev(a, b) { const m = a.length, n = b.length; let p = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; }
+function sim(a, b) { if (a === b) return true; const L = Math.max(a.length, b.length); if (L < 7) return false; return lev(a, b) <= (L >= 12 ? 2 : 1); }
+function setText(t) { S.E = []; t.trim().split(/\s+/).forEach(raw => { const n = norm(raw); if (n) S.E.push({ raw, n, st: '', tries: 0 }); else if (S.E.length) S.E[S.E.length - 1].raw += ' ' + raw; });
+  S.base = 0; S.active = 0; S.mode = 'idle'; paint(-1); }
+/* Padankan apa yang didengar (T) dengan teks mulai S.base. Pulang {ptr, bad, heard}: semua antara base dan ptr dikira betul. */
+function align(T, fin) { const E = S.E; let i = S.base, j = 0;
+  while (i < E.length && j < T.length) {
+    if (sim(E[i].n, T[j])) { i++; j++; continue; }
+    if (T[j + 1] && sim(E[i].n, T[j] + T[j + 1])) { i++; j += 2; continue; }             // "ter nampak" = ternampak
+    if (E[i + 1] && sim(E[i].n + E[i + 1].n, T[j])) { i += 2; j++; continue; }           // dua perkataan didengar bercantum
+    if (E[i + 1] && sim(E[i + 1].n, T[j])) { if (E[i].n.length <= 3) { i += 2; j++; continue; } return { ptr: i, bad: i, heard: '' }; } // terlangkau
+    if (E[i + 2] && E[i].n.length <= 3 && E[i + 1].n.length <= 3 && sim(E[i + 2].n, T[j])) { i += 3; j++; continue; }
+    if (T[j + 1] && sim(E[i].n, T[j + 1])) { j++; continue; }                            // perkataan lebih
+    if (j < T.length - 1 || fin) return { ptr: i, bad: i, heard: T[j] };                  // salah sebut (disahkan)
+    break;
+  }
+  return { ptr: i, bad: -1, heard: '' }; }
+const hit = (T, n) => T.some(x => sim(x, n)) || T.some((x, k) => T[k + 1] && sim(x + T[k + 1], n)) || (T.length > 0 && sim(T.join(''), n));
+/* Suku kata BM (untuk paparan dan sebutan perlahan) */
+function syl(w) { const u = []; let s = w.toLowerCase().replace(/[^a-z]/g, '');
+  for (let k = 0; k < s.length;) { const d = s.substr(k, 2);
+    if (/^(ng|ny|sy|kh|gh)$/.test(d)) { u.push({ c: 1, s: d }); k += 2; }
+    else if (/^(ai|au|oi)$/.test(d) && k + 2 === s.length) { u.push({ c: 0, s: d }); k += 2; }
+    else { u.push({ c: !/[aeiou]/.test(s[k]) ? 1 : 0, s: s[k] }); k++; } }
+  const out = []; let cur = '';
+  for (let k = 0; k < u.length; k++) { cur += u[k].s; if (u[k].c) continue;
+    let r = k + 1, cons = 0; while (r < u.length && u[r].c) { cons++; r++; }
+    if (r >= u.length) { for (let q = k + 1; q < r; q++) cur += u[q].s; k = r; break; }
+    if (cons >= 2) { cur += u[k + 1].s; k++; }
+    out.push(cur); cur = ''; }
+  if (cur) out.push(cur); return out.length ? out : [w]; }
+
+/* ---------- paparan ---------- */
+function paint(ptr) { const E = S.E; $('read').innerHTML = E.map((w, i) => { let c = w.st; if (!c && i >= S.base && i < ptr) c = 'ok'; if (!c && i === ptr && S.mode === 'read') c = 'now';
+  return '<span class="w ' + (c || '') + '">' + w.raw.replace(/[&<>]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[x])) + '</span>'; }).join(' '); }
+const st = t => { $('st').textContent = t; };
+const log = t => { S.log.push(new Date().toTimeString().slice(0, 8) + ' ' + t); if (S.log.length > 60) S.log.shift(); report(); };
+function tick() { if (S.seg0) { S.active += Date.now() - S.seg0; S.seg0 = 0; } }
+
+/* ---------- suara (iPad bercakap) ---------- */
+function voice() { const p = S.lang === 'ms' ? 'ms' : 'en'; const v = S.voices.filter(x => (x.lang || '').toLowerCase().replace('_', '-').startsWith(p)); return v.find(x => /MY|US/i.test(x.lang)) || v[0] || null; }
+function say(text, cb, rate) { let done = false; const fin = () => { if (done) return; done = true; clearTimeout(to); cb && cb(); };
+  const to = setTimeout(fin, SIM ? 60 : 2000 + text.length * 150 / (rate || .85));
+  if (SIM) return;
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = S.lang === 'ms' ? 'ms-MY' : 'en-US'; const v = voice(); if (v) u.voice = v; u.rate = rate || .85; u.onend = fin; u.onerror = fin;
+    speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { log('suara gagal: ' + e.message); fin(); } }
+
+/* ---------- mikrofon (iPad mendengar) ---------- */
+function recStop() { const r = S.rec; S.rec = null; S.onRes = S.onEnd = null; if (r && r !== true) { r.onresult = r.onend = r.onerror = null; try { r.abort(); } catch (_) {} } }
+function recStart(onRes, onEnd) { recStop(); S.onRes = onRes; S.onEnd = onEnd; S.starts++;
+  if (SIM) { S.rec = true; return; }
+  const r = new SR(); r.lang = S.lang === 'ms' ? 'ms-MY' : 'en-US'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+  r.onresult = e => { let t = '', all = true; for (let i = 0; i < e.results.length; i++) { t += ' ' + e.results[i][0].transcript; if (!e.results[i].isFinal) all = false; } if (S.rec === r) onRes(t, all); };
+  r.onerror = e => { S.err[e.error] = (S.err[e.error] || 0) + 1; if (e.error === 'not-allowed' || e.error === 'service-not-allowed') S.blocked = true; log('mikrofon: ' + e.error); };
+  r.onend = () => { if (S.rec === r) { S.rec = null; onEnd(); } };
+  S.rec = r;
+  try { r.start(); } catch (e) { log('mula gagal: ' + e.message); S.rec = null; setTimeout(() => { if (S.onEnd === onEnd) onEnd(); }, 400); } }
+
+/* ---------- membaca ---------- */
+function readStart() { S.mode = 'read'; S.lastT = ''; S.seg0 = Date.now(); st('Sedang dengar… baca kuat-kuat.'); paint(S.base); $('fix').hidden = true;
+  recStart((t, fin) => { S.idle = 0; S.lastT = t; $('heard').textContent = 'iPad dengar: ' + t.trim(); step(words(t), fin, false); },
+    () => { if (S.mode !== 'read') return; tick(); step(words(S.lastT), true, true); if (S.mode !== 'read') return;
+      if (S.blocked) return pause('Mikrofon disekat. Benarkan mikrofon, kemudian tekan SAMBUNG.');
+      if (++S.idle > 5) return pause('Tak dengar apa-apa. Tekan SAMBUNG bila dah sedia.');
+      readStart(); }); }
+function step(T, fin, commit) { const a = align(T, fin);
+  if (a.bad >= 0) { for (let i = S.base; i < a.bad; i++) S.E[i].st = S.E[i].st || 'ok'; S.base = a.bad; return goFix(a.bad, a.heard); }
+  if (a.ptr >= S.E.length) { for (let i = S.base; i < a.ptr; i++) S.E[i].st = S.E[i].st || 'ok'; S.base = a.ptr; return finish(); }
+  if (commit) { for (let i = S.base; i < a.ptr; i++) S.E[i].st = S.E[i].st || 'ok'; S.base = a.ptr; }
+  paint(a.ptr); }
+function pause(msg) { tick(); recStop(); S.mode = 'pause'; st(msg); $('go').textContent = 'SAMBUNG'; $('go').disabled = false; }
+function finish() { tick(); recStop(); S.mode = 'done'; paint(-1); $('fix').hidden = true; $('go').textContent = 'BACA SEMULA'; $('go').disabled = false; $('stop').disabled = true; st('Habis!'); result(); say(SAY[S.lang].end); }
+
+/* ---------- betulkan sebutan: suara tegur sampai 3 kali ---------- */
+function goFix(i, heardW) { tick(); recStop(); S.mode = 'fix'; S.fix = { i, n: 0, heard: heardW }; S.E[i].st = 'bad'; paint(-1); $('fix').hidden = false;
+  log('salah: "' + S.E[i].n + '"' + (heardW ? ' didengar "' + heardW + '"' : ' (terlangkau)')); tryFix(); }
+function tries(n, state) { [1, 2, 3].forEach(k => { const e = $('tr' + k); e.className = 'try' + (k < n ? ' x' : k === n ? (state === 'v' ? ' v' : state === 'x' ? ' x' : ' on') : ''); e.textContent = k < n || (k === n && state === 'x') ? '✕' : k === n && state === 'v' ? '✓' : k; }); }
+function tryFix() { const f = S.fix, w = S.E[f.i], L = SAY[S.lang]; f.n++; const sy = S.lang === 'ms' ? syl(w.n) : [w.n];
+  $('fixw').textContent = (f.n === 1 ? w.n : sy.join(' · ')).toUpperCase(); tries(f.n, ''); $('fixs').textContent = '🔊 Dengar dulu…'; st('Cubaan ' + f.n + ' daripada 3');
+  const line = f.n === 1 ? L.t1 + w.n + '.' : f.n === 2 ? L.t2 + w.n + '.' : L.t3 + (sy.length > 1 ? sy.join(', ') + '. ' : '') + w.n + '.';
+  say(line, () => { if (S.mode === 'fix' && S.fix === f) listenFix(); }, f.n === 1 ? .8 : f.n === 2 ? .6 : .55); }
+function listenFix() { const f = S.fix, w = S.E[f.i]; let done = false, last = ''; $('fixs').textContent = '🎤 Sekarang sebut: ' + w.n;
+  const end = ok => { if (done) return; done = true; clearTimeout(to); recStop(); if (S.mode !== 'fix' || S.fix !== f) return; ok ? fixOk() : fixNo(last); };
+  const to = setTimeout(() => end(false), SIM ? 600000 : 7000);
+  recStart((t, fin) => { last = t; $('heard').textContent = 'iPad dengar: ' + t.trim(); const T = words(t); if (hit(T, w.n)) end(true); else if (fin && T.length) end(false); }, () => end(false)); }
+function fixOk() { const f = S.fix, w = S.E[f.i]; w.st = 'fixed'; w.tries = f.n; tries(f.n, 'v'); $('fixs').textContent = 'Betul!'; log('betul pada cubaan ' + f.n + ': ' + w.n); say(SAY[S.lang].ok, resume); }
+function fixNo(last) { const f = S.fix, w = S.E[f.i]; tries(f.n, 'x'); log('cubaan ' + f.n + ' salah: ' + w.n + (last.trim() ? ' didengar "' + last.trim() + '"' : ' (senyap)'));
+  if (f.n < 3) return tryFix();
+  w.st = 'later'; w.tries = 3; $('fixw').textContent = w.n.toUpperCase(); $('fixs').textContent = 'Kita latih nanti. Sambung cerita.'; say(SAY[S.lang].no + w.n + '.' + SAY[S.lang].later, resume, .7); }
+function resume() { const f = S.fix; if (S.mode !== 'fix' || !f) return; S.base = f.i + 1; S.fix = null; $('fix').hidden = true; if (S.base >= S.E.length) finish(); else readStart(); }
+
+/* ---------- keputusan ---------- */
+function result() { const E = S.E.slice(0, S.base), tot = E.length || 1, ok = E.filter(w => w.st === 'ok').length, mark = Math.round(ok / tot * 100), min = S.active / 60000, wpm = min > 0 ? Math.round(E.length / min) : 0;
+  const bad = E.filter(w => w.st === 'fixed' || w.st === 'later');
+  S.lastRes = { mark, wpm, ok, tot: E.length, bad: bad.map(w => w.n + (w.st === 'later' ? ' (latih nanti)' : ' (cubaan ' + w.tries + ')')) };
+  $('res').hidden = false; $('stars').textContent = '⭐'.repeat(mark >= 90 ? 3 : mark >= 75 ? 2 : 1); $('rmark').textContent = mark; $('rwpm').textContent = wpm; $('rok').textContent = ok + '/' + E.length;
+  $('rbad').innerHTML = bad.length ? bad.map(w => '<span class="chip' + (w.st === 'fixed' ? ' g' : '') + '">' + w.n + (w.st === 'later' ? ' · latih nanti' : ' · betul cubaan ' + w.tries) + '</span>').join('') : '<span class="small">Tiada. Semua betul kali pertama.</span>';
+  report(); }
+function env() { const standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  const vm = S.voices.filter(v => /^ms/i.test(v.lang)), ve = S.voices.filter(v => /^en/i.test(v.lang));
+  return { standalone, sr: !!SR, tts: 'speechSynthesis' in window, vm, ve, cam: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) }; }
+function checks() { const e = env(), row = (c, a, b) => '<span class="dot ' + c + '">' + (c === 'v' ? '✓' : c === 'x' ? '✕' : '?') + '</span><span><b>' + a + '</b> ' + b + '</span>';
+  $('chk').innerHTML = row('q', 'Dibuka dari:', e.standalone ? 'ikon Home Screen' : 'Safari / browser') +
+    row(e.sr ? 'v' : 'x', 'Mikrofon kenal perkataan:', e.sr ? 'ada (perlu diuji dengan suara anak)' : 'TIADA dalam cara buka ni') +
+    row(e.vm.length ? 'v' : 'x', 'Suara Bahasa Melayu:', e.vm.length ? e.vm[0].name : 'tiada') +
+    row(e.ve.length ? 'v' : 'x', 'Suara English:', e.ve.length ? (voiceFor('en') || e.ve[0]).name : 'tiada') +
+    row(e.cam ? 'v' : 'x', 'Kamera:', e.cam ? 'ada (tekan Kamera untuk uji)' : 'tiada');
+  if (!e.sr && !SIM) { st('Mikrofon kenal perkataan tiada di sini. Cuba buka halaman ni dalam Safari.'); $('go').disabled = true; } report(); }
+function voiceFor(p) { const l = S.lang; S.lang = p; const v = voice(); S.lang = l; return v; }
+function report() { const e = env(), r = S.lastRes, er = Object.keys(S.err).map(k => k + '×' + S.err[k]).join(', ') || 'tiada';
+  $('rep').textContent = ['UJIAN HERO BACA · ' + new Date().toLocaleString('ms-MY'),
+    'Dibuka dari: ' + (e.standalone ? 'ikon Home Screen' : 'Safari / browser'),
+    'Mikrofon kenal perkataan: ' + (e.sr ? 'ada' : 'TIADA'),
+    'Suara BM: ' + (e.vm.length ? e.vm[0].name : 'tiada') + ' · English: ' + (e.ve.length ? e.ve[0].name : 'tiada'),
+    'Bahasa diuji: ' + (S.lang === 'ms' ? 'BM' : 'English') + ' · Sumber: ' + S.src,
+    r ? 'Markah ' + r.mark + ' · ' + r.wpm + ' patah seminit · ' + r.ok + '/' + r.tot + ' betul kali pertama' : 'Belum habis baca',
+    r ? 'Kena baiki: ' + (r.bad.join(', ') || 'tiada') : '',
+    'Mikrofon dimulakan ' + S.starts + ' kali · ralat: ' + er,
+    S.ocr ? 'Kamera: ' + S.ocr : 'Kamera: belum diuji',
+    'Peranti: ' + navigator.userAgent.replace(/Mozilla\/5\.0 /, '').slice(0, 110),
+    '--- log ---'].filter(Boolean).concat(S.log.slice(-18)).join('\n'); }
+
+/* ---------- butang ---------- */
+$('go').onclick = () => { if (S.mode === 'read' || S.mode === 'fix') return; $('go').disabled = true; $('stop').disabled = false; S.blocked = false; S.idle = 0;
+  if (S.mode === 'pause') return readStart();
+  S.E.forEach(w => { w.st = ''; w.tries = 0; }); S.base = 0; S.active = 0; S.lastRes = null; $('res').hidden = true; $('heard').textContent = ''; S.mode = 'start'; st('Sedia…');
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
+  log('mula baca (' + S.lang + ', ' + S.src + ', ' + S.E.length + ' patah)'); say(SAY[S.lang].go, () => { if (S.mode === 'start') readStart(); }); };
+$('stop').onclick = () => { if (S.mode === 'read') step(words(S.lastT), true, true); if (S.mode === 'done') return; tick(); recStop(); try { speechSynthesis.cancel(); } catch (_) {}
+  S.mode = 'done'; S.fix = null; $('fix').hidden = true; paint(-1); $('go').textContent = 'BACA SEMULA'; $('go').disabled = false; $('stop').disabled = true; st('Dihentikan.'); log('dihentikan pada patah ' + S.base); result(); };
+function pick(seg, attr, val) { [...$(seg).children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === val))); }
+function busy() { return S.mode === 'read' || S.mode === 'fix' || S.mode === 'start'; }
+$('langseg').onclick = e => { const l = e.target.dataset.lang; if (!l || busy()) return; S.lang = l; pick('langseg', 'lang', l); if (S.src === 'contoh') setText(TXT[l]); $('go').textContent = 'MULA BACA'; checks(); };
+$('srcseg').onclick = e => { const s = e.target.dataset.src; if (!s || busy()) return; S.src = s; pick('srcseg', 'src', s); $('cambox').hidden = s !== 'kamera'; if (s === 'contoh') { camClose(); setText(TXT[S.lang]); } $('go').textContent = 'MULA BACA'; report(); };
+$('copy').onclick = () => { report(); const t = $('rep').textContent, b = $('copy'), okk = () => { b.textContent = 'Dah disalin'; setTimeout(() => b.textContent = 'Salin keputusan', 2000); };
+  const sel = () => { const r = document.createRange(); r.selectNodeContents($('rep')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Teks dipilih, tekan Copy'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(okk, sel); else sel(); };
+if (SIM) { $('simbox').hidden = false; $('simin').onkeydown = e => { if (e.key !== 'Enter') return; const v = $('simin').value; $('simin').value = ''; const r = S.onRes, n = S.onEnd; if (r) r(v, true); if (S.onEnd === n && n) { S.rec = null; n(); } }; }
+
+/* ---------- kamera: baca teks dari muka surat ---------- */
+function camClose() { if (S.cam) { S.cam.getTracks().forEach(t => t.stop()); S.cam = null; } $('vid').hidden = true; $('camsnap').disabled = true; }
+$('camopen').onclick = async () => { try { camClose(); const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
+    S.cam = s; const v = $('vid'); v.srcObject = s; v.hidden = false; await v.play(); $('camsnap').disabled = false; $('camst').textContent = 'Halakan ke muka surat, pastikan terang dan tak senget.'; log('kamera dibuka ' + v.videoWidth + '×' + v.videoHeight); }
+  catch (e) { $('camst').textContent = 'Kamera tak boleh dibuka (' + e.name + '). Guna "pilih gambar" di bawah.'; S.ocr = 'kamera gagal dibuka: ' + e.name; log('kamera gagal: ' + e.name); } };
+$('camsnap').onclick = () => { const v = $('vid'), c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); ocr(c, 'kamera terus'); };
+$('camfile').onchange = e => { const f = e.target.files[0]; if (!f) return; const im = new Image(); im.onload = () => { const k = Math.min(1, 2200 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(im.src); ocr(c, 'gambar dipilih'); }; im.src = URL.createObjectURL(f); };
+function lib() { return window.Tesseract ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js'; s.onload = ok; s.onerror = () => no(new Error('tak dapat muat turun pembaca teks')); document.head.appendChild(s); }); }
+async function ocr(c, how) { const t0 = Date.now(), cs = $('camst'); $('camsnap').disabled = true; cs.textContent = 'Menyediakan pembaca teks (kali pertama perlu internet, lebih kurang 4 MB)…';
+  try { await lib();
+    if (!S.worker) S.worker = await Tesseract.createWorker(['msa', 'eng'], 1, { logger: m => { if (m.status === 'recognizing text') cs.textContent = 'Membaca teks… ' + Math.round(m.progress * 100) + '%'; } });
+    cs.textContent = 'Membaca teks…'; const r = await S.worker.recognize(c);
+    const text = (r.data.text || '').replace(/-\n/g, '').replace(/\s+/g, ' ').trim(), n = words(text).length, sec = ((Date.now() - t0) / 1000).toFixed(1);
+    $('camtxt').value = text; $('camuse').disabled = !n; S.ocr = how + ', ' + c.width + '×' + c.height + ', ' + n + ' patah dalam ' + sec + ' s, yakin ' + Math.round(r.data.confidence) + '%';
+    cs.textContent = n ? 'Siap: ' + n + ' patah perkataan dalam ' + sec + ' saat. Semak teks di bawah.' : 'Tiada teks dijumpai. Cuba lebih dekat dan lebih terang.'; log('OCR ' + S.ocr); }
+  catch (e) { cs.textContent = 'Gagal membaca teks: ' + e.message; S.ocr = 'gagal: ' + e.message; log('OCR gagal: ' + e.message); }
+  $('camsnap').disabled = !S.cam; report(); }
+$('camuse').onclick = () => { const t = $('camtxt').value.trim(); if (!words(t).length || busy()) return; camClose(); setText(t); $('go').textContent = 'MULA BACA'; st('Teks dari kamera dah sedia. Tekan MULA BACA.'); $('read').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+
+/* ---------- mula ---------- */
+function loadVoices() { try { S.voices = speechSynthesis.getVoices() || []; } catch (_) { S.voices = []; } checks(); }
+setText(TXT.ms); loadVoices();
+try { speechSynthesis.onvoiceschanged = loadVoices; } catch (_) {}
+setTimeout(loadVoices, 1200);
+</script>
+</body>
+</html>
