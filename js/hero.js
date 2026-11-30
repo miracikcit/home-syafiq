@@ -52,7 +52,7 @@ function hpModel(){const D=hpDoc();if(!D||!D.cfg)return null;const H=hpHp(),R=D.
   /* A+ (aplus.js): mata auto quiz / blitz / ulang kaji / kuiz / kiraan, dihadkan seminggu (cfg.wcap). Mata yang ibu bapa sahkan ada dalam log. */
   if(window.apEvents){const cap=apWcap(),used={};apEvents().forEach(e=>{if(e.t<st)return;const w=hpWkKey(e.t),u=used[w]||0,v=Math.max(0,Math.min(e.v,cap-u));used[w]=u+v;if(v>0)ev.push({t:e.t,at:e.t,v,n:'A+ · '+e.n,w:'',k:'ap',id:e.id})})}
   const wk={};ev.forEach(e=>{const w=hpWkKey(e.t);wk[w]=(wk[w]||0)+e.v});
-  const tgt=w=>(D.cuti||{})[w]?(+D.cfg.ctarget||70):(+D.cfg.target||100),cw=hpWkKey(now);
+  const tgt=w=>((D.cuti||{})[w]||(window.cjWkCuti&&cjWkCuti(w)))?(+D.cfg.ctarget||70):(+D.cfg.target||100),cw=hpWkKey(now);
   let streak=0,bonus=0;
   for(let t=hpWk(st);t<hpWk(now);t+=7*864e5){const w=hpWkKey(t+36e5);if((wk[w]||0)>=tgt(w)){streak++;if(R.streak&&streak%3===0)bonus+=+R.streak}else streak=0}
   const earned=Math.max(0,ev.reduce((s,e)=>s+e.v,0)+bonus),cap=D.cap==null?HP_LEAD:+D.cap;
@@ -68,6 +68,8 @@ const hpState=(M,k)=>{const d=M.dec[k.id];if(d)return d.k==='x'?'x':'ok';return!
 function hpSync(){if(wkid()||!S.ready)return;let D=hpDoc(),P=hpPlan(),chD=false,chP=false;
   if(!P){P=WL()['pts-'+HPK+'-plan']={start:'2026-12-01',end:'2027-12-31'};setTimeout(()=>wsave('pts-'+HPK+'-plan'),0)}
   if(!D){D=WL()['pts-'+HPK]=hpDefaults();chD=true}
+  /* 30 Nov 2026 (Mira): semua tick Maliq perlu Mama / Papa sahkan, tiada auto-sah. Sekali sahaja; Mira boleh ubah balik dalam Peraturan. */
+  if(D.cfg&&!D.cfg.sah2){D.cfg.sah2=1;(D.cfg.missions||[]).forEach(m=>m.v=true);D.cfg.rules=D.cfg.rules||{};D.cfg.rules.auto=0;chD=true}
   const cap=hpCap(P);if(D.cap!==cap){D.cap=cap;chD=true}if(D.start!==P.start){D.start=P.start;chD=true}
   if(Date.now()-HP.synced>36e5){HP.synced=Date.now();const M=hpModel(),old=Date.now()-14*864e5,H=WL()['p-'+HPK]&&WL()['p-'+HPK].hp;
     if(M&&H&&(H.tk||[]).some(k=>k.t<old)){D.log=D.log||[];
@@ -141,14 +143,14 @@ function hpKid(id){if(id==='musa')return hpMusa();if(id!==HPK||!S.ready)return''
     (stored>0?`<p class="hpchg">⚡ Kuasa simpanan ${stored} · masuk ke jalan sedikit demi sedikit</p>`:'')+hpRoadSvg(pos)+`</div>`;
   h+=hpWeekCard(M,me)+hpRewards(M,me)+hpFeed(M);
   return h}
-function hpWeekCard(M,me){const D=M.D,cw=M.cw,tg=M.tgt(cw),wp=M.wkPts,food=M.H.food[cw]||'burger',cl=M.H.cl['w'+cw],gv=(D.given||{})['w'+cw],cuti=!!(D.cuti||{})[cw];
+function hpWeekCard(M,me){const D=M.D,cw=M.cw,tg=M.tgt(cw),wp=M.wkPts,food=M.H.food[cw]||'burger',cl=M.H.cl['w'+cw],gv=(D.given||{})['w'+cw],cuti=!!((D.cuti||{})[cw]||(window.cjWkCuti&&cjWkCuti(cw)));
   if(!M.started)return`<div class="card hpw"><h2>Misi minggu ni</h2><p class="note">Hero Points mula Selasa, 1 Disember. Misi boleh ditick mula hari tu.</p></div>`;
   let h=`<div class="card hpw"><div class="hpwh">${hpFood(food,'hpwf')}<div class="hpwt"><div class="hpwr"><h2>Misi minggu ni</h2><span class="tot">${wp} / ${tg}</span></div><div class="hpbar"><i style="width:${Math.min(100,wp/tg*100).toFixed(1)}%"></i><span>${wp>=tg?'CAPAI! Claim '+esc(HP_FOOD[food]):'Lagi '+(tg-wp)+' untuk '+esc(HP_FOOD[food])+'!'}</span></div></div></div>`;
   const s=M.R.streak?[0,1,2].map(i=>`<i class="${i<M.streak%3?'on':''}"></i>`).join(''):'';
   h+=`<div class="hpwr2">${M.R.streak?`<span class="hpstk">Streak ${s}${M.streak%3===2?' satu minggu lagi = +'+M.R.streak:''}</span>`:''}${cuti?'<span class="hpcuti">Minggu cuti</span>':''}</div>`;
   if(wp>=tg)h+=gv?`<p class="hpok">✓ ${esc(HP_FOOD[food])} dah dapat minggu ni</p>`:cl?`<p class="hpok">Claim dihantar. Tunggu Mama / Papa.</p>`:me?`<button class="hpclaim" data-hp="claim|w${cw}">CLAIM ${esc(HP_FOOD[food].toUpperCase())}</button>`:'';
   if(me&&!cl)h+=`<div class="hpfoods">${Object.keys(HP_FOOD).map(k=>`<button class="hpf" data-hp="food|${k}" aria-pressed="${food===k}">${hpFood(k)}<span>${HP_FOOD[k]}</span></button>`).join('')}</div>`;
-  const ms=(D.cfg.missions||[]),red=hpRedeem(M);let g='';
+  const cuti2=!!(window.cjOn&&cjOn(iso(new Date()))),ms=(D.cfg.missions||[]).filter(m=>!cuti2||!(m.c==='Ulang kaji'||/kemas katil/i.test(m.n))),red=hpRedeem(M);   /* 30 Nov: misi yang bertindih dengan Jadual Cuti disorok masa cuti */let g='';
   h+=`<div class="hptasks">`;
   red.forEach(r=>{h+=hpRow(M,r,me,'redeem')});
   ms.slice().sort((a,b)=>String(a.c).localeCompare(String(b.c))).forEach(m=>{if(m.c!==g){g=m.c;h+=`<p class="hpgrp">${esc(g)}${cuti&&g==='Ulang kaji'?' · pilihan minggu cuti':''}</p>`}h+=hpRow(M,m,me)});

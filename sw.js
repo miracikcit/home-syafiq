@@ -1,6 +1,6 @@
 /* Home Syafiq: simpan app dalam phone (buka tanpa internet) dan hidang gambar dari Drive private (laluan blob/<id>). */
-const V = '2026.11.30-1';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css?v=' + V, 'js/config.js?v=' + V, 'js/runtime.js?v=' + V, 'js/more.js?v=' + V, 'js/hero.js?v=' + V, 'js/aplus.js?v=' + V, 'js/layout.js?v=' + V, 'js/tree.js?v=' + V, 'js/app.js?v=' + V, 'icons/icon-180.png', 'icons/icon-192.png'];
+const V = '2026.11.30-2';
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css?v=' + V, 'js/config.js?v=' + V, 'js/runtime.js?v=' + V, 'js/more.js?v=' + V, 'js/hero.js?v=' + V, 'js/aplus.js?v=' + V, 'js/cuti.js?v=' + V, 'js/layout.js?v=' + V, 'js/tree.js?v=' + V, 'js/app.js?v=' + V, 'icons/icon-180.png', 'icons/icon-192.png'];
 let CFG = null;
 
 self.addEventListener('install', e => { e.waitUntil(caches.open('hs-' + V).then(c => c.addAll(CORE))); });
@@ -44,4 +44,21 @@ self.addEventListener('fetch', e => {
   // rangkaian dulu supaya sentiasa versi terbaru; cache bila offline
   e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open('hs-' + V).then(x => x.put(e.request, c)); } return r; })
     .catch(() => caches.match(e.request).then(r => r || caches.match('index.html'))));
+});
+
+/* 30 Nov 2026: notifikasi push Jadual Cuti (dihantar oleh Mac mini cuti_push.py). */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'Home Syafiq', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Home Syafiq', {
+    body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: d.url || './' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) { if (c.url.startsWith(self.registration.scope) && 'focus' in c) return c.focus(); }
+    return self.clients.openWindow ? self.clients.openWindow(url) : null;
+  }));
 });

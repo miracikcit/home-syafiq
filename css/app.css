@@ -1038,3 +1038,89 @@ button.mbig{-webkit-appearance:none; appearance:none; color:inherit}
 .appre{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px} .appre button[aria-pressed="true"]{background:#FFD23F} .appre button.rm{background:#E8443A; color:#fff}
 .apform{display:grid; gap:6px; border-top:2px dotted rgba(27,27,31,.2); margin-top:8px; padding-top:8px}
 @media (prefers-reduced-motion:reduce){.apnode.now .apdisc,.apqc.pop{animation:none}}
+
+/* ---------- Jadual Cuti Hero (cuti.js, 30 Nov 2026) ---------- */
+.cjk{border:2.5px solid #1B1B1F!important;box-shadow:4px 4px 0 #1B1B1F!important;background:#FFF6D6!important;display:flex;flex-direction:column;gap:10px}
+.cjk-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cjk-t{font-family:"Bangers",Impact,sans-serif;font-size:24px;letter-spacing:.06em;color:#E8443A;-webkit-text-stroke:1px #1B1B1F;text-shadow:2px 2px 0 #1B1B1F}
+.cjk-p{font-family:"Bangers",Impact,sans-serif;font-size:18px;letter-spacing:.04em;background:#FFD23F;border:2px solid #1B1B1F;border-radius:999px;padding:2px 10px;color:#1B1B1F}
+.cjsoon{font-family:"Fredoka",system-ui,sans-serif;font-size:17px;color:#1B1B1F}
+.cjnow{border:2.5px solid #1B1B1F;border-radius:16px;box-shadow:3px 3px 0 #1B1B1F;padding:14px;display:flex;flex-direction:column;gap:6px;background:#fff;color:#1B1B1F}
+.cjnow.cj-task{background:#FFD23F}.cjnow.cj-play{background:#9BE3B0}.cjnow.cj-screen{background:#A9C8FF}.cjnow.cj-rest{background:#EDE6CF}
+.cjnow-l{font-family:"Bangers",Impact,sans-serif;letter-spacing:.08em;font-size:14px;color:#1B1B1F;opacity:.8}
+.cjnow-n{font-family:"Bangers",Impact,sans-serif;font-weight:400;font-size:34px;letter-spacing:.04em;line-height:1}
+.cjnow-d{font-family:"Fredoka",system-ui,sans-serif;font-size:15px}
+.cjnow-left{font-family:"Bangers",Impact,sans-serif;font-size:18px;letter-spacing:.05em;color:#E8443A;align-self:flex-start;background:#fff;border:2px solid #1B1B1F;border-radius:10px;padding:1px 8px}
+.cjdone,.cjsend{font-family:"Bangers",Impact,sans-serif;font-size:26px;letter-spacing:.06em;background:#E8443A;color:#fff;border:2.5px solid #1B1B1F;border-radius:14px;box-shadow:3px 3px 0 #1B1B1F;padding:12px;cursor:pointer;-webkit-text-stroke:.6px #1B1B1F;animation:cjpulse 1.6s ease-in-out infinite}
+.cjsend{animation:none;flex:1;font-size:22px;padding:8px}
+.cjdone:active,.cjsend:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1B1B1F}
+@keyframes cjpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.cjok,.cjwait,.cjno{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:15px;border:2px solid #1B1B1F;border-radius:12px;padding:8px 10px;background:#fff;margin:0}
+.cjok{background:#D6F3DF}.cjno{background:#FFE0DA}
+.cjsheet{background:#fff;border:2px solid #1B1B1F;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;color:#1B1B1F}
+.cjq{font-weight:600;margin:0}
+.cjmood{display:flex;gap:8px}.cjmood button{flex:1;font-size:28px;padding:6px 0;border:2px solid #1B1B1F;border-radius:12px;background:#fff;cursor:pointer}
+.cjmood button[aria-pressed="true"]{background:#FFD23F}
+.cjlab{font-size:13px;color:#4B4B55}
+.cjrow{display:flex;gap:8px;align-items:center}.cjrow.wrap{flex-wrap:wrap}
+.cjnx{font-size:14px;margin:0;color:#1B1B1F}
+.cjlist{display:flex;flex-direction:column;gap:4px}
+.cjr{display:grid;grid-template-columns:48px 1fr auto;gap:8px;align-items:center;border:1.5px solid #1B1B1F;border-radius:10px;padding:5px 8px;background:#fff;font-size:14px;color:#1B1B1F}
+.cjr.cj-play{background:#E6F8EC}.cjr.cj-screen{background:#E6EEFF}.cjr.cj-rest{background:#F6F2E4;border-style:dashed}
+.cjr.on{outline:3px solid #E8443A;outline-offset:1px}.cjr.past{opacity:.55}
+.cjr-t{font-family:"Bangers",Impact,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.cjr-n{min-width:0}.cjr-n small{color:#E8443A;font-weight:700;margin-left:6px}
+.cjr-s i{font-style:normal;font-weight:700}.cjr-s i.ty{font-size:11px;font-weight:600;color:#4B4B55}
+.cjr-s i.ok{color:#1F8A4C}.cjr-s i.no{color:#E8443A}
+.cjmini{font-family:"Bangers",Impact,sans-serif;letter-spacing:.05em;font-size:14px;background:#FFD23F;border:2px solid #1B1B1F;border-radius:8px;padding:2px 8px;cursor:pointer;color:#1B1B1F}
+.cjmini.ok{background:#D6F3DF}
+.cjpb{align-self:flex-start}
+.cjpn{margin:0}
+.cjlist.par .cjr{background:var(--solid,#fff)}
+.cjp{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px dashed rgba(0,0,0,.15)}
+.cjp:first-of-type{border-top:0}
+.cjp-m small{display:block;color:var(--mute);font-size:12px}
+.cjp-a{display:flex;gap:6px}
+.cjpts{font-weight:700;color:#E8443A}
+.cjnt{display:block;font-size:13px;font-style:italic}
+.cjrej{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.cjed .menu{margin-bottom:8px}
+.cjeb{border:1.5px solid rgba(0,0,0,.25);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.cjeb.cj-task{border-left:6px solid #FFD23F}.cjeb.cj-play{border-left:6px solid #3FB56B}.cjeb.cj-screen{border-left:6px solid #2F6BD8}.cjeb.cj-rest{border-left:6px solid #C9C2A8}
+.cjeb-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cjeb-a{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.cjtm{width:auto;min-width:0;flex:0 0 auto}.cjnum{width:64px;flex:0 0 auto}.cjmn{font-size:12px;color:var(--mute)}
+.cjfree{display:flex;flex-wrap:wrap;gap:6px}
+.cjset{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.cjwarn{color:#C0392B;font-weight:600;font-size:13px}
+.cjwk{margin-top:8px;font-weight:600}
+
+/* pop up penuh skrin */
+.cjpop{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:rgba(27,27,31,.72);overflow:hidden;animation:cjfade .2s ease-out}
+.cjpop.out{animation:cjfade .2s ease-in reverse forwards}
+@keyframes cjfade{from{opacity:0}to{opacity:1}}
+.cjrays{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(rgba(255,210,63,.28) 0 9deg,transparent 9deg 18deg);animation:cjspin 14s linear infinite}
+.cjpop.cj-play .cjrays{background:repeating-conic-gradient(rgba(155,227,176,.3) 0 9deg,transparent 9deg 18deg)}
+.cjpop.cj-screen .cjrays,.cjpop.cj-warn .cjrays{background:repeating-conic-gradient(rgba(169,200,255,.3) 0 9deg,transparent 9deg 18deg)}
+.cjpop.cj-no .cjrays{background:repeating-conic-gradient(rgba(246,166,193,.28) 0 9deg,transparent 9deg 18deg)}
+@keyframes cjspin{to{transform:rotate(360deg)}}
+.cjbox{position:relative;width:min(520px,100%);background:#FFF6D6;border:4px solid #1B1B1F;border-radius:26px;box-shadow:8px 8px 0 #1B1B1F;padding:96px 22px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:#1B1B1F;animation:cjpopin .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes cjpopin{0%{transform:scale(.3) rotate(-8deg);opacity:0}70%{transform:scale(1.05) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+.cjburst{position:absolute;top:-70px;left:50%;width:170px;height:170px;margin-left:-85px;animation:cjwob 1.2s ease-in-out infinite alternate}
+@keyframes cjwob{from{transform:rotate(-8deg) scale(1)}to{transform:rotate(8deg) scale(1.08)}}
+.cjbig{font-family:"Bangers",Impact,sans-serif;font-size:clamp(34px,8vw,54px);letter-spacing:.04em;line-height:1;color:#E8443A;-webkit-text-stroke:1.5px #1B1B1F;text-shadow:4px 4px 0 #1B1B1F;text-wrap:balance}
+.cjpop.cj-play .cjbig{color:#3FB56B}.cjpop.cj-screen .cjbig,.cjpop.cj-warn .cjbig{color:#2F6BD8}
+.cjsub{font-family:"Fredoka",system-ui,sans-serif;font-size:19px;line-height:1.35;max-width:36ch}
+.cjpp{font-family:"Bangers",Impact,sans-serif;letter-spacing:.05em;font-size:18px;background:#FFD23F;border:2px solid #1B1B1F;border-radius:999px;padding:3px 12px}
+.cjwin{font-family:"Bangers",Impact,sans-serif;font-size:26px;letter-spacing:.05em;color:#1B1B1F;animation:cjpopin .6s .3s cubic-bezier(.2,1.6,.4,1) both}
+.cjwin b{font-weight:400;font-size:64px;color:#FFD23F;-webkit-text-stroke:2px #1B1B1F;text-shadow:4px 4px 0 #E8443A;display:block;line-height:1}
+.cjtot{font-size:15px}
+.cjgo{font-family:"Bangers",Impact,sans-serif;font-size:28px;letter-spacing:.06em;background:#E8443A;color:#fff;border:3px solid #1B1B1F;border-radius:16px;box-shadow:4px 4px 0 #1B1B1F;padding:12px 26px;cursor:pointer;-webkit-text-stroke:.6px #1B1B1F;min-width:60%}
+.cjgo:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #1B1B1F}
+.cjno2{background:none;border:0;font:600 15px "Fredoka",system-ui,sans-serif;text-decoration:underline;color:#4B4B55;cursor:pointer;padding:4px}
+.cjpop.cj-nag .cjbox{animation:cjpopin .55s cubic-bezier(.2,1.6,.4,1) both,cjshake .5s .6s ease-in-out 2}
+@keyframes cjshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px) rotate(-2deg)}75%{transform:translateX(10px) rotate(2deg)}}
+.cjconf{position:absolute;inset:0;pointer-events:none}
+.cjconf i{position:absolute;top:-30px;border:1.5px solid #1B1B1F;border-radius:2px;animation-name:cjfall;animation-timing-function:linear;animation-iteration-count:2}
+@keyframes cjfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(115vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.cjrays,.cjburst,.cjdone,.cjconf{animation:none!important}.cjconf{display:none}.cjbox,.cjwin{animation:none}}
