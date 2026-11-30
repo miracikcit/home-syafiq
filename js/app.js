@@ -73,7 +73,7 @@ function vOverview(){if(!S.ready)return wait();
     <div class="row"><span class="nm">Syafiq</span><span class="amt ps">${rm(p.s)}</span></div>
     <div class="row"><span class="nm">Mira</span><span class="amt pm">${rm(p.m)}</span></div></div>${donut(p.s,p.m)}</div>${S.edit?'<div class="acts"><button class="sedit" data-fpgo="s">Edit komitmen Syafiq ›</button><button class="sedit" data-fpgo="m">Edit komitmen Mira ›</button></div>':''}</div>`;
   h+=`<div class="card"><div class="head"><h2>Bill ${MN[S.month]}</h2><span class="tot">${rm(paid)} / ${n2(due)}</span></div><div class="bar"><i style="width:${due?Math.round(paid/due*100):0}%"></i></div>`+
-   (lk?'<p class="note">🔒 Jumlah '+MN[S.month]+' dikunci ikut bulan tu. Edit hanya ubah bulan ni ke depan.</p>':'')+(un.length?un.map(u=>{const i=BA.find(x=>x[0].n===u.n)[1];return`<div class="row"><span class="nm">${esc(u.n)}<small>${S.edit&&!lk?`<button class="lk" data-amt="lists|bills|${i}|due">${u.due?'Due '+u.due+' hb':'Due: belum tahu'}</button>`:u.due?'Due '+u.due+' hb':'Belum bayar'}</small></span>${S.edit&&!lk?`<button class="who ${pc(u.w)}" data-who="bills|${i}" aria-label="Tukar siapa bayar"></button>`+amtBtn('lists|bills|'+i+'|a',u.a,pc(u.w)):`<span class="amt ${pc(u.w)}">${rm(u.a)}</span>`}</div>`}).join(''):`<p class="hand" style="margin:8px 0 0">${due?'Semua bill dah settle bulan ni ✓':'Belum ada bill.'}</p>`)+`</div>`;
+   (lk?'<p class="note">🔒 Jumlah '+MN[S.month]+' dikunci ikut bulan tu. Edit hanya ubah bulan ni ke depan.</p>':'')+(un.length?un.map(u=>{const i=BA.find(x=>x[0].n===u.n)[1];return`<div class="row"><span class="nm">${esc(u.n)}<small>${S.edit&&!lk?`<button class="lk" data-amt="lists|bills|${i}|due">${u.due?'Due '+u.due+' hb':'Due: belum tahu'}</button>`:u.due?'Due '+u.due+' hb':'Belum bayar'}</small></span>${S.edit&&!lk?`<button class="who ${bc(u)}" data-who="bills|${i}" aria-label="Tukar siapa bayar"></button>`+amtBtn('lists|bills|'+i+'|a',u.a,bc(u)):`<span class="amt ${bc(u)}">${rm(u.a)}</span>`}</div>`}).join(''):`<p class="hand" style="margin:8px 0 0">${due?'Semua bill dah settle bulan ni ✓':'Belum ada bill.'}</p>`)+`</div>`;
   const ys=[2018,2019,2020,2021,2022,2023,2024,2025,2026].map(y=>{const M=yearModel(y),g=M.groups.map(G=>[G.name,sum(G.items.map(i=>sum(i.a)))]);return{y,g,t:sum(g.map(x=>x[1]))}});
   const mx=Math.max(1,...ys.map(x=>x.t));
   h+=`<div class="card"><div class="head"><h2>Jumlah bil setiap tahun</h2><span class="tot">2018 – 2026</span></div>`+
@@ -93,9 +93,9 @@ function vBill(){let h=months();if(!S.ready)return h+wait();const B=BILLS(),ym=Y
   h+=finTop(['Dah bayar',rm(pd),BI.filter(i=>i.paid&&i.paid[ym]).length+' / '+BI.length+' bill','ok'],['Belum bayar',rm(tot-pd),MFULL[S.month],tot-pd>0?'bad':'']);
   h+=`<div class="card"><div class="head"><h2>Bill ${S.fp==='b'?'':PN[S.fp]+' · '}${MN[S.month]} 2026</h2><span class="tot">${rm(pd)} / ${n2(tot)}</span></div><div class="bar" style="margin-bottom:6px"><i style="width:${tot?Math.round(pd/tot*100):0}%"></i></div>`+
    its.map(([it,i])=>{const p=!!(it.paid&&it.paid[ym]);return`<div class="row ${p?'paid':''}"><input type="checkbox" id="b-${i}" data-chk="b|${i}" ${p?'checked':''} aria-label="${esc(it.n)} dah bayar">
-     <span class="nm">${esc(it.n)}<small>${lk?(it.due?'Due '+it.due+' hb':''):`<button class="lk" data-amt="lists|bills|${i}|due">${it.due?'Due '+it.due+' hb':'Due: belum tahu'}</button>`}${it.hint?' · '+esc(it.hint):''}</small></span>
-     ${S.edit&&!lk?`<button class="who ${pc(it.w)}" data-who="bills|${i}" aria-label="Tukar siapa bayar"></button>`:''}${lk?`<span class="amt ${pc(it.w)}">${it.a==null?'—':rm(it.a)}</span>`:amtBtn('lists|bills|'+i+'|a',it.a,pc(it.w))}</div>`}).join('')+(lk?'<p class="note">🔒 Jumlah '+MN[S.month]+' dikunci ikut bulan tu. Tick bayar masih boleh.</p>':addRow('lists|bills','Nama bill baru'))+`</div>`;
-  return h+`<p class="note">${SB.ready?'Bill ni satu sumber dengan Planner Mira: tab BILL dalam sheet SPENDING. Tick, jumlah dan due terus ditulis ke Sheet.':'Tak dapat sambung ke Sheet sekarang, jadi ini salinan terakhir dan tak boleh diubah.'} Biru = Syafiq bayar, purple = Mira bayar. Untuk buang bill, padam barisnya dalam Sheet.</p>`}
+     <span class="nm">${esc(it.n)}<small>${lk?(it.due?'Due '+it.due+' hb':''):`<button class="lk" data-amt="lists|bills|${i}|due">${it.due?'Due '+it.due+' hb':'Due: belum tahu'}</button>`}${it.hint?' · '+esc(it.hint):''}${bc(it)==='ylw'?' · Mira tolong bayar':''}</small></span>
+     ${S.edit&&!lk?`<button class="who ${bc(it)}" data-who="bills|${i}" aria-label="Tukar siapa bayar"></button>`:''}${lk?`<span class="amt ${bc(it)}">${it.a==null?'—':rm(it.a)}</span>`:amtBtn('lists|bills|'+i+'|a',it.a,bc(it))}</div>`}).join('')+(lk?'<p class="note">🔒 Jumlah '+MN[S.month]+' dikunci ikut bulan tu. Tick bayar masih boleh.</p>':addRow('lists|bills','Nama bill baru'))+`</div>`;
+  return h+`<p class="note">${SB.ready?'Bill ni satu sumber dengan Planner Mira: tab BILL dalam sheet SPENDING. Tick, jumlah dan due terus ditulis ke Sheet.':'Tak dapat sambung ke Sheet sekarang, jadi ini salinan terakhir dan tak boleh diubah.'} Biru = Syafiq bayar, purple = Mira bayar, kuning = duit Syafiq tapi Mira tolong bayarkan. Dalam Edit, tekan bulat warna untuk tukar. Untuk buang bill, padam barisnya dalam Sheet.</p>`}
 
 function vBreak(){let h=months();if(!S.ready)return h+wait();const m=S.month,docs=byOrder(S.tracker).filter(([,d])=>S.fp==='b'||String(d.owner||'').toUpperCase()===(S.fp==='s'?'SYAFIQ':'MIRA'));
   docs.forEach(([id,d])=>{const its=d.items||[],tot=sum(its.map(i=>i.a[m])),pd=sum(its.map(i=>i.p[m]?i.a[m]:0)),any=its.some(x=>x.a[m]!=null);
@@ -878,6 +878,10 @@ function ansMo(w){return r2(sum(ansAuto(w).map(i=>+i.monthly||0)))}
 const mbItems=()=>comItems('s').filter(x=>x.it.mb);
 const TFD=()=>S.lists['tf-syafiq']||{};
 const tfAmt=ym=>{const v=(TFD().m||{})[ym||TODAY.slice(0,7)];return v==null?null:+v};
+/* bill kuning: duit Syafiq (lajur D Sheet = Syafiq), Mira tolong bayarkan. Tanda dalam lists/tf-syafiq.bills {nama:true} sebab tab BILL tak boleh tambah lajur */
+const bY=n=>!!((TFD().bills||{})[n]);
+const bc=it=>it.w==='s'&&bY(it.n)?'ylw':pc(it.w);
+function tfBill(n,on){const D=S.lists['tf-syafiq']=S.lists['tf-syafiq']||{title:'Transfer Mira bayar',section:'sys',m:{}};D.bills=D.bills||{};if(on)D.bills[n]=true;else delete D.bills[n];save('lists','tf-syafiq')}
 function tfModel(){const tot=r2(sum(mbItems().map(x=>x.it.a))),t=tfAmt();return{tot,t,bal:r2(tot-(t||0))}}
 /* dua kotak jumlah di atas setiap sub-tab Finance (gaya sama) */
 const finTop=(a,b)=>`<div class="fnbx">${[a,b].filter(Boolean).map(x=>`<div class="${x[3]||''}"><small>${x[0]}</small>${x[4]||`<b>${x[1]}</b>`}${x[2]?`<i>${x[2]}</i>`:''}</div>`).join('')}</div>`;
@@ -1193,8 +1197,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if('day' in d){S.sel=d.day&&d.day!==S.sel?d.day:null;return render(true)}
   if(d.open){S.open[d.open]=!S.open[d.open];return render(true)}
   if(d.amt)return startEdit(b);
-  if(d.who&&d.who.split('|')[0]==='bills'){const it=BILLS().items[+d.who.split('|')[1]];if(SB.ready)it.w=it.w==='s'?'m':'s';bWrite(it,()=>sUpd('D'+it.row,[[it.w==='s'?'Syafiq':'Mira']]));return render(true)}
-  if(d.mb){const[id,i]=d.mb.split('|'),it=S.lists[id].items[+i];if(it.mb)delete it.mb;else it.mb=true;save('lists',id);return render(true)}
+  if(d.who&&d.who.split('|')[0]==='bills'){const it=BILLS().items[+d.who.split('|')[1]];if(it.w==='s'&&bY(it.n)){tfBill(it.n,false);return render(true)}if(!SB.ready)return render(true);if(it.w==='m'){it.w='s';tfBill(it.n,true)}else it.w='m';bWrite(it,()=>sUpd('D'+it.row,[[it.w==='s'?'Syafiq':'Mira']]));return render(true)}
+  if(d.mb){const[id,i]=d.mb.split('|'),it=S.lists[id].items[+i];if(it.mb)delete it.mb;else it.mb=true;save('lists',id);const B=BILLS(),bn=String(it.n||'').trim().toLowerCase(),bi=B&&(B.items||[]).find(x=>String(x.n||'').trim().toLowerCase()===bn);if(bi){tfBill(bi.n,!!it.mb);if(it.mb&&bi.w!=='s'&&SB.ready){bi.w='s';bWrite(bi,()=>sUpd('D'+bi.row,[['Syafiq']]));toast('Bill '+bi.n+' ditukar ke Syafiq bayar (kuning).')}}return render(true)}
   if(d.who){const[id,i]=d.who.split('|'),it=S.lists[id].items[+i];delete it.mb;it.w=it.w==='s'?'m':'s';save('lists',id);return render(true)}
   if(d.tent){const ev=S.events[d.tent];ev.tent=!ev.tent;save('events',d.tent);return render(true)}
   if(d.deldoc){const[col,id]=d.deldoc.split('|');delete S[col][id];if(db)db.collection(col).doc(id).delete().catch(fail);return render(true)}
