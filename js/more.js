@@ -413,7 +413,7 @@ function finChart(rows,bud,dim){const Wd=300,H=120,l=30,b=14,daily=Array(dim).fi
 function vFinDash(P){const ym=YM(),key=P+ym,T=(W.trx=W.trx||{})[key],mine=P===wmyP(),D=WL()['fin-'+P]||{budget:{},accounts:[]},f=W.form;
   if(!T){W.trx[key]={load:true};wcall('trx_list',{owner:P,ym}).then(j=>{W.trx[key]={rows:j.rows||[]};render()}).catch(e=>{W.trx[key]={err:e&&e.code==='unavailable'?'Tiada internet.':'Backend belum dikemas kini. Tampal Code.gs baru dan deploy versi baru dulu.'};render()})}
   const rows=(T&&T.rows)||[],spent=sum(rows.map(r=>r.amt)),bud=sum(WFC.map(c=>D.budget&&D.budget[c])),by={};rows.forEach(r=>{const c=WFC.includes(r.cat)?r.cat:'Lain-lain';by[c]=(by[c]||0)+r.amt});
-  const un=sum((((BILLS()||{}).items)||[]).filter(i=>i.w===P&&i.a&&!(i.paid&&i.paid[ym])).map(i=>i.a)),dim=new Date(2026,S.month+1,0).getDate(),cur=ym===TODAY.slice(0,7),left=bud-spent-un,dl=cur?dim-now.getDate()+1:0;
+  const un=sum((((BILLS()||{}).items)||[]).filter(i=>i.w===P&&i.a&&!(i.paid&&i.paid[ym])).map(i=>i.a)),dim=new Date(S.fy,S.month+1,0).getDate(),cur=ym===TODAY.slice(0,7),left=bud-spent-un,dl=cur?dim-now.getDate()+1:0;
   const dw=Array(7).fill(0);rows.forEach(r=>{const d=new Date(r.date+'T00:00');if(!isNaN(d))dw[d.getDay()]+=r.amt});const mx=Math.max(...dw,1),acc=D.accounts||[];
   let h=fnTabs(P);const sg=fnSeg();if(sg==='acc')return h+fnAcc(P);if(sg==='sv')return h+fnSave(P);if(sg==='goal')return h+fnGoals(P);
   h+=months()+fnBudHero({bud,spent,un,cur,dim,dl,mine})+(T&&T.load?'<p class="note">Mengambil belanja…</p>':T&&T.err?`<p class="note">${T.err}</p>`:'')+fnBudCats(P,by,mine);

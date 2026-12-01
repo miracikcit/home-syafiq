@@ -1391,3 +1391,12 @@ body[data-th="syafiq"] .fnbx b,body[data-th="syafiq"][data-pg="finance"] .hero,b
 body[data-th="syafiq"] .fnbx>div{background:#16181B; border-color:#2A2D33; box-shadow:none} body[data-th="syafiq"] .fnbx .ylw{background:#3A3312; border-color:#E2B93B}
 
 .who.ylw{background:#F2C94C}
+
+/* Bayaran satu senarai + jumlah ikut bulan + butang tahun (2 Dis 2026) */
+.pill.fyb{flex:none; font-weight:700; border-style:dashed}
+.pech{display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:2px 0 10px; font-size:12.5px; color:var(--mute)}
+.pech span{flex:1 0 100%} .pech .mini.on{background:var(--fg); color:var(--bg); border-color:transparent; font-weight:700}
+.mini.on{font-weight:700}
+.padd{flex-wrap:wrap} .padd select{flex:1 1 120px; min-width:0}
+.row.ped{flex-wrap:wrap; justify-content:flex-end} .row.ped .nm{flex:1 1 calc(100% - 64px)}
+.padd input{flex:1 1 100%}
