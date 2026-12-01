@@ -62,6 +62,10 @@ pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:500 12px/1.5 ui-mo
 video{width:100%;border:2.5px solid var(--ink);border-radius:12px;background:var(--ink);max-height:60vh}
 textarea,input[type=text]{width:100%;font:500 16px/1.5 var(--body);border:2.5px solid var(--ink);border-radius:10px;padding:8px;color:var(--ink);background:var(--white)}
 textarea{min-height:120px}
+.cue{font:400 44px/1.1 var(--disp);letter-spacing:.05em;text-align:center;background:var(--green);color:var(--white);border:3px solid var(--ink);border-radius:16px;padding:18px 10px;box-shadow:4px 4px 0 var(--ink);-webkit-text-stroke:1px var(--ink)}
+.cue.wait{background:var(--yellow);color:var(--ink);-webkit-text-stroke:0}
+.warn{background:var(--red);color:var(--white);border:3px solid var(--ink);border-radius:16px;padding:14px;font-weight:600;font-size:18px;box-shadow:4px 4px 0 var(--ink)}
+@media (prefers-reduced-motion:no-preference){.cue:not(.wait){animation:cue 1s ease-in-out infinite}@keyframes cue{50%{transform:scale(1.03)}}}
 ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 </style>
 </head>
@@ -72,10 +76,12 @@ ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
     <p class="small">Halaman ujian sementara. Tiada apa disimpan atau dihantar; suara dan gambar kekal dalam iPad ni.</p>
   </header>
 
+  <div class="warn" id="warn" hidden></div>
+
   <section class="card">
     <h2>Cara uji</h2>
     <ol>
-      <li>Tekan <b>MULA BACA</b>, benarkan mikrofon, dan minta anak baca ayat tu kuat-kuat.</li>
+      <li>Buka dalam <b>Safari</b> (bukan Chrome). Tekan <b>MULA BACA</b>, benarkan mikrofon, dan minta anak baca ayat tu kuat-kuat.</li>
       <li>Biar dia salah sebut satu perkataan dengan sengaja. Suara patut tegur sampai 3 kali.</li>
       <li>Cuba juga <b>Kamera</b> dengan satu muka surat buku cerita dia.</li>
       <li>Di hujung, tekan <b>Salin keputusan</b> dan hantar kepada Claude.</li>
@@ -102,6 +108,7 @@ ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
       <button class="btn w s" type="button" id="camuse" disabled>Guna teks ni untuk baca</button>
     </div>
 
+    <div class="cue" id="cue" hidden></div>
     <div class="read" id="read" aria-live="off"></div>
 
     <div class="fix" id="fix" hidden>
@@ -188,6 +195,8 @@ function syl(w) { const u = []; let s = w.toLowerCase().replace(/[^a-z]/g, '');
 function paint(ptr) { const E = S.E; $('read').innerHTML = E.map((w, i) => { let c = w.st; if (!c && i >= S.base && i < ptr) c = 'ok'; if (!c && i === ptr && S.mode === 'read') c = 'now';
   return '<span class="w ' + (c || '') + '">' + w.raw.replace(/[&<>]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[x])) + '</span>'; }).join(' '); }
 const st = t => { $('st').textContent = t; };
+const cue = (t, wait) => { const c = $('cue'); c.hidden = !t; c.textContent = t || ''; c.className = 'cue' + (wait ? ' wait' : ''); };
+const BLOCKMSG = 'Mikrofon disekat. Guna Safari; dalam Settings iPad benarkan Microphone untuk Safari dan hidupkan Dictation (General › Keyboard). Kemudian tekan SAMBUNG.';
 const log = t => { S.log.push(new Date().toTimeString().slice(0, 8) + ' ' + t); if (S.log.length > 60) S.log.shift(); report(); };
 function tick() { if (S.seg0) { S.active += Date.now() - S.seg0; S.seg0 = 0; } }
 
@@ -205,16 +214,16 @@ function recStart(onRes, onEnd) { recStop(); S.onRes = onRes; S.onEnd = onEnd; S
   if (SIM) { S.rec = true; return; }
   const r = new SR(); r.lang = S.lang === 'ms' ? 'ms-MY' : 'en-US'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
   r.onresult = e => { let t = '', all = true; for (let i = 0; i < e.results.length; i++) { t += ' ' + e.results[i][0].transcript; if (!e.results[i].isFinal) all = false; } if (S.rec === r) onRes(t, all); };
-  r.onerror = e => { S.err[e.error] = (S.err[e.error] || 0) + 1; if (e.error === 'not-allowed' || e.error === 'service-not-allowed') S.blocked = true; log('mikrofon: ' + e.error); };
+  r.onerror = e => { S.err[e.error] = (S.err[e.error] || 0) + 1; log('mikrofon: ' + e.error); if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { S.blocked = true; if (S.rec === r) pause(BLOCKMSG); } };
   r.onend = () => { if (S.rec === r) { S.rec = null; onEnd(); } };
   S.rec = r;
   try { r.start(); } catch (e) { log('mula gagal: ' + e.message); S.rec = null; setTimeout(() => { if (S.onEnd === onEnd) onEnd(); }, 400); } }
 
 /* ---------- membaca ---------- */
-function readStart() { S.mode = 'read'; S.lastT = ''; S.seg0 = Date.now(); st('Sedang dengar… baca kuat-kuat.'); paint(S.base); $('fix').hidden = true;
+function readStart() { S.mode = 'read'; S.lastT = ''; S.seg0 = Date.now(); st('Sedang dengar… baca kuat-kuat.'); cue('🎤 BACA SEKARANG!'); paint(S.base); $('fix').hidden = true;
   recStart((t, fin) => { S.idle = 0; S.lastT = t; $('heard').textContent = 'iPad dengar: ' + t.trim(); step(words(t), fin, false); },
     () => { if (S.mode !== 'read') return; tick(); step(words(S.lastT), true, true); if (S.mode !== 'read') return;
-      if (S.blocked) return pause('Mikrofon disekat. Benarkan mikrofon, kemudian tekan SAMBUNG.');
+      if (S.blocked) return pause(BLOCKMSG);
       if (++S.idle > 5) return pause('Tak dengar apa-apa. Tekan SAMBUNG bila dah sedia.');
       readStart(); }); }
 function step(T, fin, commit) { const a = align(T, fin);
@@ -222,23 +231,23 @@ function step(T, fin, commit) { const a = align(T, fin);
   if (a.ptr >= S.E.length) { for (let i = S.base; i < a.ptr; i++) S.E[i].st = S.E[i].st || 'ok'; S.base = a.ptr; return finish(); }
   if (commit) { for (let i = S.base; i < a.ptr; i++) S.E[i].st = S.E[i].st || 'ok'; S.base = a.ptr; }
   paint(a.ptr); }
-function pause(msg) { tick(); recStop(); S.mode = 'pause'; st(msg); $('go').textContent = 'SAMBUNG'; $('go').disabled = false; }
-function finish() { tick(); recStop(); S.mode = 'done'; paint(-1); $('fix').hidden = true; $('go').textContent = 'BACA SEMULA'; $('go').disabled = false; $('stop').disabled = true; st('Habis!'); result(); say(SAY[S.lang].end); }
+function pause(msg) { tick(); recStop(); if (S.fix) { S.E[S.fix.i].st = ''; S.fix = null; } $('fix').hidden = true; S.mode = 'pause'; cue(''); paint(-1); st(msg); $('stop').disabled = true; $('go').textContent = 'SAMBUNG'; $('go').disabled = false; }
+function finish() { tick(); recStop(); cue(''); S.mode = 'done'; paint(-1); $('fix').hidden = true; $('go').textContent = 'BACA SEMULA'; $('go').disabled = false; $('stop').disabled = true; st('Habis!'); result(); say(SAY[S.lang].end); }
 
 /* ---------- betulkan sebutan: suara tegur sampai 3 kali ---------- */
-function goFix(i, heardW) { tick(); recStop(); S.mode = 'fix'; S.fix = { i, n: 0, heard: heardW }; S.E[i].st = 'bad'; paint(-1); $('fix').hidden = false;
+function goFix(i, heardW) { tick(); recStop(); cue(''); S.mode = 'fix'; S.fix = { i, n: 0, heard: heardW }; S.E[i].st = 'bad'; paint(-1); $('fix').hidden = false;
   log('salah: "' + S.E[i].n + '"' + (heardW ? ' didengar "' + heardW + '"' : ' (terlangkau)')); tryFix(); }
 function tries(n, state) { [1, 2, 3].forEach(k => { const e = $('tr' + k); e.className = 'try' + (k < n ? ' x' : k === n ? (state === 'v' ? ' v' : state === 'x' ? ' x' : ' on') : ''); e.textContent = k < n || (k === n && state === 'x') ? '✕' : k === n && state === 'v' ? '✓' : k; }); }
 function tryFix() { const f = S.fix, w = S.E[f.i], L = SAY[S.lang]; f.n++; const sy = S.lang === 'ms' ? syl(w.n) : [w.n];
-  $('fixw').textContent = (f.n === 1 ? w.n : sy.join(' · ')).toUpperCase(); tries(f.n, ''); $('fixs').textContent = '🔊 Dengar dulu…'; st('Cubaan ' + f.n + ' daripada 3');
+  cue('👂 DENGAR DULU…', true); $('fixw').textContent = (f.n === 1 ? w.n : sy.join(' · ')).toUpperCase(); tries(f.n, ''); $('fixs').textContent = '🔊 Dengar dulu…'; st('Cubaan ' + f.n + ' daripada 3');
   const line = f.n === 1 ? L.t1 + w.n + '.' : f.n === 2 ? L.t2 + w.n + '.' : L.t3 + (sy.length > 1 ? sy.join(', ') + '. ' : '') + w.n + '.';
   say(line, () => { if (S.mode === 'fix' && S.fix === f) listenFix(); }, f.n === 1 ? .8 : f.n === 2 ? .6 : .55); }
-function listenFix() { const f = S.fix, w = S.E[f.i]; let done = false, last = ''; $('fixs').textContent = '🎤 Sekarang sebut: ' + w.n;
+function listenFix() { const f = S.fix, w = S.E[f.i]; let done = false, last = ''; $('fixs').textContent = '🎤 Sekarang sebut: ' + w.n; cue('🎤 SEBUT: ' + w.n.toUpperCase());
   const end = ok => { if (done) return; done = true; clearTimeout(to); recStop(); if (S.mode !== 'fix' || S.fix !== f) return; ok ? fixOk() : fixNo(last); };
   const to = setTimeout(() => end(false), SIM ? 600000 : 7000);
   recStart((t, fin) => { last = t; $('heard').textContent = 'iPad dengar: ' + t.trim(); const T = words(t); if (hit(T, w.n)) end(true); else if (fin && T.length) end(false); }, () => end(false)); }
-function fixOk() { const f = S.fix, w = S.E[f.i]; w.st = 'fixed'; w.tries = f.n; tries(f.n, 'v'); $('fixs').textContent = 'Betul!'; log('betul pada cubaan ' + f.n + ': ' + w.n); say(SAY[S.lang].ok, resume); }
-function fixNo(last) { const f = S.fix, w = S.E[f.i]; tries(f.n, 'x'); log('cubaan ' + f.n + ' salah: ' + w.n + (last.trim() ? ' didengar "' + last.trim() + '"' : ' (senyap)'));
+function fixOk() { cue(''); const f = S.fix, w = S.E[f.i]; w.st = 'fixed'; w.tries = f.n; tries(f.n, 'v'); $('fixs').textContent = 'Betul!'; log('betul pada cubaan ' + f.n + ': ' + w.n); say(SAY[S.lang].ok, resume); }
+function fixNo(last) { cue(''); const f = S.fix, w = S.E[f.i]; tries(f.n, 'x'); log('cubaan ' + f.n + ' salah: ' + w.n + (last.trim() ? ' didengar "' + last.trim() + '"' : ' (senyap)'));
   if (f.n < 3) return tryFix();
   w.st = 'later'; w.tries = 3; $('fixw').textContent = w.n.toUpperCase(); $('fixs').textContent = 'Kita latih nanti. Sambung cerita.'; say(SAY[S.lang].no + w.n + '.' + SAY[S.lang].later, resume, .7); }
 function resume() { const f = S.fix; if (S.mode !== 'fix' || !f) return; S.base = f.i + 1; S.fix = null; $('fix').hidden = true; if (S.base >= S.E.length) finish(); else readStart(); }
@@ -276,16 +285,17 @@ function report() { const e = env(), r = S.lastRes, er = Object.keys(S.err).map(
 
 /* ---------- butang ---------- */
 $('go').onclick = () => { if (S.mode === 'read' || S.mode === 'fix') return; $('go').disabled = true; $('stop').disabled = false; S.blocked = false; S.idle = 0;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (_) {}   // buka kunci suara dalam tekanan
   if (S.mode === 'pause') return readStart();
-  S.E.forEach(w => { w.st = ''; w.tries = 0; }); S.base = 0; S.active = 0; S.lastRes = null; $('res').hidden = true; $('heard').textContent = ''; S.mode = 'start'; st('Sedia…');
+  S.E.forEach(w => { w.st = ''; w.tries = 0; }); S.base = 0; S.active = 0; S.lastRes = null; $('res').hidden = true; $('heard').textContent = ''; 
   if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
-  log('mula baca (' + S.lang + ', ' + S.src + ', ' + S.E.length + ' patah)'); say(SAY[S.lang].go, () => { if (S.mode === 'start') readStart(); }); };
+  log('mula baca (' + S.lang + ', ' + S.src + ', ' + S.E.length + ' patah)'); readStart(); $('cue').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 $('stop').onclick = () => { if (S.mode === 'read') step(words(S.lastT), true, true); if (S.mode === 'done') return; tick(); recStop(); try { speechSynthesis.cancel(); } catch (_) {}
-  S.mode = 'done'; S.fix = null; $('fix').hidden = true; paint(-1); $('go').textContent = 'BACA SEMULA'; $('go').disabled = false; $('stop').disabled = true; st('Dihentikan.'); log('dihentikan pada patah ' + S.base); result(); };
+  cue(''); S.mode = 'done'; S.fix = null; $('fix').hidden = true; paint(-1); $('go').textContent = 'BACA SEMULA'; $('go').disabled = false; $('stop').disabled = true; st('Dihentikan.'); log('dihentikan pada patah ' + S.base); result(); };
 function pick(seg, attr, val) { [...$(seg).children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === val))); }
 function busy() { return S.mode === 'read' || S.mode === 'fix' || S.mode === 'start'; }
-$('langseg').onclick = e => { const l = e.target.dataset.lang; if (!l || busy()) return; S.lang = l; pick('langseg', 'lang', l); if (S.src === 'contoh') setText(TXT[l]); $('go').textContent = 'MULA BACA'; checks(); };
-$('srcseg').onclick = e => { const s = e.target.dataset.src; if (!s || busy()) return; S.src = s; pick('srcseg', 'src', s); $('cambox').hidden = s !== 'kamera'; if (s === 'contoh') { camClose(); setText(TXT[S.lang]); } $('go').textContent = 'MULA BACA'; report(); };
+$('langseg').onclick = e => { const l = e.target.dataset.lang; if (!l) return; if (busy()) $('stop').onclick(); S.lang = l; pick('langseg', 'lang', l); if (S.src === 'contoh') setText(TXT[l]); $('go').textContent = 'MULA BACA'; checks(); };
+$('srcseg').onclick = e => { const s = e.target.dataset.src; if (!s) return; if (busy()) $('stop').onclick(); S.src = s; pick('srcseg', 'src', s); $('cambox').hidden = s !== 'kamera'; if (s === 'contoh') { camClose(); setText(TXT[S.lang]); } $('go').textContent = 'MULA BACA'; report(); };
 $('copy').onclick = () => { report(); const t = $('rep').textContent, b = $('copy'), okk = () => { b.textContent = 'Dah disalin'; setTimeout(() => b.textContent = 'Salin keputusan', 2000); };
   const sel = () => { const r = document.createRange(); r.selectNodeContents($('rep')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Teks dipilih, tekan Copy'; };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(okk, sel); else sel(); };
@@ -313,6 +323,7 @@ $('camuse').onclick = () => { const t = $('camtxt').value.trim(); if (!words(t).
 
 /* ---------- mula ---------- */
 function loadVoices() { try { S.voices = speechSynthesis.getVoices() || []; } catch (_) { S.voices = []; } checks(); }
+if (/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent)) { $('warn').hidden = false; $('warn').textContent = 'Halaman ni dibuka dalam Chrome. Di iPad, mikrofon kenal perkataan hanya jalan dalam SAFARI. Salin link ni dan buka dalam Safari.'; }
 setText(TXT.ms); loadVoices();
 try { speechSynthesis.onvoiceschanged = loadVoices; } catch (_) {}
 setTimeout(loadVoices, 1200);
