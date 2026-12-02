@@ -19,28 +19,32 @@ const CJ={sheet:null,mo:'',nt:'',rej:null,ed:null,edt:'wd',push:'',dk:{}};
 /* <details> buka / tutup kekal bila app render semula (toggle tak bubble, jadi guna capture) */
 document.addEventListener('toggle',e=>{const t=e.target,k=t&&t.dataset&&t.dataset.dk;if(!k)return;const was=!!CJ.dk[k];CJ.dk[k]=t.open;if(t.open&&!was&&k==='rep')render(true)},true);
 /* langkah kecil lalai ikut nama blok (penambahbaikan 2) */
-const CJ_STEPS={'Hero Pagi':['Bangun','Solat Subuh','Kemas katil','Mandi','Sarapan'],'Misi Tolong':['Tanya Bonda nak tolong apa','Buat sampai siap','Simpan balik barang'],'Kemas & mandi':['Simpan mainan','Mandi','Baju kotor dalam bakul'],
+const CJ_STEPS={'Mandi & Subuh':['Bangun','Mandi','Solat Subuh','Kemas katil'],'Diari Hero: tulis':['Buka Diari Hero','Tulis 3 ayat atau lebih','Cikgu Hero semak'],'Diari Hero: kamera':['Baca diari sekali','Rakam depan kamera','Simpan ke Photos'],'Hero Pagi':['Bangun','Solat Subuh','Kemas katil','Mandi','Sarapan'],'Misi Tolong':['Tanya Bonda nak tolong apa','Buat sampai siap','Simpan balik barang'],'Kemas & mandi':['Simpan mainan','Mandi','Baju kotor dalam bakul'],
   'Maghrib + mengaji':['Ambil wuduk','Solat Maghrib','Mengaji / ulang surah'],'Siap tidur':['Gosok gigi','Solat Isyak','Simpan tablet','Baring'],'Misi Gerak':['Pakai kasut','Bergerak 30 minit','Minum air']};
 const CJ_MK=['🧱 Lego','🎨 Lukis','🚲 Basikal','🧩 Puzzle','👦 Main dengan Musa','🍳 Masak-masak'];
 const CJ_RW=['Pilih menu makan malam','Cerita tambahan sebelum tidur','Sticker pilihan','Board game dengan Papa','Aiskrim lepas makan','Pilih aktiviti hujung minggu'];
 const cjSteps=b=>(b.st&&b.st.length?b.st:CJ_STEPS[b.n])||[];
 
 function cjDefaults(){const b=(t,m,k,n,d,p,x)=>Object.assign({id:newId(),t,m,k,n,d,p:p||0},x||{});
-  return{start:'2026-12-05',end:'2027-01-03',wcap:100,full:5,stk:10,nag:15,ailim:20,free:{},mk:CJ_MK.slice(),rw:CJ_RW.slice(),
+  return{jv:2,start:'2026-12-05',end:'2027-01-03',wcap:100,full:5,stk:10,nag:15,ailim:20,free:{},mk:CJ_MK.slice(),rw:CJ_RW.slice(),
     bh:{'2026-12-08':'Bekas air, kain lap, pembaris','2026-12-10':'Kertas A4, pensel warna','2026-12-11':'Berus kasut, sabun','2026-12-14':'Soda penaik, cuka, pewarna makanan, botol kecil, dulang','2026-12-15':'Kacang hijau, kapas, bekas plastik','2026-12-16':'Kertas, syiling, besen air','2026-12-17':'Magnet','2026-12-18':'Gula, 3 gelas, pewarna makanan, sudu','2026-12-21':'Bahan sarapan esok','2026-12-23':'Duit kecil dan senarai barang pasar','2026-12-24':'Barang mainan / makanan untuk dijual, kertas harga','2026-12-25':'Bahan biskut (tepung, mentega, gula, telur)','2026-12-28':'Buku baru, plastik balut, pita pelekat, label nama','2026-12-29':'Kertas lukisan, pensel warna','2026-12-31':'Baju sekolah, seterika (dengan Bonda)','2027-01-01':'Kertas, sampul surat'},
-    wd:[b('08:00',30,'task','Hero Pagi','Bangun, Subuh, kemas katil, mandi, sarapan',2),
-      b('08:30',20,'play','Main bebas','Lego, puzzle, lukis atau main dengan Musa (bukan skrin)'),
-      b('08:50',30,'task','Misi Otak','1 muka surat buku latihan, kemudian semak sendiri dalam app. Atau Latihan dalam app',3,{bl:1}),
-      b('09:20',20,'play','Main luar','Lompat tali, bola atau basikal depan rumah'),
-      b('09:40',20,'task','Masa Baca','Baca buku 20 minit. Tulis tajuk buku bila hantar',2),
-      b('10:00',60,'screen','Masa Skrin','Tablet / TV 1 jam sahaja. Bila habis, letak tablet'),
-      b('11:00',15,'rest','Snek & minum','Rehat sekejap'),
-      b('11:15',30,'task','Misi Tolong','Tolong Bonda: sidai baju, sapu lantai atau siapkan meja makan',3),
-      b('11:45',15,'play','Main bebas','Main apa-apa yang seronok (bukan skrin)'),
-      b('12:00',150,'rest','Makan, Zuhur & rehat','Makan tengah hari, solat Zuhur, baring atau tidur sekejap'),
-      b('14:30',45,'task','Misi Tema','Misi ikut tema minggu ni',4,{tm:1}),
+    wd:[b('06:00',60,'task','Mandi & Subuh','Bangun, mandi, solat Subuh, kemas katil',2),
+      b('07:00',30,'rest','Sarapan','Makan sarapan dengan keluarga'),
+      b('07:30',30,'play','Main bebas','Lego, puzzle, lukis atau main dengan Musa (bukan skrin)'),
+      b('08:00',25,'task','Diari Hero: tulis','Taip apa yang kamu buat semalam dalam A+ › Diari Hero. Cikgu Hero bantu',2,{dr:'w'}),
+      b('08:25',20,'play','Main luar','Lompat tali, bola atau basikal depan rumah'),
+      b('08:45',15,'task','Diari Hero: kamera','Cerita diari kamu depan kamera, kemudian simpan video',2,{dr:'v'}),
+      b('09:00',20,'play','Main bebas','Main apa-apa yang seronok (bukan skrin)'),
+      b('09:20',30,'task','Misi Otak','1 muka surat buku latihan, kemudian semak sendiri dalam app. Atau Latihan dalam app',3,{bl:1}),
+      b('09:50',20,'play','Main','Main dengan Musa atau main sendiri (bukan skrin)'),
+      b('10:10',20,'task','Masa Baca','Baca buku 20 minit. Tulis tajuk buku bila hantar',2),
+      b('10:30',60,'screen','Masa Skrin','Tablet / TV 1 jam sahaja. Bila habis, letak tablet'),
+      b('11:30',15,'rest','Snek & minum','Rehat sekejap'),
+      b('11:45',30,'task','Misi Tolong','Tolong Bonda: sidai baju, sapu lantai atau siapkan meja makan',2),
+      b('12:15',135,'rest','Makan, Zuhur & rehat','Makan tengah hari, solat Zuhur, baring atau tidur sekejap'),
+      b('14:30',45,'task','Misi Tema','Misi ikut tema minggu ni',2,{tm:1}),
       b('15:15',75,'play','Main kreatif','Lego, lukis, masak-masak atau main dengan Musa'),
-      b('16:30',30,'task','Misi Gerak','30 minit basikal, main bola, lompat tali atau berenang',2),
+      b('16:30',30,'task','Misi Gerak','30 minit basikal, main bola, lompat tali atau berenang',1),
       b('17:00',60,'play','Main bebas','Main luar atau main dalam rumah (bukan skrin)'),
       b('18:00',30,'task','Kemas & mandi','Simpan semua mainan, mandi sebelum Maghrib',1),
       b('18:30',60,'rest','Makan malam','Makan dengan keluarga'),
@@ -95,7 +99,9 @@ function cjMax(d){const C=cjD(),L=cjDay(d).filter(b=>b.k==='task');return L.redu
 function cjPend(){const S2=cjK().sub||{},out=[];Object.keys(S2).sort().forEach(d=>Object.keys(S2[d]).forEach(id=>{if(cjSt(d,id)==='wait')out.push(Object.assign({d,id},S2[d][id]))}));return out.sort((a,b)=>a.t-b.t)}
 
 /* ibu bapa: tulis jadual lalai sekali (Mac mini perlukan jadual dalam data untuk hantar peringatan) */
-function cjSync(){if(wkid()||!S.ready)return;const D=hpDoc();if(!D||D.cj)return;D.cj=cjDefaults();setTimeout(hpSaveD,0)}
+function cjSync(){if(wkid()||!S.ready)return;const D=hpDoc();if(!D)return;
+  /* jv 2 (2 Dis 2026, Mira): jadual Isnin–Jumaat baru mula 6 pagi dengan dua blok Diari Hero; ganti sekali sahaja, lepas tu Mama ubah sendiri */
+  if(D.cj){if((D.cj.jv||1)<2){D.cj.wd=cjDefaults().wd;D.cj.jv=2;setTimeout(hpSaveD,0)}return}D.cj=cjDefaults();setTimeout(hpSaveD,0)}
 
 /* ---------- mata ---------- */
 function cjUsed(D,wk){return(D.log||[]).filter(e=>e.k==='cj'&&hpWkKey(e.wt||e.t)===wk).reduce((a,e)=>a+(+e.v||0),0)}
@@ -134,7 +140,7 @@ function cjKid(){if(!cjMe()||!S.ready)return'';const C=cjD();if(!C)return'';cons
 function cjPlayBoard(d,b){const C=cjD(),mk=(C&&C.mk&&C.mk.length?C.mk:CJ_MK),cur=cjPl(d,b.id);
   return`<p class="cjq">${cur?'Kamu pilih: <b>'+esc(cur)+'</b>. Tukar?':'Nak main apa?'}</p><div class="cjmk">${mk.slice(0,8).map((m,i)=>`<button class="cjmkb" data-cj="pl|${d}|${b.id}|${i}" aria-pressed="${cur===m}">${esc(m)}</button>`).join('')}</div>`}
 function cjTaskAct(d,b,big){const st=cjSt(d,b.id),x=(cjDec()[d]||{})[b.id];
-  const otak=big&&(b.bl||/otak/i.test(b.n))?`<div class="cjotak"><button class="cjob y" data-cj="otak|sb">📘 Semak buku</button><button class="cjob b" data-cj="otak|lt">📝 Latihan app</button></div>`:'';
+  const otak=big&&(b.bl||/otak/i.test(b.n))?`<div class="cjotak"><button class="cjob y" data-cj="otak|sb">📘 Semak buku</button><button class="cjob b" data-cj="otak|lt">📝 Latihan app</button></div>`:big&&(b.dr||/diari/i.test(b.n))?`<div class="cjotak"><button class="cjob y" data-dr="open|${b.dr||'w'}">📔 Buka Diari Hero</button></div>`:'';
   if(st==='ok')return`<p class="cjok">✓ JOB WELL DONE! +${x&&x.v!=null?x.v:b.p}</p>`+otak;
   if(st==='wait')return`<p class="cjwait">⏳ Dah hantar. Tunggu Mama / Papa sahkan.</p>`+otak;
   const no=st==='no'?`<p class="cjno">↺ ${esc((x&&x.c)||'Cuba lagi')}${x&&x.w?' · '+esc(x.w):''}</p>`:'';

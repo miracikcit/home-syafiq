@@ -146,6 +146,7 @@ const apFmtS=s=>s>=60?Math.floor(s/60)+'m '+(s%60)+'s':s+'s';
 function apView(id){if(id==='musa')return apMusa();if(id!==APK)return'';if(!S.ready)return wait();if(!wkid())hpSync();apSeen();
   if(AP.v==='surah')return apSurah();if(AP.v==='sifir')return AP.g?apGame():AP.sel?apSifirOne(AP.sel):apSifir();
   if(AP.v==='quiz')return AP.q?apQuizRun():apQuizHome();if(AP.v==='ch'){const c=(apD().ch||[]).find(x=>x.id===AP.sel);if(c)return AP.kq?apKqRun(c):apCh(c);AP.v='home'}
+  if(AP.v==='diari'&&typeof drCard==='function')return apBack('home')+drCard();
   return apHome()}
 function apMusa(){return`<div class="card hpmusa"><h2>A+ Musa</h2><p class="note">Akan datang. Mama sediakan cabaran Musa dulu.</p><div class="hpms">${['Huruf hijaiyah','ABC','Nombor 1–20'].map((t,i)=>`<div><span style="background:${['#FCD9BF','#D3E6FA','#E7DBF8'][i]}">?</span>${t}</div>`).join('')}</div></div>`}
 function apSeen(){if(!apMe())return;try{const got=apBadges().filter(b=>b[2]).map(b=>b[0]),sn=JSON.parse(localStorage.getItem('apSeen')||'null');
@@ -166,7 +167,7 @@ function apHome(){const me=apMe(),Sm=apSum(),pct=Sm.nx?Sm.n/Sm.nx[0]*100:100,Q=a
      <button class="apdmb" ${m.go&&!m.done?`data-ap="${m.go}"`:'disabled'}><b>${esc(m.n)}${m.rv?'<span class="aprv">ulang kaji</span>':''}</b><small>${esc(m.s)}</small></button><span class="appts">+${m.p}</span></div>`).join('')}
      ${hpModel()&&!hpModel().started?'<p class="note">Mata A+ mula masuk Hero Points pada 1 Disember.</p>':''}</div>`;
   const O=D.ok||{},wait=AP_SUR.filter(s=>apSt(s.k)==='wait').length;
-  h+=`<h2 class="apsec">Cabaran</h2><div class="apworlds" data-ck="apworlds">
+  h+=`<h2 class="apsec">Cabaran</h2><div class="apworlds" data-ck="apworlds">${typeof drTiles==='function'?drTiles(me):''}
    <button class="apworld" data-ap="v|surah" style="background:#FFD23F">${AP_BOOK}<b>Surah Lazim</b><small>${Sm.sur} hafal${wait?' · '+wait+' tunggu uji':''}</small>${apBar(Sm.sur/AP_SUR.length*100,'#E8443A')}${wait?`<span class="apbdg">${wait} uji</span>`:''}</button>
    <button class="apworld" data-ap="v|sifir" style="background:#DCE8FF"><span class="apic">${apMon(7)}</span><b>Raksasa Sifir</b><small>${Sm.ko} / 12 kalah</small>${apBar(Sm.ko/12*100,'#E8443A')}</button>
    <button class="apworld" data-ap="v|quiz" style="background:#FFE0DA">${AP_BOLT}<b>Pop Quiz</b><small>${apMyQz()?'Hari ni '+apMyQz()[0]+'/20':'Belum main hari ni'}</small>${apBar(apMyQz()?apMyQz()[0]/20*100:0,'#E8443A')}</button>`+
