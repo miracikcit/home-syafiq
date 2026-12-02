@@ -12,7 +12,8 @@ function kidsItems(id){if(wkid()||!S.ready)return[];const out=[],add=(n,l,g)=>{i
     const D=hpDoc()||{},ack=D.hlp||{};add((((WL()['p-maliq-help']||{}).h)||[]).filter(h=>!ack[h.id]&&Date.now()-h.t<3*864e5).length,'minta tolong','cjhelp');
     const M=typeof hpModel==='function'?hpModel():null;if(M){add(M.pend.length,'tick Hero Points','hptr');add(Object.keys(M.H.cl).filter(k=>!(D.given||{})[k]).length,'claim hadiah','hptr')}
     if(typeof apPend==='function')add(apPend().length,'uji A+','apmini');
-    const wh=(WL()['p-maliq-cj']||{}).wh||{};add(Object.keys(wh).filter(d=>!(D.whg||{})[d]).length,'hadiah roda','cjpar');}
+    const wh=(WL()['p-maliq-cj']||{}).wh||{};add(Object.keys(wh).filter(d=>!(D.whg||{})[d]).length,'hadiah roda','cjpar');
+    if(typeof bkAttn==='function')add(bkAttn(),'buku latihan','bklat');}
   const P=WL()['p-'+id];if(P&&P.wal){const w=kwW(id),seen=(w.seen||{})[wme()]||0;add(Object.values(w.log).filter(l=>(l.at||0)>seen).length,'belanja baru','kidwal');if(w.daily>0&&kwBal(w)<w.daily*3)add(1,'baki duit belanja rendah','kidwal')}
   return out}
 const kidsAttn=id=>kidsItems(id).reduce((a,x)=>a+x[0],0);
@@ -28,7 +29,7 @@ function vKids(){if(!S.ready)return wait();const id=KIDS.includes(S.kid)?S.kid:'
     const op=!!(typeof CJ!=='undefined'&&CJ.dk.hptr);
     h+=(typeof blHelpCard==='function'?blHelpCard():'')+(typeof apParentMini==='function'?apParentMini():'')+
       `<div class="hpth">${hpWellCard().replace('data-person="maliq"','data-kidv="hp"')}<details class="card hptrk" data-dk="hptr" data-ck="hptr" ${op?'open':''}><summary><span>Tracker Hero Points</span>${(()=>{const M=hpModel();return M&&M.pend.length?`<i class="kidsn">${M.pend.length}</i>`:''})()}</summary><div class="hptrin">${hpParent()}</div></details></div>`+
-      (typeof cjParent==='function'?cjParent():'')+
+      (typeof cjParent==='function'?cjParent():'')+(typeof bkCard==='function'?bkCard():'')+
       kidsAp()+(typeof drCard==='function'?'<div class="hpth">'+drCard()+'</div>':'')}
   else h+=`<div class="hpth">${hpMusa()}</div>`+(typeof apMusa==='function'?apMusa():'');
   h+=`<div data-ck="kidwal">${kDadWallet(id)}</div>`+chToday(id,'Tugas '+pname(id)+' hari ni');

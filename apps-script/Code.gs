@@ -58,7 +58,7 @@ function doPost(e) {
 
 /* Kod anak: hanya nampak keluarga, acara, tick Wellness dan mood; hanya boleh tulis tick Maliq / Musa. */
 /* Hero Points (28 Nov 2026): tablet boleh BACA well/pts-maliq / pts-musa (points, misi), tapi bukan pts-<anak>-plan (tarikh phone). Tulis tetap tak boleh. */
-function kidRead(p) { return /^(family|events)\//.test(p) || /^well\/(a-|p-|pts-(maliq|musa)$|mood$)/.test(p); }
+function kidRead(p) { return /^(family|events)\//.test(p) || /^well\/(a-|p-|bk-|pts-(maliq|musa)$|mood$)/.test(p); }   /* bk- = bank soalan buku latihan (2 Dis 2026), baca sahaja */
 function kidWrite(p) { return /^well\/(a|p)-(maliq|musa)(-|$)/.test(p); }
 
 function app(b, admin, role) {
@@ -141,6 +141,15 @@ function app(b, admin, role) {
       return { ok: true, chats: chats };
     });
   }
+  /* Buku latihan (2 Dis 2026): Mac mini ambil fail Telegram (gambar / PDF, had Telegram 20 MB) dan balas dalam chat. */
+  if (admin && b.action === 'tg_file') {
+    const f = tgApi('getFile', { file_id: String(b.fid) });
+    if (!f.ok || !f.result || !f.result.file_path) return { ok: false, error: 'Telegram: ' + String(f.description || 'fail tak dijumpai') };
+    const r = UrlFetchApp.fetch('https://api.telegram.org/file/bot' + props.getProperty('TG_TOKEN') + '/' + f.result.file_path, { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return { ok: false, error: 'Telegram: muat turun gagal ' + r.getResponseCode() };
+    return { ok: true, b64: Utilities.base64Encode(r.getBlob().getBytes()), path: f.result.file_path, size: f.result.file_size || 0 };
+  }
+  if (admin && b.action === 'tg_say') { const r = tgApi('sendMessage', { chat_id: b.chat, text: String(b.text || '').slice(0, 3500) }); return { ok: !!r.ok }; }
   if (admin && b.action === 'inbox_queue') {          // Mac mini: senarai mesej yang menunggu scan malam
     const items = (wellDoc(dataRows(), 'inbox').items || []).filter(x => x.raw && x.q), outp = [];
     items.slice(0, 25).forEach(x => {
@@ -329,6 +338,7 @@ function tgUpdate(u) {
     return;
   }
   const text = String(m.text || m.caption || '').slice(0, 4000), ph = m.photo && m.photo.length ? m.photo[m.photo.length - 1] : null;
+  if (tgBuku(m, id, text, ph)) return;                            // buku latihan: masuk barisan sendiri, bukan peti
   if (!ph && text.replace(/\s/g, '').length < 12) return;         // mesej pendek biasa: tak disimpan
   if (/^\//.test(text)) return;
   /* Tiada AI di sini. Mesej disimpan mentah dalam peti; AI hanya jalan bila ditekan Scan dalam app (tindakan tg_scan). */
@@ -339,6 +349,38 @@ function tgUpdate(u) {
     dataPut(rows, { p: 'well/inbox', d: ib }, 'bot', true);
   });
   if (m.chat.type === 'private') tgApi('sendMessage', { chat_id: m.chat.id, text: 'Disimpan. Buka app Home Syafiq dan tekan Scan untuk baca.' });
+}
+/* Buku latihan Maliq (2 Dis 2026). Caption / mesej "BUKU <nama> [1-96]" mula mod buku untuk chat tu; selepas tu semua gambar
+   dan PDF masuk well/bk-in (bukan peti) sehingga "HABIS" atau 30 minit tanpa gambar. "JAWAPAN" = halaman jawapan, "SOALAN" = balik
+   ke halaman soalan. Tiada AI di sini: Mac mini (buku_read.py) ambil fail dengan tg_file dan baca. */
+function tgBuku(m, id, text, ph) {
+  const props = PropertiesService.getScriptProperties(), all = JSON.parse(props.getProperty('TG_BUKU') || '{}');
+  const t = text.trim(), doc = m.document, say = x => tgApi('sendMessage', { chat_id: m.chat.id, text: x });
+  const isPdf = doc && /pdf$/i.test(String(doc.mime_type || '')), isImg = doc && /^image\//i.test(String(doc.mime_type || ''));
+  let st = all[id]; if (st && Date.now() - st.at > 30 * 60000) st = null;
+  const mb = t.match(/^buku\s+(.{2,80})/i);
+  let cmd = false;
+  if (mb && !/^uji\b/i.test(t)) { st = { n: mb[1].trim(), part: 'q', at: Date.now() }; cmd = true;
+    say('📚 Buku: ' + st.n + '\nHantar semua halaman soalan sekarang. Untuk halaman jawapan (gambar atau PDF), letak caption JAWAPAN. Taip HABIS bila siap.'); }
+  else if (st && /^jawapan\b/i.test(t)) { st.part = 'k'; st.at = Date.now(); cmd = true; if (!ph && !doc) say('Okay, hantar halaman jawapan ' + st.n + ' (gambar atau PDF).'); }
+  else if (st && /^soalan\b/i.test(t)) { st.part = 'q'; st.at = Date.now(); cmd = true; }
+  else if (st && /^habis\b/i.test(t)) { delete all[id]; props.setProperty('TG_BUKU', JSON.stringify(all)); say('Diterima: ' + st.n + '. Mac mini sedang baca, nanti aku beritahu di sini dan dalam app (Kids › Maliq › Buku latihan).'); return true; }
+  if (!st) { if (isPdf) { say('Untuk buku latihan, hantar dulu mesej: BUKU <nama buku>. Lepas tu baru hantar gambar atau PDF.'); return true; } return false; }
+  const media = ph || isPdf || isImg;
+  if (!media && !cmd) return false;                               // mesej biasa masa mod buku: ikut laluan lama
+  if (media) {
+    if (doc && (doc.file_size || 0) > 19.5e6) { say('Fail ni lebih 20 MB, Telegram tak benarkan bot ambil. Pecahkan PDF atau hantar sebagai gambar.'); return true; }
+    st.at = Date.now();
+    withLock(() => {
+      const rows = dataRows(), q = wellDoc(rows, 'bk-in'); q.q = q.q || [];
+      q.q.push({ id: Utilities.getUuid().slice(0, 8), b: st.n, part: st.part, fid: ph ? ph.file_id : doc.file_id, kind: isPdf ? 'pdf' : 'img',
+        mime: ph ? 'image/jpeg' : String(doc.mime_type), name: doc ? String(doc.file_name || '').slice(0, 60) : '', chat: m.chat.id, at: Date.now() });
+      q.q = q.q.slice(-600);
+      dataPut(rows, { p: 'well/bk-in', d: q }, 'bot', true);
+    });
+  }
+  all[id] = st; props.setProperty('TG_BUKU', JSON.stringify(all));
+  return true;
 }
 /* Tarik mesej baru dari Telegram (getUpdates). Dipanggil bila app dibuka dan oleh scan malam Mac mini.
    Telegram simpan mesej 24 jam sahaja: kalau app tak dibuka dalam 24 jam, scan malam tetap tarik. */
