@@ -460,7 +460,10 @@ function aiClean(f) {
   return { type: ['event', 'resepi', 'makan', 'parenting', 'trip', 'belanja'].indexOf(f.type) >= 0 ? f.type : 'abai', title: S(f.title, 100), date: /^\d{4}-\d{2}-\d{2}$/.test(String(f.date)) ? f.date : null, time: /^\d{1,2}:\d{2}$/.test(String(f.time)) ? f.time : null,
     who: Array.isArray(f.who) ? f.who.filter(x => ['maliq', 'musa', 'syafiq', 'mira'].indexOf(x) >= 0) : [], cat: S(f.cat, 40), note: S(f.note, 400), link: /^https?:\/\//i.test(String(f.link)) ? S(f.link, 400) : null,
     price: isFinite(Number(f.price)) && f.price != null ? Number(f.price) : null, place: S(f.place, 80), body: S(f.body, 3000),
-    ing: Array.isArray(f.ing) ? f.ing.slice(0, 40).map(x => ({ n: S(x && x.n, 60) || '', q: S(x && x.q, 40) || '', p: !!(x && x.p) })).filter(x => x.n) : [] };
+    ing: Array.isArray(f.ing) ? f.ing.slice(0, 40).map(x => { const o = { n: S(x && x.n, 60) || '', q: S(x && x.q, 40) || '', p: !!(x && x.p) }; if (x && /^https:\/\//i.test(String(x.u))) o.u = S(x.u, 300); return o; }).filter(x => x.n) : [],
+    /* 2 Dis 2026: cara masak, gambar (link atau Drive app) dan screenshot asal resepi */
+    how: Array.isArray(f.how) ? f.how.slice(0, 15).map(x => S(x, 240)).filter(String) : [],
+    img: /^(https:\/\/|blob\/)/i.test(String(f.img)) ? S(f.img, 600) : '', shot: /^blob\//.test(String(f.shot)) ? S(f.shot, 120) : '' };
 }
 /* Ambil tajuk, keterangan dan gambar (og:) dari satu halaman awam. Percuma, tiada AI. */
 function ogRead(url) {
