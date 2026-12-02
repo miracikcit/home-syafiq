@@ -258,11 +258,12 @@ function menuHomeCard(){if(!S.ready)return'';const kid=wkid(),PM=WL()['p-menu']|
       mInfo(opts.find(o=>o.k===W.minfo),V,me,kid)+`<p class="note mhint">${opts.length>3?'Seret ke tepi · ':''}tekan gambar untuk maklumat dan undi${chosen?'':' · undi tutup pukul 5 petang'}</p>`
     :`<p class="note mhint">${kid?'Pilihan menu hari ni belum siap. Cuba lagi sekejap.':'Belum ada pilihan.'}</p>`;
   return`<div class="card mhome mcarc" data-ck="menu">${head}${hero}${car}</div>`}
-function vMenu(){if(!S.ready)return wait();const D=menuDoc(),t=menuOf(TODAY),tm=new Date();tm.setDate(tm.getDate()+1);const e=menuOf(iso(tm)),cat=W.cat.menu||'',items=(D.items||[]).map((x,i)=>[x,i]).filter(([x])=>!cat||x.cat===cat),f=W.form;
-  let h=`<div class="card"><div class="head"><h2>Menu hari ini</h2><button class="sedit" data-wform="plan">${t&&t.n?'Tukar':'Pilih'}</button></div>`+
+function vMenu(){if(!S.ready)return wait();const D=menuDoc(),t=menuOf(TODAY),tm=new Date();tm.setDate(tm.getDate()+1);const e=menuOf(iso(tm)),cat=W.cat.menu||'',items=(D.items||[]).map((x,i)=>[x,i]).filter(([x])=>!cat||x.cat===cat),f=W.form,FRJ=typeof frTabs==='function';
+  if(FRJ&&W.mtab==='fridge')return frTabs()+vFridge();
+  let h=(FRJ?frTabs()+frCookCard():'')+`<div class="card"><div class="head"><h2>Menu hari ini</h2><button class="sedit" data-wform="plan">${t&&t.n?'Tukar':'Pilih'}</button></div>`+
    (f&&f.t==='plan'?`<div class="form">${wfl('Hidangan utama',wIn('wf-n','cth Ayam masak merah',t&&t.n))}${wfl('Siapa masak',wSel('wf-cook',['Bonda','Apak','Leftover','Delivery','Makan luar'],t&&t.cook))}${wfl('Untuk',wSel('wf-day',['Hari ini','Esok'],'Hari ini'))}</div>${wAct('plan')}`
     :t&&t.n?`<div class="mhero"><span><span class="lab">${t.cook?esc(cookLab(t.cook)):'Makan hari ini'}</span><span class="cute big">${esc(t.n)}</span></span>${wfood(t.n,78)}</div>`:`<p class="note">Belum pilih. Tekan Pilih, atau tekan "Jadi menu" pada resepi di bawah.</p>`)+
-   `<p class="note" style="margin-top:6px"><b>Esok:</b> ${e&&e.n?esc(e.n):'belum pilih'}</p>${wrow('heart,star,pot,flower,sparkle,heart')}</div>`+mChart()+wChips('menu',WMCAT)+
+   `<p class="note" style="margin-top:6px"><b>Esok:</b> ${e&&e.n?esc(e.n):'belum pilih'}</p>${wrow('heart,star,pot,flower,sparkle,heart')}</div>`+(FRJ?frSoonCard():'')+mChart()+wChips('menu',WMCAT)+
    weekCard(D)+groceryCard(D)+
    rBook(D,cat,f);
   /* tracker makan */
@@ -345,7 +346,7 @@ function moreClick(b,d){const v=id=>{const e=document.getElementById(id);return 
   if(workClick(b,d,R))return true;
   if(d.wsave&&!['trx','bud','acc'].includes(d.wsave)){const k=d.wsave,n=v('wf-n');if(!n){toast('Isi nama dulu.');return true}
     if(k==='plan'){const D=wdoc('menu',{plan:{},items:[]}),tm=new Date();if(v('wf-day')==='Esok')tm.setDate(tm.getDate()+1);D.plan=D.plan||{};D.plan[iso(tm)]={n,cook:v('wf-cook')};wsave('menu')}
-    if(k==='recipe'){const D=wdoc('menu',{plan:{},items:[]});D.items=D.items||[];D.items.unshift({n,cat:v('wf-cat'),ing:v('wf-ing').split('\n').map(z=>z.trim()).filter(Boolean).slice(0,40).map(z=>({n:z,q:'',p:WFRESH.test(z)})),link:lk(v('wf-link')),note:v('wf-note'),by:who()});wsave('menu')}
+    if(k==='recipe'){const D=wdoc('menu',{plan:{},items:[]});D.items=D.items||[];D.items.unshift({n,cat:v('wf-cat'),ing:v('wf-ing').split('\n').map(z=>z.trim()).filter(Boolean).slice(0,40).map(z=>({n:z,q:'',p:WFRESH.test(z)})),link:lk(v('wf-link')),note:v('wf-note'),by:who(),id:newId(),how:v('wf-how').split('\n').map(z=>z.replace(/^\s*\d{1,2}[.)]\s*/,'').trim()).filter(Boolean).slice(0,20).map(z=>z.slice(0,240)),hu:1});wsave('menu')}
     if(k==='redit'){const D=wdoc('menu',{plan:{},items:[]}),x=(D.items||[])[W.form.i];if(x){const old={};(x.ing||[]).forEach(g=>old[(g.q?g.q+' ':'')+g.n]=g);x.n=n;x.nu=1;x.cat=v('wf-cat');x.note=v('wf-note');x.ing=v('wf-ing').split('\n').map(z=>z.trim()).filter(Boolean).slice(0,40).map(z=>old[z]||{n:z,q:'',p:WFRESH.test(z)});const hw=v('wf-how').split('\n').map(z=>z.replace(/^\s*\d{1,2}[.)]\s*/,'').trim()).filter(Boolean).slice(0,20).map(z=>z.slice(0,240));if(hw.join('\n')!==rHowTxt(x)){x.how=hw;x.hu=1}const nl=lk(v('wf-link'));if(nl!==(x.link||'')){x.link=nl;x.src=nl?rsrc(nl):''}if(x.ing.length&&x.st==='x'){x.st='';x.err=''}W.rsel=rkey(x);wsave('menu')}}
     if(k==='par'){const D=wdoc('parenting',{items:[]});D.items=D.items||[];D.items.unshift({n,cat:v('wf-cat'),for:v('wf-for'),body:v('wf-body'),link:lk(v('wf-link')),by:who()});wsave('parenting')}
     if(k==='trip'){const D=wdoc('trips',{items:[]});D.items=D.items||[];D.items.unshift({n,when:v('wf-when'),bud:num(v('wf-bud')),note:v('wf-note'),st:'impian',hotels:[]});wsave('trips')}
@@ -432,7 +433,7 @@ function more2Click(b,d,R,v,num,who){
   if(d.wkswap){const D=wdoc('menu',{plan:{},items:[]});weekSwap(D,+d.wkswap);wsave('menu');return R()}
   if(d.pantry){const D=wdoc('menu',{plan:{},items:[]});D.pantry=D.pantry||[];const k=D.pantry.indexOf(d.pantry);k>=0?D.pantry.splice(k,1):D.pantry.push(d.pantry);wsave('menu');return R()}
   if(d.grocery){const G=groceryList(menuDoc()).filter(g=>!g.have),C=S.lists.checklist=S.lists.checklist||{title:'Checklist',items:[]};C.items=C.items||[];let n=0;G.forEach(g=>{const nm='Beli: '+g.label;if(!C.items.some(z=>z.n===nm&&!z.done)){C.items.push({n:nm,done:false,for:''});n++}});if(n)save('lists','checklist');toast(n?n+' barang masuk Checklist.':'Semua dah ada dalam Checklist.');return R()}
-  if(d.cooked){const D=wdoc('menu',{plan:{},items:[]}),x=(D.items||[])[+d.cooked];if(x){x.c=(x.c||0)+1;x.last=TODAY;wsave('menu');const t=new Date(),id='meal-'+t.getFullYear()+'-'+pad(t.getMonth()+1),M=wdoc(id,{d:{}});M.d=M.d||{};M.d[t.getDate()]=who()==='Syafiq'?'apak':'bonda';wsave(id);toast('Ditanda dah masak. Tracker makan hari ini diisi.')}return R()}
+  if(d.cooked){const D=wdoc('menu',{plan:{},items:[]}),x=(D.items||[])[+d.cooked];if(x){x.c=(x.c||0)+1;x.last=TODAY;wsave('menu');const t=new Date(),id='meal-'+t.getFullYear()+'-'+pad(t.getMonth()+1),M=wdoc(id,{d:{}});M.d=M.d||{};M.d[t.getDate()]=who()==='Syafiq'?'apak':'bonda';wsave(id);toast('Ditanda dah masak. Tracker makan hari ini diisi.');if(typeof frAfterCook==='function'){frAfterCook(x);if(W.frcook)W.mtab=''}}return R()}
   if(d.tview){W.tv=d.tview;W.topen=null;try{localStorage.setItem('tview',W.tv)}catch(_){}return R()}
   if(d.topen!=null){W.topen=+d.topen<0?null:+d.topen;window.scrollTo(0,0);return R()}
   if(d.ibno){const D=wdoc('inbox',{items:[]});D.items=(D.items||[]).filter(x=>x.id!==d.ibno);wsave('inbox');return R()}
@@ -504,7 +505,7 @@ function rAdd(link){const D=wdoc('menu',{plan:{},items:[]});D.items=D.items||[];
     if(t&&!x.nu&&/^Resepi dari /.test(x.n)&&!/^(tiktok|instagram|facebook|youtube|log ?in|login|masuk)\b/i.test(t)){x.n=t.slice(0,80);ch=true}
     if(j.img&&!x.img){x.img=j.img;ch=true}
     if(ch){wsave('menu');render()}}).catch(()=>{})}
-function rPaste(){const go=u=>{S.main='menu';S.edit=false;S.person=null;S.fe=null;S.evf=null;try{localStorage.setItem('main','menu')}catch(_){}
+function rPaste(){const go=u=>{S.main='menu';W.mtab='';S.edit=false;S.person=null;S.fe=null;S.evf=null;try{localStorage.setItem('main','menu')}catch(_){}
     if(u){W.form=null;rAdd(u)}else{W.form={t:'rlink'};toast('Tiada link dalam clipboard. Tampal dalam kotak ni.')}
     render(true);setTimeout(()=>{const e=document.getElementById(u?'rbook':'wf-link');if(e){e.scrollIntoView({block:u?'start':'center'});if(!u)e.focus()}},80)};
   let p;try{p=navigator.clipboard.readText()}catch(_){p=Promise.reject()}
@@ -535,7 +536,7 @@ function rBook(D,cat,f){if(!W.rv){try{W.rv=localStorage.getItem('rview')||'grid'
    need=list.filter(([x])=>rneed(x)),rest=list.filter(([x])=>!rneed(x)),sel=W.rsel,isSel=x=>sel!=null&&rkey(x)===sel,pick=rest.find(([x])=>isSel(x));
   let h=`<div class="card" id="rbook"><div class="head"><h2>Buku resepi</h2><button class="sedit on" data-rpaste="1">＋ Link</button><button class="sedit" data-wform="recipe">+ Tulis</button></div>`+
    (f&&f.t==='rlink'?`<label class="fl full">Link resepi<input class="txt" id="wf-link" type="url" inputmode="url" autocomplete="off" placeholder="TikTok, Instagram, Facebook, YouTube, blog"></label><div class="racts" style="margin:8px 0"><button class="sedit on" data-rlinkok="1">Simpan</button><button class="sedit" data-wcancel="1">Batal</button></div>`:'')+
-   (f&&f.t==='recipe'?`<div class="form">${wfl('Nama',wIn('wf-n','cth Ayam goreng berempah'))}${wfl('Kategori',wSel('wf-cat',WMCAT,cat||'Ayam'))}${wfl('Link video (pilihan)',wIn('wf-link','https://'))}<label class="fl full">Bahan (satu baris satu bahan)<textarea class="txt" id="wf-ing" rows="5" maxlength="1500" placeholder="1/2 biji kobis&#10;300g ayam&#10;2 ulas bawang putih"></textarea></label>${wfl('Nota (pilihan)',wIn('wf-note','masa, harga'))}</div>${wAct('recipe')}`:'');
+   (f&&f.t==='recipe'?`<div class="form">${wfl('Nama',wIn('wf-n','cth Ayam goreng berempah'))}${wfl('Kategori',wSel('wf-cat',WMCAT,cat||'Ayam'))}${wfl('Link video (pilihan)',wIn('wf-link','https://'))}<label class="fl full">Bahan (satu baris satu bahan)<textarea class="txt" id="wf-ing" rows="5" maxlength="1500" placeholder="1/2 biji kobis&#10;300g ayam&#10;2 ulas bawang putih"></textarea></label><label class="fl full">Cara masak (pilihan, satu baris satu langkah)<textarea class="txt" id="wf-how" rows="5" maxlength="3500" placeholder="Perap ayam 30 minit&#10;Tumis bawang sampai wangi"></textarea></label>${wfl('Nota (pilihan)',wIn('wf-note','masa, harga'))}</div>${wAct('recipe')}`:'');
   if(!all.length)return h+`<p class="note">Belum ada resepi. Copy link resepi dari TikTok, Instagram, Facebook atau YouTube, kemudian tekan ＋ Link. Tekan + Tulis untuk taip sendiri.</p></div>`;
   h+=`<div class="rtool"><input class="txt" id="rsearch" type="search" autocomplete="off" placeholder="Cari nama atau bahan" value="${esc(W.rq||'')}" aria-label="Cari resepi"><div class="vsw" role="group" aria-label="Cara paparan"><button data-rview="grid" aria-pressed="${grid}">Kotak</button><button data-rview="list" aria-pressed="${!grid}">List</button></div></div>`+
    `<div class="chips">${[['','Semua'],['nak','Nak cuba'],['dah','Dah cuba'],['fav','♥ Favourite']].map(c=>`<button class="pill" data-rf="${c[0]}" aria-pressed="${rf===c[0]}">${c[1]}</button>`).join('')}</div>`;

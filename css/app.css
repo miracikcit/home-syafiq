@@ -1477,3 +1477,25 @@ body[data-th="syafiq"] .fnbx>div{background:#16181B; border-color:#2A2D33; box-s
 .ings .unk a{color:inherit;text-decoration:underline}
 .runk{margin-top:6px}
 .rhow{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.45}
+
+/* In My Fridge + tab Menu (2 Dis 2026) */
+.mtabs{display:flex;gap:6px;padding:4px;margin:0 2px 10px;border-radius:999px;background:var(--glass2);border:1px solid var(--edge)}
+.mtabs button{flex:1;min-height:40px;border:0;border-radius:999px;background:none;font:600 13.5px var(--body);color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px}
+.mtabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent);box-shadow:0 4px 10px var(--shadow)}
+.frit{border-top:1px solid var(--hair)}.frit:first-of-type{border-top:0}
+.frhd{width:100%;display:flex;align-items:center;gap:10px;padding:6px 0;border:0;background:none;text-align:left;min-height:46px;color:inherit}
+.frhd .nm,.frsg .nm,.frck .nm{flex:1;min-width:0;display:flex;flex-direction:column}
+.frhd small,.frsg small,.frck small{color:var(--mute);font-size:11px;font-family:var(--body)}
+.frp{flex:none;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;color:#2E2723}
+.frp.r,.ings span.frr{background:#F6CFC9;border-color:transparent;color:#2E2723}.frp.y,.ings span.fry{background:#F8E7B4;border-color:transparent;color:#2E2723}.frp.g{background:#DDEFE5}.frp.q{background:var(--glass2);border:1px dashed var(--edge);color:var(--mute)}
+.fred{display:flex;flex-direction:column;gap:8px;padding:4px 0 10px}
+.frsg{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--hair)}.frsg:first-of-type{border-top:0}
+.frsga{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.frsoon{position:relative}
+.frwrap{flex-wrap:wrap;overflow:visible;gap:6px 8px;padding:0}
+.fradd{display:flex;flex-direction:column;gap:8px;margin:4px 0 8px}
+.frck{width:100%;display:flex;align-items:center;gap:10px;padding:7px 0;border:0;border-top:1px solid var(--hair);background:none;text-align:left;color:inherit;font:600 13.5px var(--body);min-height:44px}
+.frck i{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--ink)}
+.frck[aria-pressed="false"] .nm{opacity:.5}
+/* Mira 2 Dis: borang isi sendiri dalam Menu guna fon biasa, bukan tulisan tangan condong */
+body[data-pg="menu"] .fl{font-family:var(--body);font-size:12.5px;font-weight:600;letter-spacing:.02em}

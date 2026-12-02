@@ -339,6 +339,13 @@ function tgUpdate(u) {
   }
   const text = String(m.text || m.caption || '').slice(0, 4000), ph = m.photo && m.photo.length ? m.photo[m.photo.length - 1] : null;
   if (tgBuku(m, id, text, ph)) return;                            // buku latihan: masuk barisan sendiri, bukan peti
+  if (ph && /^resit\b/i.test(text.trim())) {                      // In My Fridge (2 Dis 2026): resit barang dapur -> well/fr-q, dibaca Mac mini
+    withLock(() => { const rows = dataRows(), q = wellDoc(rows, 'fr-q'); q.q = q.q || [];
+      q.q.push({ id: Utilities.getUuid().slice(0, 8), t: Date.now(), tg: ph.file_id, w: from }); q.q = q.q.slice(-30);
+      dataPut(rows, { p: 'well/fr-q', d: q }, 'bot', true); });
+    tgApi('sendMessage', { chat_id: m.chat.id, text: '🧾 Resit diterima. Dalam beberapa minit, buka app Home Syafiq › Menu › In My Fridge untuk semak bahan.' });
+    return;
+  }
   if (!ph && text.replace(/\s/g, '').length < 12) return;         // mesej pendek biasa: tak disimpan
   if (/^\//.test(text)) return;
   /* Tiada AI di sini. Mesej disimpan mentah dalam peti; AI hanya jalan bila ditekan Scan dalam app (tindakan tg_scan). */
