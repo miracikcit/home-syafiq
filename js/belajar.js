@@ -25,45 +25,8 @@ const BL_TIER=t=>!t?'':t<2000?'lo':t<6000?'mid':'hi';
 const BL_TL={lo:'Rendah',mid:'Sederhana',hi:'Tinggi'};
 const blTok=(l,extra)=>l?`<span class="bltok ${l}">${wtok(l)}${BL_TL[l]}${extra?' · '+extra:''}</span>`:`<span class="bltok free">Percuma${extra?' · '+extra:''}</span>`;
 const blTokN=n=>n?blTok(BL_TIER(n),(+n).toLocaleString('en')+' token'):'';
-/* Cikgu Hero (reka semula 30 Nov 2026, Mira minta gaya pakcik cikgu hero kelakar): watak ASAL, bukan salinan watak kartun lain.
-   Pakcik boroi bermisai tebal, cermin mata bulat, ikat kepala merah berbintang, sut oren, jubah hijau, tali pinggang emas.
-   mood: hero (tangan di pinggang) | wave | talk (jari telunjuk, misai bergoyang) | think | cheer | point */
-function blHero(mood,cls){const K='stroke="#1B1B1F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"',sk='#D29A6A',su='#FF8A1F';
-  const arm=(pts,c,glove)=>`<g class="${c||''}"><polyline points="${pts}" fill="none" stroke="#1B1B1F" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="${su}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>${glove}</g>`;
-  const gl=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#fff" ${K}/>`;
-  const fist=(x,y)=>`<circle cx="${x}" cy="${y}" r="7.5" fill="#fff" ${K}/><path d="M${x-4} ${y-2} h8" ${K} stroke-width="2"/>`;
-  const fing=(x,y,dx,dy)=>`<circle cx="${x}" cy="${y}" r="6.5" fill="#fff" ${K}/><line x1="${x}" y1="${y}" x2="${x+dx}" y2="${y+dy}" stroke="#1B1B1F" stroke-width="7" stroke-linecap="round"/><line x1="${x}" y1="${y}" x2="${x+dx}" y2="${y+dy}" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`;
-  const L0=arm('46,88 34,108 40,122','',gl(40,122)),R0=arm('94,88 106,108 100,122','',gl(100,122));
-  const A={hero:[arm('46,88 30,104 46,112','',gl(46,112)),arm('94,88 110,104 94,112','',gl(94,112))],
-    wave:[L0,arm('94,88 112,72 116,50','blh-wave',gl(116,48))],
-    talk:[L0,arm('94,88 114,80 118,62','blh-gest',fing(118,60,2,-12))],
-    think:[L0,arm('94,90 100,74 86,70','',gl(86,70))],
-    cheer:[arm('46,88 28,70 24,46','blh-up',fist(24,44)),arm('94,88 112,70 116,46','blh-up',fist(116,44))],
-    point:[L0,arm('94,88 116,82 132,76','blh-gest',fing(130,76,12,-3))]}[mood]||[L0,R0];
-  const mouth=mood==='talk'||mood==='cheer'?'<ellipse class="blh-mouth" cx="70" cy="68" rx="6" ry="4.5" fill="#7A2E1F" stroke="#1B1B1F" stroke-width="2.5"/>':mood==='think'?'<path d="M65 69 q5 -2 10 0" fill="none" '+K+'/>':'<path d="M63 66 q7 7 14 0" fill="#fff" '+K+'/>';
-  return`<svg class="blhero ${mood} ${cls||''}" viewBox="0 0 140 165" role="img" aria-label="Cikgu Hero"><g class="blh-all">
-   <path class="blh-cape" d="M48 82 Q30 120 24 158 L116 158 Q110 120 92 82 Z" fill="#2FA36B" ${K}/>
-   <rect x="54" y="132" width="12" height="18" rx="4" fill="${su}" ${K}/><rect x="74" y="132" width="12" height="18" rx="4" fill="${su}" ${K}/>
-   <path d="M50 148 h18 v8 h-22 q-2 -8 4 -8z" fill="#1F6B45" ${K}/><path d="M72 148 h18 q6 0 4 8 h-22z" fill="#1F6B45" ${K}/>
-   <ellipse cx="70" cy="110" rx="30" ry="28" fill="${su}" ${K}/>
-   <path d="M56 98 l14 -8 14 8 -14 22z" fill="#FFC928" stroke="#1B1B1F" stroke-width="2.5" stroke-linejoin="round"/><path d="M70 96 v18" stroke="#1B1B1F" stroke-width="2"/>
-   <path d="M41 122 Q70 134 99 122 L98 129 Q70 141 42 129 Z" fill="#FFC928" ${K}/><rect x="63" y="124" width="14" height="10" rx="2" fill="#FFF3B0" ${K} stroke-width="2.2"/>
-   ${A[0]}${A[1]}
-   <circle cx="43" cy="56" r="6" fill="${sk}" ${K}/><circle cx="97" cy="56" r="6" fill="${sk}" ${K}/>
-   <path d="M46 58 q-8 -14 2 -24 M94 58 q8 -14 -2 -24" fill="none" stroke="#9AA0A6" stroke-width="7" stroke-linecap="round"/>
-   <circle cx="70" cy="52" r="27" fill="${sk}" ${K}/>
-   <path d="M45 36 Q70 24 95 36 L95 44 Q70 33 45 44 Z" fill="#E8443A" ${K}/><path d="M70 30.5 l2 4.2 4.6 .5 -3.4 3.1 1 4.5 -4.2 -2.4 -4.2 2.4 1 -4.5 -3.4 -3.1 4.6 -.5z" fill="#FFD23F" stroke="#1B1B1F" stroke-width="1.4"/>
-   <path d="M60 20 q10 -8 20 0" fill="none" stroke="#1B1B1F" stroke-width="4" stroke-linecap="round"/>
-   <g class="blh-brow"><path d="M52 44 q6 -4 12 0" fill="none" stroke="#1B1B1F" stroke-width="4.5" stroke-linecap="round"/><path d="M76 44 q6 -4 12 0" fill="none" stroke="#1B1B1F" stroke-width="4.5" stroke-linecap="round"/></g>
-   <g class="blh-eyes"><circle cx="59" cy="52" r="2.8" fill="#1B1B1F"/><circle cx="81" cy="52" r="2.8" fill="#1B1B1F"/></g>
-   <circle cx="59" cy="52" r="8.5" fill="rgba(255,255,255,.3)" stroke="#1B1B1F" stroke-width="3.5"/><circle cx="81" cy="52" r="8.5" fill="rgba(255,255,255,.3)" stroke="#1B1B1F" stroke-width="3.5"/><line x1="67.5" y1="52" x2="72.5" y2="52" ${K}/>
-   <circle cx="50" cy="63" r="4" fill="#F28B82" opacity=".7"/><circle cx="90" cy="63" r="4" fill="#F28B82" opacity=".7"/>
-   <path d="M70 55 q-3 5 0 7" fill="none" stroke="#1B1B1F" stroke-width="2.4" stroke-linecap="round"/>
-   ${mouth}
-   <path class="blh-mous" d="M70 62 Q62 58 54 61 Q46 64 42 58 Q42 68 54 68 Q64 68 70 64 Q76 68 86 68 Q98 68 98 58 Q94 64 86 61 Q78 58 70 62 Z" fill="#3A2A20" ${K} stroke-width="2.5"/>
-   ${mood==='think'?'<g class="blh-bub"><circle cx="112" cy="30" r="4.5" fill="#fff" '+K+'/><circle cx="124" cy="16" r="7" fill="#fff" '+K+'/></g>':''}
-   ${mood==='cheer'||mood==='hero'?'<g class="blh-spark" fill="#FFD23F" stroke="#1B1B1F" stroke-width="2"><path d="M12 34 l3 6 6 1 -5 4 1 6 -5 -3 -5 3 1 -6 -5 -4 6 -1z"/><path d="M126 30 l2.5 5 5 .7 -3.8 3.4 1 5 -4.7 -2.6 -4.7 2.6 1 -5 -3.8 -3.4 5 -.7z"/></g>':''}
-  </g></svg>`}
+/* Cikgu Hero v3 "Pakcik Hero" (3 Dis 2026, pilihan Mira no. 2, dilukis ChatGPT): gambar img/hq/cikgu-<mood>.webp. mood: hero | wave | talk | think | cheer | point */
+function blHero(mood,cls){const m=['hero','wave','talk','think','cheer','point'].includes(mood)?mood:'hero';return `<img class="blhero blhimg ${m} ${cls||''}" src="img/hq/cikgu-${m}.webp" alt="Cikgu Hero" draggable="false">`}
 /* ayat lucu Cikgu Hero (asal) */
 const BL_LINES={greet:['Assalamualaikum, anak muridku yang hebat!','Hero sejati sentiasa bersedia! Jom!','Cikgu Hero dah sampai! Misai pun dah sikat!'],
   think:['Hmm… misai Cikgu tengah berfikir…','Sekejap, otak hero sedang panaskan enjin!','Tunggu… Cikgu cari jawapan dalam poket jubah!'],

@@ -1828,3 +1828,9 @@ body[data-th="maliq"] .hbread{border:2px solid rgba(54,214,255,.8)!important;box
 body[data-th="maliq"] .apqc{background:radial-gradient(90% 120% at 50% 20%,rgba(54,214,255,.35),transparent 60%),linear-gradient(180deg,#123E86,#0A2556)!important;border:1.5px solid rgba(54,214,255,.7)!important;box-shadow:0 0 20px rgba(54,214,255,.3)!important}
 body[data-th="maliq"] .blbar b{color:#fff!important;-webkit-text-stroke:0!important;text-shadow:0 0 12px rgba(54,214,255,.8)!important}
 body[data-th="maliq"] .blx{background:rgba(6,24,58,.88)!important;color:#7FE6FF!important;border:1px solid rgba(54,214,255,.6)!important;box-shadow:none!important}
+/* Cikgu Hero v3 gambar (3 Dis 2026) */
+.blhero.blhimg{aspect-ratio:1;object-fit:contain;animation:blhbob 2.4s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.blhero.blhimg.cheer{animation:blhjump .7s ease-in-out infinite alternate}
+.blhero.blhimg.wave,.blhero.blhimg.talk{animation:blhsway 1.6s ease-in-out infinite}
+@keyframes blhsway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.blhero.blhimg{animation:none}}
