@@ -1687,3 +1687,7 @@ body[data-th="syafiq"] .amt.hut{background:#5A2234!important; color:#FFD3E0!impo
   .hbttl{font-size:28px}
 }
 .hbtab td:first-child{overflow-wrap:anywhere}
+/* sticker kartun dalam bingkai Home (3 Dis 2026) */
+.fr .ph.stk{background:transparent!important;overflow:visible;position:relative;aspect-ratio:1;width:100%}
+.fr .ph.stk img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:rotate(-3deg) scale(1.08);filter:drop-shadow(0 3px 4px rgba(60,30,40,.18))}
+.fr:nth-child(even) .ph.stk img{transform:rotate(3deg) scale(1.08)}
