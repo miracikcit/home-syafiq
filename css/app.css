@@ -1834,3 +1834,79 @@ body[data-th="maliq"] .blx{background:rgba(6,24,58,.88)!important;color:#7FE6FF!
 .blhero.blhimg.wave,.blhero.blhimg.talk{animation:blhsway 1.6s ease-in-out infinite}
 @keyframes blhsway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.blhero.blhimg{animation:none}}
+
+/* ===== MISI BUKU Maliq (buku.js bx*, 3 Dis 2026): tema Markas Hero sendiri, banyak visual ===== */
+.bxk{background:radial-gradient(120% 80% at 50% 0,#1b3274,#0b1636 60%)!important;color:#e8efff!important;border:2px solid rgba(63,224,255,.6)!important;box-shadow:0 0 18px rgba(63,224,255,.25)!important;font-family:"Fredoka",system-ui,sans-serif}
+.bxhead{display:grid;grid-template-columns:78px 1fr;gap:12px;align-items:center;margin-bottom:12px}
+.bxcov{width:78px;aspect-ratio:3/4;border-radius:10px;object-fit:cover;border:3px solid #fff;transform:rotate(-4deg);box-shadow:0 6px 14px rgba(0,0,0,.4);display:grid;place-items:center;font-size:40px;background:#13224d}
+.bxtt{font-size:24px;font-weight:700;line-height:1.1}
+.bxtt.c{text-align:center}
+.bxsub{font-size:15px;color:#9fb0d8}
+.bxsub.c{text-align:center}
+.bxstars{display:flex;gap:4px;margin-top:4px;font-size:22px}.bxstars span{filter:grayscale(1) opacity(.35)}.bxstars span.on{filter:none}
+.bxpath{position:relative;display:grid;gap:10px;padding-left:34px}
+.bxpath::before{content:"";position:absolute;left:14px;top:16px;bottom:16px;width:6px;border-radius:3px;background:repeating-linear-gradient(#3fe0ff 0 10px,transparent 10px 18px)}
+.bxmis{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;background:#13224d;border:2px solid #2a3d78;border-radius:16px;padding:8px 10px;color:#e8efff;width:100%}
+.bxmis::before{content:attr(data-i);position:absolute;left:-34px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#2a3d78;color:#fff;border:3px solid #0b1636}
+.bxmis.done::before{content:"✓";background:#38d97a;color:#062b14}
+.bxmis.now{border-color:#3fe0ff;box-shadow:0 0 18px rgba(63,224,255,.55);animation:bxbob 1.8s ease-in-out infinite}
+.bxmis.now::before{background:#3fe0ff;color:#062033}
+.bxmis.lock{opacity:.6}
+.bxth{width:64px;aspect-ratio:3/4;border-radius:8px;object-fit:cover;object-position:top;border:2px solid #fff;display:grid;place-items:center;font-size:30px;background:#0e1a3e}
+.bxmt{display:block;min-width:0}.bxmt b{display:block;font-size:18px;line-height:1.15;overflow-wrap:anywhere}
+.bxchip{display:inline-block;font-size:14px;padding:2px 8px;border-radius:999px;background:#0e1a3e;margin-top:4px}
+.bxic{font-size:30px}
+@keyframes bxbob{50%{transform:translateY(-3px)}}
+.bxweek{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;font-size:13px;color:#9fb0d8;margin:12px 0}
+.bxweek i{display:block;font-style:normal;font-size:20px;height:38px;line-height:38px;border-radius:12px;background:#13224d;margin-top:3px}
+.bxweek .t i{outline:3px solid #3fe0ff}
+.bxbtn{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;background:#ff8a1f;color:#2b1300;font-weight:700;font-size:20px;padding:13px 18px;border-radius:16px;text-align:center;box-shadow:0 5px 0 #b65500;font-family:"Fredoka",system-ui,sans-serif}
+.bxbtn.g{background:#38d97a;box-shadow:0 5px 0 #1d8a49;color:#062b14}
+.bxbtn.r{background:#ff5470;box-shadow:0 5px 0 #a82238;color:#fff}
+.bxbtn:active{transform:translateY(3px);box-shadow:none}
+.bxall{text-align:center;font-size:20px;font-weight:700;color:#ffd23f}
+.bxpar{display:grid;gap:2px;background:var(--soft,#f4f4f6);border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:14px}
+.bxv{background:radial-gradient(120% 80% at 50% 0,#1b3274,#0b1636 60%,#050f26)!important;color:#e8efff!important}
+.bxwrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px;position:relative}
+.bxtop{display:flex;align-items:center;gap:10px;font-size:15px;color:#9fb0d8}
+.bxtl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;color:#e8efff}
+.bxms{font-weight:600}
+.bxx{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;background:#13224d;display:grid;place-items:center;font-size:18px;color:#fff;flex:none}
+.bxprog{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.bxprog i{width:26px;height:26px;border-radius:50%;background:#2a3d78;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
+.bxprog i.ok{background:#38d97a;color:#062b14}.bxprog i.no{background:#ff5470}.bxprog i.now{background:#3fe0ff;box-shadow:0 0 10px #3fe0ff}
+.bxzoom{position:relative;aspect-ratio:4/3;border-radius:14px;background-repeat:no-repeat;background-color:#ddd;border:3px solid #fff;overflow:hidden}
+.bxring{position:absolute;border:4px solid #ffd23f;border-radius:16px;box-shadow:0 0 0 999px rgba(5,10,30,.35),0 0 18px #ffd23f;animation:bxpulse 1.4s ease-in-out infinite}
+@keyframes bxpulse{50%{box-shadow:0 0 0 999px rgba(5,10,30,.35),0 0 34px #ffd23f}}
+.bxpage{position:relative;border-radius:14px;border:3px solid #fff;overflow:hidden;background:#ddd;aspect-ratio:3/4;max-height:62vh;margin:0 auto;width:100%;max-width:calc(62vh*.75)}
+.bxpage img{width:100%;height:100%;object-fit:contain;display:block}
+.bxpage.err::after{content:"📖 Gambar halaman tak dapat dimuat. Buka buku kau.";position:absolute;inset:0;display:grid;place-items:center;color:#14204a;font-size:18px;padding:20px;text-align:center}
+.bxnum{position:absolute;left:10px;top:10px;background:#ff8a1f;color:#2b1300;font-weight:700;font-size:20px;min-width:44px;height:44px;padding:0 8px;border-radius:22px;display:grid;place-items:center;box-shadow:0 3px 0 #b65500}
+.bxlbl{position:absolute;right:10px;bottom:10px;background:rgba(11,22,54,.85);color:#fff;font-size:14px;padding:3px 10px;border-radius:10px}
+.bxq{font-size:23px;line-height:1.25;font-weight:600;margin:0}
+.bxinp input{width:100%;box-sizing:border-box;background:#0e1a3e!important;border:2px solid #34508f!important;border-radius:12px;padding:12px;font-size:22px!important;color:#fff!important}
+.bxinp input::placeholder{color:#7f92c2;font-size:16px}
+.bxcard{background:#13224d;border:2px solid rgba(63,224,255,.6);border-radius:18px;padding:14px;box-shadow:0 0 18px rgba(63,224,255,.25)}
+.bxbig{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center}
+.bxemo{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font-size:50px;background:#1d4a45;border:4px solid #38d97a;box-shadow:0 0 22px rgba(56,217,122,.6)}
+.bxans{font-size:30px;font-weight:700;color:#38d97a;line-height:1.1;overflow-wrap:anywhere}
+.bxans.y{color:#ffd23f;font-size:24px}
+.bxhero{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:end}
+.bxhero .blhero{width:84px;height:84px;object-fit:contain}
+.bxbub{background:#fff;color:#14204a;border-radius:16px 16px 16px 4px;padding:10px 14px;font-size:18px;line-height:1.3}
+.bxrow{display:flex;gap:10px;flex-wrap:wrap}.bxrow>*{flex:1 1 150px}
+.bxopt{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.bxopt button{all:unset;box-sizing:border-box;cursor:pointer;border:3px solid #34508f;border-radius:16px;padding:12px;text-align:center;font-size:21px;font-weight:600;display:grid;gap:2px;color:#e8efff;background:#0e1a3e}
+.bxopt button span{font-size:38px;line-height:1}
+.bxopt .pick{border-color:#ff5470;background:rgba(255,84,112,.2)}
+.bxopt .good{border-color:#38d97a;background:rgba(56,217,122,.2)}
+.bxscore{text-align:center}
+.bxn{font-size:72px;font-weight:700;line-height:1;color:#ffd23f;text-shadow:0 0 22px rgba(255,210,63,.55)}
+.bxdots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.bxdots i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:22px;font-weight:700}
+.bxdots i.ok{background:#38d97a;color:#062b14}.bxdots i.no{background:#ff5470;color:#fff}
+.bxjar{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;background:#0e1a3e;border-radius:14px;padding:10px;margin-top:12px;text-align:left}
+.bxjar>span{font-size:42px}.bxjar b{color:#ffd23f;font-size:20px}
+.bxconf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.bxconf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:bxfall 2.6s linear infinite}
+@keyframes bxfall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.bxmis.now,.bxring,.bxconf i{animation:none}}

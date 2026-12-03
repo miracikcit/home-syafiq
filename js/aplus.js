@@ -58,7 +58,8 @@ function apEvents(){const K=apK(),ev=[],q=K.qz||{};
   const CH={};(apD().ch||[]).forEach(c=>CH[c.id]=c);
   Object.keys(K.kq||{}).forEach(id=>{const c=CH[id];if(!c)return;const it=apItems(c);Object.keys(K.kq[id]).forEach(i=>{const l=K.kq[id][i]||[];if(l.length>=2&&it[+i])ev.push({id:'apkq'+id+i,t:apT(l[1]),v:AP_PT.lv[c.p]||2,n:c.n+': '+it[+i].q})})});
   Object.keys(K.kc||{}).forEach(id=>{const c=CH[id];if(!c)return;(K.kc[id]||[]).forEach((t,i)=>ev.push({id:'apkc'+id+i,t,v:AP_PT.lv[c.p]||2,n:c.n+' +1'}))});
-  if(typeof hbEvents==='function')hbEvents().forEach(e=>ev.push(e));   /* Hero Baca (hb.js): kongsi had A+ seminggu, keputusan Mira 3 Dis 2026 */
+  if(typeof hbEvents==='function')hbEvents().forEach(e=>ev.push(e));
+  if(typeof bxEvents==='function')bxEvents().forEach(e=>ev.push(e));   /* Misi Buku (buku.js), kongsi had A+ */   /* Hero Baca (hb.js): kongsi had A+ seminggu, keputusan Mira 3 Dis 2026 */
   return ev.sort((a,b)=>a.t-b.t)}
 const apWcap=()=>+apCfg().wcap||40;
 function apName(k){const s=AP_SUR.find(x=>x.k===k);if(s)return s.n;if(k[0]==='f')return'Sifir '+k.slice(1);if(k.startsWith('c:')){const[,id,i]=k.split(':'),c=(apD().ch||[]).find(x=>x.id===id);return c?c.n+': '+((apItems(c)[+i]||{}).q||''):'Cabaran'}return k}
