@@ -276,8 +276,9 @@ function bioRows(id){const p=FM(id),x=nextOcc(p.dob),a=ageY(p.dob),o=ymd(p.dob),
   return`<dl class="bio">${r.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`}
 function heroCard(id){const p=FM(id),nm=pname(id),k='p:'+id;
   if(isFe(k))return`<div class="card">${sh(esc(nm),k)}${personForm(id)}</div>`;
-  const im=frStk(p)?p.stk:p.cut||p.photo;   // 3 Dis 2026: sticker kartun dulu
-  return`<div class="card phero2" ${id==='mira'?'data-ck="card.phero|mira"':''}><div class="ppor"><div class="pfr"></div>${im?`<img class="pcut ${p.cut||frStk(p)?'':'nocut'}${frStk(p)?' pstk':''}" src="${esc(bUrl(im))}" alt="${esc(nm)}">`:`<span class="pini">${esc(nm.slice(0,2))}</span>`}${id==='maliq'?PPOW:''}</div>
+  const hh=id==='maliq'&&p.hero&&p.hero.id;   // 3 Dis 2026: Maliq superhero (ChatGPT, pilihan Mira no. 2) di atas tab dia
+  const im=hh?p.hero:frStk(p)?p.stk:p.cut||p.photo;   // sticker kartun dulu
+  return`<div class="card phero2" ${id==='mira'?'data-ck="card.phero|mira"':''}><div class="ppor"><div class="pfr"></div>${im?`<img class="pcut ${hh?'phhero':p.cut||frStk(p)?'':'nocut'}${frStk(p)&&!hh?' pstk':''}" src="${esc(bUrl(im))}" alt="${esc(nm)}">`:`<span class="pini">${esc(nm.slice(0,2))}</span>`}${id==='maliq'?PPOW:''}</div>
      <div class="pside"><div class="ptop"><span class="ptag">${PROLE[id]||''}</span>${wkid()?'':`<button class="sedit" data-fe="${k}">Edit</button>`}</div><h2 class="pnm">${esc(nm)}</h2>${bioRows(id)}</div></div>`}
 
 function ckCard(id){const its=((L('checklist')||{}).items||[]).map((it,i)=>[it,i]).filter(([it])=>it.for===id),k='ck:'+id,ed=isFe(k),dn=its.filter(([it])=>it.done).length;

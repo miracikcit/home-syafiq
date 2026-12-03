@@ -1780,3 +1780,5 @@ body[data-th="maliq"] .hbpill.y{background:#FFC83D;color:#1A1200;border:0}
 body[data-th="maliq"] .drta{background:#06183A!important;color:#EAF6FF!important;border:1px solid rgba(54,214,255,.55)!important;box-shadow:none!important}
 body[data-th="maliq"] .drticks span.ok{background:rgba(51,224,161,.2)!important;border-color:#33E0A1!important}
 body[data-th="maliq"] .blv{background:url(../img/hq/bg.webp) top center/min(100%,900px) auto no-repeat,radial-gradient(120% 60% at 50% 0,#123A7A 0,#081B3D 55%,#050F26 100%)!important;color:#EAF6FF!important}
+body[data-th="maliq"] #app .pcut.phhero{object-fit:cover;border-radius:18px;border:2px solid rgba(54,214,255,.8);box-shadow:0 0 22px rgba(54,214,255,.45);width:100%;height:100%;inset:0}
+:is(body[data-th="maliq"] #app,.hpth) .hqhero.hqface{left:10px;top:12px;width:92px;height:92px;border-radius:50%;object-fit:cover;border:2px solid rgba(127,230,255,.9);box-shadow:0 0 16px rgba(54,214,255,.6);filter:none}
