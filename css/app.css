@@ -1499,3 +1499,26 @@ body[data-th="syafiq"] .fnbx>div{background:#16181B; border-color:#2A2D33; box-s
 .frck[aria-pressed="false"] .nm{opacity:.5}
 /* Mira 2 Dis: borang isi sendiri dalam Menu guna fon biasa, bukan tulisan tangan condong */
 body[data-pg="menu"] .fl{font-family:var(--body);font-size:12.5px;font-weight:600;letter-spacing:.02em}
+/* Bill + pecahan (3 Dis 2026) */
+.pbar{display:flex; height:6px; border-radius:6px; overflow:hidden; margin-top:5px; background:var(--glass2); max-width:220px}
+.pbar i{display:block; height:100%} .pbar i+i{border-left:1.5px solid var(--card,#fff)}
+.pecx{margin:2px 0 10px; padding:12px; border-radius:16px; background:var(--glass2); border:1px dashed var(--edge)}
+.pecx .hand{margin:0 0 6px}
+.pxl{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0}
+.pxl>span{flex:1 1 100%; font-size:12px; color:var(--mute)}
+.pxr{display:grid; grid-template-columns:1fr 1fr 84px 30px; gap:6px; align-items:center; margin:6px 0}
+.pxr select,.pxr input{min-width:0; height:36px}
+@media (max-width:420px){.pxr{grid-template-columns:1fr 84px 30px}.pxr input.txt{grid-column:1/-1; grid-row:2}}
+.tfbal{display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:2px 10px; margin:4px 0 8px; padding:11px 13px; border-radius:16px; border:1px solid var(--edge); background:var(--glass2)}
+.tfbal span{font-size:10.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--mute)}
+.tfbal b{justify-self:end; font-family:var(--display); font-weight:500; font-size:22px; font-variant-numeric:tabular-nums}
+.tfbal small{grid-column:1/-1; font-size:11.5px; color:var(--mute)}
+.tfbal.neg{background:color-mix(in srgb,#E5484D 16%,var(--glass2)); border-color:#E5484D} .tfbal.neg b,.tfbal.neg small{color:#C2262C}
+.tfbal.ok b{color:var(--fn-ok)}
+.amt.neg{color:#C2262C} .cd.neg{color:#C2262C}
+body[data-th="syafiq"] .tfbal{background:#16181B; border-color:#2A2D33} body[data-th="syafiq"] .tfbal.neg{background:#3A1416; border-color:#E5484D} body[data-th="syafiq"] .tfbal.neg b,body[data-th="syafiq"] .tfbal.neg small{color:#FF8A8E}
+.tfc .lk{margin-right:16px}
+.pecx .mini{height:32px}
+.pecx .mini[aria-pressed="true"]{background:var(--fg); color:var(--bg); border-color:transparent}
+.pxr{grid-template-columns:1fr 1fr 92px 32px} .pxr .del{min-width:32px; padding:0} .pxr .amtin{text-align:right; padding-right:10px}
+@media (max-width:420px){.pxr{grid-template-columns:1fr 92px 32px}}
