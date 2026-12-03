@@ -1563,3 +1563,127 @@ body[data-th="syafiq"] .amt.hut{background:#5A2234!important; color:#FFD3E0!impo
 .frleg span{display:flex;align-items:center;gap:4px}.frleg i{width:9px;height:9px;border-radius:50%;display:inline-block;border:1px solid #2E2723}.frleg i.dash{background:#fff;border-style:dashed}
 @media (prefers-reduced-motion: reduce){.fgc{transition:none}}
 .frur .frck[aria-pressed="false"] .nm{opacity:1}
+
+/* ---------- Hero Baca (hb.js, 3 Dis 2026): tema komik Hero Maliq, tablet 820 px dan phone 390 px ---------- */
+.hbk{display:flex;flex-direction:column;gap:14px}
+.hbhero{background:#2F6BD8;color:#fff;border:3px solid #1B1B1F;box-shadow:4px 4px 0 #1B1B1F;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.hbhrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.hbttl{font-family:"Bangers",Impact,sans-serif;font-weight:400;font-size:34px;letter-spacing:.06em;color:#FFD23F;-webkit-text-stroke:1.2px #1B1B1F;text-shadow:3px 3px 0 #1B1B1F}
+.hbpill{display:inline-flex;align-items:center;gap:4px;border:2px solid #1B1B1F;border-radius:999px;padding:4px 12px;font:600 14px "Fredoka",system-ui,sans-serif;background:#fff;color:#1B1B1F}
+.hbpill.y{background:#FFD23F}
+.hbbox{background:#fff;color:#1B1B1F;border:2.5px solid #1B1B1F;border-radius:14px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hbbox small{display:block;font-size:13px;color:#4B4B55}
+.hbbig{font-family:"Bangers",Impact,sans-serif;font-size:50px;line-height:1;letter-spacing:.04em}
+.hbacts{display:flex;flex-direction:column;gap:10px}
+.hbgo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:56px;font-family:"Bangers",Impact,sans-serif;font-weight:400;font-size:24px;letter-spacing:.06em;line-height:1.1;border:3px solid #1B1B1F;border-radius:16px;box-shadow:4px 4px 0 #1B1B1F;padding:12px 14px;cursor:pointer;color:#fff;background:#E8443A;-webkit-text-stroke:.5px #1B1B1F;text-align:center}
+.hbgo small{font:600 14px "Fredoka",system-ui,sans-serif;letter-spacing:0;-webkit-text-stroke:0}
+.hbgo.w{background:#fff;color:#1B1B1F;-webkit-text-stroke:0}
+.hbgo.y{background:#FFD23F;color:#1B1B1F;-webkit-text-stroke:0}
+.hbgo.b{background:#2F6BD8}
+.hbgo.sm{font-size:19px;min-height:48px;padding:8px 12px}
+.hbgo:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #1B1B1F}
+.hbgo:disabled{opacity:.45;cursor:default}
+.hbrow2{display:flex;gap:10px;flex-wrap:wrap}
+.hbrow2>*{flex:1 1 150px;width:auto}
+.hblink{background:none;border:0;padding:10px 4px;min-height:44px;font:600 16px "Fredoka",system-ui,sans-serif;color:#2F6BD8;text-decoration:underline;cursor:pointer;align-self:center}
+.hbnote{font-size:14px;color:#4B4B55;margin:0}
+.hbok{margin:0;background:#BFEFD0;border:2px solid #1B1B1F;border-radius:12px;padding:8px 12px;font-weight:600;color:#1B1B1F}
+.hbwarn p{margin:0 0 10px}
+.hbbdgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hbbdg{background:#fff;border:2.5px solid #1B1B1F;border-radius:14px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;color:#1B1B1F}
+.hbbdg span{font-size:30px;line-height:1.1}
+.hbbdg b{font-family:"Bangers",Impact,sans-serif;font-weight:400;font-size:17px;letter-spacing:.05em}
+.hbbdg small{font-size:12.5px;color:#4B4B55}
+.hbbdg:not(.on){opacity:.6;filter:grayscale(1)}
+.hbbdg.on{background:#FFD23F;box-shadow:3px 3px 0 #1B1B1F}
+.hbshelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px}
+.hbbk{display:flex;flex-direction:column;gap:4px;min-width:0;color:#1B1B1F}
+.hbcv{aspect-ratio:3/4;border:2.5px solid #1B1B1F;border-radius:10px;box-shadow:3px 3px 0 #1B1B1F;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:6px;text-align:center;font-family:"Bangers",Impact,sans-serif;font-size:17px;letter-spacing:.04em;word-break:break-word}
+.hbcv img{width:calc(100% + 12px);height:calc(100% + 12px);margin:-6px;object-fit:cover;display:block}
+.hbbk b{font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hbbk span{font-size:12.5px;color:#4B4B55}
+.hbset{display:flex;flex-direction:column;gap:6px}
+.hblab{font:600 14px "Fredoka",system-ui,sans-serif;color:#4B4B55;margin:6px 0 2px}
+.hbseg{display:flex;flex-wrap:wrap;gap:6px}
+.hbseg button{min-height:42px;border:2px solid #1B1B1F;border-radius:999px;background:#fff;color:#1B1B1F;padding:8px 14px;font:600 15px "Fredoka",system-ui,sans-serif;cursor:pointer}
+.hbseg button[aria-pressed="true"]{background:#FFD23F;box-shadow:2px 2px 0 #1B1B1F}
+/* panel penuh skrin */
+.hbcam{position:relative;aspect-ratio:4/3;border:3px solid #1B1B1F;border-radius:18px;overflow:hidden;background:#1B1B1F;box-shadow:4px 4px 0 #1B1B1F}
+.hbcam video{width:100%;height:100%;object-fit:cover;display:block}
+.hbsimcam{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:600 22px "Fredoka",system-ui,sans-serif}
+.hbst{margin:0;text-align:center;font-weight:600;font-size:16px;min-height:1.3em}
+.hbmeta{display:flex;gap:12px;align-items:center}
+.hbcovp{width:92px;aspect-ratio:3/4;border:2.5px solid #1B1B1F;border-radius:10px;object-fit:cover;flex:none;background:#fff}
+.hbcovp.none{display:flex;align-items:center;justify-content:center;font-size:40px;background:#DCE8FF}
+.hbmf{flex:1;min-width:0}
+.hbin{width:100%;box-sizing:border-box;font:500 20px "Fredoka",system-ui,sans-serif;padding:12px;border:2.5px solid #1B1B1F;border-radius:14px;background:#fff;color:#1B1B1F}
+.hbcue{text-align:center;font-family:"Bangers",Impact,sans-serif;font-size:30px;letter-spacing:.06em;background:#FFD23F;color:#1B1B1F;border:3px solid #1B1B1F;border-radius:14px;padding:8px;box-shadow:3px 3px 0 #1B1B1F;animation:hbpulse 1s ease-in-out infinite}
+.hbcue[hidden]{display:none}
+@keyframes hbpulse{50%{transform:scale(1.04)}}
+.hbread{background:#fff;border:3px solid #1B1B1F;border-radius:18px;padding:16px 18px;font:500 30px/1.75 "Fredoka",system-ui,sans-serif;color:#1B1B1F;max-height:52vh;overflow-y:auto;box-shadow:4px 4px 0 #1B1B1F;word-spacing:.08em}
+.hbread .w{padding:0 3px;border-radius:7px;transition:background .15s}
+.hbread .w.ok{background:#D5F2DF}
+.hbread .w.now{background:#FFD23F;box-shadow:0 0 0 2px #1B1B1F}
+.hbread .w.bad{background:#FFD6D2;color:#B3261E;text-decoration:underline 3px}
+.hbread .w.later{background:#FFE7B3;text-decoration:underline wavy #E8443A 2px}
+.hbread .w.fixed{background:#CFE3FF}
+.hbread .w.skip{color:#9A9AA5}
+.hbheard{margin:0;font-size:14px;color:#4B4B55;font-style:italic;min-height:1.2em;text-align:center}
+.hbov{position:fixed;inset:0;z-index:9995;background:rgba(232,68,58,.94);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.hbov[hidden]{display:none}
+.hbovin{width:100%;max-width:560px;background:#FFF6D6;border:4px solid #1B1B1F;border-radius:22px;box-shadow:6px 6px 0 #1B1B1F;padding:18px;display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center}
+.hbovt{font-family:"Bangers",Impact,sans-serif;font-size:52px;letter-spacing:.06em;color:#E8443A;-webkit-text-stroke:1.5px #1B1B1F;text-shadow:3px 3px 0 #1B1B1F;line-height:1}
+.hbovr{font-size:18px;font-weight:600}
+.hbsay{font:700 34px/1.3 "Fredoka",system-ui,sans-serif;color:#1B1B1F;word-break:break-word}
+.hbsay b{color:#E8443A;text-decoration:underline 4px}
+.hbsay.big{font-size:52px;text-align:center;background:#fff;border:3px solid #1B1B1F;border-radius:18px;padding:16px;box-shadow:4px 4px 0 #1B1B1F}
+.hbsyl{font-size:22px;color:#4B4B55;letter-spacing:.06em;text-align:center;min-height:1.2em}
+.hbtries{display:flex;justify-content:center;gap:12px}
+.hbtries .try{width:46px;height:46px;border-radius:50%;border:3px solid #1B1B1F;background:#fff;display:flex;align-items:center;justify-content:center;font-family:"Bangers",Impact,sans-serif;font-size:22px}
+.hbtries .try.on{background:#FFD23F}
+.hbtries .try.x{background:#E8443A;color:#fff}
+.hbtries .try.v{background:#2E9E5B;color:#fff}
+.hbovs{font-family:"Bangers",Impact,sans-serif;font-size:26px;letter-spacing:.06em;background:#BFEFD0;color:#1B1B1F;border:2.5px solid #1B1B1F;border-radius:14px;padding:8px;text-align:center}
+.hbovs.wait{background:#DCE8FF;color:#2F6BD8}
+.hbstars{font-size:46px;text-align:center;line-height:1.1}
+.hbbt{margin:0;text-align:center;font-family:"Bangers",Impact,sans-serif;font-size:30px;letter-spacing:.05em}
+.hbstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hbstat>div{background:#fff;border:2.5px solid #1B1B1F;border-radius:14px;padding:8px 4px;text-align:center}
+.hbstat b{display:block;font-family:"Bangers",Impact,sans-serif;font-weight:400;font-size:38px;line-height:1.1}
+.hbstat small{font-size:12.5px;color:#4B4B55}
+.hbbox2{background:#fff;border:2.5px solid #1B1B1F;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.hbbox2 h3,.hbh3{margin:4px 0 0;font-family:"Bangers",Impact,sans-serif;font-weight:400;font-size:19px;letter-spacing:.05em;color:#2F6BD8}
+.hbchips{display:flex;flex-wrap:wrap;gap:6px}
+.hbchip{display:inline-block;border:2px solid #1B1B1F;border-radius:999px;background:#FFD6D2;padding:4px 10px;font-size:15px;font-weight:600;color:#1B1B1F}
+.hbchip.g{background:#BFEFD0}
+.blopt.hbright{background:#BFEFD0;border-color:#2E9E5B}
+.blopt.hbwrong{background:#FFD6D2;border-color:#E8443A}
+/* kad Mama / Papa */
+.hb4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px}
+.hb4>div{background:#fff;border:2px solid #1B1B1F;border-radius:12px;padding:8px 4px;text-align:center}
+.hb4 b{display:block;font-family:"Bangers",Impact,sans-serif;font-weight:400;font-size:28px;line-height:1.1}
+.hb4 small{font-size:12px;color:#4B4B55}
+.hbcharts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}
+.hbfig{margin:0;background:#fff;border:2px solid #1B1B1F;border-radius:12px;padding:6px 6px 2px}
+.hbfig figcaption{font-size:13px;font-weight:600;margin:0 0 2px 4px}
+.hbfig svg{width:100%;height:auto;display:block}
+.hbgrid{stroke:rgba(27,27,31,.12);stroke-width:1}
+.hbax{font-size:10px;fill:#4B4B55}
+.hbval{font-size:12px;font-weight:700;fill:#1B1B1F}
+.hbln{fill:none;stroke:#2F6BD8;stroke-width:2;stroke-linejoin:round}
+.hbdot{fill:#2F6BD8;stroke:#fff;stroke-width:2}
+.hbbar{fill:#2F6BD8}
+.hbtab{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.hbtab th{text-align:left;font-size:12px;color:#4B4B55;font-weight:600;padding:4px}
+.hbtab td{padding:7px 4px;border-top:1px solid rgba(27,27,31,.15);vertical-align:middle}
+.hbtab .hbn{text-align:right;white-space:nowrap}
+.hbdel{min-width:40px;min-height:40px;border:2px solid #1B1B1F;border-radius:10px;background:#fff;color:#1B1B1F;font:600 14px "Fredoka",system-ui,sans-serif;cursor:pointer}
+@media (max-width:520px){
+  .hb4{grid-template-columns:1fr 1fr}
+  .hbcharts{grid-template-columns:1fr}
+  .hbread{font-size:24px;padding:12px 14px}
+  .hbsay{font-size:28px}.hbsay.big{font-size:40px}
+  .hbovt{font-size:42px}
+  .hbttl{font-size:28px}
+}
+.hbtab td:first-child{overflow-wrap:anywhere}

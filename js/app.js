@@ -170,13 +170,14 @@ const PC={syafiq:'ps',mira:'pm',maliq:'pk1',musa:'pk2'};
 const PTH={syafiq:'syafiq',mira:'mira',maliq:'maliq',musa:'musa'};   /* tema tab sendiri: Home kekal; Mira gaya Planner Mira (29 Nov 2026) */
 const PPOW='<svg class="ppow" viewBox="0 0 100 80" aria-hidden="true"><path d="M50 2l9 18 20-10-6 21 24 4-20 13 14 18-23-4-4 22-14-17-15 15-2-22-23 2 15-17L5 30l22-3-5-21 18 11z" fill="#FFD23F" stroke="#1B1B1F" stroke-width="3" stroke-linejoin="round"/><text x="50" y="49" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="22" fill="#E8443A" stroke="#1B1B1F" stroke-width="1">POW!</text></svg>';
 /* 29 Nov 2026 (Mira): tab anak 5 sahaja. Points = Hero Points + ringkasan + wellness; Belanja = duit belanja + perbelanjaan; Info = butiran + umur & sekolah + info penting. */
-const KT=[['ring','Points'],['aplus','A+'],['sekolah','Jadual'],['belanja','Belanja'],['aktiviti','Aktiviti'],['info','Info']];   /* 30 Nov 2026 (Mira): A+ selepas Points */
+const KT=[['ring','Points'],['aplus','A+'],['baca','Baca'],['sekolah','Jadual'],['belanja','Belanja'],['aktiviti','Aktiviti'],['info','Info']];   /* 30 Nov 2026 (Mira): A+ selepas Points */
 const PTMAP={wallet:'belanja',butiran:'info',umur:'info'},ptab=t=>PTMAP[t]||t;
 /* 30 Nov 2026 (Mira): setiap kad di tab yang berkaitan. Points = Hero Points + wellness; Jadual = sekolah, tugas, acara, checklist; Belanja = duit (komitmen dalam kad Aktiviti & komitmen); Info = biodata, umur, tahun ni & depan */
-const KTV={ring:id=>hpKid(id)+wellWeek(id),aplus:id=>apView(id),sekolah:id=>vKSek(id)+chToday(id)+personEvCard(id)+ckCard(id),belanja:id=>finDashKid(id)+vKWallet(id)+vKExp(id),aktiviti:id=>kAkt(id),info:id=>heroCard(id)+kBut(id)+kUmur(id)+kRingMs(id)+kInfo(id)};
+const KTV={ring:id=>hpKid(id)+wellWeek(id),aplus:id=>apView(id),baca:id=>hbView(id),sekolah:id=>vKSek(id)+chToday(id)+personEvCard(id)+ckCard(id),belanja:id=>finDashKid(id)+vKWallet(id)+vKExp(id),aktiviti:id=>kAkt(id),info:id=>heroCard(id)+kBut(id)+kUmur(id)+kRingMs(id)+kInfo(id)};
 /* tablet anak: menu bawah = Home + 5 tab yang sama (S.main kp / kj / kb / ka / ki), tick wellness dalam Points */
 const KMAIN=[['kp','Points','<path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6L12 16.4 6.6 19.3l1.3-6L3.3 9.2l6.1-.6z"/>','ring'],
   ['kap','A+','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12.5h6M12 9.5v6"/>','aplus'],
+  ['kbc','Baca','<path d="M12 6.5C10 5 7.5 4.5 4 4.5v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-14c-3.5 0-6 .5-8 2zM12 6.5v14"/>','baca'],   /* Hero Baca (3 Dis 2026): tablet Maliq sahaja */
   ['kj','Jadual','<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>','sekolah'],
   ['kb','Belanja','<path d="M4 7.5h14.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5.5A1.5 1.5 0 0 1 4 18.5zM4 7.5 15 4v3.5"/><circle cx="16.3" cy="13.8" r="1.2"/>','belanja'],
   ['ka','Aktiviti','<path d="M3 12h4l3-7 4 14 3-7h4"/>','aktiviti'],
@@ -371,8 +372,8 @@ function vPerson(){const id=S.person;if(id==='profile')return vProfile();const P
   if(wkid())return back+(S.ready?heroCard(id)+(wme()===id?hpKid(id):'')+finDashKid(id)+(wme()===id?kidToday(id)+vKSek(id).replace(/<div class="card kbag">[\s\S]*$/,''):'')+wellWeek(id):wait());
   if(!S.ready)return back+wait();
   if(P[2]==='adult')return back+vAdult(id);
-  S.ptab=ptab(S.ptab);if(!KTV[S.ptab])S.ptab='ring';
-  return back+`<div class="menu glass kmenu">${KT.map(t=>`<button class="mi" data-ptab="${t[0]}" aria-pressed="${S.ptab===t[0]}">${t[1]}</button>`).join('')}</div>`+KTV[S.ptab](id)}
+  S.ptab=ptab(S.ptab);if(!KTV[S.ptab]||S.ptab==='baca'&&id!=='maliq')S.ptab='ring';
+  return back+`<div class="menu glass kmenu">${KT.filter(t=>t[0]!=='baca'||id==='maliq').map(t=>`<button class="mi" data-ptab="${t[0]}" aria-pressed="${S.ptab===t[0]}">${t[1]}</button>`).join('')}</div>`+KTV[S.ptab](id)}
 
 /* Uploads (gambar profil dan salinan IC) and downloads */
 const fileIn=document.createElement('input');fileIn.type='file';fileIn.hidden=true;document.body.appendChild(fileIn);
@@ -1113,9 +1114,9 @@ function render(force){const ae=document.activeElement;
   try{fhTick();tfTick()}catch(_){}
   if(!wkid()&&S.ready){try{hpSync();if(typeof cjSync==='function')cjSync()}catch(_){}}
   const kb=typeof kidsBadge==='function'?kidsBadge():0;   /* 30 Nov 2026: lencana tab Kids */
-  const TB=wkid()?[MAIN[0]].concat(KMAIN):MAIN;if(wkid()&&!TB.some(t=>t[0]===S.main))S.main='home';$('#tabs').classList.toggle('t6',TB.length>5);$('#tabs').innerHTML=TB.map(t=>`<button type="button" data-main="${t[0]}" ${(TB.some(x=>x[0]===S.main)?S.main:'lagi')===t[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}${t[0]==='kids'&&kb?`<i class="tabn" aria-label="${kb} perlu perhatian">${kb}</i>`:''}</button>`).join('');
+  const TB=wkid()?[MAIN[0]].concat(KMAIN.filter(t=>t[0]!=='kbc'||wme()==='maliq')):MAIN;if(wkid()&&!TB.some(t=>t[0]===S.main))S.main='home';$('#tabs').classList.toggle('t6',TB.length>5);$('#tabs').innerHTML=TB.map(t=>`<button type="button" data-main="${t[0]}" ${(TB.some(x=>x[0]===S.main)?S.main:'lagi')===t[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}${t[0]==='kids'&&kb?`<i class="tabn" aria-label="${kb} perlu perhatian">${kb}</i>`:''}</button>`).join('');
   if(S.main==='finance')ftFix();if(S.fp!=='b')S.tw=S.fp;
-  const F=fTabs().find(t=>t[0]===S.ft)||fTabs()[0],T=S.main==='home'&&S.person?['Keluarga',S.person==='profile'?'Butiran keluarga':pname(S.person)]:{home:[DAYS[now.getDay()]+', '+now.getDate()+' '+MFULL[now.getMonth()],'Home Syafiq'],finance:['Finance · '+(S.fp==='b'?'Bersama':PN[S.fp]),F[2]],check:['Sama-sama settle','Checklist'],goals:['Simpan sama-sama','Goals'],well:['Sihat sama-sama','Wellness'],menu:['Apa masak hari ni?','Menu'],kids:['Maliq & Musa','Kids'],lagi:['Semua yang lain','Lagi'],tetapan:['Telegram, kod anak, Apple Pay','Bot & tetapan'],kp:['Hero Points & wellness','Points'],kj:['Sekolah & beg esok','Jadual'],kb:['Duit belanja aku','Belanja'],ka:['Setiap minggu','Aktiviti'],ki:['Tentang aku','Info'],chores:['Tugas rumah bergilir','Chores'],parenting:['Doa dan tips','Parenting'],trips:['Bucket list keluarga','Trips']}[S.main]||['','Home Syafiq'];
+  const F=fTabs().find(t=>t[0]===S.ft)||fTabs()[0],T=S.main==='home'&&S.person?['Keluarga',S.person==='profile'?'Butiran keluarga':pname(S.person)]:{home:[DAYS[now.getDay()]+', '+now.getDate()+' '+MFULL[now.getMonth()],'Home Syafiq'],finance:['Finance · '+(S.fp==='b'?'Bersama':PN[S.fp]),F[2]],check:['Sama-sama settle','Checklist'],goals:['Simpan sama-sama','Goals'],well:['Sihat sama-sama','Wellness'],menu:['Apa masak hari ni?','Menu'],kids:['Maliq & Musa','Kids'],lagi:['Semua yang lain','Lagi'],tetapan:['Telegram, kod anak, Apple Pay','Bot & tetapan'],kp:['Hero Points & wellness','Points'],kbc:['Buku cerita & sebutan','Baca'],kj:['Sekolah & beg esok','Jadual'],kb:['Duit belanja aku','Belanja'],ka:['Setiap minggu','Aktiviti'],ki:['Tentang aku','Info'],chores:['Tugas rumah bergilir','Chores'],parenting:['Doa dan tips','Parenting'],trips:['Bucket list keluarga','Trips']}[S.main]||['','Home Syafiq'];
   $('#hd-sub').textContent=T[0];$('#hd-title').textContent=T[1];
   const eb=$('#editBtn');eb.setAttribute('aria-pressed',S.edit);eb.textContent=S.edit?'Siap':'Edit';eb.hidden=wkid()||['well','lagi','tetapan','kids'].includes(S.main)||S.main==='finance'||(S.main==='home'&&!!S.person);
   let h='';
@@ -1128,7 +1129,7 @@ function render(force){const ae=document.activeElement;
 const BILL_SHEET='SPENDING',BILL_RANGE='BILL!A1:Z200',GS='Google Sheets';
 let mcp=null;const SB={ready:false,doc:null,meta:null,err:'',busy:false};
 const colL=i=>{let s='';i++;while(i>0){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26)}return s};
-const mHead=m=>MN[m]+' '+S.fy+' dah bayar';
+const mHead=(m,y)=>MN[m]+' '+(y||S.fy)+' dah bayar';
 function bParse(p){const rows=(p&&p.values)||[],head=(rows[1]||[]).map(x=>String(x||'').trim()),cols={},items=[];let nextCol=5,lastRow=2;
   const num=s=>{const n=parseFloat(String(s==null?'':s).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:null};
   head.forEach((x,i)=>{if(x)nextCol=Math.max(nextCol,i+1);const m=/^(\S+) (\d{4}) dah bayar$/i.exec(x);if(m){const k=MN.findIndex(n=>n.toLowerCase()===m[1].toLowerCase());if(k>=0)cols[m[2]+'-'+pad(k+1)]=i}});
@@ -1138,13 +1139,14 @@ function bParse(p){const rows=(p&&p.values)||[],head=(rows[1]||[]).map(x=>String
   return{ok:(head[0]||'').toLowerCase()==='bill'&&/jumlah/i.test(head[1]||''),items,cols,nextCol,nextRow:lastRow+1}}
 const BILLS=()=>SB.ready?SB.doc:(S.lists.bills||null);
 const sUpd=(range,values)=>mcp.callTool(GS,'update_values',{spreadsheetId:BILL_SHEET,range:'BILL!'+range,values});
-function bWrite(it,fn){if(!SB.ready||!mcp){toast('Tak dapat sambung ke Sheet, jadi bill belum boleh diubah.');return render(true)}if(SB.busy)return;SB.busy=true;
+function bWrite(it,fn){if(!SB.ready||!mcp){toast('Tak dapat sambung ke Sheet, jadi bill belum boleh diubah.');return render(true)}if(SB.busy){toast('Sedang simpan ke Sheet. Tunggu sekejap.');return render(true)}SB.busy=true;
   mcp.callTool(GS,'get_values',{spreadsheetId:BILL_SHEET,range:BILL_RANGE},{cache:{refresh:true}}).then(r=>{const cur=bParse(r&&r.payload);
     if(!cur.ok)throw{code:'struct'};if(it){const nowB=cur.items.find(x=>x.row===it.row);if(!nowB||nowB.n!==it.n)throw{code:'moved'}}return fn(cur)})
   .then(()=>{toast('Disimpan ke Sheet.');return mcp.invalidate(GS,'get_values').catch(()=>{})})
   .catch(e=>toast(e&&e.code==='moved'?'Sheet baru berubah. Cuba lagi sekejap.':e&&e.code==='struct'?'Susunan tab BILL berubah, jadi tiada apa ditulis.':'Tak dapat tulis ke Sheet. Semak sambungan Google Sheets.'))
   .then(()=>{SB.busy=false;render(true)})}
-function setPaid(cur,row,on,m){const go=c=>sUpd(colL(c)+row,[[on?'YA':'']]);const ck=YM();return cur.cols[ck]!=null?go(cur.cols[ck]):sUpd(colL(cur.nextCol)+'2',[[mHead(m)]]).then(()=>go(cur.nextCol))}
+/* 3 Dis 2026: ym diambil masa tick ditekan (bukan bulan yang dipaparkan bila Sheet siap disemak) */
+function setPaid(cur,row,on,ym){ym=ym||YM();const go=c=>sUpd(colL(c)+row,[[on?'YA':'']]);return cur.cols[ym]!=null?go(cur.cols[ym]):sUpd(colL(cur.nextCol)+'2',[[mHead(+ym.slice(5)-1,ym.slice(0,4))]]).then(()=>go(cur.nextCol))}
 function cacheBills(){try{const old=S.lists.bills;if(!db||!S.ready)return;if(JSON.stringify(SB.doc.items)===JSON.stringify((old&&old.items)||[]))return;
   S.lists.bills=JSON.parse(JSON.stringify(SB.doc));db.collection('lists').doc('bills').set(S.lists.bills).catch(()=>{})}catch(_){}}
 function startBills(){mcp.watchTool(GS,'get_values',{spreadsheetId:BILL_SHEET,range:BILL_RANGE},ev=>{
@@ -1179,6 +1181,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(window.apClick&&apClick(b,d))return;
   if(window.cjClick&&cjClick(b,d))return;
   if(typeof drClick==='function'&&drClick(b,d))return;
+  if(typeof hbClick==='function'&&hbClick(b,d))return;
   if(window.blpClick&&blpClick(b,d))return;
   if(typeof bkClick==='function'&&bkClick(b,d))return;
   if(typeof frClick==='function'&&frClick(b,d))return;
@@ -1224,7 +1227,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
   if(d.chk){const[k,a,i]=d.chk.split('|');
     if(k==='t'){S.tracker[a].items[+i].p[S.month]=t.checked;save('tracker',a)}
-    else if(k==='b'){const it=BILLS().items[+a],on=t.checked,m=S.month;if(SB.ready){it.paid=it.paid||{};if(on)it.paid[YM()]=true;else delete it.paid[YM()]}bWrite(it,cur=>setPaid(cur,it.row,on,m))}
+    else if(k==='b'){const it=BILLS().items[+a],on=t.checked,ym=YM();if(SB.busy){toast('Sedang simpan ke Sheet. Tunggu sekejap.');return render(true)}if(SB.ready){it.paid=it.paid||{};if(on)it.paid[ym]=true;else delete it.paid[ym]}bWrite(it,cur=>setPaid(cur,it.row,on,ym))}
     else if(k==='p')payTick(d.chk.slice(2),t.checked);
     else{S.lists.checklist.items[+a].done=t.checked;save('lists','checklist')}
     return render(true)}
@@ -1242,5 +1245,10 @@ render(true);
   COLS.forEach(col=>db.collection(col).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=JSON.parse(JSON.stringify(d.data())));
     S[col]=o;got[col]=1;if(COLS.every(c=>got[c])){S.ready=true;clearTimeout(tm)}render()},
     ()=>{clearTimeout(tm);S.msg='Data tak dapat dibuka sekarang.';render()}));
-  try{mcp=await window.claude.use('mcp')}catch(_){mcp=null}if(mcp)startBills();
+  try{mcp=await window.claude.use('mcp')}catch(_){mcp=null}if(mcp&&!wkid())startBills();   /* tablet anak tak boleh baca tab BILL */
   try{assets=await window.claude.use('assets')}catch(_){assets=null}try{dls=await window.claude.use('downloads')}catch(_){dls=null}render();startTax()})();
+/* 3 Dis 2026: TODAY / now tetap masa app dibuka. Bila hari bertukar (app disambung lepas tengah malam) muat semula,
+   kecuali tengah menaip, edit atau panel penuh skrin terbuka (cuba lagi minit seterusnya). */
+function dayCheck(){if(iso(new Date())===TODAY)return;const a=document.activeElement;
+  if(document.querySelector('#blv,#drv,#hbv,#cjpop,#hppop,#laybar')||S.edit||a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;location.reload()}
+setInterval(dayCheck,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});

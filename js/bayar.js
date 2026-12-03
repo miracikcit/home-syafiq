@@ -60,7 +60,7 @@ const famLine=X=>X.fam.map(x=>esc(x.n||'Keluarga')+' '+nC(x.a)).join(' + ');
 /* jalur pecahan kecil bawah nama bill */
 function pBar(r){const X=r.X,T=+r.T||0;if(!T||(!X.ps.length&&X.r===X.pay))return'';const seg=[];
   if(X.s)seg.push([X.s,X.pay==='m'?'#F2C94C':'var(--cs)','Syafiq']);if(X.m)seg.push([X.m,'var(--cm)','Mira']);X.fam.forEach(f=>seg.push([+f.a,'#CFC6BC',f.n||'Keluarga']));
-  return`<span class="pbar" role="img" aria-label="${seg.map(s=>s[2]+' '+n2(s[0])).join(', ')}">${seg.map(s=>`<i style="width:${Math.max(3,s[0]/T*100)}%;background:${s[1]}"></i>`).join('')}</span>`}
+  return`<span class="pbar" role="img" aria-label="${esc(seg.map(s=>s[2]+' '+n2(s[0])).join(', '))}">${seg.map(s=>`<i style="width:${Math.max(3,s[0]/T*100)}%;background:${s[1]}"></i>`).join('')}</span>`}
 const pDot=r=>{const X=r.X;return X.pay==='m'&&X.r==='s'?'ylw':pc(X.pay)};
 
 function payCard(w){const ym=YM(),R=payRows(w,ym),B=w==='b',fz=!!fhOf(ym);
@@ -111,6 +111,7 @@ function pxOpen(n){const it=billByName(n);if(!it)return;const P=pecOf(it.n,YM())
 function pxSave(mode){pxRead();const P=S.pec,ym=YM(),it=billByName(P.n);if(!it){S.pec=null;return}const d=P.d,cur=cymNow();
   const ps=d.p.filter(x=>(+x.a||0)>0).map(x=>{const o={w:x.w,a:r2(x.a)};if(x.n)o.n=x.n;return o});
   if(ps.some(x=>x.w==='f'&&!x.n)){toast('Isi nama untuk pecahan keluarga.');return false}
+  {const rw=rowOf('b:'+P.n),T=rw&&rw.T!=null&&(!d.v||rw.act)?+rw.T:!d.v&&it.a!=null&&it.a!==''?+it.a:null,used=r2(sum(ps.map(x=>x.a)));if(T!=null&&used>T+0.004){toast('Jumlah pecahan RM '+n2(used)+' lebih dari bill RM '+n2(T)+'.');return false}}   /* 3 Dis 2026 */
   const v={p:ps};if(d.r!==d.pay)v.r=d.r;if(d.u)v.u=d.u;const empty=!ps.length&&!v.r&&!v.u,D=pecDoc();D.b=D.b||{};D.m=D.m||{};
   if(mode===1||ym<cur)(D.m[ym]=D.m[ym]||{})[P.n]=v;
   else{const old=D.b[P.n]||{p:[]};if(ym>cur){let[y,m]=cur.split('-').map(Number);for(let g=0;g<36;g++){const mm=y+'-'+pad(m);if(mm>=ym)break;if(!(D.m[mm]||{})[P.n])(D.m[mm]=D.m[mm]||{})[P.n]=old;m++;if(m>12){m=1;y++}}}
@@ -135,7 +136,8 @@ function payApply(key,v,mode){const ym=YM(),r=payRows('b',ym).find(x=>x.k===key)
 const rowOf=key=>{const ym=YM();return payRows('b',ym).find(x=>x.k===key)||payRows('s',ym).find(x=>x.k===key)};
 /* bill berubah setiap bulan: jumlah sebenar bulan tu disimpan dan jadi anggaran bulan depan (lajur B Sheet ikut jumlah terkini) */
 function payVar(r,v){const ym=YM(),D=moDoc(),o=D.o=D.o||{};(o[ym]=o[ym]||{})[r.k]=v;save('lists','fin-mo');
-  if(ym>=cymNow()&&v!==r.base){const it=BILLS().items[r.i];if(SB.ready)it.a=v;bWrite(it,()=>sUpd('B'+it.row,[[v==null?'':v]]))}}
+  if(v!=null&&r.X&&r.X.ps.length){const used=r2(sum(r.X.ps.map(x=>x.a)));if(used>v+0.004)setTimeout(()=>toast('Pecahan RM '+n2(used)+' lebih dari bil RM '+n2(v)+'. Ubah pecahan '+r.n+'.'),1600)}   /* 3 Dis 2026 */
+  if(ym===cymNow()&&v!==r.base){   /* bulan depan: simpan dalam bulan tu sahaja, lajur B kekal */const it=BILLS().items[r.i];if(SB.ready)it.a=v;bWrite(it,()=>sUpd('B'+it.row,[[v==null?'':v]]))}}
 function startPay(btn){const key=btn.dataset.pamt,ym=YM(),r=rowOf(key);if(!r)return;
   const inp=document.createElement('input');inp.className='amtin';inp.type='text';inp.inputMode='decimal';inp.id='amt-edit';inp.setAttribute('aria-label','Jumlah '+(r.vb?'bil penuh ':'')+r.n+' '+MN[S.month]);inp.value=r.T==null?'':r.T;
   btn.replaceWith(inp);inp.focus();inp.select();let live=true;
@@ -200,9 +202,10 @@ function payClick(b,d){const R=()=>(render(true),true);
 /* tick dah bayar: bill (lajur bulan dalam tab BILL; bill anggaran ditick = jumlah tu disahkan), caj sekali (pd) dan hutang dibayar balik (pb) */
 function payTick(key,on){const ym=YM(),r=rowOf(key);if(!r)return;
   if(r.src==='x'||r.src==='h'){const c=cajById(r.c.id);if(!c)return;if(r.src==='x'){if(on)c.pd=TODAY;else delete c.pd}else{if(on)c.pb=TODAY;else delete c.pb}save('lists','fin-caj');return}
+  if(SB.busy){toast('Sedang simpan ke Sheet. Tunggu sekejap.');return render(true)}
   const it=BILLS().items[r.i];if(SB.ready){it.paid=it.paid||{};if(on)it.paid[ym]=true;else delete it.paid[ym]}
   if(on&&r.est&&r.T!=null){const D=moDoc();D.o=D.o||{};(D.o[ym]=D.o[ym]||{})[key]=r.T;save('lists','fin-mo')}
-  bWrite(it,cur=>setPaid(cur,it.row,on,S.month))}
+  bWrite(it,cur=>setPaid(cur,it.row,on,ym))}
 
 /* sejarah transfer: kurang dibawa ke bulan depan, lebih masuk Belanja extra (tak dibawa) */
 function tfHist(end){const D=TFD(),n=D.n||{},m=D.m||{},f=D.cf0||'',cur=cymNow();end=end||cur;

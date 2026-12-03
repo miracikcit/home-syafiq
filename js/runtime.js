@@ -60,20 +60,50 @@
     } catch (e) { setNet(e.code === 'unavailable' ? 'offline' : 'err'); }
     finally { pulling = false; }
   }
+  /* hasil put: buang dari outbox, simpan versi baru. same = cubaan semula satu-satu (konflik dengan data sama = memang dah tersimpan). */
+  function settle(ws, res, same) {
+    outbox = outbox.filter(w => !ws.includes(w));
+    (res || []).forEach((r, i) => {
+      const w = ws[i], later = outbox.find(x => x.p === w.p);   // tulis baru semasa batch ni dalam perjalanan
+      if (!r) return;
+      ver[w.p] = r.u;
+      if (later) later.b = r.u;
+      else if (r.conflict && !(same && JSON.stringify(r.d) === JSON.stringify(w.d))) { apply(w.p, r.d); toastSoon('Ada perubahan dari phone lain. Data dah dikemas kini, cuba ubah lagi.'); }
+    });
+    persist();
+  }
+  /* 3 Dis 2026: satu tulisan yang pelayan tolak (contoh dokumen terlalu besar, path tak dibenarkan) tak lagi sekat semua sync.
+     Ia diasingkan: salinan disimpan dalam phone (localStorage 'rejected', 10 terakhir) dan dibuang dari outbox. */
+  const FATAL = /terlalu besar|path salah|tak dibenarkan/i;   // penolakan TETAP dari Code.gs; ralat lain (Sheet sibuk, kod salah) kekal dalam outbox
+  function shelve(w, e) {
+    outbox = outbox.filter(x => x !== w);
+    const q = lsGet('rejected', []), it = { p: w.p, d: w.d, t: Date.now(), why: String((e && e.message) || '') };
+    let kept = 'full';
+    try { localStorage.setItem(LS('rejected'), JSON.stringify(q.concat([it]).slice(-10))); }
+    catch (_) {   // tiada ruang: simpan rekod tanpa isi
+      delete it.d; kept = 'meta';
+      try { localStorage.setItem(LS('rejected'), JSON.stringify(q.map(x => ({ p: x.p, t: x.t, why: x.why })).concat([it]).slice(-10))); } catch (_2) { kept = ''; }
+    }
+    if (ver[w.p]) since = Math.min(since, ver[w.p] - 1); else apply(w.p, null);   // tarik semula versi dalam Sheet
+    persist(); toastSoon('Satu simpanan ditolak (' + w.p.split('/').pop() + '). ' + (kept === 'full' ? 'Salinan disimpan dalam phone ni.' : 'Storan phone penuh, isi perubahan tu tak dapat disimpan.'));
+  }
   async function flush() {
     if (flushing || !outbox.length) return; flushing = true;
     try {
       while (outbox.length) {
         const batch = outbox.slice(0, 20); batch.forEach(w => inflight.add(w));
-        let j; try { j = await call('put', { writes: batch }); } finally { batch.forEach(w => inflight.delete(w)); }
-        outbox = outbox.filter(w => !batch.includes(w));
-        (j.res || []).forEach((r, i) => {
-          const w = batch[i], later = outbox.find(x => x.p === w.p);   // tulis baru semasa batch ni dalam perjalanan
-          ver[w.p] = r.u;
-          if (later) later.b = r.u;
-          else if (r.conflict) { apply(w.p, r.d); toastSoon('Ada perubahan dari phone lain. Data dah dikemas kini, cuba ubah lagi.'); }
-        });
-        persist();
+        try {
+          let j = null;
+          try { j = await call('put', { writes: batch }); }
+          catch (e) { if (e.code !== 'tool_error' || !FATAL.test(e.message || '')) throw e; }
+          if (j) { settle(batch, j.res); continue; }
+          for (const w of batch) {                                // batch ditolak: hantar satu-satu, asingkan yang gagal
+            let r = null;
+            try { r = await call('put', { writes: [w] }); }
+            catch (e) { if (e.code !== 'tool_error' || !FATAL.test(e.message || '')) throw e; shelve(w, e); continue; }
+            settle([w], r.res, true);
+          }
+        } finally { batch.forEach(w => inflight.delete(w)); }
       }
       setNet('ok');
     } finally { flushing = false; }
@@ -203,14 +233,22 @@
         const v = document.getElementById('gCode').value.trim();
         if (!v) return msg('Taip kod rahsia dulu.');
         if (!who) return msg('Pilih siapa guna.');
-        CODE = v; WHO = who;
-        try {
+        try {   // 3 Dis 2026: kod baru hanya dipakai lepas semakan peranan, supaya sync berkala tak hantar simpanan lama dengan kod lain
           if (fresh) await call('setup', { code: v }, { noAuth: true });
-          const ck = await call('check', {}, { noAuth: true }); if (ck.sheets) lsSet('sheets', ck.sheets);
+          const ck = await call('check', { code: v, who }, { noAuth: true }); if (ck.sheets) lsSet('sheets', ck.sheets);
           const kid = ck.role === 'kid', kidWho = who === 'Maliq' || who === 'Musa';
-          if (kid !== kidWho) { CODE = ''; return msg(kid ? 'Kod ni kod anak. Pilih Maliq atau Musa.' : 'Maliq dan Musa masuk guna kod anak.'); }
-          lsSet('role', kid ? 'kid' : 'family');
-          lsSet('code', v); lsSet('who', who); box.remove(); tellSw(); resolve();
+          if (kid !== kidWho) { return msg(kid ? 'Kod ni kod anak. Pilih Maliq atau Musa.' : 'Maliq dan Musa masuk guna kod anak.'); }
+          const role = kid ? 'kid' : 'family', prev = lsGet('role', '');
+          if (prev && prev !== role && outbox.length) return msg('Ada perubahan akaun lama yang belum dihantar. Masuk semula sebagai akaun lama, sambung internet dan buka app sekejap dulu.');
+          CODE = v; WHO = who;
+          lsSet('role', role); lsSet('code', v); lsSet('who', who);
+          if (prev && prev !== role) {   // 3 Dis 2026: peranan bertukar (phone ibu bapa jadi tablet anak): buang salinan data, simpanan tertunda dan bacaan Sheet akaun lama
+            try { Object.keys(localStorage).filter(k => k.startsWith(LS('w:'))).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+            ['cache', 'ver', 'since', 'outbox', 'sheets'].forEach(k => { try { localStorage.removeItem(LS(k)); } catch (e) {} });
+            if (ck.sheets) lsSet('sheets', ck.sheets);
+            return location.reload();
+          }
+          box.remove(); tellSw(); resolve();
         } catch (e) { CODE = ''; msg(e.code === 'unavailable' ? 'Tiada internet. Cuba lagi.' : 'Kod salah. Cuba lagi.'); }
       };
       document.getElementById('gGo').onclick = go;

@@ -58,6 +58,7 @@ function apEvents(){const K=apK(),ev=[],q=K.qz||{};
   const CH={};(apD().ch||[]).forEach(c=>CH[c.id]=c);
   Object.keys(K.kq||{}).forEach(id=>{const c=CH[id];if(!c)return;const it=apItems(c);Object.keys(K.kq[id]).forEach(i=>{const l=K.kq[id][i]||[];if(l.length>=2&&it[+i])ev.push({id:'apkq'+id+i,t:apT(l[1]),v:AP_PT.lv[c.p]||2,n:c.n+': '+it[+i].q})})});
   Object.keys(K.kc||{}).forEach(id=>{const c=CH[id];if(!c)return;(K.kc[id]||[]).forEach((t,i)=>ev.push({id:'apkc'+id+i,t,v:AP_PT.lv[c.p]||2,n:c.n+' +1'}))});
+  if(typeof hbEvents==='function')hbEvents().forEach(e=>ev.push(e));   /* Hero Baca (hb.js): kongsi had A+ seminggu, keputusan Mira 3 Dis 2026 */
   return ev.sort((a,b)=>a.t-b.t)}
 const apWcap=()=>+apCfg().wcap||40;
 function apName(k){const s=AP_SUR.find(x=>x.k===k);if(s)return s.n;if(k[0]==='f')return'Sifir '+k.slice(1);if(k.startsWith('c:')){const[,id,i]=k.split(':'),c=(apD().ch||[]).find(x=>x.id===id);return c?c.n+': '+((apItems(c)[+i]||{}).q||''):'Cabaran'}return k}
@@ -290,11 +291,11 @@ function apParent(){const D=hpDoc();if(!D)return`<div class="card"><h2>Mama / Pa
      <div class="ap2"><button class="apbtn w" data-ap="no|${x.k}">Cuba lagi</button><button class="apbtn" data-ap="ok|${x.k}">LULUS +${pt}</button></div></div>`}).join(''):'<p class="note">Tiada. Maliq tekan "Uji saya" di tablet bila dah hafal.</p>')+`</div>`;
   h+=`<div class="card" data-ck="appre"><div class="head"><h2>Tanda dah hafal</h2></div><p class="note">Tekan surah yang Maliq memang dah hafal (tiada mata). Tekan lagi untuk buang tanda.</p><div class="appre">${AP_SUR.map(s=>{const o=O[s.k];return`<button data-ap="pre|${s.k}" aria-pressed="${!!o}" class="${AP.rm===s.k?'rm':''}">${AP.rm===s.k?'Buang?':esc(s.n)}${o&&!o.pre?' ★':''}</button>`}).join('')}</div></div>`;
   h+=`<div class="card" data-ck="apch"><div class="head"><h2>Cabaran tambahan</h2><button class="sedit" data-ap="form|${AP.f?0:1}">${AP.f?'Tutup':'＋ Tambah'}</button></div>`+
-   ((A.ch||[]).map(c=>{const d=apChDone(c);return`<div class="row"><span class="nm">${esc(c.n)}<small>${{h:'Hafalan',q:'Kuiz',c:'Kiraan'}[c.k]} · ${d.n}/${d.tot} · +${AP_PT.lv[c.p]||2} · oleh ${esc(c.by||'')}</small></span><button class="mini" data-ap="chon|${c.id}" aria-pressed="${c.on!==0}">${c.on!==0?'Aktif':'Tutup'}</button><button class="del" data-ap="chdel|${c.id}" aria-label="Buang ${esc(c.n)}">${AP.rm===c.id?'Buang?':'×'}</button></div>`}).join('')||'<p class="note">Belum ada. Contoh: Doa harian, Spelling, Huruf Jawi.</p>')+(AP.f?apForm():'')+`</div>`;
+   ((A.ch||[]).filter(c=>!c.del).map(c=>{const d=apChDone(c);return`<div class="row"><span class="nm">${esc(c.n)}<small>${{h:'Hafalan',q:'Kuiz',c:'Kiraan'}[c.k]} · ${d.n}/${d.tot} · +${AP_PT.lv[c.p]||2} · oleh ${esc(c.by||'')}</small></span><button class="mini" data-ap="chon|${c.id}" aria-pressed="${c.on!==0}">${c.on!==0?'Aktif':'Tutup'}</button><button class="del" data-ap="chdel|${c.id}" aria-label="Buang ${esc(c.n)}">${AP.rm===c.id?'Buang?':'×'}</button></div>`}).join('')||'<p class="note">Belum ada. Contoh: Doa harian, Spelling, Huruf Jawi.</p>')+(AP.f?apForm():'')+`</div>`;
   h+=`<div class="card" data-ck="apset"><h2>Tetapan A+</h2><p class="apsub">Pop Quiz</p><div class="apseg">${[1,2,3].map(l=>`<button data-ap="ql|${l}" aria-pressed="${+cf.ql===l}">${['','Mudah','Sederhana','Mencabar'][l]}</button>`).join('')}</div><p class="apmut">${esc(AP_QL[cf.ql])}</p>
    <div class="apseg">${['+','-','x','/'].map(o=>`<button data-ap="op|${o}" aria-pressed="${cf.ops.includes(o)}">${AP_OPS[o]} ${{'+':'tambah','-':'tolak',x:'darab','/':'bahagi'}[o]}</button>`).join('')}</div>
    <p class="apsub">Had mata auto seminggu</p><div class="apseg">${[20,30,40,60].map(v=>`<button data-ap="wcap|${v}" aria-pressed="${+cf.wcap===v}">${v}</button>`).join('')}</div>
-   <p class="apmut">Mata: surah lulus ★ ${AP_PT.s[1]} · ★★ ${AP_PT.s[2]} · ★★★ ${AP_PT.s[3]} · raksasa kalah ${AP_PT.ko} · menang sempurna ${AP_PT.win} · Pop Quiz 1–3 sehari (20/20 = 3) · streak quiz 7 hari +${AP_PT.qstk} · ulang kaji ${AP_PT.rv}. Mata auto dihadkan ${cf.wcap} seminggu; mata yang Mama / Papa sahkan tiada had. Semua masuk jalan Hero Points, dan phone tetap dikunci sampai tarikh phone (${fmtD((hpPlan()||{}).end||'2027-12-31')}).</p></div>`;
+   <p class="apmut">Mata: surah lulus ★ ${AP_PT.s[1]} · ★★ ${AP_PT.s[2]} · ★★★ ${AP_PT.s[3]} · raksasa kalah ${AP_PT.ko} · menang sempurna ${AP_PT.win} · Pop Quiz 1–3 sehari (20/20 = 3) · streak quiz 7 hari +${AP_PT.qstk} · ulang kaji ${AP_PT.rv}. Mata auto (termasuk Hero Baca) dihadkan ${cf.wcap} seminggu; mata yang Mama / Papa sahkan tiada had. Semua masuk jalan Hero Points, dan phone tetap dikunci sampai tarikh phone (${fmtD((hpPlan()||{}).end||'2027-12-31')}).</p></div>`;
   return h}
 function apChPts(k){const id=k.split(':')[1],c=(apD().ch||[]).find(x=>x.id===id);return c?AP_PT.lv[c.p]||2:2}
 function apForm(){const f=AP.f;
@@ -367,8 +368,8 @@ function apClick(b,d){if(!d.ap)return false;const[a,x,y]=d.ap.split('|'),R=()=>(
     D.log=D.log||[];D.log.push({id:newId(),t:Date.now(),w:hpWho(),v,n:'A+ · '+apName(x)+' '+'★'.repeat(s),k:'ap',ref:'ap:'+x});hpSaveD();hpPop('+'+v);return R()}
   if(a==='no'){A.no[x]=Date.now();hpSaveD();toast('Maliq boleh cuba lagi.');return R()}
   if(a==='pre'){if(A.ok[x]){if(AP.rm!==x){AP.rm=x;return R()}delete A.ok[x];D.log=(D.log||[]).filter(e=>e.ref!=='ap:'+x);AP.rm=null}else{A.ok[x]={s:3,t:Date.now(),w:hpWho(),pre:1};AP.rm=null}hpSaveD();return R()}
-  if(a==='chon'){const c=A.ch.find(z=>z.id===x);if(c){c.on=c.on===0?1:0;hpSaveD()}return R()}
-  if(a==='chdel'){if(AP.rm!==x){AP.rm=x;return R()}A.ch=A.ch.filter(z=>z.id!==x);AP.rm=null;hpSaveD();return R()}
+  if(a==='chon'){const c=A.ch.find(z=>z.id===x);if(c&&!c.del){c.on=c.on===0?1:0;hpSaveD()}return R()}
+  if(a==='chdel'){if(AP.rm!==x){AP.rm=x;return R()}const c=A.ch.find(z=>z.id===x);if(c){c.del=1;c.on=0}AP.rm=null;hpSaveD();return R()}   /* 3 Dis 2026: diarkib, bukan dibuang, supaya mata yang dah dapat kekal */
   if(a==='tpl'){const t=AP_TPL[x];if(t)AP.f={n:x,k:t[0],i:t[1],t:t[2]||'10',p:AP.f?AP.f.p:'M'};return R()}
   if(a==='fk'){AP.f.k=x;return R()}
   if(a==='fp'){AP.f.p=x;return R()}

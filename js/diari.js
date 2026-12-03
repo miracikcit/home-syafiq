@@ -61,7 +61,7 @@ function drOpen(v){if(!drMe()){toast('Diari Hero dibuat di tablet Maliq.');retur
     el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(b&&b.dataset.dr)drAct(b.dataset.dr)});
     el.addEventListener('input',e=>{e.stopPropagation();if(e.target.id==='drta'){const E2=drEnt();if(E2){E2.tx=e.target.value.slice(0,600);drTicks()}}});
     el.addEventListener('paste',e=>{if(e.target.id==='drta'){e.preventDefault();toast('Taip sendiri ya, hero!')}})}
-  drDraw()}
+  drDraw();if(E.ck&&E.ck.id&&!E.fx&&drOkC(drChk(E.tx)))drPoll(E.ck.id)}   /* 3 Dis: semakan ejaan tertunda disambung walaupun dibuka dari blok kamera */
 function drClose(){drCamOff();clearInterval(DR.tm);DR.wait=null;const E=DR.d&&drDoc()[DR.d];if(E&&drMe()){if(!E.tx&&!E.rec)delete drW().e[DR.d];drSave()}
   const el=document.getElementById('drv');if(el)el.remove();DR.v=null;render(true)}
 const drTickH=c=>`<span class="${c.n>=3?'ok':''}">${Math.min(c.n,9)} / 3 ayat</span><span class="${c.cap?'ok':''}">Huruf besar di mula ayat</span><span class="${c.dot?'ok':''}">Noktah di hujung</span><span class="${c.w>=12?'ok':''}">${c.w} perkataan</span>`;
@@ -97,15 +97,17 @@ function drDraw(){const el=document.getElementById('drv');if(!el)return;const v=
 
 /* ---------- Cikgu Hero semak (sekali setiap diari) ---------- */
 function drAsk(){const E=drEnt();if(typeof blQW!=='function'||blAiToday()>=blAiLim()){E.ck={skip:1};drSave();DR.v='ready';return drDraw()}
-  const id=newId(),P=blQW();P.q.push({id,t:Date.now(),k:'diari',lg:E.lg,tx:E.tx});P.q=P.q.slice(-80);wsave('p-maliq-aiq');E.ck={id};drSave();
-  DR.wait={id,t0:Date.now()};DR.v='wait';drDraw();clearInterval(DR.tm);
-  DR.tm=setInterval(()=>{const w=DR.wait;if(!w||DR.v!=='wait'){clearInterval(DR.tm);return}
-    const a=blA()[w.id];if(a){clearInterval(DR.tm);DR.wait=null;const E2=drEnt();E2.fx=(a.res||[]).map(r=>String(r.w||'')).filter(Boolean).slice(0,8);drSave();DR.tries=0;DR.v='fix';return drDraw()}
-    if(!w.late&&Date.now()-w.t0>120000){w.late=1;drDraw()}try{HS.pullNow&&HS.pullNow()}catch(_){}},3000)}
+  const id=newId(),P=blQW();P.q.push({id,t:Date.now(),k:'diari',lg:E.lg,tx:E.tx});P.q=P.q.slice(-80);wsave('p-maliq-aiq');E.ck={id};drSave();drPoll(id)}
+/* tunggu jawapan semakan; juga disambung bila Diari dibuka semula sebelum jawapan sampai (3 Dis 2026) */
+function drPoll(id){DR.wait={id,t0:Date.now()};DR.v='wait';drDraw();clearInterval(DR.tm);
+  const got=()=>{const a=blA()[id];if(!a)return false;clearInterval(DR.tm);DR.wait=null;const E2=drEnt();E2.fx=(a.res||[]).map(r=>String(r.w||'')).filter(Boolean).slice(0,8);drSave();DR.tries=0;DR.v='fix';drDraw();return true};
+  if(got())return;
+  DR.tm=setInterval(()=>{const w=DR.wait;if(!w||w.id!==id||DR.v!=='wait'){clearInterval(DR.tm);return}
+    if(got())return;if(!w.late&&Date.now()-w.t0>120000){w.late=1;drDraw()}try{HS.pullNow&&HS.pullNow()}catch(_){}},3000)}
 function drAct(k){const[a,x]=k.split('|'),E=drEnt();if(!E)return;
   if(a==='close')return drClose();
   if(a==='tip'){DR.ai++;return drDraw()}
-  if(a==='check'){if(!drOkC(drChk(E.tx)))return;E.t=E.t||Date.now();drSave();if(!E.ck)return drAsk();DR.tries=0;DR.v=drBad(E).length?'fix':'ready';return drDraw()}
+  if(a==='check'){if(!drOkC(drChk(E.tx)))return;E.t=E.t||Date.now();drSave();if(!E.ck)return drAsk();if(E.ck.id&&!E.fx)return drPoll(E.ck.id);DR.tries=0;DR.v=drBad(E).length?'fix':'ready';return drDraw()}
   if(a==='skip'){clearInterval(DR.tm);DR.wait=null;DR.v='ready';return drDraw()}
   if(a==='recheck'){DR.tries++;drSave();if(!drOkC(drChk(E.tx)))toast('Semak ayat, huruf besar dan noktah juga.');return drDraw()}
   if(a==='go'){if(!drOkC(drChk(E.tx))){toast('Perlu 3 ayat, huruf besar dan noktah dulu.');DR.v='write';return drDraw()}E.left=drBad(E).map(r=>r.w);drSave();DR.v='ready';return drDraw()}
