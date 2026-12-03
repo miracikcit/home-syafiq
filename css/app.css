@@ -1531,3 +1531,35 @@ body[data-th="syafiq"] .tfbal{background:#16181B; border-color:#2A2D33} body[dat
 .estn{background:color-mix(in srgb,#FFB35C 18%,transparent); border-radius:12px; padding:6px 10px; margin:0 0 6px}
 .hutc .head .amt{font-weight:700; border-radius:999px; padding:5px 11px}
 body[data-th="syafiq"] .amt.hut{background:#5A2234!important; color:#FFD3E0!important}
+
+/* In My Fridge v2: peti doodle + pecahan (3 Dis 2026). Hijau = to cook, biru = ready to eat (ikut warna peti). */
+.frbox{position:relative;width:min(230px,72%);margin:2px auto 4px}
+.frsvg{display:block;width:100%;height:auto;overflow:visible}
+.frhot{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:none;padding:0;border-radius:50%;cursor:pointer}
+.frhot:focus-visible{outline:2px solid #3D6FB0;outline-offset:2px}
+.frbig{display:block;width:100%;min-height:52px;margin:6px 0 4px;border-radius:16px;border:1.5px solid var(--on-accent);background:var(--accent);color:var(--on-accent);font:700 15px var(--body);letter-spacing:.06em}
+.frsec{margin:10px 2px 4px;font:700 12px var(--body);letter-spacing:.14em;color:var(--mute)}
+.frsub{margin:8px 0 0;font:600 11.5px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.frgp{border-radius:14px;overflow:hidden;border:1px solid rgba(46,39,35,.12);margin-bottom:6px;background:var(--glass2)}
+.frgp summary{list-style:none;display:flex;align-items:center;gap:8px;padding:9px 11px;min-height:46px;cursor:pointer;background:#CFE8DA;color:#1E5A45}
+.frgp.rdy summary{background:#D3E3F8;color:#173A75}
+.frgp summary::-webkit-details-marker{display:none}
+.frgp[open] summary{border-bottom:1px solid rgba(46,39,35,.1)}
+.fgi{font-size:18px;flex:none}
+.fgl{flex:1;min-width:0;display:flex;flex-direction:column;font:700 12.5px var(--body);letter-spacing:.09em;line-height:1.2}
+.fgl small{font-weight:500;font-size:10.5px;letter-spacing:.02em;opacity:.85}
+.fgc{flex:none;transition:transform .2s}.frgp[open] .fgc{transform:rotate(180deg)}
+.fgr{padding:0 11px 4px}
+.frit.on{background:rgba(191,230,210,.45);border-radius:10px}
+.frmi{flex:none;width:28px;height:28px}
+.frlt{display:grid;place-items:center;border-radius:8px;background:#FFE9C7;border:1.5px solid #2E2723;font:700 13px var(--body);color:#2E2723;width:24px;height:24px}
+.frnm{font:600 13.5px var(--body)}
+.frad{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.fradb{min-height:44px;border-radius:12px;border:1px solid var(--edge);background:var(--glass2);font:600 13px var(--body);color:var(--fg);display:flex;align-items:center;justify-content:center;gap:6px}
+.fradb[aria-pressed="true"]{background:#CFE8DA;color:#1E5A45;border-color:transparent}
+.fradb:last-child:nth-child(odd){grid-column:1/-1}
+.frur{display:flex;align-items:center;gap:8px}.frur .frck{flex:1}
+.frleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:var(--mute);margin:6px 2px 0}
+.frleg span{display:flex;align-items:center;gap:4px}.frleg i{width:9px;height:9px;border-radius:50%;display:inline-block;border:1px solid #2E2723}.frleg i.dash{background:#fff;border-style:dashed}
+@media (prefers-reduced-motion: reduce){.fgc{transition:none}}
+.frur .frck[aria-pressed="false"] .nm{opacity:1}

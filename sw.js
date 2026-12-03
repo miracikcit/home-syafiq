@@ -1,5 +1,5 @@
 /* Home Syafiq: simpan app dalam phone (buka tanpa internet) dan hidang gambar dari Drive private (laluan blob/<id>). */
-const V = '2026.12.03-2';
+const V = '2026.12.03-3';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css?v=' + V, 'js/config.js?v=' + V, 'js/runtime.js?v=' + V, 'js/more.js?v=' + V, 'js/fin.js?v=' + V, 'js/bayar.js?v=' + V, 'js/hero.js?v=' + V, 'js/aplus.js?v=' + V, 'js/sbank.js?v=' + V, 'js/cuti.js?v=' + V, 'js/belajar.js?v=' + V, 'js/buku.js?v=' + V, 'js/fridge.js?v=' + V, 'js/diari.js?v=' + V, 'js/layout.js?v=' + V, 'js/tree.js?v=' + V, 'js/app.js?v=' + V, 'js/kids.js?v=' + V, 'icons/icon-180.png', 'icons/icon-192.png'];
 let CFG = null;
 
