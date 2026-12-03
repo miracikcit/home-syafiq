@@ -360,11 +360,15 @@ function tgUpdate(u) {
   /* Tiada AI di sini. Mesej disimpan mentah dalam peti; AI hanya jalan bila ditekan Scan dalam app (tindakan tg_scan). */
   withLock(() => {
     const rows = dataRows(), ib = wellDoc(rows, 'inbox'); ib.items = ib.items || [];
-    ib.items.unshift({ id: Utilities.getUuid().slice(0, 8), raw: true, from: from, chat: title, text: text.slice(0, 1500), photo: ph ? ph.file_id : '', at: Date.now() });
-    ib.items = ib.items.slice(0, 80);
+    ib.items.unshift({ id: Utilities.getUuid().slice(0, 8), raw: true, from: from, chat: title, text: text.slice(0, 1500), photo: ph ? ph.file_id : '', at: Date.now(),
+      cid: m.chat.id, uid: m.from ? m.from.id : 0, md: m.date || 0, mid: m.message_id || 0 });
+    /* Buku tanpa caption (3 Dis 2026): gambar tanpa teks yang baru (< 3 jam) tak ditolak keluar walaupun peti lebih 80,
+       supaya Mac mini (buku_read.auto) sempat pindahkan halaman buku ke well/bk-in. */
+    const keep = ib.items.slice(0, 80), extra = ib.items.slice(80).filter(x => x.photo && !x.text && Date.now() - (x.at || 0) < 3 * 3600e3).slice(0, 200);
+    ib.items = keep.concat(extra);
     dataPut(rows, { p: 'well/inbox', d: ib }, 'bot', true);
   });
-  if (m.chat.type === 'private') tgApi('sendMessage', { chat_id: m.chat.id, text: 'Disimpan. Buka app Home Syafiq dan tekan Scan untuk baca.' });
+  if (m.chat.type === 'private' && (!ph || text)) tgApi('sendMessage', { chat_id: m.chat.id, text: 'Disimpan. Buka app Home Syafiq dan tekan Scan untuk baca.' });
 }
 /* Buku latihan Maliq (2 Dis 2026). Caption / mesej "BUKU <nama> [1-96]" mula mod buku untuk chat tu; selepas tu semua gambar
    dan PDF masuk well/bk-in (bukan peti) sehingga "HABIS" atau 30 minit tanpa gambar. "JAWAPAN" = halaman jawapan, "SOALAN" = balik
@@ -381,6 +385,7 @@ function tgBuku(m, id, text, ph) {
   else if (st && /^jawapan\b/i.test(t)) { st.part = 'k'; st.at = Date.now(); cmd = true; if (!ph && !doc) say('Okay, hantar halaman jawapan ' + st.n + ' (gambar atau PDF).'); }
   else if (st && /^soalan\b/i.test(t)) { st.part = 'q'; st.at = Date.now(); cmd = true; }
   else if (st && /^habis\b/i.test(t)) { delete all[id]; props.setProperty('TG_BUKU', JSON.stringify(all)); say('Diterima: ' + st.n + '. Mac mini sedang baca, nanti aku beritahu di sini dan dalam app (Kids › Maliq › Buku latihan).'); return true; }
+  if (!st && isPdf && !t) st = { n: '', part: 'a', at: Date.now(), auto: 1 };   // PDF tanpa caption: Mac mini tentukan sendiri buku / jawapan
   if (!st) { if (isPdf) { say('Untuk buku latihan, hantar dulu mesej: BUKU <nama buku>. Lepas tu baru hantar gambar atau PDF.'); return true; } return false; }
   const media = ph || isPdf || isImg;
   if (!media && !cmd) return false;                               // mesej biasa masa mod buku: ikut laluan lama
@@ -390,11 +395,13 @@ function tgBuku(m, id, text, ph) {
     withLock(() => {
       const rows = dataRows(), q = wellDoc(rows, 'bk-in'); q.q = q.q || [];
       q.q.push({ id: Utilities.getUuid().slice(0, 8), b: st.n, part: st.part, fid: ph ? ph.file_id : doc.file_id, kind: isPdf ? 'pdf' : 'img',
-        mime: ph ? 'image/jpeg' : String(doc.mime_type), name: doc ? String(doc.file_name || '').slice(0, 60) : '', chat: m.chat.id, at: Date.now() });
+        mime: ph ? 'image/jpeg' : String(doc.mime_type), name: doc ? String(doc.file_name || '').slice(0, 60) : '', chat: m.chat.id, at: Date.now(),
+        auto: st.auto ? 1 : 0, uid: m.from ? m.from.id : 0 });
       q.q = q.q.slice(-600);
       dataPut(rows, { p: 'well/bk-in', d: q }, 'bot', true);
     });
   }
+  if (st.auto) { say('📚 PDF diterima. Mac mini baca sendiri dan beritahu di sini bila siap.'); return true; }   // tiada sesi disimpan
   all[id] = st; props.setProperty('TG_BUKU', JSON.stringify(all));
   return true;
 }
