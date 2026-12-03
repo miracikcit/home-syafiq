@@ -826,7 +826,7 @@ const FTP=[['overview','Ringkasan','Ringkasan'],['bulanan','Bulanan','Bill & tra
 const FTB=[['overview','Ringkasan','Ringkasan bersama'],['bill','Bill','Semua bill'],['rekod','Rekod','Rekod']];
 const FTD=FTP;const fTabs=()=>S.fp==='b'?FTB:FTD;
 /* 1 Dis 2026 (Mira): 9 sub-tab jadi 5. Nama lama dipetakan supaya pautan lama masih sampai. */
-const RKS=[['breakdown','Breakdown'],['yearly','Yearly'],['cukai','Cukai']];
+const RKS=[['transfer','Transfer'],['extra','Belanja extra'],['breakdown','Breakdown'],['yearly','Yearly'],['cukai','Cukai']];
 function ftFix(){const f=S.ft,b=S.fp==='b';if(fTabs().some(t=>t[0]===f))return;
   if(['cukai','breakdown','yearly'].includes(f)){S.rk=f;S.ft='rekod'}
   else if(f==='dash')S.ft=b?'overview':'simpan';
@@ -883,7 +883,6 @@ function tfBill(n,on){const D=S.lists['tf-syafiq']=S.lists['tf-syafiq']||{title:
 /* 1 Dis 2026: `n[ym]` = jumlah kuning bulan tu (dirakam oleh tfTick), `pd[ym]` = tick manual item kuning tanpa bill sama nama,
    `cf0` = bulan mula kira baki bawaan. Baki = perlu + bawaan bulan lepas − dah transfer. */
 const tfNeed=ym=>{const c=TODAY.slice(0,7),n=(TFD().n||{})[ym];return ym<c&&n!=null?+n:r2(sum(ylwRows(ym).map(r=>r.a))-sum(revRows(ym).map(r=>r.a)))};
-function tfCarry(ym){const D=TFD(),n=D.n||{},m=D.m||{},f=D.cf0||'';return r2(sum(Object.keys(n).filter(k=>k<ym&&k>=f).map(k=>(+n[k]||0)-(+m[k]||0))))}
 function tfModel(ym){ym=ym||TODAY.slice(0,7);const tot=tfNeed(ym),t=tfAmt(ym),cf=tfCarry(ym);return{ym,tot,t,cf,bal:r2(tot+cf-(t||0))}}
 function tfTick(){if(wkid()||!S.ready||!BILLS()||pvOn())return;const k=TODAY.slice(0,7),D=TFD(),t=r2(sum(ylwRows(k).map(r=>r.a))-sum(revRows(k).map(r=>r.a)));if(!t&&!(D.n&&D.n[k]!=null))return;
   if((D.n||{})[k]!==t){const X=S.lists['tf-syafiq']=S.lists['tf-syafiq']||{title:'Transfer Mira bayar',section:'sys',m:{}};X.n=X.n||{};X.n[k]=t;save('lists','tf-syafiq')}}
@@ -918,7 +917,7 @@ function vBulan(w){let h=months();if(!S.ready)return h+wait();const ym=YM(),R=pa
   return h+`<p class="note">Bahagian ${PN[w]} dalam setiap bill. Senarai bill datang dari tab BILL dalam Sheet (sama dengan Planner Mira); pecahan disimpan dalam app.</p>`}
 /* Rekod = Breakdown + Yearly + Cukai */
 function vRekod(){const b=S.fp==='b',ks=RKS.filter(k=>!b||k[0]!=='cukai');if(!ks.some(k=>k[0]===S.rk))S.rk='breakdown';
-  return`<div class="fntabs"><div class="fnseg" role="tablist">${ks.map(k=>`<button role="tab" data-rk="${k[0]}" aria-selected="${S.rk===k[0]}">${k[1]}</button>`).join('')}</div></div>`+(S.rk==='cukai'?vTax():S.rk==='yearly'?(b?yrTotCard():'')+vYearly():vBreak())}
+  return`<div class="fntabs"><div class="fnseg" role="tablist">${ks.map(k=>`<button role="tab" data-rk="${k[0]}" aria-selected="${S.rk===k[0]}">${k[1]}</button>`).join('')}</div></div>`+(S.rk==='transfer'?vTfRek():S.rk==='extra'?vExtra():S.rk==='cukai'?vTax():S.rk==='yearly'?(b?yrTotCard():'')+vYearly():vBreak())}
 function vReserveP(w){if(!S.ready)return wait();const id=rId(w);if(!L(id))S.lists[id]={title:'Reserve '+PN[w],section:'reserve',w,order:w==='s'?2:1,items:[]};
   return finTop(['Jumlah reserve',rm(sum(its(id).map(i=>i.a))),'','ok'],['Item',String(its(id).length),'dalam reserve'])+`<div class="grid">${plainCard(id,L(id),pc(w))}</div>`}
 
@@ -952,7 +951,7 @@ function ansCardP(w){const id=aId(w),A=its(id),c=pc(w);
        (C.bal==null?`<p class="note warnt">Isi jumlah penuh (atau tempoh) dan bulan mula supaya app boleh kira baki.</p>`:'')+paysList(id,i,it)+
        `<div class="acts"><button class="btn ghost" data-dfedit="ans|${i}">Edit</button><button class="btn" data-dfpay="ans|${i}">Bayar lebih</button></div></div>`:'')}).join(''):`<p class="note">Tiada ansuran. Tekan + Ansuran untuk tambah.</p>`)+`</div>`}
 function vDebtP(w){if(!S.ready)return wait();
-  return finTop(['Baki hutang',rm(debtBalTot(w)),its(dId(w)).length+' rekod','bad'],['Baki ansuran',rm(ansBalTot(w)),rm(ansMo(w))+' sebulan'])+dfForm()+`<div class="acts" style="justify-content:flex-start;padding:0 2px 10px"><button class="btn" data-dfnew="debt">+ Hutang</button><button class="btn" data-dfnew="ans">+ Ansuran</button></div>`+debtCardP(w)+ansCardP(w)+
+  return finTop(['Baki hutang',rm(debtBalTot(w)),its(dId(w)).length+' rekod','bad'],['Baki ansuran',rm(ansBalTot(w)),rm(ansMo(w))+' sebulan'])+dfForm()+`<div class="acts" style="justify-content:flex-start;padding:0 2px 10px"><button class="btn" data-dfnew="debt">+ Hutang</button><button class="btn" data-dfnew="ans">+ Ansuran</button></div>`+hutCard(w)+debtCardP(w)+ansCardP(w)+
    `<p class="note">Tekan satu hutang untuk buka. Dalam tu ada Edit, Bayar dan senarai item. Ansuran dikira ikut bulan mula (anggap auto debit setiap bulan); isi "Dah bayar" kalau lain.</p>`}
 function dfOpen(k,w,i,name){const id=k==='ans'?aId(w):dId(w),it=i!=null?its(id)[i]:null;
   if(k==='pay')S.df={k,w,i,kind:name.kind,name:name.n,d:{a:'',d:TODAY,note:''}};
@@ -973,7 +972,7 @@ function dfSave(){const f=S.df,d=f.d,tr=v=>String(v??'').trim();
 const FTAB={s:'FINANCE SYAFIQ',m:'FINANCE MIRA'},FGID={s:882,m:883},FROWS=400,FRANGE=w=>`'${FTAB[w]}'!A1:J${FROWS}`;
 const FS={s:{},m:{},busy:false,t:0},FKL={bank:'Bank',cc:'Kad kredit',inv:'Pelaburan'},FLV=4;
 const fsDoc=()=>S.lists['fin-sync']||(S.lists['fin-sync']={title:'Sync finance',section:'sys',s:{},m:{}});
-function finTouch(id){let ws=null;if(id==='income'||id==='goals')ws=['s','m'];else if(id==='fin-mo'||id==='pecah'||id==='tf-syafiq')ws=['s','m'];else if(/^fin-[sm]$/.test(id))ws=[id[4]];else{const m=/^(?:c-|r-|debt-|ans-|tf-)(syafiq|mira)$/.exec(id);if(m)ws=[m[1][0]];else if(/^k-/.test(id)||id==='split')ws=['s','m']}
+function finTouch(id){let ws=null;if(id==='income'||id==='goals')ws=['s','m'];else if(id==='fin-mo'||id==='pecah'||id==='tf-syafiq'||id==='fin-caj')ws=['s','m'];else if(/^fin-[sm]$/.test(id))ws=[id[4]];else{const m=/^(?:c-|r-|debt-|ans-|tf-)(syafiq|mira)$/.exec(id);if(m)ws=[m[1][0]];else if(/^k-/.test(id)||id==='split')ws=['s','m']}
   if(!ws||!db||!S.ready)return;const D=fsDoc();ws.forEach(w=>D[w]=Object.assign({},D[w],{dirty:Date.now()}));save('lists','fin-sync');finAuto()}
 const tx=s=>s?"'"+s:'';
 function finBlock(w){const rows=[],row=a=>rows.push(a.concat(Array(10).fill('')).slice(0,10)),bl=()=>row([]),C=cash(w);
@@ -981,7 +980,7 @@ function finBlock(w){const rows=[],row=a=>rows.push(a.concat(Array(10).fill(''))
   row(['Dikemaskini',tx(TODAY+' '+pad(new Date().getHours())+':'+pad(new Date().getMinutes()))]);bl();
   row(['RINGKASAN']);row(['Pendapatan sebulan',C.I.v??'',C.I.src]);row(['Bahagian bill bulanan',C.com]);row(['Ansuran hutang (auto masuk komitmen)',C.ao]);row(['Jumlah komitmen bulanan',r2(C.com+C.ao)]);row(['Baki sebulan',C.bal??'']);bl();
   const PR=payRows(w,TODAY.slice(0,7));row(['BAHAGIAN '+PN[w].toUpperCase()]);row(['Bill','Bahagian (RM)','Jumlah bill (RM)','Dibayar dari akaun','Untuk','Nota']);PR.forEach(r=>row([r.n,r.a??'',r.T??'',PN[r.pay]+(r.ylw?' (kuning)':''),r.u?KIDU[r.u]:'',r.X.famT?famLine(r.X).replace(/&amp;/g,'&')+' bayar sendiri':'']));row(['JUMLAH',r2(sum(PR.map(r=>r.a)))]);row(['Dibaca dari tab BILL + pecahan dalam app. Ubah dalam app, bukan di sini.']);bl();
-  if(w==='s'){const M=tfModel();row(['TRANSFER KE MIRA']);row(['Bill','Jumlah (RM)','Jenis']);ylwRows().forEach(r=>row([r.n,r.a??'','Mira bayarkan (kuning)']));revRows().forEach(r=>row([r.n,r.a==null?'':-r.a,'Tolak: bahagian Mira, Syafiq bayarkan']));if(M.cf)row(['Bawa dari bulan lepas',M.cf]);row(['Perlu transfer',r2(M.tot+M.cf)]);row(['Dah transfer '+MN[now.getMonth()]+' '+now.getFullYear(),M.t??'']);row(['Baki (transfer − perlu)',M.t==null?'':r2(-M.bal)]);bl()}
+  if(w==='s'){const M=tfModel();row(['TRANSFER KE MIRA']);row(['Bill','Jumlah (RM)','Jenis']);ylwRows().forEach(r=>row([r.n,r.a??'',r.hut?'Hutang: Mira bayar dulu '+ymLab(r.c.ym):'Mira bayarkan (kuning)']));revRows().forEach(r=>row([r.n,r.a==null?'':-r.a,'Tolak: bahagian Mira, Syafiq bayarkan']));if(M.cf)row(['Kurang transfer bulan lepas',M.cf]);row(['Perlu transfer',r2(M.tot+M.cf)]);row(['Dah transfer '+MN[now.getMonth()]+' '+now.getFullYear(),M.t??'']);row(['Baki (transfer − perlu)',M.t==null?'':r2(-M.bal)]);bl()}
   row(['HUTANG']);row(['Hutang','Item','Jumlah (RM)','Dah bayar','Baki','Nota']);its(dId(w)).forEach(i=>{row([i.n,'JUMLAH',i.a??'',dPaid(i),dBal(i),i.note||'']);(i.sub||[]).forEach(x=>row(['',x.n,x.a??'']))});bl();
   row(['ANSURAN']);row(['Item','Bulanan','Jumlah penuh','Mula','Tempoh (bulan)','Dah bayar (bulan)','Baki','Habis','Dalam komitmen','Nota']);
   its(aId(w)).forEach(i=>{const c=ansCalc(i);row([i.n,i.monthly??'',i.total??'',tx(i.start||''),i.months??'',i.paidN??'',c.bal??'',c.end||'',i.inCom?'YA':'',i.note||''])});bl();
@@ -1105,6 +1104,7 @@ function finClick(b,d){
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.df;if(k&&S.df)S.df.d[k]=t.value});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
   if(d.dfc&&S.df){S.df.d[d.dfc]=t.checked;return}
+  if(d.exn){payNote(t);return}
   if(d.tfin){const v=numIn(t.value);if(Number.isNaN(v)){toast('Masukkan nombor sahaja.');return render(true)}const D=S.lists['tf-syafiq']=S.lists['tf-syafiq']||{title:'Transfer Mira bayar',section:'sys',m:{}};D.m=D.m||{};const k=S.main==='finance'?YM():TODAY.slice(0,7);if(v==null)delete D.m[k];else D.m[k]=v;save('lists','tf-syafiq');toast(v==null?'Dikosongkan.':'Transfer direkod.');return render(true),true}
   if(d.finc){const v=numIn(t.value);if(Number.isNaN(v)){toast('Masukkan nombor sahaja.');return render(true)}const D=S.lists.income=S.lists.income||{title:'Pendapatan',section:'sys'};D[d.finc]={a:v};save('lists','income');render(true)}});
 
@@ -1225,9 +1225,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
   if(d.chk){const[k,a,i]=d.chk.split('|');
     if(k==='t'){S.tracker[a].items[+i].p[S.month]=t.checked;save('tracker',a)}
     else if(k==='b'){const it=BILLS().items[+a],on=t.checked,m=S.month;if(SB.ready){it.paid=it.paid||{};if(on)it.paid[YM()]=true;else delete it.paid[YM()]}bWrite(it,cur=>setPaid(cur,it.row,on,m))}
-    else if(k==='p'){const key=d.chk.slice(2),ym=YM(),r=payRows('b',ym).find(x=>x.k===key),on=t.checked;if(!r)return render(true);
-      if(r.src==='b'){const it=BILLS().items[r.i];if(SB.ready){it.paid=it.paid||{};if(on)it.paid[ym]=true;else delete it.paid[ym]}bWrite(it,cur=>setPaid(cur,it.row,on,S.month))}
-      else{const D=moDoc();D.p=D.p||{};D.p[ym]=D.p[ym]||{};if(on)D.p[ym][key]=true;else delete D.p[ym][key];save('lists','fin-mo')}}
+    else if(k==='p')payTick(d.chk.slice(2),t.checked);
     else{S.lists.checklist.items[+a].done=t.checked;save('lists','checklist')}
     return render(true)}
   if(d.gin){const[id,f]=d.gin.split('|'),v=parseFloat(t.value.replace(/,/g,''));if(t.value.trim()!==''&&isNaN(v)){toast('Masukkan nombor sahaja.');return render(true)}

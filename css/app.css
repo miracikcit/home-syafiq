@@ -1522,3 +1522,12 @@ body[data-th="syafiq"] .tfbal{background:#16181B; border-color:#2A2D33} body[dat
 .pecx .mini[aria-pressed="true"]{background:var(--fg); color:var(--bg); border-color:transparent}
 .pxr{grid-template-columns:1fr 1fr 92px 32px} .pxr .del{min-width:32px; padding:0} .pxr .amtin{text-align:right; padding-right:10px}
 @media (max-width:420px){.pxr{grid-template-columns:1fr 92px 32px}}
+/* caj tambahan, hutang, anggaran (4 Dis 2026) */
+.amt.hut,.who.hut{background:#F7B6C8!important; color:#5A1028!important; border-color:#EE8FAA!important}
+.amt.est{background:#FFB35C!important; color:#4A2500!important; border-color:#F28C1E!important}
+.who.est{background:#FFB35C}
+.row.hutr .nm{padding-left:4px}
+.hutg{margin-top:6px; border-top:1px dashed #EE8FAA; padding-top:4px}
+.estn{background:color-mix(in srgb,#FFB35C 18%,transparent); border-radius:12px; padding:6px 10px; margin:0 0 6px}
+.hutc .head .amt{font-weight:700; border-radius:999px; padding:5px 11px}
+body[data-th="syafiq"] .amt.hut{background:#5A2234!important; color:#FFD3E0!important}
