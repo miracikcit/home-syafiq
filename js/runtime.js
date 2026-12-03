@@ -35,6 +35,9 @@
   const ver = lsGet('ver', {});              // path -> updated (ms) yang phone ni kenal
   let since = lsGet('since', 0);
   let outbox = lsGet('outbox', []);          // [{p,d,b}]  b = versi asas
+  if (lsGet('syncv', 0) < 2) {                // 3 Dis 2026: salinan lama mungkin ada ver lebih baru dari isinya: tarik semua sekali
+    Object.keys(ver).forEach(k => delete ver[k]); since = 0; lsSet('syncv', 2);
+  }
   const colSubs = {};
   const persist = () => { if (PV) return; lsSet('cache', cache); lsSet('ver', ver); lsSet('since', since); lsSet('outbox', outbox); };
   const colOf = p => p.split('/').slice(0, -1).join('/');
@@ -53,9 +56,17 @@
     if (pulling) return; pulling = true;
     try {
       await flush();
+      if (flushing) return;                    // tulis lain masih dalam perjalanan: tarik lain kali (jawapan tarikan boleh jadi lebih lama dari tulis tu)
       const j = await call('pull', { since });
       const pending = new Set(outbox.map(w => w.p));
-      j.docs.forEach(x => { ver[x.p] = x.u; if (!pending.has(x.p)) apply(x.p, x.d); since = Math.max(since, x.u); });
+      /* 3 Dis 2026: ver = versi data yang ADA dalam phone. Dulu ver dinaikkan walaupun data tak dipakai (ada tulis belum siap),
+         dan jawapan tarikan yang lambat pulangkan versi lama selepas tulis dah siap. Kedua-duanya buat tulis seterusnya tindih
+         Sheet dengan data lama (contoh mesej Telegram yang dah dibuang muncul semula, tanda scan hilang). */
+      j.docs.forEach(x => {
+        since = Math.max(since, x.u);
+        if (pending.has(x.p) || x.u <= (ver[x.p] || 0)) return;
+        ver[x.p] = x.u; apply(x.p, x.d);
+      });
       persist(); setNet('ok');
     } catch (e) { setNet(e.code === 'unavailable' ? 'offline' : 'err'); }
     finally { pulling = false; }
@@ -66,9 +77,10 @@
     (res || []).forEach((r, i) => {
       const w = ws[i], later = outbox.find(x => x.p === w.p);   // tulis baru semasa batch ni dalam perjalanan
       if (!r) return;
-      ver[w.p] = r.u;
-      if (later) later.b = r.u;
-      else if (r.conflict && !(same && JSON.stringify(r.d) === JSON.stringify(w.d))) { apply(w.p, r.d); toastSoon('Ada perubahan dari phone lain. Data dah dikemas kini, cuba ubah lagi.'); }
+      if (!r.conflict || (same && JSON.stringify(r.d) === JSON.stringify(w.d))) { ver[w.p] = r.u; if (later) later.b = r.u; return; }
+      /* konflik: data phone dah lama. Tulis seterusnya pun dibina atas data lama, jadi biar ia konflik juga (versi asas kekal).
+         Dulu versi asasnya dinaikkan dan ia tindih Sheet dengan data lama. */
+      if (!later) { ver[w.p] = r.u; apply(w.p, r.d); toastSoon('Ada perubahan dari phone lain. Data dah dikemas kini, cuba ubah lagi.'); }
     });
     persist();
   }
@@ -84,7 +96,7 @@
       delete it.d; kept = 'meta';
       try { localStorage.setItem(LS('rejected'), JSON.stringify(q.map(x => ({ p: x.p, t: x.t, why: x.why })).concat([it]).slice(-10))); } catch (_2) { kept = ''; }
     }
-    if (ver[w.p]) since = Math.min(since, ver[w.p] - 1); else apply(w.p, null);   // tarik semula versi dalam Sheet
+    if (ver[w.p]) { since = Math.min(since, ver[w.p] - 1); ver[w.p] -= 1; } else apply(w.p, null);   // tarik semula versi dalam Sheet (ver diturunkan supaya tarikan tak dilangkau)
     persist(); toastSoon('Satu simpanan ditolak (' + w.p.split('/').pop() + '). ' + (kept === 'full' ? 'Salinan disimpan dalam phone ni.' : 'Storan phone penuh, isi perubahan tu tak dapat disimpan.'));
   }
   async function flush() {

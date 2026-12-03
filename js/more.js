@@ -361,8 +361,10 @@ const WIT={event:['Acara','📅'],resepi:['Resepi','🍳'],makan:['Makan luar','
 const wmyP=()=>wme()==='syafiq'?'s':wme()==='mira'?'m':'';
 function tgPull(){if(wkid()||!window.HS||!HS.call||Date.now()-(W.pullAt||0)<60000)return;W.pullAt=Date.now();HS.call('tg_poll').catch(()=>{})}
 const IBDONE=new Set();                       // 29 Nov 2026: mesej yang dah diterima sesi ni (tarikan data lama tak buat ulangan)
+const IBGONE=new Set((()=>{try{return JSON.parse(localStorage.getItem('hs:ibgone')||'[]')}catch(e){return[]}})());                       // 3 Dis 2026: mesej yang ditekan × sesi ni; kalau versi Sheet pulangkannya (bot / Mac mini tulis serentak), buang semula
 const dupN=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-function ibAuto(){const me=(window.HS&&HS.who&&HS.who())||'',D=WL().inbox;if(!me||!D||!(D.items||[]).length)return;const go=D.items.filter(x=>!x.raw&&x.auto===me&&x.f&&x.f.type&&x.f.type!=='abai'),msgs=[];if(!go.length)return;
+function ibAuto(){const me=(window.HS&&HS.who&&HS.who())||'',D=WL().inbox;if(!me||!D||!(D.items||[]).length)return;
+  if(IBGONE.size&&D.items.some(x=>IBGONE.has(x.id))){D.items=D.items.filter(x=>!IBGONE.has(x.id));wsave('inbox')}const go=D.items.filter(x=>!x.raw&&x.auto===me&&x.f&&x.f.type&&x.f.type!=='abai'),msgs=[];if(!go.length)return;
   go.forEach(x=>{if(IBDONE.has(x.id)){D.items=D.items.filter(z=>z!==x);return}const m=ibAccept(x);if(m!=null){IBDONE.add(x.id);msgs.push(m);D.items=D.items.filter(z=>z!==x)}else x.auto=''});wsave('inbox');if(msgs.length)setTimeout(()=>toast(go.length>1?go.length+' cadangan dari Telegram masuk sendiri.':msgs[0]),300)}
 function inboxCard(){tgPull();if(!S.ready||wkid())return'';ibAuto();const it=(WL().inbox||{}).items||[];if(!it.length)return'';const sc=W.scan||{};
   return`<div class="card"><div class="head"><h2>Dari Telegram</h2><span class="tot">${it.length}</span></div>`+it.slice(0,W.open.iball?80:6).map(x=>{const f=x.f||{},T=WIT[f.type]||['Lain','📌'],del=`<button class="del" data-ibno="${x.id}" aria-label="Buang">×</button>`;
@@ -428,7 +430,7 @@ function vFinDash(P){const ym=YM(),key=P+ym,T=(W.trx=W.trx||{})[key],mine=P===wm
   return h+`<p class="note">Semua belanja disimpan dalam tab ${P==='s'?'TRX SYAFIQ':'TRX MIRA'} dalam Sheet SPENDING. Tekan ✎ Edit pada kad Terkini untuk batalkan satu belanja (baris ditanda BATAL, tak dipadam).</p>`}
 
 function more2Click(b,d,R,v,num,who){
-  if(d.ibscan){const id=d.ibscan;(W.scan=W.scan||{})[id]=1;wcall('tg_scan',{id}).then(j=>{const D=wdoc('inbox',{items:[]}),k=(D.items||[]).findIndex(z=>z.id===id);if(k>=0&&j.item)D.items[k]=j.item;delete W.scan[id];if(j.queued)toast('Dihantar ke Mac mini. Hasil masuk sendiri dalam beberapa minit.');render(true)}).catch(e=>{delete W.scan[id];toast(e&&e.message&&!/tindakan/.test(e.message)?e.message:'Tak dapat scan. Backend mungkin belum dikemas kini.');render(true)});return R()}
+  if(d.ibscan){const id=d.ibscan;(W.scan=W.scan||{})[id]=1;wcall('tg_scan',{id}).then(j=>{const D=wdoc('inbox',{items:[]}),k=(D.items||[]).findIndex(z=>z.id===id);if(k>=0&&j.item&&D.items[k].raw)D.items[k]=j.item;delete W.scan[id];if(j.queued)toast('Dihantar ke Mac mini. Hasil masuk sendiri dalam beberapa minit.');if(window.HS&&HS.pullNow)HS.pullNow();render(true)}).catch(e=>{delete W.scan[id];toast(e&&e.message&&!/tindakan/.test(e.message)?e.message:'Tak dapat scan. Backend mungkin belum dikemas kini.');render(true)});return R()}
   if(d.wkgen){const D=wdoc('menu',{plan:{},items:[]});weekGen(D);wsave('menu');return R()}
   if(d.wkswap){const D=wdoc('menu',{plan:{},items:[]});weekSwap(D,+d.wkswap);wsave('menu');return R()}
   if(d.pantry){const D=wdoc('menu',{plan:{},items:[]});D.pantry=D.pantry||[];const k=D.pantry.indexOf(d.pantry);k>=0?D.pantry.splice(k,1):D.pantry.push(d.pantry);wsave('menu');return R()}
@@ -436,7 +438,7 @@ function more2Click(b,d,R,v,num,who){
   if(d.cooked){const D=wdoc('menu',{plan:{},items:[]}),x=(D.items||[])[+d.cooked];if(x){x.c=(x.c||0)+1;x.last=TODAY;wsave('menu');const t=new Date(),id='meal-'+t.getFullYear()+'-'+pad(t.getMonth()+1),M=wdoc(id,{d:{}});M.d=M.d||{};M.d[t.getDate()]=who()==='Syafiq'?'apak':'bonda';wsave(id);toast('Ditanda dah masak. Tracker makan hari ini diisi.');if(typeof frAfterCook==='function'){frAfterCook(x);if(W.frcook)W.mtab=''}}return R()}
   if(d.tview){W.tv=d.tview;W.topen=null;try{localStorage.setItem('tview',W.tv)}catch(_){}return R()}
   if(d.topen!=null){W.topen=+d.topen<0?null:+d.topen;window.scrollTo(0,0);return R()}
-  if(d.ibno){const D=wdoc('inbox',{items:[]});D.items=(D.items||[]).filter(x=>x.id!==d.ibno);wsave('inbox');return R()}
+  if(d.ibno){IBGONE.add(d.ibno);try{localStorage.setItem('hs:ibgone',JSON.stringify([...IBGONE].slice(-60)))}catch(e){}const D=wdoc('inbox',{items:[]});D.items=(D.items||[]).filter(x=>x.id!==d.ibno);wsave('inbox');return R()}
   if(d.ibok){const D=wdoc('inbox',{items:[]}),x=(D.items||[]).find(z=>z.id===d.ibok);if(!x)return R();const msg=ibAccept(x);if(msg==null){toast('Tak dapat terima: maklumat tak cukup (contoh tiada jumlah).');return true}D.items=D.items.filter(z=>z.id!==d.ibok);wsave('inbox');toast(msg);return R()}
   if(d.tgok){const[id,...t]=d.tgok.split('|');wcall('tg_allow',{id,title:t.join('|')}).then(()=>{toast('Chat dibenarkan.');render()}).catch(()=>toast('Tak berjaya. Cuba lagi.'));return true}
   if(d.tgno){wcall('tg_allow',{id:d.tgno,off:true}).then(()=>{toast('Chat dibuang.');render()}).catch(()=>toast('Tak berjaya. Cuba lagi.'));return true}
