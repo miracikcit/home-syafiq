@@ -139,7 +139,7 @@ function hpKid(id){if(id==='musa')return hpMusa();if(id!==HPK||!S.ready)return''
   if(!M)return`<div class="card hpwait">${HPDEFS}<h2>Hero Points</h2><p class="note">${wkid()?'Hero Points akan dibuka tak lama lagi.':'Buka tab Kids untuk mulakan Hero Points.'}</p></div>`;
   const me=hpMe(),pos=M.pos,nx=HP_CP.find(c=>pos<c.at),stored=M.earned-pos;
   if(me){try{const sn=+localStorage.getItem('hpSeen')||0,got=HP_CP.filter(c=>pos>=c.at).length;if(got>sn){const c=HP_CP[got-1];setTimeout(()=>hpPop(c.k==='b'?'BINTANG! RM10':c.k==='g'?'PHONE!!!':c.n.toUpperCase()+'!'),400);localStorage.setItem('hpSeen',got)}}catch(_){}}
-  let h=HPDEFS+`<div class="hpb"><div class="hpb-top"><div><div class="hpb-l">Hero Points</div><div class="hpbig">${pos.toLocaleString('en')}</div></div><div class="hpnext">${nx?`<b>${esc(nx.n.toUpperCase())}</b>${esc(nx.r)} · lagi ${nx.at-pos}`:'<b>PHONE DIBUKA!</b>Claim di bawah'}</div></div>`+
+  let h=HPDEFS+`<div class="hpb"><img class="hqhero" src="img/hq/hero-s.webp" alt=""><div class="hpb-top"><div><div class="hpb-l">Hero Points</div><div class="hpbig">${pos.toLocaleString('en')}</div></div><div class="hpnext">${nx?`<b>${esc(nx.n.toUpperCase())}</b>${esc(nx.r)} · lagi ${nx.at-pos}`:'<b>PHONE DIBUKA!</b>Claim di bawah'}</div></div>`+
     (stored>0?`<p class="hpchg">⚡ Kuasa simpanan ${stored} · masuk ke jalan sedikit demi sedikit</p>`:'')+hpRoadSvg(pos)+`</div>`;
   h+=hpWeekCard(M,me)+hpRewards(M,me)+hpFeed(M);
   return h}

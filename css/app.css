@@ -1691,3 +1691,92 @@ body[data-th="syafiq"] .amt.hut{background:#5A2234!important; color:#FFD3E0!impo
 .fr .ph.stk{background:transparent!important;overflow:visible;position:relative;aspect-ratio:1;width:100%}
 .fr .ph.stk img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:rotate(-3deg) scale(1.08);filter:drop-shadow(0 3px 4px rgba(60,30,40,.18))}
 .fr:nth-child(even) .ph.stk img{transform:rotate(3deg) scale(1.08)}
+
+/* ================= Tab Maliq: MARKAS HERO (3 Dis 2026, pilihan Mira no. 2, lakaran https://claude.ai/artifact/5eghL6ea9eby6eShv3eM3w)
+   Ganti gaya komik. Skop: body[data-th="maliq"] (tab Maliq ibu bapa, tablet Maliq, Kids › Hero Points) dan .hpth (kad hero dalam Kids).
+   Aset ChatGPT sekali: img/hq/bg.webp (kokpit), hero.webp, hero-s.webp. ================= */
+body[data-th="maliq"]{--bg:#081B3D; --w1:#0E2A5C; --w2:#0B2450; --w3:#12306A; --w4:#0E2A5C; --solid:#0B2147; --fg:#EAF6FF; --mute:#9DB7DD;
+  --glass:rgba(14,40,86,.86); --glass2:rgba(14,40,86,.86); --edge:rgba(43,212,255,.55); --hair:rgba(120,190,255,.22); --shadow:transparent;
+  --accent:#FF9F1C; --on-accent:#1A1200; --ink:#36D6FF; --ok:#33E0A1; --ok-bg:rgba(51,224,161,.16); --warn:#FF6B5B; --warn-bg:rgba(255,107,91,.16);
+  color:#EAF6FF; background:url(../img/hq/bg.webp) top center/min(100%,900px) auto no-repeat,radial-gradient(120% 60% at 50% 0,#123A7A 0,#081B3D 55%,#050F26 100%) fixed!important}
+.hpth{--fg:#EAF6FF;--mute:#9DB7DD;--glass:rgba(14,40,86,.9);--glass2:rgba(14,40,86,.9);--solid:#0B2147;--hair:rgba(120,190,255,.22);--accent:#FF9F1C;--ink:#36D6FF;color:#EAF6FF}
+:is(body[data-th="maliq"] #app,.hpth) .card{background:linear-gradient(180deg,rgba(20,52,108,.92),rgba(9,30,68,.94))!important;border:1.5px solid rgba(43,212,255,.55)!important;
+  box-shadow:0 0 0 1px rgba(5,15,38,.6),0 0 18px rgba(43,212,255,.18),inset 0 1px 0 rgba(160,230,255,.18)!important;border-radius:18px!important;color:#EAF6FF}
+:is(body[data-th="maliq"] #app,.hpth) h2,.hptrk>summary span{font-family:"Fredoka",system-ui,sans-serif!important;font-weight:600!important;font-size:19px!important;letter-spacing:.02em!important;text-transform:none!important;color:#EAF6FF!important;text-shadow:0 0 10px rgba(54,214,255,.45)}
+:is(body[data-th="maliq"] #app,.hpth) .tot{font-family:"Fredoka",sans-serif!important;font-weight:600;color:#FFC83D!important}
+:is(body[data-th="maliq"] #app,.hpth) .note,:is(body[data-th="maliq"] #app,.hpth) small{color:#9DB7DD}
+:is(body[data-th="maliq"] #app,.hpth) .btn{background:linear-gradient(180deg,#FFB547,#FF8A00)!important;color:#1A1200!important;border:0!important;box-shadow:0 0 12px rgba(255,159,28,.45)!important;font-weight:700}
+:is(body[data-th="maliq"] #app,.hpth) :is(.sedit,.mini,.lk){background:rgba(54,214,255,.12)!important;color:#7FE6FF!important;border:1px solid rgba(54,214,255,.5)!important;box-shadow:none!important}
+:is(body[data-th="maliq"] #app,.hpth) :is(input,select,textarea){background:#06183A!important;color:#EAF6FF!important;border:1px solid rgba(54,214,255,.45)!important}
+:is(body[data-th="maliq"] #app,.hpth) .row{border-color:rgba(120,190,255,.18)!important}
+body[data-th="maliq"] #app .pnm{font-family:"Fredoka",sans-serif!important;font-weight:700!important;font-size:40px!important;letter-spacing:.01em!important;color:#fff!important;-webkit-text-stroke:0!important;text-shadow:0 0 14px rgba(54,214,255,.8),0 2px 0 #0A2A66!important}
+body[data-th="maliq"] #app .pfr{background:radial-gradient(circle at 50% 70%,rgba(54,214,255,.45),rgba(10,40,90,.9) 65%)!important;border:2px solid rgba(54,214,255,.7)!important;box-shadow:0 0 22px rgba(54,214,255,.35)!important}
+body[data-th="maliq"] .pside .tile,body[data-th="maliq"] .fdt>div{background:rgba(6,24,58,.85)!important;color:#EAF6FF!important;border:1px solid rgba(54,214,255,.45)!important;box-shadow:none!important}
+body[data-th="maliq"] .pside .tile b,body[data-th="maliq"] .fdt b{font-family:"Fredoka",sans-serif!important;font-weight:700;color:#FFC83D}
+body[data-th="maliq"] .bio div{border-top:1px solid rgba(120,190,255,.18)!important}
+/* sub-tab: jalur kawalan */
+body[data-th="maliq"] .menu{background:rgba(6,20,48,.75)!important;border:1px solid rgba(54,214,255,.4)!important;border-radius:14px!important;padding:4px!important}
+body[data-th="maliq"] .menu .mi{background:transparent!important;color:#BFD6F5!important;border:0!important;box-shadow:none!important;font-weight:600}
+body[data-th="maliq"] .menu .mi[aria-pressed="true"]{background:linear-gradient(180deg,#1C66C9,#0E3E8C)!important;color:#fff!important;box-shadow:0 0 12px rgba(54,214,255,.6),inset 0 0 0 1px rgba(127,230,255,.8)!important}
+/* Hero Points: kad atas dengan watak hero */
+:is(body[data-th="maliq"] #app,.hpth) .hpb{position:relative;overflow:hidden;background:radial-gradient(90% 120% at 15% 60%,rgba(54,214,255,.35),transparent 60%),linear-gradient(180deg,#123E86,#0A2556)!important;border:1.5px solid rgba(54,214,255,.7)!important;box-shadow:0 0 22px rgba(54,214,255,.3)!important;color:#EAF6FF}
+.hqhero{display:none}
+:is(body[data-th="maliq"] #app,.hpth) .hqhero{display:block;position:absolute;left:-6px;top:4px;width:118px;height:auto;filter:drop-shadow(0 0 10px rgba(54,214,255,.5));pointer-events:none}
+:is(body[data-th="maliq"] #app,.hpth) .hpb-top{padding-left:112px;min-height:112px}
+:is(body[data-th="maliq"] #app,.hpth) .hpb-l{color:#7FE6FF}
+:is(body[data-th="maliq"] #app,.hpth) .hpbig{font-family:"Fredoka",sans-serif;font-weight:700;color:#fff;-webkit-text-stroke:0;text-shadow:0 0 16px rgba(54,214,255,.9)}
+:is(body[data-th="maliq"] #app,.hpth) .hpnext{background:rgba(6,24,58,.85);color:#EAF6FF;border:1px solid rgba(255,200,61,.7);box-shadow:0 0 12px rgba(255,200,61,.35)}
+:is(body[data-th="maliq"] #app,.hpth) .hpnext b{font-family:"Fredoka",sans-serif;font-weight:700;color:#FFC83D}
+:is(body[data-th="maliq"] #app,.hpth) .hpbar{background:#06183A;border:1px solid rgba(54,214,255,.55);height:22px}
+:is(body[data-th="maliq"] #app,.hpth) .hpbar i{background:linear-gradient(90deg,#FFB547,#FF7A00);box-shadow:0 0 10px rgba(255,159,28,.7)}
+:is(body[data-th="maliq"] #app,.hpth) .hpbar span{color:#fff;text-shadow:0 1px 2px #000}
+:is(body[data-th="maliq"] #app,.hpth) .hpstk i{border:1.5px solid rgba(255,200,61,.8);background:transparent}
+:is(body[data-th="maliq"] #app,.hpth) .hpstk i.on{background:#FFC83D;box-shadow:0 0 8px #FFC83D}
+:is(body[data-th="maliq"] #app,.hpth) .hpcuti{background:rgba(54,214,255,.15);border:1px solid rgba(54,214,255,.5);color:#7FE6FF}
+:is(body[data-th="maliq"] #app,.hpth) .hpclaim{background:linear-gradient(180deg,#FFB547,#FF8A00);color:#1A1200;border:0;box-shadow:0 0 14px rgba(255,159,28,.6);font-family:"Fredoka",sans-serif;font-weight:700}
+:is(body[data-th="maliq"] #app,.hpth) .hpf{background:rgba(6,24,58,.85);color:#EAF6FF;border:1px solid rgba(54,214,255,.35)}
+:is(body[data-th="maliq"] #app,.hpth) .hpf[aria-pressed="true"]{background:rgba(255,200,61,.18);border-color:#FFC83D;box-shadow:0 0 10px rgba(255,200,61,.5)}
+:is(body[data-th="maliq"] #app,.hpth) .hpgrp{color:#7FE6FF}
+:is(body[data-th="maliq"] #app,.hpth) .hpmb{background:rgba(6,24,58,.8);color:#EAF6FF;border:1px solid rgba(54,214,255,.35);border-radius:12px}
+:is(body[data-th="maliq"] #app,.hpth) .hpck{background:transparent;border:2px solid rgba(127,230,255,.8)}
+:is(body[data-th="maliq"] #app,.hpth) .hpnm small{color:#9DB7DD}
+:is(body[data-th="maliq"] #app,.hpth) .hppv{font-family:"Fredoka",sans-serif;font-weight:700;color:#FFC83D}
+:is(body[data-th="maliq"] #app,.hpth) .hpm.wait .hpmb{background:rgba(255,200,61,.12);border-color:rgba(255,200,61,.6)}
+:is(body[data-th="maliq"] #app,.hpth) .hpm.wait .hpck{background:#FFC83D;color:#1A1200}
+:is(body[data-th="maliq"] #app,.hpth) .hpm.full .hpmb{background:rgba(51,224,161,.12);border-color:rgba(51,224,161,.7);box-shadow:0 0 10px rgba(51,224,161,.25)}
+:is(body[data-th="maliq"] #app,.hpth) .hpm.full .hpck{background:#33E0A1;color:#04261A;border-color:#33E0A1}
+:is(body[data-th="maliq"] #app,.hpth) .hpundo{background:rgba(6,24,58,.85);color:#7FE6FF;border:1px solid rgba(54,214,255,.4)}
+/* Markas Hero: A+, Baca, Diari, panel penuh skrin */
+body[data-th="maliq"] .ppow{display:none}
+body[data-th="maliq"] :is(.aphero,.hbhero){background:radial-gradient(90% 120% at 10% 50%,rgba(54,214,255,.3),transparent 60%),linear-gradient(180deg,#123E86,#0A2556)!important;border:1.5px solid rgba(54,214,255,.7)!important;box-shadow:0 0 20px rgba(54,214,255,.3)!important;color:#EAF6FF!important}
+body[data-th="maliq"] :is(.apbig,.ap3 b,.hb4 b,.apworld b,.hbbdg b,.apsec,.hbh3,.hbbox2 h3){font-family:"Fredoka",sans-serif!important;font-weight:700!important;letter-spacing:.01em!important;-webkit-text-stroke:0!important;text-shadow:none!important}
+body[data-th="maliq"] .apbig{color:#fff!important;text-shadow:0 0 14px rgba(54,214,255,.9)!important}
+body[data-th="maliq"] :is(.apsec,.hbh3,.hbbox2 h3){color:#7FE6FF!important}
+body[data-th="maliq"] .aprank{background:#FFC83D;border:0;color:#1A1200}
+body[data-th="maliq"] :is(.ap3 div,.hb4>div,.hbbox,.hbbox2,.apnote,.apkd,.apkg div,.drpaper,.drticks span){background:rgba(6,24,58,.85)!important;color:#EAF6FF!important;border:1px solid rgba(54,214,255,.4)!important;box-shadow:none!important}
+body[data-th="maliq"] :is(.ap3 b,.hb4 b){color:#FFC83D!important}
+body[data-th="maliq"] :is(.hbbox small,.hb4 small,.apmut,.hblab,.hbbdg small){color:#9DB7DD!important}
+body[data-th="maliq"] .apbar{background:#06183A;border:1px solid rgba(54,214,255,.55)}
+body[data-th="maliq"] .apbar i{background:linear-gradient(90deg,#FFB547,#FF7A00);box-shadow:0 0 8px rgba(255,159,28,.7)}
+body[data-th="maliq"] .apdm{border-top:1px solid rgba(120,190,255,.18)}
+body[data-th="maliq"] .apdmb{color:#EAF6FF}
+body[data-th="maliq"] .apdmb small{color:#9DB7DD}
+body[data-th="maliq"] .appts{color:#FFC83D;font-family:"Fredoka",sans-serif;font-weight:700}
+body[data-th="maliq"] .apck{background:transparent;border:2px solid rgba(127,230,255,.8)}
+body[data-th="maliq"] .apck.on{background:#33E0A1;border-color:#33E0A1;color:#04261A}
+body[data-th="maliq"] .aprv{background:rgba(54,214,255,.18);color:#7FE6FF}
+body[data-th="maliq"] .apworld{background:linear-gradient(160deg,#16488F,#0A2556)!important;color:#EAF6FF!important;border:1.5px solid rgba(54,214,255,.6)!important;box-shadow:0 0 14px rgba(54,214,255,.22)!important}
+body[data-th="maliq"] .apworld:nth-child(2n){background:linear-gradient(160deg,#5A2A86,#22174E)!important;border-color:rgba(200,140,255,.6)!important}
+body[data-th="maliq"] .apworld:nth-child(3n){background:linear-gradient(160deg,#0F6A6A,#073040)!important;border-color:rgba(51,224,161,.6)!important}
+body[data-th="maliq"] .apworld b{color:#fff!important}
+body[data-th="maliq"] .apworld small{color:#BFD6F5}
+body[data-th="maliq"] :is(.apbtn,.hbgo,.drgo){border:0!important;box-shadow:0 0 14px rgba(255,159,28,.45)!important;background:linear-gradient(180deg,#FFB547,#FF8A00)!important;color:#1A1200!important;font-family:"Fredoka",sans-serif!important;font-weight:700!important;letter-spacing:.01em!important;-webkit-text-stroke:0!important}
+body[data-th="maliq"] :is(.apbtn.w,.hbgo.w){background:rgba(6,24,58,.85)!important;color:#7FE6FF!important;border:1px solid rgba(54,214,255,.55)!important;box-shadow:none!important}
+body[data-th="maliq"] :is(.apbtn.y,.hbgo.b){background:linear-gradient(180deg,#1C66C9,#0E3E8C)!important;color:#fff!important;box-shadow:0 0 12px rgba(54,214,255,.5)!important}
+body[data-th="maliq"] .hbbdg{background:rgba(6,24,58,.85)!important;color:#EAF6FF!important;border:1px solid rgba(54,214,255,.35)!important}
+body[data-th="maliq"] .hbbdg.on{background:rgba(255,200,61,.16)!important;border-color:#FFC83D!important;box-shadow:0 0 12px rgba(255,200,61,.45)!important}
+body[data-th="maliq"] .hbpill{background:rgba(6,24,58,.85);color:#EAF6FF;border:1px solid rgba(54,214,255,.5)}
+body[data-th="maliq"] .hbpill.y{background:#FFC83D;color:#1A1200;border:0}
+body[data-th="maliq"] .drta{background:#06183A!important;color:#EAF6FF!important;border:1px solid rgba(54,214,255,.55)!important;box-shadow:none!important}
+body[data-th="maliq"] .drticks span.ok{background:rgba(51,224,161,.2)!important;border-color:#33E0A1!important}
+body[data-th="maliq"] .blv{background:url(../img/hq/bg.webp) top center/min(100%,900px) auto no-repeat,radial-gradient(120% 60% at 50% 0,#123A7A 0,#081B3D 55%,#050F26 100%)!important;color:#EAF6FF!important}
