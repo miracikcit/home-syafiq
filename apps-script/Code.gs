@@ -32,10 +32,9 @@ function doPost(e) {
       if (!o || !isFinite(amt) || amt <= 0) return out({ ok: false, error: 'maklumat tak lengkap' });
       return out(withLock(() => trxAdd(o, { item: String(b.merchant || 'Apple Pay').slice(0, 80), amt: amt, acc: String(b.card || '').slice(0, 40), src: 'Apple Pay' })));
     }
-    if (b.key !== undefined) {                       // Mac mini
-      let k = props.getProperty('ADMIN_KEY');
-      if (!k && String(b.key).length >= 32) { props.setProperty('ADMIN_KEY', String(b.key)); k = String(b.key); }
-      if (b.key !== k) return out({ ok: false, error: 'kunci salah' });
+    if (b.key !== undefined) {                       // Mac mini: ADMIN_KEY mesti dah ada dalam Script Properties (3 Dis 2026: tiada lagi cipta sendiri bila kosong)
+      const k = props.getProperty('ADMIN_KEY');
+      if (!k || String(b.key) !== k) return out({ ok: false, error: 'kunci salah' });
       b.who = b.who || 'Mac mini';
       return out(app(b, true));
     }
@@ -73,11 +72,16 @@ function app(b, admin, role) {
       dataRows().forEach(r => { if (r.u > since && (!kid || kidRead(r.p))) docs.push({ p: r.p, d: r.del ? null : JSON.parse(r.j || 'null'), u: r.u }); });
       return { ok: true, docs, now: Date.now() };
     }
-    case 'put': if (kid && (b.writes || []).some(w => !kidWrite(String(w.p)))) return { ok: false, error: 'tak dibenarkan' };
+    case 'put': {
+      if (b.writes != null && !Array.isArray(b.writes)) throw new Error('path salah');   // bukan senarai = tolak, jangan pulang ok kosong
+      const ws = b.writes || [];
+      if (kid && ws.some(w => !w || !kidWrite(String(w.p)))) return { ok: false, error: 'tak dibenarkan' };
+      ws.forEach(putCheck);                    // 3 Dis 2026: semak SEMUA dulu; satu rosak = tiada yang ditulis (dulu separuh tertulis, lepas tu ralat)
       return withLock(() => {
-      const rows = dataRows(), res = (b.writes || []).map(w => dataPut(rows, w, b.who, admin && b.force));
+      const rows = dataRows(), res = ws.map(w => dataPut(rows, w, b.who, admin && b.force));
       return { ok: true, res };
     });
+    }
     case 'get_values': {
       const rng = openSs(b.spreadsheetId).getRange(b.range);
       return { ok: true, payload: { values: trimValues(rng.getDisplayValues()) } };
@@ -122,8 +126,8 @@ function app(b, admin, role) {
     case 'trx_add': return withLock(() => trxAdd(trxOwner(b.owner), b.row || {}));
     case 'trx_list': return trxList(trxOwner(b.owner), String(b.ym || ''));
     case 'trx_void': return withLock(() => {
-      const sh = trxSheet(trxOwner(b.owner)), row = Number(b.row);
-      if (!(row >= 2 && row <= sh.getLastRow())) return { ok: false, error: 'baris tak wujud' };
+      const sh = trxTab(trxOwner(b.owner)), row = Number(b.row);
+      if (!sh || !(row >= 2 && row <= sh.getLastRow())) return { ok: false, error: 'baris tak wujud' };
       sh.getRange(row, 8).setValue('BATAL');             // tak padam baris; tanda BATAL sahaja
       log(b.who, sh.getName() + '!' + row, 'batal belanja');
       return { ok: true };
@@ -205,24 +209,29 @@ function app(b, admin, role) {
 function dataSheet() {
   return sheet(DATA_TAB, ['path', 'json', 'updated', 'deleted', 'oleh', 'json sambungan']);
 }
-function dataRows() {
-  const sh = dataSheet(), last = sh.getLastRow();
+function dataRows() {                          // baca sahaja: tab tiada = tiada data (tab dicipta masa tulis pertama)
+  const sh = SS().getSheetByName(DATA_TAB), last = sh ? sh.getLastRow() : 0;
   if (last < 2) return [];
   const w = Math.max(5, sh.getLastColumn());
   return sh.getRange(2, 1, last - 1, w).getValues().map((r, i) => ({
     row: i + 2, p: String(r[0]), j: String(r[1]) + r.slice(5).join(''), u: Number(r[2]) || 0, del: r[3] === true || r[3] === 'TRUE'
   })).filter(r => r.p);
 }
+/* Semak satu tulis tanpa menulis. Mesej ralat kekal sama: runtime.js (FATAL) kenal 'path salah' / 'terlalu besar'. */
+function putCheck(w) {
+  if (!w || typeof w !== 'object') throw new Error('path salah');
+  if (!/^[A-Za-z0-9_\-.~:@+]+(\/[A-Za-z0-9_\-.~:@+]+)+$/.test(String(w.p))) throw new Error('path salah');
+  const json = w.d === null || w.d === undefined ? '' : JSON.stringify(w.d);
+  if (Math.ceil(json.length / CELL) > MAXPART) throw new Error('dokumen terlalu besar');
+  return json;
+}
 /* Satu tulis. Konflik: phone ni tulis atas versi lama (b < versi dalam Sheet) -> tolak dan pulang versi terkini. */
 function dataPut(rows, w, who, force) {
-  const path = String(w.p);
-  if (!/^[A-Za-z0-9_\-.~:@+]+(\/[A-Za-z0-9_\-.~:@+]+)+$/.test(path)) throw new Error('path salah');
+  const json = putCheck(w), path = String(w.p);
   const r = rows.find(x => x.p === path);
   if (r && !force && w.b !== undefined && Number(w.b) < r.u) return { conflict: true, u: r.u, d: r.del ? null : JSON.parse(r.j || 'null') };
-  const json = w.d === null || w.d === undefined ? '' : JSON.stringify(w.d);
   const parts = [];
   for (let i = 0; i < json.length; i += CELL) parts.push(json.slice(i, i + CELL));
-  if (parts.length > MAXPART) throw new Error('dokumen terlalu besar');
   if (!parts.length) parts.push('');
   let u = Date.now();
   const maxU = rows.reduce((m, x) => Math.max(m, x.u), 0);
@@ -279,10 +288,10 @@ function trimValues(v) {
 /* ================= belanja (tab nampak: TRX SYAFIQ, TRX MIRA) ================= */
 const TRX_HEAD = ['Tarikh', 'Masa', 'Perkara', 'Kategori', 'Jumlah (RM)', 'Akaun', 'Sumber', 'Nota'];
 function trxOwner(o) { if (o !== 's' && o !== 'm') throw new Error('pemilik salah'); return o; }
-function trxSheet(o) {
-  const ss = SS(), name = o === 's' ? 'TRX SYAFIQ' : 'TRX MIRA';
-  let sh = ss.getSheetByName(name);
-  if (!sh) { sh = ss.insertSheet(name); sh.getRange(1, 1, 1, TRX_HEAD.length).setValues([TRX_HEAD]).setFontWeight('bold'); sh.setFrozenRows(1); }
+function trxTab(o) { return SS().getSheetByName(o === 's' ? 'TRX SYAFIQ' : 'TRX MIRA'); }   // baca sahaja, tak cipta tab
+function trxSheet(o) {                         // untuk tulis: cipta tab kalau belum ada
+  let sh = trxTab(o);
+  if (!sh) { sh = SS().insertSheet(o === 's' ? 'TRX SYAFIQ' : 'TRX MIRA'); sh.getRange(1, 1, 1, TRX_HEAD.length).setValues([TRX_HEAD]).setFontWeight('bold'); sh.setFrozenRows(1); }
   return sh;
 }
 const TRX_CAT = [[/grab ?food|foodpanda|kfc|mcd|mcdonald|pizza|restoran|restaurant|kopitiam|cafe|kafe|coffee|kopi|mamak|nasi|makan|bakery|tealive|zus|starbucks|burger|sushi|ayam|food|warung|kedai makan/i, 'Makan'],
@@ -305,7 +314,7 @@ function trxAdd(o, r) {
 }
 function trxList(o, ym) {
   if (!/^\d{4}-\d{2}$/.test(ym)) return { ok: false, error: 'bulan salah' };
-  const sh = trxSheet(o), last = sh.getLastRow();
+  const sh = trxTab(o), last = sh ? sh.getLastRow() : 0;   // 3 Dis 2026: baca tak cipta tab
   if (last < 2) return { ok: true, rows: [] };
   const rows = [];
   sh.getRange(2, 1, last - 1, 8).getDisplayValues().forEach((r, i) => {
