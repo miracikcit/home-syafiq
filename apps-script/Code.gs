@@ -347,6 +347,8 @@ function tgUpdate(u) {
     return;
   }
   const text = String(m.text || m.caption || '').slice(0, 4000), ph = m.photo && m.photo.length ? m.photo[m.photo.length - 1] : null;
+  /* Gambar dihantar sebagai FAIL (iPhone "File": HEIC / JPG, 3 Dis 2026) dilayan macam gambar biasa. */
+  const idoc = !ph && m.document && /^image\//i.test(String(m.document.mime_type || '')) && (m.document.file_size || 0) < 19.5e6 ? m.document : null;
   if (tgBuku(m, id, text, ph)) return;                            // buku latihan: masuk barisan sendiri, bukan peti
   if (ph && /^resit\b/i.test(text.trim())) {                      // In My Fridge (2 Dis 2026): resit barang dapur -> well/fr-q, dibaca Mac mini
     withLock(() => { const rows = dataRows(), q = wellDoc(rows, 'fr-q'); q.q = q.q || [];
@@ -355,12 +357,13 @@ function tgUpdate(u) {
     tgApi('sendMessage', { chat_id: m.chat.id, text: '🧾 Resit diterima. Dalam beberapa minit, buka app Home Syafiq › Menu › In My Fridge untuk semak bahan.' });
     return;
   }
-  if (!ph && text.replace(/\s/g, '').length < 12) return;         // mesej pendek biasa: tak disimpan
+  if (!ph && !idoc && text.replace(/\s/g, '').length < 12) return;   // mesej pendek biasa: tak disimpan
   if (/^\//.test(text)) return;
   /* Tiada AI di sini. Mesej disimpan mentah dalam peti; AI hanya jalan bila ditekan Scan dalam app (tindakan tg_scan). */
   withLock(() => {
     const rows = dataRows(), ib = wellDoc(rows, 'inbox'); ib.items = ib.items || [];
-    ib.items.unshift({ id: Utilities.getUuid().slice(0, 8), raw: true, from: from, chat: title, text: text.slice(0, 1500), photo: ph ? ph.file_id : '', at: Date.now(),
+    ib.items.unshift({ id: Utilities.getUuid().slice(0, 8), raw: true, from: from, chat: title, text: text.slice(0, 1500), photo: ph ? ph.file_id : idoc ? idoc.file_id : '', at: Date.now(),
+      mime: idoc ? String(idoc.mime_type) : '',
       cid: m.chat.id, uid: m.from ? m.from.id : 0, md: m.date || 0, mid: m.message_id || 0 });
     /* Buku tanpa caption (3 Dis 2026): gambar tanpa teks yang baru (< 3 jam) tak ditolak keluar walaupun peti lebih 80,
        supaya Mac mini (buku_read.auto) sempat pindahkan halaman buku ke well/bk-in. */
@@ -368,7 +371,7 @@ function tgUpdate(u) {
     ib.items = keep.concat(extra);
     dataPut(rows, { p: 'well/inbox', d: ib }, 'bot', true);
   });
-  if (m.chat.type === 'private' && (!ph || text)) tgApi('sendMessage', { chat_id: m.chat.id, text: 'Disimpan. Buka app Home Syafiq dan tekan Scan untuk baca.' });
+  if (m.chat.type === 'private' && (!(ph || idoc) || text)) tgApi('sendMessage', { chat_id: m.chat.id, text: 'Disimpan. Buka app Home Syafiq dan tekan Scan untuk baca.' });
 }
 /* Buku latihan Maliq (2 Dis 2026). Caption / mesej "BUKU <nama> [1-96]" mula mod buku untuk chat tu; selepas tu semua gambar
    dan PDF masuk well/bk-in (bukan peti) sehingga "HABIS" atau 30 minit tanpa gambar. "JAWAPAN" = halaman jawapan, "SOALAN" = balik
