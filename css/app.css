@@ -1782,3 +1782,49 @@ body[data-th="maliq"] .drticks span.ok{background:rgba(51,224,161,.2)!important;
 body[data-th="maliq"] .blv{background:url(../img/hq/bg.webp) top center/min(100%,900px) auto no-repeat,radial-gradient(120% 60% at 50% 0,#123A7A 0,#081B3D 55%,#050F26 100%)!important;color:#EAF6FF!important}
 body[data-th="maliq"] #app .pcut.phhero{object-fit:cover;border-radius:18px;border:2px solid rgba(54,214,255,.8);box-shadow:0 0 22px rgba(54,214,255,.45);width:100%;height:100%;inset:0}
 :is(body[data-th="maliq"] #app,.hpth) .hqhero.hqface{left:10px;top:12px;width:92px;height:92px;border-radius:50%;object-fit:cover;border:2px solid rgba(127,230,255,.9);box-shadow:0 0 16px rgba(54,214,255,.6);filter:none}
+#hdhero{display:none}
+body[data-th="maliq"] #hdhero:not([hidden]){display:block;width:clamp(120px,36vw,190px);aspect-ratio:1;object-fit:cover;object-position:50% 20%;border-radius:18px;border:2px solid rgba(54,214,255,.85);box-shadow:0 0 24px rgba(54,214,255,.5);margin-left:auto;align-self:flex-start}
+body[data-th="maliq"] .top:has(#hdhero:not([hidden])) #editBtn{display:none}
+/* Markas Hero v2 (3 Dis 2026): selaras semua skrin Maliq. Tulisan "Bangers" (gaya komik, hanya dipakai bahagian Maliq) kini = Fredoka Bold. */
+@font-face{font-family:"Bangers";src:url(../fonts/hq-display.woff2) format("woff2");font-weight:100 900;font-display:swap}
+body[data-th="maliq"] :is(.apq,.hbttl,.hbovt,.apbig){-webkit-text-stroke:0!important;text-shadow:0 0 14px rgba(54,214,255,.8)!important;color:#fff!important;letter-spacing:.02em!important}
+body[data-th="maliq"] .hbovt{color:#FF6B5B!important;text-shadow:0 0 14px rgba(255,107,91,.7)!important}
+/* panel gelap untuk semua kotak cerah yang tinggal */
+body[data-th="maliq"] :is(.apadd,.apcert,.aplb,.cjk,.cjbh,.blqq,.blrv,.blex,.blthink,.blbub,.hbcovp,.hbstat>div,.hbfig,.drhint,.hbtries .try,.apvil,.appad button,.apans button,.aptbl button,.apay button,.apayb,.apsp3 button,.apseg button,.appre button,.hbseg button,.apin,.apx,.hpth .hpgrid3>div,.apkb button,.hbsay.big,.hbovs){background:rgba(6,24,58,.88)!important;color:#EAF6FF!important;border:1px solid rgba(54,214,255,.45)!important;box-shadow:none!important}
+body[data-th="maliq"] :is(.apay button,.apsp3 button,.hbseg button,.appre button,.apseg button)[aria-pressed="true"],body[data-th="maliq"] .aplb.me{background:linear-gradient(180deg,#1C66C9,#0E3E8C)!important;color:#fff!important;border-color:#7FE6FF!important;box-shadow:0 0 10px rgba(54,214,255,.55)!important}
+body[data-th="maliq"] :is(.appad button.ok,.apans button.good){background:linear-gradient(180deg,#3BE6A8,#13A874)!important;color:#04261A!important;border:0!important}
+body[data-th="maliq"] .apvil b{color:#fff}
+body[data-th="maliq"] .apvil.ko{background:rgba(6,24,58,.5)!important}
+body[data-th="maliq"] .apvil .apbar i{background:linear-gradient(90deg,#FF6B5B,#FF2E6A)}
+body[data-th="maliq"] :is(.aparena){background:radial-gradient(90% 120% at 50% 20%,rgba(54,214,255,.35),transparent 60%),linear-gradient(180deg,#123E86,#0A2556)!important;border:1.5px solid rgba(54,214,255,.7)!important;box-shadow:0 0 20px rgba(54,214,255,.3)!important}
+body[data-th="maliq"] .apsheet{background:linear-gradient(180deg,#123E86,#081B3D)!important;color:#EAF6FF!important;border:1.5px solid rgba(54,214,255,.7)!important;border-bottom:0!important;box-shadow:0 -6px 30px rgba(0,0,0,.5)!important}
+body[data-th="maliq"] .apsheet h3{color:#fff}
+body[data-th="maliq"] .apn{background:transparent;border:2px solid rgba(127,230,255,.8);color:#EAF6FF}
+body[data-th="maliq"] .apstep.ok .apn{background:#33E0A1;border-color:#33E0A1;color:#04261A}
+body[data-th="maliq"] .applay{background:rgba(54,214,255,.15);color:#7FE6FF;border:1px solid rgba(54,214,255,.5)}
+body[data-th="maliq"] .apdisc{background:radial-gradient(circle at 40% 35%,#1C66C9,#0A2556)!important;border:2px solid rgba(54,214,255,.8)!important;box-shadow:0 0 14px rgba(54,214,255,.45)!important;color:#fff!important}
+body[data-th="maliq"] .apnode.done .apdisc{background:radial-gradient(circle at 40% 35%,#FFD66B,#E89A00)!important;border-color:#FFC83D!important;color:#1A1200!important;box-shadow:0 0 16px rgba(255,200,61,.6)!important}
+body[data-th="maliq"] .apnode small{background:rgba(6,24,58,.88)!important;color:#EAF6FF!important;border:1px solid rgba(54,214,255,.4)!important}
+body[data-th="maliq"] .apcombo,body[data-th="maliq"] .apqn,body[data-th="maliq"] .apmini{background:#FFC83D!important;color:#1A1200!important;border:0!important;box-shadow:0 0 10px rgba(255,200,61,.5)!important}
+body[data-th="maliq"] .apres .apgrade{background:linear-gradient(180deg,#FFB547,#FF8A00)!important;color:#1A1200!important;border:0!important}
+/* Baca */
+body[data-th="maliq"] .hbcue{background:linear-gradient(180deg,#1C66C9,#0E3E8C)!important;color:#fff!important;border:1.5px solid #7FE6FF!important;box-shadow:0 0 16px rgba(54,214,255,.6)!important}
+body[data-th="maliq"] .hbovin{background:linear-gradient(180deg,#123E86,#081B3D)!important;color:#EAF6FF!important;border:2px solid #FF6B5B!important;box-shadow:0 0 30px rgba(255,107,91,.5)!important}
+body[data-th="maliq"] .hbov{background:rgba(5,15,38,.88)!important}
+body[data-th="maliq"] .hbsay{color:#EAF6FF}
+body[data-th="maliq"] .hbsay b{color:#FFC83D}
+body[data-th="maliq"] .hbovs{color:#33E0A1!important;border-color:rgba(51,224,161,.6)!important}
+body[data-th="maliq"] .hbovs.wait{color:#7FE6FF!important}
+body[data-th="maliq"] .hbread{border:2px solid rgba(54,214,255,.8)!important;box-shadow:0 0 24px rgba(54,214,255,.4)!important}
+/* jalan Hero Points: warna markas */
+:is(body[data-th="maliq"],.hpth) .hproad path[stroke="#1B1B1F"]{stroke:rgba(54,214,255,.55)}
+:is(body[data-th="maliq"],.hpth) .hproad path[stroke="#5A5A66"]{stroke:#0B1F45}
+:is(body[data-th="maliq"],.hpth) .hproad path[stroke="#E8443A"]{stroke:#FF9F1C;filter:drop-shadow(0 0 6px rgba(255,159,28,.8))}
+:is(body[data-th="maliq"],.hpth) .hproad path[stroke="#FFD23F"]{stroke:#7FE6FF}
+:is(body[data-th="maliq"],.hpth) .hproad polygon[fill="#FFD23F"]{fill:#36D6FF;fill-opacity:.35;stroke:rgba(127,230,255,.8)}
+:is(body[data-th="maliq"],.hpth) .hproad polygon[fill="#E8443A"]{fill:#1C66C9;stroke:rgba(127,230,255,.8)}
+:is(body[data-th="maliq"],.hpth) .hproad rect[fill="#fff"]{fill:#0B1F45;stroke:#7FE6FF}
+:is(body[data-th="maliq"],.hpth) .hproad text[fill="#1B1B1F"]{fill:#EAF6FF}
+body[data-th="maliq"] .apqc{background:radial-gradient(90% 120% at 50% 20%,rgba(54,214,255,.35),transparent 60%),linear-gradient(180deg,#123E86,#0A2556)!important;border:1.5px solid rgba(54,214,255,.7)!important;box-shadow:0 0 20px rgba(54,214,255,.3)!important}
+body[data-th="maliq"] .blbar b{color:#fff!important;-webkit-text-stroke:0!important;text-shadow:0 0 12px rgba(54,214,255,.8)!important}
+body[data-th="maliq"] .blx{background:rgba(6,24,58,.88)!important;color:#7FE6FF!important;border:1px solid rgba(54,214,255,.6)!important;box-shadow:none!important}
