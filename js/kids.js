@@ -18,7 +18,7 @@ function kidsItems(id){if(wkid()||!S.ready)return[];const out=[],add=(n,l,g)=>{i
   return out}
 const kidsAttn=id=>kidsItems(id).reduce((a,x)=>a+x[0],0);
 const kidsBadge=()=>wkid()?0:KIDS.reduce((a,id)=>a+kidsAttn(id),0);
-function kidsAva(id){const p=FM(id),im=p.photo||p.cut,u=im?(im.id?'blob/'+encodeURIComponent(im.id):im.url||''):'';return u?`<img src="${esc(u)}" alt="" onerror="this.outerHTML='${esc(pname(id).slice(0,1))}'">`:`<span>${esc(pname(id).slice(0,1))}</span>`}
+function kidsAva(id){const p=FM(id),im=(typeof frStk==='function'&&frStk(p))?p.stk:p.photo||p.cut,u=im?(im.id?'blob/'+encodeURIComponent(im.id):im.url||''):'';return u?`<img src="${esc(u)}" alt="" onerror="this.outerHTML='${esc(pname(id).slice(0,1))}'">`:`<span>${esc(pname(id).slice(0,1))}</span>`}
 function vKids(){if(!S.ready)return wait();const id=KIDS.includes(S.kid)?S.kid:'maliq';
   /* tekan kad Hero Points = jalan Hero Points penuh (sama macam tablet Maliq) dengan butang back */
   if(S.kidv==='hp')return`<button class="back" data-kidv="">‹ Kids</button>`+hpKid('maliq')+`<button class="back" data-kidv="">‹ Kembali ke Kids</button>`;
