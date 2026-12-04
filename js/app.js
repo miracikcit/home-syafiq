@@ -1184,6 +1184,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(window.apClick&&apClick(b,d))return;
   if(window.cjClick&&cjClick(b,d))return;
   if(typeof drClick==='function'&&drClick(b,d))return;
+  if(typeof ejClick==='function'&&ejClick(b,d))return;
   if(typeof hbClick==='function'&&hbClick(b,d))return;
   if(window.blpClick&&blpClick(b,d))return;
   if(typeof bxClick==='function'&&bxClick(b,d))return;
@@ -1254,5 +1255,5 @@ render(true);
 /* 3 Dis 2026: TODAY / now tetap masa app dibuka. Bila hari bertukar (app disambung lepas tengah malam) muat semula,
    kecuali tengah menaip, edit atau panel penuh skrin terbuka (cuba lagi minit seterusnya). */
 function dayCheck(){if(iso(new Date())===TODAY)return;const a=document.activeElement;
-  if(document.querySelector('#blv,#drv,#hbv,#bxv,#cjpop,#hppop,#laybar')||S.edit||a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;location.reload()}
+  if(document.querySelector('#blv,#drv,#hbv,#bxv,#ejv,#cjpop,#hppop,#laybar')||S.edit||a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;location.reload()}
 setInterval(dayCheck,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
