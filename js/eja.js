@@ -43,12 +43,12 @@ function ejTile(me){const t=(ejD().d||{})[ejToday()],lg=ejLgOf(ejToday());
   return`<button class="apworld ejtile" data-ej="${me?'open':'pv'}" style="background:#FFE3A8"><span class="apic dremo">🔤</span><b>Eja Hero</b><small>${t?'Hari ni '+t.sc+' / '+t.n+' ⭐':'Hari ni: '+EJ_LG[lg].nm}</small>${typeof apBar==='function'?apBar(t?100:0,'#E8443A'):''}</button>`}
 const ejEl=()=>document.getElementById('ejv');
 function ejOpen(){if(!ejMe()){toast('Eja Hero dimainkan di tablet Maliq.');return}
-  EJ.lg=ejLgOf(ejToday());EJ.q=ejPick(EJ.lg);EJ.i=0;EJ.sc=0;EJ.miss=[];ejSetup();
+  EJ.t=ejToday();EJ.lg=ejLgOf(EJ.t);EJ.q=ejPick(EJ.lg);EJ.i=0;EJ.sc=0;EJ.miss=[];ejSetup();
   let el=ejEl();if(!el){el=document.createElement('div');el.id='ejv';el.className='blv ejv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);
     el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(b&&b.dataset.ejx&&!b.disabled)ejAct(b.dataset.ejx)})}
   EJ.v='q';ejDraw();setTimeout(()=>ejSay(),300)}
-function ejClose(){const el=ejEl();if(el)el.remove();EJ.v=null;render(true)}
-function ejSay(){const w=EJ.q[EJ.i];if(!w)return;if(typeof hrSay==='function')hrSay(w[0],null,1,EJ_LG[EJ.lg].say)}
+function ejClose(){try{speechSynthesis.cancel()}catch(_){}const el=ejEl();if(el)el.remove();EJ.v=null;render(true)}
+function ejSay(){const w=EJ.q[EJ.i];if(!w||!ejEl()||EJ.v!=='q')return;if(typeof hrSay==='function')hrSay(w[0],null,1,EJ_LG[EJ.lg].say)}
 function ejHero(m){return typeof blHero==='function'?blHero(m,'ejh'):''}
 function ejDraw(){const el=ejEl();if(!el)return;const top=`<div class="ejtop"><button class="ejx" data-ejx="close" aria-label="Tutup">✕</button><span>Soalan ${Math.min(EJ.i+1,EJ_N)} / ${EJ_N}</span><span class="ejsc">⭐ ${EJ.sc}</span></div>`;
   if(EJ.v==='done'){const all=EJ.sc===EJ_N;
@@ -74,10 +74,10 @@ function ejAct(a){const[k,x]=a.split('|');
   if(k==='un'){const f=EJ.fill[+x];if(f==null)return;EJ.used[f]=false;EJ.fill[+x]=null;return ejDraw()}
   if(k==='chk'){const w=EJ.q[EJ.i],L=[...w[0]];EJ.res=EJ.blank.every((p,j)=>EJ.ch[EJ.fill[j]]===L[p]);
     const P=ejW(),key=EJ.lg+'|'+w[0];
-    if(EJ.res){EJ.sc++;if(P.m[key]){P.m[key]--;if(P.m[key]<=0)delete P.m[key]}}else{EJ.miss.push(w);P.m[key]=Math.min(3,(P.m[key]||0)+1)}
+    if(EJ.res){EJ.sc++;if(P.m[key]){P.m[key]--;if(P.m[key]<=0)delete P.m[key]}}else{EJ.miss.push(w);P.m[key]=Math.min(3,(P.m[key]||0)+1)}if(!ejSim)wsave('p-maliq-ej');
     ejDraw();if(!EJ.res)setTimeout(ejSay,250);return}
   if(k==='next'){EJ.i++;if(EJ.i>=EJ_N){ejFinish();return}ejSetup();ejDraw();setTimeout(ejSay,250);const el=ejEl();if(el)el.scrollTop=0}}
-function ejFinish(){const P=ejW(),t=ejToday(),o=P.d[t];if(!o||EJ.sc>=o.sc)P.d[t]={lg:EJ.lg,sc:EJ.sc,n:EJ_N,k:(o&&o.k||0)+1};else o.k=(o.k||0)+1;
+function ejFinish(){const P=ejW(),t=EJ.t||ejToday(),o=P.d[t];if(!o||EJ.sc>=o.sc)P.d[t]={lg:EJ.lg,sc:EJ.sc,n:EJ_N,k:(o&&o.k||0)+1};else o.k=(o.k||0)+1;
   Object.keys(P.d).sort().slice(0,-60).forEach(d=>delete P.d[d]);if(!ejSim)wsave('p-maliq-ej');EJ.v='done';ejDraw()}
 function ejClick(b,d){if(!d.ej)return false;if(d.ej==='open'){ejOpen();return true}
   if(d.ej==='pv'){const D=ejD().d||{},ks=Object.keys(D).sort().slice(-7);toast(ks.length?'Eja Hero: '+ks.map(k=>D[k].sc+'/'+D[k].n).join(' · '):'Maliq belum main Eja Hero.');return true}return false}

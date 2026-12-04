@@ -1937,8 +1937,8 @@ body[data-th="maliq"] .blx{background:rgba(6,24,58,.88)!important;color:#7FE6FF!
 .ejbox.full{border-style:solid;background:#24408f}
 .ejbox.ok{border-color:#3FD07A;background:#1F6B44;animation:ejpop .35s}.ejbox.no{border-color:#E8443A;background:#7A2230;animation:ejshake .4s}
 @keyframes ejpop{50%{transform:scale(1.18)}}@keyframes ejshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.ejch{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:12px;width:100%}
-.ejk{aspect-ratio:3/4;max-height:150px;border-radius:22px;border:3px solid #FFD23F;background:linear-gradient(180deg,#FF9A3C,#E8642A);color:#fff;font:700 64px "Fredoka",system-ui,sans-serif;box-shadow:0 6px 0 #a3401a;cursor:pointer}
+.ejch{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;width:100%}
+.ejk{width:min(150px,27vw);aspect-ratio:3/4;border-radius:22px;border:3px solid #FFD23F;background:linear-gradient(180deg,#FF9A3C,#E8642A);color:#fff;font:700 64px "Fredoka",system-ui,sans-serif;box-shadow:0 6px 0 #a3401a;cursor:pointer}
 .ejk:active{transform:translateY(4px);box-shadow:0 2px 0 #a3401a}.ejk:disabled{opacity:.25;box-shadow:none}
 .ejgo,.ejgo2{font:700 24px "Fredoka",system-ui,sans-serif;border-radius:999px;padding:12px 34px;cursor:pointer;border:3px solid #FFD23F;background:#FFD23F;color:#1B1B1F;box-shadow:0 5px 0 #b38c12}
 .ejgo:disabled{opacity:.4;box-shadow:none}.ejgo2{background:transparent;color:#FFD23F;box-shadow:none}
