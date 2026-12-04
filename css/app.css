@@ -1910,3 +1910,13 @@ body[data-th="maliq"] .blx{background:rgba(6,24,58,.88)!important;color:#7FE6FF!
 .bxconf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:bxfall 2.6s linear infinite}
 @keyframes bxfall{to{transform:translateY(110vh) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){.bxmis.now,.bxring,.bxconf i{animation:none}}
+/* Cuti Maliq + Ubah jadual: seragam (4 Dis 2026) */
+.cjpar,.cjed{overflow:hidden}
+.cjed .fl,.cjed .txt,.cjed textarea,.cjed select,.cjpar .txt,.cjpar .fl{font-family:var(--display);font-size:15px;font-weight:500}
+.cjed .fl{gap:6px;margin-top:6px}.cjed .fl.cjwk{font-weight:700;margin-top:14px}
+.cjed .menu{flex-wrap:wrap;overflow:visible;gap:6px}
+.cjpar .note,.cjed .note{font-size:14px;line-height:1.4}
+.bltok{white-space:normal;max-width:100%;line-height:1.3;padding:3px 9px}
+.cjpar .cjrow.wrap{margin-top:8px}
+.cjdet{margin-top:10px}.cjdet summary{font-family:var(--display);font-size:15px}
+.cjdet .txt{min-width:0;flex:1}
