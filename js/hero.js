@@ -70,7 +70,7 @@ function hpSync(){if(wkid()||!S.ready)return;if(typeof cjSync==='function')setTi
   if(!D){D=WL()['pts-'+HPK]=hpDefaults();chD=true}
   /* 30 Nov 2026 (Mira): semua tick Maliq perlu Mama / Papa sahkan, tiada auto-sah. Sekali sahaja; Mira boleh ubah balik dalam Peraturan. */
   /* 6 Dis 2026 (Mira): sebab tolak biasa + target treat minggu cuti ikut mata jadual (~50 sehari) */
-  if(D.cfg&&!D.cfg.mv2){D.cfg.mv2=1;D.cfg.minus=D.cfg.minus||[];[['Tak gosok gigi',-2],['Tak dengar cakap',-3],['Tak basuh pinggan',-2],['Tak solat',-2]].forEach(([n,p])=>{if(!D.cfg.minus.some(x=>x.n===n))D.cfg.minus.push({id:newId(),n,p,by:'Mama'})});if((+D.cfg.ctarget||70)<200)D.cfg.ctarget=200;chD=true}
+  if(D.cfg&&!D.cfg.mv2){D.cfg.mv2=1;D.cfg.minus=D.cfg.minus||[];[['Tak gosok gigi',-2],['Tak dengar cakap',-3],['Tak basuh pinggan',-2],['Tak solat',-2]].forEach(([n,p])=>{if(!D.cfg.minus.some(x=>x.n===n))D.cfg.minus.push({id:newId(),n,p,by:'Mama'})});if((+D.cfg.ctarget||70)===70)D.cfg.ctarget=200;chD=true}
   if(D.cfg&&!D.cfg.sah2){D.cfg.sah2=1;(D.cfg.missions||[]).forEach(m=>m.v=true);D.cfg.rules=D.cfg.rules||{};D.cfg.rules.auto=0;chD=true}
   const cap=hpCap(P);if(D.cap!==cap){D.cap=cap;chD=true}if(D.start!==P.start){D.start=P.start;chD=true}
   if(Date.now()-HP.synced>36e5){HP.synced=Date.now();const M=hpModel(),old=Date.now()-14*864e5,H=WL()['p-'+HPK]&&WL()['p-'+HPK].hp;
@@ -162,11 +162,11 @@ function hpWeekCard(M,me){const D=M.D,cw=M.cw,tg=M.tgt(cw),wp=M.wkPts,food=M.H.f
   ms.slice().sort((a,b)=>String(a.c).localeCompare(String(b.c))).forEach(m=>{if(m.c!==g){g=m.c;h+=`<p class="hpgrp">${esc(g)}${cuti&&g==='Ulang kaji'?' · pilihan minggu cuti':''}</p>`}h+=hpRow(M,m,me)});
   return h+`</div>${hpLoss(M,cw)}${me?'':'<p class="note">Maliq tick dari tablet dia. Sahkan di tab Mira / Syafiq.</p>'}</div>`}
 /* 6 Dis 2026 (Mira): Maliq nampak setiap kesalahan, berapa kena tolak, dan jumlah besar */
-function hpLoss(M,cw){const L=M.ev.filter(e=>e.v<0&&hpWkKey(e.t)===cw).sort((a,b)=>b.t-a.t),tot=-L.reduce((a,e)=>a+e.v,0),ms=typeof cjMissed==='function'?cjMissed(cw):[],mt=ms.reduce((a,x)=>a+x.p*x.c,0);
+function hpLoss(M,cw){const L=M.ev.filter(e=>e.v<0&&hpWkKey(e.t)===cw).sort((a,b)=>b.t-a.t),tot=-L.reduce((a,e)=>a+e.v,0),ms=typeof cjMissed==='function'?cjMissed(cw):[],mt=ms.reduce((a,x)=>a+x.p,0);
   if(!L.length&&!ms.length)return`<div class="hploss ok"><b>0</b><span>Hilang points minggu ni<small>Tiada kesalahan. Hebat, hero!</small></span></div>`;
   return`<div class="hploss"><div class="hpl-h"><span class="hpl-t">💔 HILANG POINTS MINGGU NI</span><b class="hpl-n">${tot?'−'+tot:0}</b></div>`+
    L.map(e=>`<div class="hpl-r"><span>${esc(e.n)}<small>${DAYS[new Date(e.t).getDay()]} ${dm(new Date(e.t))}</small></span><b>${e.v}</b></div>`).join('')+
-   (ms.length?`<p class="hpl-s">Terlepas (points tak dapat: ${mt})</p>`+ms.map(x=>`<div class="hpl-r miss"><span>Tak buat: ${esc(x.n)}<small>${x.c} kali · terlepas ${x.p*x.c} points</small></span><b>✗${x.c}</b></div>`).join(''):'')+`</div>`}
+   (ms.length?`<p class="hpl-s">Terlepas (points tak dapat: ${mt})</p>`+ms.map(x=>`<div class="hpl-r miss"><span>Tak buat: ${esc(x.n)}<small>${x.c} kali · terlepas ${x.p} points</small></span><b>✗${x.c}</b></div>`).join(''):'')+`</div>`}
 function hpRow(M,m,me,cls){const l=hpWeekTk(M,m.id),f=+m.f||1,can=me&&hpCanTick(M,m),st=l.map(k=>hpState(M,k)),wait=st.filter(x=>x==='wait').length,
   tdy=l.filter(k=>iso(new Date(k.t))===TODAY),full=l.length>=f||(f>=5&&tdy.length&&tdy.every(k=>hpState(M,k)==='ok')),
   last=l[l.length-1],undo=me&&last&&hpState(M,last)==='wait'&&iso(new Date(last.t))===TODAY;
@@ -286,7 +286,7 @@ function hpClick(b,d){if(!d.hp)return false;const[a,x,y]=d.hp.split('|'),R=()=>(
     F.n='';hpSaveD();toast('Ditambah: '+n);return R()}
   if(a==='rm'){const k=x==='plus'?'missions':x;D.cfg[k]=(D.cfg[k]||[]).filter(m=>m.id!==y);hpSaveD();return R()}
   if(a==='rule'){const v=+y;if(x==='target'||x==='ctarget')D.cfg[x]=v;else{D.cfg.rules=D.cfg.rules||{};D.cfg.rules[x]=v}hpSaveD();return R()}
-  if(a==='dl'){if(!confirm('Padam rekod points ni?'))return R();D.log=(D.log||[]).filter(e=>e.id!==x);hpSaveD();return R()}
+  if(a==='dl'){if(!confirm('Padam rekod points ni?'))return R();{const e=(D.log||[]).find(z=>z.id===x),m=e&&String(e.ref||'').match(/^cj:(\d{4}-\d\d-\d\d):(.+)$/);if(m&&!/^(full|kombo)$/.test(m[2])&&typeof cjUndo==='function'){cjUndo(m[1],m[2]);return R()}}D.log=(D.log||[]).filter(e=>e.id!==x);hpSaveD();return R()}
   return R()}
 document.addEventListener('change',e=>{const t=e.target;if(t.id!=='hp-end'||wkid())return;const v=t.value,P=hpPlan();if(!P||!/^\d{4}-\d{2}-\d{2}$/.test(v))return;
   if(v<=TODAY){toast('Tarikh phone mesti selepas hari ni.');return render(true)}P.end=v;wsave('pts-'+HPK+'-plan');HP.synced=0;hpSync();toast('Tarikh phone: '+fmtD(v));render(true)});

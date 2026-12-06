@@ -499,12 +499,12 @@ let cjLastBlk='';setInterval(()=>{if(!cjMe()||document.visibilityState!=='visibl
 /* ---------- Misi minggu ni masa cuti = kiraan dari jadual (6 Dis 2026, Mira: "Ganti dengan jadual", tak dikira dua kali) ---------- */
 const CJ_WKG=[['solat','Solat 5 waktu',b=>/solat/i.test(b.n)],['gigi','Gosok gigi',b=>/gigi/i.test(b.n)],['mengaji','Mengaji',b=>!!b.qr||/mengaji/i.test(b.n)],['buku','Latihan on time',b=>!!b.lt],['diari','Diari',b=>!!b.dr||/diari/i.test(b.n)]];
 function cjWkBig(wk){const days=[];for(let i=0;i<7;i++){const x=cjAddD(wk,i);if(cjOn(x))days.push(x)}if(!days.length)return'';
-  const rows=CJ_WKG.map(([ik,n,f])=>{let done=0,tot=0,p=0;days.forEach(x=>cjDay(x).filter(b=>b.k==='task'&&f(b)).forEach(b=>{tot++;p=+b.p||p;const st=cjSt(x,b.id),ot=((cjDec()[x]||{})[b.id]||{}).ot;if(st==='ok'&&(!b.lt||+ot))done++}));return{ik,n,done,tot,p}}).filter(r=>r.tot);
-  const nd=days.filter(x=>!(cjD().free||{})[x]).length;CJ_BP.forEach(x=>{const done=days.filter(d=>cjSt(d,x[0])==='ok').length;rows.push({ik:x[2],n:x[1],done,tot:nd,p:x[3]})});
+  const rows=CJ_WKG.map(([ik,n,f])=>{let done=0,tot=0,p=0,lo=99;days.forEach(x=>cjDay(x).filter(b=>b.k==='task'&&f(b)).forEach(b=>{tot++;p=Math.max(p,+b.p||0);lo=Math.min(lo,+b.p||0);const st=cjSt(x,b.id),ot=((cjDec()[x]||{})[b.id]||{}).ot;if(st==='ok'&&(!b.lt||+ot))done++}));return{ik,n,done,tot,p:lo<p?lo+'–'+p:p}}).filter(r=>r.tot);
+  const nd=days.filter(x=>!(cjD().free||{})[x]).length;CJ_BP.forEach(x=>{const done=days.filter(d=>cjSt(d,x[0])==='ok').length;if(nd)rows.push({ik:x[2],n:x[1],done,tot:nd,p:x[3]})});
   return`<div class="cjwk">${rows.map(r=>`<div class="cjwkr">${cjStk(r.ik,'')}<div class="cjwkm"><b>${esc(r.n)}</b><small>+${r.p} setiap satu</small><div class="cjwkb"><i style="width:${(r.done/r.tot*100).toFixed(1)}%"></i></div></div><span class="cjwkn"><b>${r.done}</b>/${r.tot}</span></div>`).join('')}</div><p class="note">Kiraan datang dari jadual cuti. Tekan DAH SIAP dalam jadual, tak perlu tick dua kali.</p>`}
 window.cjWkBig=cjWkBig;
 /* tugasan jadual yang terlepas minggu ni (blok dah tamat, tak dihantar / ditolak), dikumpul ikut nama */
 function cjMissed(wk){const out={},t=cjToday(),m=cjNowMin();for(let i=0;i<7;i++){const x=cjAddD(wk,i);if(!cjOn(x)||x>t)continue;
-  cjDay(x).forEach(b=>{if(b.k!=='task'||b.bo)return;if(x===t&&m<cjMin(b.t)+(+b.m||0)+60)return;const st=cjSt(x,b.id);if(st==='ok'||st==='wait')return;const n=cjBn(b),o=out[n]=out[n]||{n,p:+b.p||0,c:0};o.c++})}
-  return Object.values(out).sort((a,b)=>b.p*b.c-a.p*a.c)}
+  cjDay(x).forEach(b=>{if(b.k!=='task'||b.bo)return;if(x===t&&m<cjMin(b.t)+(+b.m||0)+60)return;const st=cjSt(x,b.id);if(st==='ok'||st==='wait')return;const n=cjBn(b),o=out[n]=out[n]||{n,p:0,c:0};o.c++;o.p+=+b.p||0})}
+  return Object.values(out).sort((a,b)=>b.p-a.p)}
 window.cjMissed=cjMissed;
