@@ -1940,7 +1940,7 @@ body[data-th="maliq"] .blx{background:rgba(6,24,58,.88)!important;color:#7FE6FF!
 .bxbtn.r{background:#ff5470;box-shadow:0 5px 0 #a82238;color:#fff}
 .bxbtn:active{transform:translateY(3px);box-shadow:none}
 .bxall{text-align:center;font-size:20px;font-weight:700;color:#ffd23f}
-.bxpar{display:grid;gap:2px;background:var(--soft,#f4f4f6);border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:14px}
+.bxpar{display:grid;gap:2px;background:rgba(128,128,140,.14);color:inherit;border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:14px}
 .bxv{background:radial-gradient(120% 80% at 50% 0,#1b3274,#0b1636 60%,#050f26)!important;color:#e8efff!important}
 .bxwrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px;position:relative}
 .bxtop{display:flex;align-items:center;gap:10px;font-size:15px;color:#9fb0d8}
@@ -2259,3 +2259,21 @@ body[data-th="maliq"] .blx{background:rgba(6,24,58,.88)!important;color:#7FE6FF!
 @media(max-width:600px){.cjgob{font-size:13px;padding:0 8px;min-height:52px}}
 @media(prefers-reduced-motion:reduce){.cjgob{animation:none}}
 .cjtm .cjgob{align-self:flex-start;margin:6px 0 0;min-height:52px}
+/* Senarai BUKU LATIHAN (6 Dis 2026): status kunci ibu bapa + senarai tablet Maliq */
+.bkhd img{width:46px;height:62px}
+.bkst{font-size:13px;font-weight:700;margin:2px 0}
+.bkst.ok{color:#3E8E63}
+.bkst.no{color:#B5452F}
+.bkup{flex:none;font-style:normal;font-size:12.5px;font-weight:700;color:#fff;background:#D9822B;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.bklg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin-top:10px}
+.bkli{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0}
+.bkli img,.bkli .bkno{width:100%;aspect-ratio:3/4;height:auto;object-fit:cover;border-radius:12px;box-shadow:0 3px 0 rgba(0,0,0,.25);background:rgba(0,0,0,.08);display:grid;place-items:center;font-size:44px}
+.bkli b{font-size:15px;line-height:1.25}
+.bkli small{font-size:13px;opacity:.8}
+.bkli.lock img{filter:grayscale(.85) brightness(.7)}
+.bklk{position:absolute;top:8px;right:8px;font-style:normal;font-size:30px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.bkbar{height:12px;border-radius:999px;background:rgba(0,0,0,.15);overflow:hidden}
+.bkbar i{display:block;height:100%;background:#FFC93C;border-radius:999px}
+.kidbig .bklg{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.kidbig .bkli b{font-size:18px}
+.kidbig .bkli small{font-size:16px}

@@ -170,15 +170,16 @@ const PC={syafiq:'ps',mira:'pm',maliq:'pk1',musa:'pk2'};
 const PTH={syafiq:'syafiq',mira:'mira',maliq:'maliq',musa:'musa'};   /* tema tab sendiri: Home kekal; Mira gaya Planner Mira (29 Nov 2026) */
 const PPOW='<svg class="ppow" viewBox="0 0 100 80" aria-hidden="true"><path d="M50 2l9 18 20-10-6 21 24 4-20 13 14 18-23-4-4 22-14-17-15 15-2-22-23 2 15-17L5 30l22-3-5-21 18 11z" fill="#FFD23F" stroke="#1B1B1F" stroke-width="3" stroke-linejoin="round"/><text x="50" y="49" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="22" fill="#E8443A" stroke="#1B1B1F" stroke-width="1">POW!</text></svg>';
 /* 29 Nov 2026 (Mira): tab anak 5 sahaja. Points = Hero Points + ringkasan + wellness; Belanja = duit belanja + perbelanjaan; Info = butiran + umur & sekolah + info penting. */
-const KT=[['ring','Points'],['aplus','A+'],['sekolah','Jadual'],['belanja','Belanja'],['aktiviti','Aktiviti'],['info','Info']];   /* 30 Nov 2026 (Mira): A+ selepas Points */
+const KT=[['ring','Points'],['aplus','A+'],['buku','Buku Latihan'],['sekolah','Jadual'],['belanja','Belanja'],['aktiviti','Aktiviti'],['info','Info']];   /* 30 Nov 2026 (Mira): A+ selepas Points */
 const PTMAP={wallet:'belanja',butiran:'info',umur:'info',baca:'aplus'},ptab=t=>PTMAP[t]||t;
 /* 30 Nov 2026 (Mira): setiap kad di tab yang berkaitan. Points = Hero Points + wellness; Jadual = sekolah, tugas, acara, checklist; Belanja = duit (komitmen dalam kad Aktiviti & komitmen); Info = biodata, umur, tahun ni & depan */
 /* 6 Dis 2026 (Mira): Points = SEMUA misi (Camp Askar paling atas); Home tablet kekal asal; Baca masuk A+ */
 const ptsTop=id=>id==='maliq'&&typeof cjCampCard==='function'?cjCampCard(wkid())+cjMqCard(wkid()):'';
-const KTV={ring:id=>ptsTop(id)+hpKid(id)+wellWeek(id),aplus:id=>apView(id)+(wkid()?'':hbView(id)),baca:id=>hbView(id),sekolah:id=>vKSek(id)+chToday(id)+personEvCard(id)+ckCard(id),belanja:id=>finDashKid(id)+vKWallet(id)+vKExp(id),aktiviti:id=>kAkt(id),info:id=>heroCard(id)+kBut(id)+kUmur(id)+kRingMs(id)+kInfo(id)};
+const KTV={ring:id=>ptsTop(id)+hpKid(id)+wellWeek(id),aplus:id=>apView(id)+(wkid()?'':hbView(id)),buku:id=>typeof bkTab==='function'?bkTab(id):'',baca:id=>hbView(id),sekolah:id=>vKSek(id)+chToday(id)+personEvCard(id)+ckCard(id),belanja:id=>finDashKid(id)+vKWallet(id)+vKExp(id),aktiviti:id=>kAkt(id),info:id=>heroCard(id)+kBut(id)+kUmur(id)+kRingMs(id)+kInfo(id)};
 /* tablet anak: menu bawah = Home + 5 tab yang sama (S.main kp / kj / kb / ka / ki), tick wellness dalam Points */
 const KMAIN=[['kp','Points','<path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6L12 16.4 6.6 19.3l1.3-6L3.3 9.2l6.1-.6z"/>','ring'],
   ['kap','A+','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12.5h6M12 9.5v6"/>','aplus'],
+  ['kbk','Buku','<path d="M5 4.5h10.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h10.5M9 8.5h5"/>','buku'],   /* Buku Latihan (6 Dis 2026): tablet Maliq sahaja */
   ['kbc','Baca','<path d="M12 6.5C10 5 7.5 4.5 4 4.5v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-14c-3.5 0-6 .5-8 2zM12 6.5v14"/>','baca'],   /* Hero Baca (3 Dis 2026): tablet Maliq sahaja */
   ['kj','Jadual','<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>','sekolah'],
   ['kb','Belanja','<path d="M4 7.5h14.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5.5A1.5 1.5 0 0 1 4 18.5zM4 7.5 15 4v3.5"/><circle cx="16.3" cy="13.8" r="1.2"/>','belanja'],
@@ -377,8 +378,8 @@ function vPerson(){const id=S.person;if(id==='profile')return vProfile();const P
   if(wkid())return back+(S.ready?heroCard(id)+(wme()===id?hpKid(id):'')+finDashKid(id)+(wme()===id?kidToday(id)+vKSek(id).replace(/<div class="card kbag">[\s\S]*$/,''):'')+wellWeek(id):wait());
   if(!S.ready)return back+wait();
   if(P[2]==='adult')return back+vAdult(id);
-  S.ptab=ptab(S.ptab);if(!KTV[S.ptab]||S.ptab==='baca'&&id!=='maliq')S.ptab='ring';
-  return back+`<div class="menu glass kmenu">${KT.filter(t=>t[0]!=='baca'||id==='maliq').map(t=>`<button class="mi" data-ptab="${t[0]}" aria-pressed="${S.ptab===t[0]}">${t[1]}</button>`).join('')}</div>`+KTV[S.ptab](id)}
+  S.ptab=ptab(S.ptab);if(!KTV[S.ptab]||['baca','buku'].includes(S.ptab)&&id!=='maliq')S.ptab='ring';
+  return back+`<div class="menu glass kmenu">${KT.filter(t=>!['baca','buku'].includes(t[0])||id==='maliq').map(t=>`<button class="mi" data-ptab="${t[0]}" aria-pressed="${S.ptab===t[0]}">${t[1]}</button>`).join('')}</div>`+KTV[S.ptab](id)}
 
 /* Uploads (gambar profil dan salinan IC) and downloads */
 const fileIn=document.createElement('input');fileIn.type='file';fileIn.hidden=true;document.body.appendChild(fileIn);
@@ -1122,7 +1123,7 @@ function render(force){const ae=document.activeElement;
   try{fhTick();tfTick()}catch(_){}
   if(!wkid()&&S.ready){try{hpSync();if(typeof cjSync==='function')cjSync()}catch(_){}}
   const kb=typeof kidsBadge==='function'?kidsBadge():0;   /* 30 Nov 2026: lencana tab Kids */
-  const TB=wkid()?[MAIN[0]].concat(KMAIN.filter(t=>t[0]!=='kbc')):MAIN;if(wkid()&&!TB.some(t=>t[0]===S.main)&&!(S.main==='kbc'&&wme()==='maliq'))S.main='home';$('#tabs').classList.toggle('t6',TB.length>5);$('#tabs').innerHTML=TB.map(t=>`<button type="button" data-main="${t[0]}" ${(TB.some(x=>x[0]===S.main)?S.main:'lagi')===t[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}${t[0]==='kids'&&kb?`<i class="tabn" aria-label="${kb} perlu perhatian">${kb}</i>`:''}</button>`).join('');
+  const TB=wkid()?[MAIN[0]].concat(KMAIN.filter(t=>t[0]!=='kbc'&&(t[0]!=='kbk'||wme()==='maliq'))):MAIN;if(wkid()&&!TB.some(t=>t[0]===S.main)&&!(S.main==='kbc'&&wme()==='maliq'))S.main='home';$('#tabs').classList.toggle('t6',TB.length>5);$('#tabs').innerHTML=TB.map(t=>`<button type="button" data-main="${t[0]}" ${(TB.some(x=>x[0]===S.main)?S.main:'lagi')===t[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}${t[0]==='kids'&&kb?`<i class="tabn" aria-label="${kb} perlu perhatian">${kb}</i>`:''}</button>`).join('');
   if(S.main==='finance')ftFix();if(S.fp!=='b')S.tw=S.fp;
   const F=fTabs().find(t=>t[0]===S.ft)||fTabs()[0],T=S.main==='home'&&S.person?['Keluarga',S.person==='profile'?'Butiran keluarga':pname(S.person)]:{home:[DAYS[now.getDay()]+', '+now.getDate()+' '+MFULL[now.getMonth()],'Home Syafiq'],finance:['Finance · '+(S.fp==='b'?'Bersama':PN[S.fp]),F[2]],check:['Sama-sama settle','Checklist'],goals:['Simpan sama-sama','Goals'],well:['Sihat sama-sama','Wellness'],menu:['Apa masak hari ni?','Menu'],kids:['Maliq & Musa','Kids'],lagi:['Semua yang lain','Lagi'],tetapan:['Telegram, kod anak, Apple Pay','Bot & tetapan'],kp:['Maliq','Hero Points'],kbc:['Buku cerita & sebutan','Baca'],kj:['Sekolah & beg esok','Jadual'],kb:['Duit belanja aku','Belanja'],ka:['Setiap minggu','Aktiviti'],ki:['Tentang aku','Info'],chores:['Tugas rumah bergilir','Chores'],parenting:['Doa dan tips','Parenting'],trips:['Bucket list keluarga','Trips']}[S.main]||['','Home Syafiq'];
   $('#hd-sub').textContent=T[0];$('#hd-title').textContent=T[1];
