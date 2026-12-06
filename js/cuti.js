@@ -126,7 +126,7 @@ function cjTm(t){const m=cjMin(t),h=Math.floor(m/60),mm=pad(m%60),h12=h%12||12;r
 const cjTs=t=>{const m=cjMin(t),h=Math.floor(m/60);return(h%12||12)+':'+pad(m%60)};
 /* blok satu hari (kosong kalau bukan cuti atau hari bebas). Misi Tema ambil teks tarikh tu. */
 function cjDay(d,all){const C=cjD();if(!C||!cjOn(d)||(!all&&(C.free||{})[d]))return[];const w=new Date(d+'T12:00').getDay(),L=(w===0||w===6?C.we:C.wd)||[];
-  return L.filter(b=>!b.dw||!b.dw.length||b.dw.includes(w)).map(b=>Object.assign({},b,b.tm&&(C.th||{})[d]?{d:C.th[d]}:{})).sort((a,b)=>cjMin(a.t)-cjMin(b.t))}
+  return L.filter(b=>!b.bo&&(!b.dw||!b.dw.length||b.dw.includes(w))).map(b=>Object.assign({},b,b.tm&&(C.th||{})[d]?{d:C.th[d]}:{})).sort((a,b)=>cjMin(a.t)-cjMin(b.t))}
 function cjCur(L){const m=cjNowMin();let c=null,nx=null;L.forEach(b=>{const s=cjMin(b.t);if(s<=m&&m<s+(+b.m||0))c=b;if(s>m&&!nx)nx=b});return{c,nx}}
 const cjSub=(d,id)=>((cjK().sub||{})[d]||{})[id];
 const cjStp=(d,id)=>(((cjK().stp||{})[d]||{})[id])||[];
