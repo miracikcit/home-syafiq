@@ -1151,7 +1151,7 @@ button.mbig{-webkit-appearance:none; appearance:none; color:inherit}
 .cjmini.ok{background:#D6F3DF}
 .cjpb{align-self:flex-start}
 .cjpn{margin:0}
-.cjlist.par .cjr{background:var(--solid,#fff)}
+.cjlist.par .cjr{background:var(--solid,#fff);color:var(--fg,#1B1B1F);border-color:rgba(128,128,128,.35)}.cjlist.par .cjr-s i.ty{color:var(--mute,#4B4B55)}
 .cjp{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px dashed rgba(0,0,0,.15)}
 .cjp:first-of-type{border-top:0}
 .cjp-m small{display:block;color:var(--mute);font-size:12px}
