@@ -65,7 +65,7 @@ function hpCanTick(M,m){const l=hpWeekTk(M,m.id);if(l.length>=(+m.f||1))return f
 const hpState=(M,k)=>{const d=M.dec[k.id];if(d)return d.k==='x'?'x':'ok';return!k.v||M.ev.some(e=>e.id===k.id)?'ok':'wait'};
 
 /* ibu bapa: kira siling, salin tarikh mula, selesaikan tick lama (lebih 14 hari) ke dalam log */
-function hpSync(){if(wkid()||!S.ready)return;let D=hpDoc(),P=hpPlan(),chD=false,chP=false;
+function hpSync(){if(wkid()||!S.ready)return;if(typeof cjSync==='function')setTimeout(cjSync,0);let D=hpDoc(),P=hpPlan(),chD=false,chP=false;
   if(!P){P=WL()['pts-'+HPK+'-plan']={start:'2026-12-01',end:'2027-12-31'};setTimeout(()=>wsave('pts-'+HPK+'-plan'),0)}
   if(!D){D=WL()['pts-'+HPK]=hpDefaults();chD=true}
   /* 30 Nov 2026 (Mira): semua tick Maliq perlu Mama / Papa sahkan, tiada auto-sah. Sekali sahaja; Mira boleh ubah balik dalam Peraturan. */

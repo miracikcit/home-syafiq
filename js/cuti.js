@@ -165,7 +165,7 @@ function cjUndo(d,id){const D=hpDoc();if(!D)return;const dd=(D.cjd||{})[d]||{};d
   if(n<5)D.log=D.log.filter(e=>e.ref!=='cj:wk:'+wk)}
 
 /* ---------- Misi Camp Askar (6 Dis 2026, Mira): camp memang dah tetap, meter ni untuk semangat ---------- */
-const cjCamp=()=>{const C=cjD();return C&&C.camp||null};
+const cjCamp=()=>{const C=cjD();return C?(C.camp||CJ_CAMP):null};   /* data lama tanpa camp: guna lalai supaya kad tetap nampak */
 function cjCampPts(){const K=cjCamp(),D=hpDoc();if(!K||!D)return 0;const a=cjT12(K.s)-432e5,b=cjT12(K.e)+432e5;
   return(D.log||[]).filter(e=>{const t=e.wt||e.t;return t>=a&&t<b}).reduce((s2,e)=>s2+(+e.v||0),0)}
 const cjRk=p=>{let i=0;CJ_RK.forEach((r,j)=>{if(p>=r[1])i=j});return i};
