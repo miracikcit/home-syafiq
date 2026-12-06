@@ -2225,3 +2225,10 @@ body[data-th="maliq"] .blx{background:rgba(6,24,58,.88)!important;color:#7FE6FF!
 .trradial .trname{font-size:12px}
 .trradial .trn{height:auto}
 :is(body[data-th="maliq"] #app,.hpth) .btn.hpmgo,.btn.hpmgo{background:linear-gradient(180deg,#ff6b78,#e2364a)!important;color:#fff!important;box-shadow:0 0 12px rgba(255,91,107,.45)!important}
+
+/* Resepi: kotak hantar ke Telegram + tetapan boleh lipat (6 Dis 2026) */
+.rtg .note{margin:0 0 10px}
+.rtgrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rtgrow .txt{flex:1 1 200px;min-width:0}
+.rtgrow .sedit{flex:none;min-height:44px}
+.rmodeh{margin-top:12px}
