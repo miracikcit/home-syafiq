@@ -1980,3 +1980,26 @@ body[data-th="maliq"] .blx{background:rgba(6,24,58,.88)!important;color:#7FE6FF!
 .apmq .apmqb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .apmq .apmqend{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 0;text-align:center}
 .apmq .apmqend b{font-family:"Bangers",Impact,sans-serif;font-weight:400;font-size:34px;letter-spacing:.04em;color:#E8443A}
+
+/* ===== MISI CAMP ASKAR (6 Dis 2026): ikut tema Markas Hero (biru gelap, cyan, oren, Fredoka) + hijau askar ===== */
+.cjcamp{background:linear-gradient(160deg,#0f2244,#0b1a33);border:2px solid #3fe0ff;box-shadow:0 0 0 1px #3fe0ff33,0 0 22px #3fe0ff26;color:#eaf6ff;font-family:Fredoka,system-ui,sans-serif;border-radius:22px}
+.cjc-h{display:flex;align-items:center;gap:12px}
+.cjc-f{width:52px;height:52px;border-radius:14px;background:#4b6b25;border:2px solid #9be35a;display:grid;place-items:center;font-size:28px;flex:none}
+.cjc-t{display:block;font-weight:700;font-size:20px;letter-spacing:.02em;color:#9be35a}
+.cjc-s{display:block;font-size:14px;color:#9fb6d6}
+.cjc-d{margin-left:auto;background:#ff8a1f;color:#1a0d00;border-radius:14px;padding:6px 12px;text-align:center;font-weight:600;font-size:13px;line-height:1.1}
+.cjc-d b{display:block;font-size:24px}
+.cjc-rk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:14px 0 8px;text-align:center;font-size:12px;color:#9fb6d6}
+.cjc-rk i{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 3px;border-radius:50%;border:2px solid #1f3d6b;background:#0b1a33;font-style:normal;font-size:20px}
+.cjc-rk span.on{color:#eaf6ff}.cjc-rk span.on i{border-color:#3fe0ff;box-shadow:0 0 10px #3fe0ff}
+.cjc-rk span.cap i{border-color:#ff8a1f}
+.cjc-rk small{display:block;font-size:11px;opacity:.8}
+.cjc-bar{height:14px;border-radius:9px;background:#0b1a33;border:1px solid #1f3d6b;overflow:hidden}
+.cjc-bar i{display:block;height:100%;background:linear-gradient(90deg,#3fe0ff,#3ddc84);transition:width .8s}
+.cjc-m{margin:10px 0 0;font-size:15px}.cjc-m b{color:#ff8a1f}.cjc-m span{color:#3fe0ff;font-weight:600;margin-right:6px}
+.cjc-x{margin-top:12px;font:600 16px Fredoka,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:14px;border:2px solid #3fe0ff;background:transparent;color:#3fe0ff;cursor:pointer}
+.cjc-xl{display:grid;gap:6px;margin-top:10px}
+.cjlt{margin:8px 0 0;font-size:14px;color:#ffd9a8}.cjlt b{color:#ff8a1f}
+.cjvo{display:block;font-size:13px;margin-top:4px}.cjvo select{display:inline-block;width:auto;padding:2px 6px;margin-left:4px}
+@media(prefers-reduced-motion:reduce){.cjc-bar i{transition:none}}
+.cjc-xl .cjr{grid-template-columns:minmax(0,1fr) auto}
