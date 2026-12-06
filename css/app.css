@@ -2003,3 +2003,56 @@ body[data-th="maliq"] .blx{background:rgba(6,24,58,.88)!important;color:#7FE6FF!
 .cjvo{display:block;font-size:13px;margin-top:4px}.cjvo select{display:inline-block;width:auto;padding:2px 6px;margin-left:4px}
 @media(prefers-reduced-motion:reduce){.cjc-bar i{transition:none}}
 .cjc-xl .cjr{grid-template-columns:minmax(0,1fr) auto}
+
+/* ===== JADUAL CUTI v2 (6 Dis 2026, Mira pilih B + kad SEKARANG gaya C): besar, sticker, Markas Hero ===== */
+.cjs{position:relative;display:grid;place-items:center;width:72px;height:72px;border-radius:20px;background:#bfe3f7;border:3px solid #fff;box-shadow:0 4px 0 #0005;flex:none;overflow:hidden}
+.cjs i{font-style:normal;font-size:38px;line-height:1}
+.cjs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cjs.xl{width:150px;height:150px;border-radius:30px;border-width:4px}.cjs.xl i{font-size:80px}
+.cjs.sm{width:40px;height:40px;border-radius:12px;border-width:2px;box-shadow:none}.cjs.sm i{font-size:22px}
+.cjbig2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;background:linear-gradient(135deg,#3a2306,#22180b);border:3px solid #ff8a1f;border-radius:28px;padding:20px;margin:12px 0 16px;box-shadow:0 0 26px #ff8a1f44;color:#fff}
+.cjbig2.cj-play{background:linear-gradient(135deg,#0f3a26,#0b2a1c);border-color:#3ddc84;box-shadow:0 0 26px #3ddc8444}
+.cjbig2.cj-rest,.cjbig2.cj-screen{background:linear-gradient(135deg,#13284f,#0b1a33);border-color:#3fe0ff;box-shadow:0 0 22px #3fe0ff33}
+.cjb2-m{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cjbig2 .cjnow-l{color:#ffd9a8;font:600 18px Fredoka,system-ui,sans-serif;letter-spacing:.02em}
+.cjb2-n{font:700 clamp(30px,4.6vw,46px)/1.05 Fredoka,system-ui,sans-serif;letter-spacing:-.01em}
+.cjb2-p{align-self:flex-start;background:#ffd23f;color:#3a2a00;border-radius:99px;padding:3px 14px;font:700 18px Fredoka,sans-serif}
+.cjbig2 .cjnow-d{color:#dfe9f5;font-size:18px}
+.cjclock{font:700 clamp(44px,7vw,64px)/1 Fredoka,system-ui,sans-serif;color:#ff8a1f;font-variant-numeric:tabular-nums}
+.cjbig2.cj-play .cjclock{color:#3ddc84}.cjbig2.cj-rest .cjclock,.cjbig2.cj-screen .cjclock{color:#3fe0ff}
+.cjbig2 .cjtbar{height:16px;border-radius:9px;background:#0006;overflow:hidden;border:0}.cjbig2 .cjtbar i{display:block;height:100%;background:currentColor;color:#ff8a1f}
+.cjb2-a{grid-column:1/-1}
+.cjb2-a .cjdone{min-height:76px;font-size:30px;border-radius:22px}
+@media(max-width:700px){.cjbig2{grid-template-columns:minmax(0,1fr);text-align:left}.cjs.xl{width:110px;height:110px}.cjs.xl i{font-size:58px}}
+.cjbp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px}
+.cjbp-l{font:700 16px Fredoka,sans-serif;color:#c9a6ff;margin-right:4px}
+.cjbpp{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 14px 4px 4px;border-radius:99px;border:2px solid #c9a6ff;background:#2a1f4a;color:#fff;font:600 16px Fredoka,sans-serif;cursor:pointer}
+.cjbpp b{color:#ffd23f}
+.cjbpp.wait{border-color:#ffd23f;background:#3a3010}.cjbpp.ok{border-color:#3ddc84;background:#123b26}.cjbpp.ok b{color:#3ddc84}
+.cjbpp:disabled{cursor:default}
+.cjtl{position:relative;padding-left:104px}
+.cjtl::before{content:"";position:absolute;left:46px;top:8px;bottom:8px;width:8px;border-radius:4px;background:#1f3d6b}
+.cjtr{position:relative;margin-bottom:12px}
+.cjtt{position:absolute;left:-104px;top:12px;width:96px;text-align:center;background:#0b1a33;border:3px solid #3fe0ff;border-radius:16px;color:#3fe0ff;font:700 26px/1.4 Fredoka,sans-serif;z-index:1}
+.cjtc{display:flex;align-items:center;gap:14px;background:#13284f;border:2px solid #1f3d6b;border-radius:22px;padding:12px 14px;color:#fff}
+.cjtm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cjtn{font:600 24px/1.15 Fredoka,sans-serif}
+.cjtp{font:700 17px Fredoka,sans-serif;color:#ffd23f}
+.cjtb{flex:none;font:700 20px Fredoka,sans-serif;border:0;border-radius:16px;min-height:60px;min-width:120px;padding:0 16px;display:grid;place-items:center}
+.cjtb.go{background:#ff8a1f;color:#1a0d00;box-shadow:0 5px 0 #a24f00;cursor:pointer}
+.cjtb.ok{background:#3ddc84;color:#003016;font-size:30px}
+.cjtb.wt{background:#ffd23f;color:#3a2a00;font-size:26px}
+.cjtb.nw{background:transparent;border:3px solid #ff8a1f;color:#ff8a1f;font-size:17px}
+.cjtb.no{background:#f6a6c1;color:#4a0d22;font-size:26px}
+.cjtb.later{background:#0b1a33;color:#6f87a8;border:2px solid #1f3d6b;font-size:17px}
+.cjtr.past .cjtt{border-color:#3ddc84;color:#3ddc84}
+.cjtr.done .cjtc{opacity:.6}
+.cjtr.on .cjtt{border-color:#ff8a1f;color:#ff8a1f;box-shadow:0 0 14px #ff8a1f}
+.cjtr.on .cjtc{border:3px solid #ff8a1f}
+.cjtr.mini .cjtt{font-size:18px;top:6px;border-width:2px}
+.cjtr.mini .cjtc{background:transparent;border-style:dashed;padding:6px 12px}
+.cjtr.mini .cjtn{font-size:18px;color:#9fb6d6;flex:1}
+.cjtr.mini .ty{font-style:normal;font-size:14px;color:#6f87a8}
+@media(max-width:600px){.cjtl{padding-left:76px}.cjtl::before{left:32px}.cjtt{left:-76px;width:70px;font-size:19px}.cjs{width:52px;height:52px}.cjs i{font-size:28px}.cjtn{font-size:19px}.cjtb{min-width:84px;font-size:16px;min-height:52px}}
+.cjbig2.cj-play .cjtbar i{color:#3ddc84}.cjbig2.cj-rest .cjtbar i,.cjbig2.cj-screen .cjtbar i{color:#3fe0ff}
+.cjtn{overflow-wrap:anywhere}
