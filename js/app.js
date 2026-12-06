@@ -919,7 +919,7 @@ function vPOver(w){if(!S.ready)return wait();loadInc();const C=cash(w),I=C.I,ym=
 /* Bulanan = SATU senarai Bayaran (bill + komitmen yang tiada bill) + Transfer Mira bayar + ansuran auto (2 Dis 2026, js/bayar.js) */
 function vBulan(w){let h=months();if(!S.ready)return h+wait();const ym=YM(),R=payRows(w,ym),tot=r2(sum(R.map(r=>r.a))),pd=r2(sum(R.filter(r=>r.paid).map(r=>r.a))),au=ansAuto(w),am=ansMo(w);
   h+=finTop(['Belum bayar',rm(tot-pd),R.filter(r=>r.paid).length+' / '+R.length+' dah bayar',tot-pd>0?'bad':'ok'],['Bahagian '+PN[w],rm(tot+am),R.length+au.length+' item',pc(w)])+payCard(w)+tfCard(w);
-  if(au.length)h+=`<div class="card"><div class="head"><h2>Ansuran hutang</h2><div class="hr"><span class="tot">${rm(am)}</span><button class="sedit fnpen" data-ft="debt">✎ Edit</button></div></div>`+au.map(i=>{const c=ansCalc(i);return`<div class="row"><span class="nm">${esc(i.n)}<small>${c.left!=null?c.left+' bulan lagi':'ansuran'}${c.end?' · habis '+c.end:''}</small></span><span class="amt ${pc(w)}">${rm(+i.monthly||0)}</span></div>`}).join('')+`<p class="note">Masuk sendiri dari tab Hutang dan keluar sendiri bila ansuran habis.</p></div>`;
+  if(au.length)h+=`<div class="card"><div class="head"><h2>Ansuran hutang</h2><div class="hr"><span class="tot">${rm(am)}</span>${dRO(w)?'':'<button class="sedit fnpen" data-ft="debt">✎ Edit</button>'}</div></div>`+au.map(i=>{const c=ansCalc(i);return`<div class="row"><span class="nm">${esc(i.n)}<small>${c.left!=null?c.left+' bulan lagi':'ansuran'}${c.end?' · habis '+c.end:''}</small></span><span class="amt ${pc(w)}">${rm(+i.monthly||0)}</span></div>`}).join('')+`<p class="note">Masuk sendiri dari tab Hutang dan keluar sendiri bila ansuran habis.</p></div>`;
   return h+`<p class="note">Bahagian ${PN[w]} dalam setiap bill. Senarai bill datang dari tab BILL dalam Sheet (sama dengan Planner Mira); pecahan disimpan dalam app.</p>`}
 /* Rekod = Breakdown + Yearly + Cukai */
 function vRekod(){const b=S.fp==='b',ks=RKS.filter(k=>!b||k[0]!=='cukai');if(!ks.some(k=>k[0]===S.rk))S.rk='breakdown';
@@ -937,16 +937,18 @@ function dfForm(){const f=S.df;if(!f)return'';const d=f.d,t={debt:'hutang',ans:'
   else b=inp('a','Jumlah bayar (RM)','','num')+inp('d','Tarikh','','date')+inp('note','Nota','Cara bayar, rujukan','',1);
   return`<div class="card" id="dfcard"><div class="head"><h2>${f.k==='pay'?'Rekod bayaran · '+esc(f.name):(f.i==null?'Tambah ':'Ubah ')+t}</h2><span class="tot">${PN[f.w]}</span></div><div class="form">${b}</div>
    <div class="acts">${f.i!=null&&f.k!=='pay'?`<button class="btn ghost" data-dfdel="1">${f.sure?'Pasti buang?':'Buang'}</button>`:''}<button class="btn ghost" data-dfx="1">Batal</button><button class="btn" data-dfsave="1">Simpan</button></div></div>`}
+/* 6 Dis 2026 (Mira): Hutang Syafiq dikunci, Syafiq tengok sahaja */
+const dRO=w=>w==='s'&&wme()==='syafiq';
 function paysList(id,i,it){const ps=it.pays||[];if(!ps.length)return'';
-  return`<p class="hand" style="margin:8px 0 2px">Sejarah bayaran</p>`+ps.map((p,k)=>[p,k]).sort((a,b)=>a[0].d<b[0].d?1:-1).map(([p,k])=>`<div class="row"><span class="nm">${esc(fmtD(p.d))}${p.note?`<small>${esc(p.note)}</small>`:''}</span><span class="amt">${rm(p.a)}</span><button class="del" data-pdel="${id}|${i}|${k}" aria-label="Buang bayaran ${esc(p.d)}">×</button></div>`).join('')}
+  return`<p class="hand" style="margin:8px 0 2px">Sejarah bayaran</p>`+ps.map((p,k)=>[p,k]).sort((a,b)=>a[0].d<b[0].d?1:-1).map(([p,k])=>`<div class="row"><span class="nm">${esc(fmtD(p.d))}${p.note?`<small>${esc(p.note)}</small>`:''}</span><span class="amt">${rm(p.a)}</span>${dRO(id===dId('s')||id===aId('s')?'s':'m')?'':`<button class="del" data-pdel="${id}|${i}|${k}" aria-label="Buang bayaran ${esc(p.d)}">×</button>`}</div>`).join('')}
 function debtCardP(w){const id=dId(w),D=its(id),c=pc(w);
   return`<div class="card"><div class="head"><h2>Hutang ${PN[w]}</h2><span class="tot">baki ${rm(debtBalTot(w))}</span></div>`+
    (D.length?D.map((it,i)=>{const k='d'+w+i,op=!!S.open[k],sub=it.sub||[],pd=dPaid(it),bl=dBal(it);
      return`<div class="row"><button class="exp" data-open="${k}" aria-expanded="${op}"><span class="chev">${op?'−':'+'}</span><span class="nm">${esc(it.n)}<small>${[sub.length?sub.length+' item':'',pd?'dah bayar '+rm(pd):'',it.note||''].filter(Boolean).map(esc).join(' · ')||'tekan untuk buka'}</small></span></button><span class="amt ${c} ${bl===0&&it.a?'done':''}">${bl===0&&it.a?'Settle ✓':rm(bl)}</span></div>`+
      (op?`<div class="sub"><div class="kv" style="margin:6px 0"><div><span>Jumlah</span><b>${rm(it.a)}</b></div><div><span>Baki</span><b>${rm(bl)}</b></div></div>`+
-       sub.map((x,j)=>`<div class="row"><span class="nm">${esc(x.n)}</span>${amtBtn('lists|'+id+'|'+i+'|a|'+j,x.a)}<button class="del" data-del="lists|${id}|${i}|${j}" aria-label="Buang ${esc(x.n)}">×</button></div>`).join('')+
-       `<div class="add"><input class="txt" id="add-sub-${id}-${i}" placeholder="Tambah item dalam hutang ni" maxlength="60" autocomplete="off"><button class="btn" data-add="sub|${id}|${i}">Tambah</button></div>`+paysList(id,i,it)+
-       `<div class="acts"><button class="btn ghost" data-dfedit="debt|${i}">Edit</button><button class="btn" data-dfpay="debt|${i}">Bayar</button></div></div>`:'')}).join(''):`<p class="note">Tiada hutang. Tekan + Hutang untuk tambah.</p>`)+`</div>`}
+       sub.map((x,j)=>`<div class="row"><span class="nm">${esc(x.n)}</span>${dRO(w)?`<span class="amt">${rm(x.a)}</span>`:amtBtn('lists|'+id+'|'+i+'|a|'+j,x.a)}${dRO(w)?'':`<button class="del" data-del="lists|${id}|${i}|${j}" aria-label="Buang ${esc(x.n)}">×</button>`}</div>`).join('')+
+       (dRO(w)?'':`<div class="add"><input class="txt" id="add-sub-${id}-${i}" placeholder="Tambah item dalam hutang ni" maxlength="60" autocomplete="off"><button class="btn" data-add="sub|${id}|${i}">Tambah</button></div>`)+paysList(id,i,it)+
+       (dRO(w)?'':`<div class="acts"><button class="btn ghost" data-dfedit="debt|${i}">Edit</button><button class="btn" data-dfpay="debt|${i}">Bayar</button></div>`)+`</div>`:'')}).join(''):`<p class="note">Tiada hutang. Tekan + Hutang untuk tambah.</p>`)+`</div>`}
 function ansCardP(w){const id=aId(w),A=its(id),c=pc(w);
   return`<div class="card"><div class="head"><h2>Ansuran ${PN[w]}</h2><span class="tot">baki ${rm(ansBalTot(w))}</span></div>`+
    (A.length?A.map((it,i)=>{const k='a'+w+i,op=!!S.open[k],C=ansCalc(it);
@@ -955,10 +957,10 @@ function ansCardP(w){const id=aId(w),A=its(id),c=pc(w);
       (C.pct!=null?`<div class="bar thin"><i style="width:${C.pct}%"></i></div>`:'')+
       (op?`<div class="sub"><div class="kv" style="margin:6px 0"><div><span>Bulanan</span><b>${it.monthly==null?'—':rm(it.monthly)}</b></div><div><span>Jumlah penuh</span><b>${C.tot==null?'—':rm(C.tot)}</b></div><div><span>Dah bayar</span><b>${C.paidN==null?'—':C.paidN+' bulan'}${it.paidN==null&&C.paidN!=null?' (ikut tarikh)':''}</b></div><div><span>Tinggal</span><b>${C.left==null?'—':C.left+' bulan'}</b></div><div><span>Mula</span><b>${it.start?MN[ymP(it.start)[1]-1]+' '+ymP(it.start)[0]:'—'}</b></div><div><span>Habis</span><b>${C.end||'—'}</b></div></div>`+
        (C.bal==null?`<p class="note warnt">Isi jumlah penuh (atau tempoh) dan bulan mula supaya app boleh kira baki.</p>`:'')+paysList(id,i,it)+
-       `<div class="acts"><button class="btn ghost" data-dfedit="ans|${i}">Edit</button><button class="btn" data-dfpay="ans|${i}">Bayar lebih</button></div></div>`:'')}).join(''):`<p class="note">Tiada ansuran. Tekan + Ansuran untuk tambah.</p>`)+`</div>`}
+       (dRO(w)?'':`<div class="acts"><button class="btn ghost" data-dfedit="ans|${i}">Edit</button><button class="btn" data-dfpay="ans|${i}">Bayar lebih</button></div>`)+`</div>`:'')}).join(''):`<p class="note">Tiada ansuran. Tekan + Ansuran untuk tambah.</p>`)+`</div>`}
 function vDebtP(w){if(!S.ready)return wait();
-  return finTop(['Baki hutang',rm(debtBalTot(w)),its(dId(w)).length+' rekod','bad'],['Baki ansuran',rm(ansBalTot(w)),rm(ansMo(w))+' sebulan'])+dfForm()+`<div class="acts" style="justify-content:flex-start;padding:0 2px 10px"><button class="btn" data-dfnew="debt">+ Hutang</button><button class="btn" data-dfnew="ans">+ Ansuran</button></div>`+hutCard(w)+debtCardP(w)+ansCardP(w)+
-   `<p class="note">Tekan satu hutang untuk buka. Dalam tu ada Edit, Bayar dan senarai item. Ansuran dikira ikut bulan mula (anggap auto debit setiap bulan); isi "Dah bayar" kalau lain.</p>`}
+  return finTop(['Baki hutang',rm(debtBalTot(w)),its(dId(w)).length+' rekod','bad'],['Baki ansuran',rm(ansBalTot(w)),rm(ansMo(w))+' sebulan'])+(dRO(w)?'':dfForm()+`<div class="acts" style="justify-content:flex-start;padding:0 2px 10px"><button class="btn" data-dfnew="debt">+ Hutang</button><button class="btn" data-dfnew="ans">+ Ansuran</button></div>`)+hutCard(w)+debtCardP(w)+ansCardP(w)+
+   (dRO(w)?`<p class="note">Hutang Syafiq dikunci: tengok sahaja.</p>`:'')+`<p class="note">Tekan satu hutang untuk buka. Dalam tu ada Edit, Bayar dan senarai item. Ansuran dikira ikut bulan mula (anggap auto debit setiap bulan); isi "Dah bayar" kalau lain.</p>`}
 function dfOpen(k,w,i,name){const id=k==='ans'?aId(w):dId(w),it=i!=null?its(id)[i]:null;
   if(k==='pay')S.df={k,w,i,kind:name.kind,name:name.n,d:{a:'',d:TODAY,note:''}};
   else if(k==='debt')S.df={k,w,i,d:it?{n:it.n,a:it.a??'',note:it.note||'',hasSub:!!(it.sub&&it.sub.length)}:{n:'',a:'',note:''}};
@@ -1096,6 +1098,7 @@ function rzOpen(f,kind){return new Promise(done=>{if(!f||!/^image\//.test(f.type
 function finClick(b,d){
   if(d.fpgo){S.fp=d.fpgo;S.tw=d.fpgo;S.ft='bulanan';S.ek='pay';window.scrollTo(0,0);return render(true),true}
   if(d.fp){S.fp=d.fp;S.edit=false;S.ek=null;S.df=null;if(S.fp!=='b')S.tw=S.fp;ftFix();try{localStorage.setItem('fp',S.fp)}catch(_){}return render(true),true}
+  if((d.dfnew||d.dfedit||d.dfpay||d.dfsave||d.dfdel||d.pdel)&&dRO(S.fp))return true;
   if(d.dfnew){dfOpen(d.dfnew,S.fp,null);return true}
   if(d.dfedit){const[k,i]=d.dfedit.split('|');dfOpen(k,S.fp,+i);return true}
   if(d.dfpay){const[k,i]=d.dfpay.split('|'),it=its(k==='ans'?aId(S.fp):dId(S.fp))[+i];dfOpen('pay',S.fp,+i,{kind:k,n:it.n});return true}
