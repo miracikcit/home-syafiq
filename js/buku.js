@@ -98,7 +98,12 @@ function bxQueue(){const R=bxD().r||{},B=bkBooks().filter(b=>b.pg&&b.kg),L=B.map
   const o=[];for(let i=0;o.length<40&&L.some(l=>l.length);i++){const l=L[i%L.length];if(l.length)o.push(l.shift())}return o}
 function bxPlan(){const t=TODAY,P=bxD(),d=((P.d||{})[t]||[]).filter(p=>bxBook(p.b).kg);if(d.length)return d;const q=bxQueue().slice(0,BX_N);
   if(q.length&&wkid()&&wme()==='maliq'){const W=bxW();W.d[t]=q;Object.keys(W.d).sort().slice(0,-30).forEach(k=>delete W.d[k]);bxSave()}return q}
-function bxQs(pg){return(pg&&pg.q||[]).map((q,i)=>{const t=q.k==='obj'&&q.o&&q.o.length&&q.a&&(q.ok||q.fx)?'obj':(q.k==='isi'||q.k==='ayat'||q.k==='obj')&&q.a&&(q.ok||q.fx)?'isi':'self';return Object.assign({},q,{i,t})})}
+/* jenis cara jawab: obj = butang pilihan; num = papan nombor; w3 = 3 butang (kunci + 2 salah q.ws); isi = cakap / taip + tanda sendiri; self = kunci sahaja. k 'buku' (lukis / warna) = buku sahaja, tiada markah */
+const bxNum=s=>/^-?\d{1,7}([.,]\d{1,3})?$/.test(String(s||'').replace(/\s+/g,'').replace(/^rm/i,''));
+const bxNumV=s=>String(s||'').replace(/\s+/g,'').replace(/^rm/i,'').replace(',','.');
+function bxQs(pg,bid){bid=bid||String(BX.k||'').split('|')[0];return(pg&&pg.q||[]).map((q,i)=>Object.assign({},q,{i})).filter(q=>q.k!=='buku').map(q=>{const A=q.a&&(q.ok||q.fx)?q.a:bxKeyAns(bid,pg,q.no);
+  const t=!A?'self':q.k==='obj'&&q.o&&q.o.length?'obj':q.k!=='ayat'&&bxNum(A)?'num':q.k==='isi'&&Array.isArray(q.ws)&&q.ws.length===2?'w3':q.k==='ayat'||q.k==='isi'?'isi':'self';return Object.assign(q,{t,A})})}
+function bxW3(q){const o=[q.A,...q.ws],k=(q.i*7+3)%3;return o.slice(k).concat(o.slice(0,k))}
 const bxR=k=>(bxD().r||{})[k]||null;
 function bxSc(k){const r=bxR(k);if(!r||!r.a)return{sc:0,n:0};const a=Object.values(r.a);return{sc:a.filter(x=>x.m===1).length,n:a.length}}
 function bxBook(bid){return(bkIdx().b||{})[bid]||{}}
@@ -134,8 +139,8 @@ function bxOpen(bid,ms){if(!bxMe()){toast('Misi Buku dibuat di tablet Maliq.');r
     el.addEventListener('input',e=>{e.stopPropagation();if(e.target.id==='bxin')BX.ans=e.target.value.slice(0,200)});
     el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.id==='bxin'){e.preventDefault();bxAct('show')}})}
   if(r&&r.done){bxGo('done');return}
-  if(r&&r.a){const qs=bxQs(pg),n=qs.findIndex(q=>!r.a[q.i]);BX.i=n<0?qs.length:n;bxGo(n<0?'fixs':'q');return}
-  bxGo('write')}
+  if(r&&r.a){const qs=bxQs(pg,bid),n=qs.findIndex(q=>!r.a[q.i]);BX.i=n<0?qs.length:n;bxGo(n<0?'fixs':'q');return}
+  bxGo('book')}
 function bxClose(){const el=bxEl();if(el)el.remove();BX.v=null;render(true)}
 function bxCur(){const[bid,ms]=BX.k.split('|');return{bid,ms,pg:bxPg(bid,ms)}}
 function bxGo(v){BX.v=v;if(v==='fixs'){const{pg}=bxCur(),r=bxR(BX.k)||{};BX.fix=bxQs(pg).filter(q=>((r.a||{})[q.i]||{}).m===0&&!(r.fx||{})[q.i]).map(q=>q.i);BX.fi=0;BX.v=BX.fix.length?'fix':'done';if(BX.v==='done')bxFinish()}bxDraw();const el=bxEl();if(el)el.scrollTop=0;
@@ -147,43 +152,59 @@ function bxZoom(pg,q,lbl){if(!pg||!pg.img)return'';const src=bxBlob(pg.img),bx=q
     px=s>1?cl((cx*s-.5)/(s-1)):0,py=r>1?cl((cy*r-.5)/(r-1)):0,ox=px*(1-s),oy=py*(1-r),
     L=(ox+(x-pad)*s)*100,T=(oy+(y-pad)*r)*100,W=(w+pad*2)*s*100,H=(h+pad*2)*r*100;
   return`<div class="bxzoom" style="background-image:url('${src}');background-size:${s*100}% auto;background-position:${px*100}% ${py*100}%"><span class="bxring" style="left:${L}%;top:${T}%;width:${W}%;height:${H}%"></span>${num}<span class="bxlbl">📖 ${esc(lbl)}</span></div>`}
-function bxProg(qs,cur){const r=bxR(BX.k)||{},a=r.a||{};return`<span class="bxprog">${qs.map(q=>{const m=(a[q.i]||{}).m;return`<i class="${m===1?'ok':m===0?'no':q.i===cur?'now':''}">${m===1?'✓':m===0?'✗':''}</i>`}).join('')}</span>`}
+function bxProg(qs,cur){const r=bxR(BX.k)||{},a=r.a||{};return`<span class="bxprog">${qs.map(q=>{const m=(a[q.i]||{}).m;return`<i class="${m===1?'ok':m===0?'no':q.i===cur?'now':''}">${m===1?'✓':m===0?'✗':esc(q.no||'')}</i>`}).join('')}</span>`}
 function bxSay(m,t){return`<div class="bxhero">${typeof blHero==='function'?blHero(m):''}<div class="bxbub">${t}</div></div>`}
 function bxConf(){return`<div class="bxconf" aria-hidden="true">${Array.from({length:26},(_,k)=>`<i style="left:${(k*37)%100}%;background:${['#ffd23f','#3fe0ff','#ff8a1f','#38d97a','#ff5470'][k%5]};animation-delay:${((k*.13)%2.6).toFixed(2)}s"></i>`).join('')}</div>`}
-function bxDraw(){const el=bxEl();if(!el)return;const{bid,ms,pg}=bxCur();if(!pg){bxClose();return}const qs=bxQs(pg),r=bxR(BX.k)||{},T=bxTitle(pg),v=BX.v;let h='';
+function bxQt(q){return esc(String(q.q||'').replace(/\((gambar|picture)[^)]*\)/gi,'').trim()||q.ar||'')}
+/* gambar halaman penuh + bulatan kuning berdenyut pada nombor m/s tercetak (pg.msb dari OCR Mac mini) */
+function bxMsPage(pg,ms){if(!pg||!pg.img)return'';const b=pg.msb;
+  const ring=b?`<span class="bxmsring" style="left:${(b[0]+b[2]/2)*100}%;top:${(b[1]+b[3]/2)*100}%"></span><span class="bxmstag" style="left:${Math.min(70,(b[0]+b[2]/2)*100+8)}%;top:${Math.max(2,(b[1]+b[3]/2)*100-9)}%">Nombor ni!</span>`:'';
+  return`<div class="bxmspage"><img src="${bxBlob(pg.img)}" alt="Muka surat ${esc(ms)}" onerror="this.parentNode.classList.add('err')">${ring}</div>`}
+function bxPad(){return`<div class="bxscr">${esc(BX.ans)||'_'}</div><div class="bxpad">${['1','2','3','4','5','6','7','8','9','0','⌫'].map(k=>`<button data-bx="key|${k==='⌫'?'del':k}">${k}</button>`).join('')}<button class="go" data-bx="key|ok" ${BX.ans?'':'disabled'}>✓ Hantar</button></div>`}
+function bxDraw(){const el=bxEl();if(!el)return;const{bid,ms,pg}=bxCur();if(!pg){bxClose();return}const qs=bxQs(pg,bid),r=bxR(BX.k)||{},T=bxTitle(pg),v=BX.v,b=bxBook(bid);let h='';
   const top=(extra)=>`<div class="bxtop"><button class="bxx" data-bx="close" aria-label="Tutup">✕</button><span class="bxtl">${bxPgEmo(bid,pg)} ${esc(T)}</span>${extra||''}</div>`;
-  if(v==='write'){h=top(`<span class="bxms">m/s ${esc(ms)}</span>`)+bxZoom(pg,null,'Buka muka surat '+ms)+bxSay('point',`Buka buku muka surat <b>${esc(ms)}</b>. Buat semua soalan dalam buku, lepas tu tekan butang oren!`)+
-    `<button class="bxbtn" data-bx="written">✏️ Dah siap tulis</button>`}
-  else if(v==='q'){const q=qs[BX.i];if(!q){bxGo('fixs');return}const kq=q.t==='self'?(q.a&&(q.ok||q.fx)?q.a:bxKeyAns(bid,pg,q.no)):'';
-    h=top(bxProg(qs,q.i))+bxZoom(pg,q,'m/s '+ms);
-    if(q.t==='obj'){const pick=BX.pick,ok=pick>=0&&bxOk(q.o[pick],q.a);
-      h+=`<p class="bxq">${esc(q.q.replace(/\((gambar|picture)[^)]*\)/gi,'').trim())}</p><div class="bxopt">${q.o.map((o,i)=>{const good=bxOk(o,q.a);const c=pick<0?'':good?'good':i===pick?'pick':'';
+  const pi=bxPlan().findIndex(p=>bxKey(p.b,p.ms)===BX.k),mis=pi>=0?`Misi ${pi+1}${BX_T[pi]?' · '+BX_T[pi]:''}`:'';
+  if(v==='book'){const cv=bkCv(b);h=top(`<span class="bxms">${esc(mis)}</span>`)+`<div class="bxbook">${cv?`<img src="${bxBlob(cv)}" alt="" onerror="this.style.visibility='hidden'">`:'<span class="bxbkemo">📚</span>'}<div class="bxbkt"><small>Ambil buku</small>${esc(b.n||'Buku latihan')}</div></div>`+
+    bxSay('point','Pergi ambil buku ni dengan <b>pensel</b>. Dah ada dalam tangan? Tekan butang oren!')+`<button class="bxbtn" data-bx="go|page">✋ Dah ambil buku</button>`}
+  else if(v==='page'){h=top()+`<div class="bxmsrow"><div class="bxmsbig"><b>${esc(ms)}</b><small>muka surat</small></div><div class="bxmst">Buka muka surat ${esc(ms)}<small>${pg.msb?'Cari nombor dalam bulatan kuning':'Nombor ada di tepi halaman'}</small></div></div>`+bxMsPage(pg,ms)+
+    `<button class="bxbtn" data-bx="go|write">📖 Dah buka</button>`}
+  else if(v==='write'){const all=(pg.q||[]),nb=all.filter(q=>q.k==='buku').length;
+    h=top(`<span class="bxms">m/s ${esc(ms)}</span>`)+`<div class="bxtt c">Buat soalan ni dalam buku</div><div class="bxqno">${all.map(q=>`<span class="${q.k==='buku'?'pen':''}">${esc(q.no||'•')}</span>`).join('')}</div>`+
+      (nb?`<p class="bxsub c">✏️ Kotak berbintik = lukis / warna, buat dalam buku sahaja</p>`:'')+bxSay('point',`Tulis semua jawapan dengan pensel. Siap semua? Tekan butang oren!`)+`<button class="bxbtn" data-bx="written">✏️ Dah siap tulis</button>`}
+  else if(v==='q'){const q=qs[BX.i];if(!q){bxGo('fixs');return}
+    h=top(bxProg(qs,q.i))+bxZoom(pg,q,'m/s '+ms)+`<p class="bxq">${bxQt(q)}</p>`;
+    if(q.t==='obj'||q.t==='w3'){const O=q.t==='obj'?q.o:bxW3(q),pick=BX.pick,ok=pick>=0&&bxOk(O[pick],q.A);
+      h+=`<p class="bxsub c">Tekan apa yang kau tulis dalam buku</p><div class="bxopt">${O.map((o,i)=>{const good=bxOk(o,q.A),c=pick<0?'':good?'good':i===pick?'pick':'';
         return`<button data-bx="pick|${i}" class="${c}" ${pick>=0?'disabled':''}><span>${bxEmo(o)||'🔘'}</span>${esc(o)}${c==='good'?' ✓':c==='pick'?' ✗':''}</button>`}).join('')}</div>`;
-      if(pick>=0)h+=bxSay(ok?'cheer':'think',ok?'Betul! '+esc(q.ex||''):esc(q.ex||'Tengok balik gambar tu.'))+`<button class="bxbtn" data-bx="next">Seterusnya ▶</button>`}
+      if(pick>=0)h+=bxSay(ok?'cheer':'think',ok?'Betul! '+esc(q.ex||''):'Jawapan betul: <b>'+esc(q.A)+'</b>. '+esc(q.ex||''))+`<button class="bxbtn" data-bx="next">Seterusnya ▶</button>`}
+    else if(q.t==='num'){if(!BX.rev)h+=`<p class="bxsub c">Tekan nombor yang kau tulis dalam buku</p>`+bxPad();
+      else{const ok=bxNumV(BX.ans)===bxNumV(q.A);h+=`<div class="bxcard"><div class="bxbig"><div class="bxemo">${ok?'✅':'❌'}</div><div><div class="bxsub">Kau jawab: ${esc(BX.ans)}</div><div class="bxans">${esc(q.A)}</div></div></div></div>`+
+        bxSay(ok?'cheer':'think',ok?'Betul!':'Jawapan betul <b>'+esc(q.A)+'</b>. Kita betulkan nanti.')+`<button class="bxbtn" data-bx="next">Seterusnya ▶</button>`}}
     else if(q.t==='isi'){
-      if(!BX.rev)h+=`<p class="bxq">${esc(q.q.replace(/\((gambar|picture)[^)]*\)/gi,'').trim()||q.ar||'')} 🤔</p><div class="bxinp"><input id="bxin" class="txt" value="${esc(BX.ans)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Taip atau tekan 🎤 pada papan kekunci" maxlength="200"></div><button class="bxbtn" data-bx="show">👀 Tunjuk jawapan</button>`;
-      else{const e=bxEmo(q.a)||'✅';h+=`<div class="bxcard"><div class="bxbig"><div class="bxemo">${e}</div><div>${BX.ans?`<div class="bxsub">Kau jawab: ${esc(BX.ans)}</div>`:''}<div class="bxans">${esc(q.a)}</div></div></div></div>`+
+      if(!BX.rev)h+=`<div class="bxinp"><input id="bxin" class="txt" value="${esc(BX.ans)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Taip atau tekan 🎤 pada papan kekunci" maxlength="200"></div><button class="bxbtn" data-bx="show">👀 Tunjuk jawapan</button>`;
+      else{const e=bxEmo(q.A)||'✅';h+=`<div class="bxcard"><div class="bxbig"><div class="bxemo">${e}</div><div>${BX.ans?`<div class="bxsub">Kau jawab: ${esc(BX.ans)}</div>`:''}<div class="bxans">${esc(q.A)}</div><div class="bxsub">dari kunci buku</div></div></div></div>`+
         (q.ex?bxSay('talk',esc(q.ex)):'')+`<p class="bxsub c">Tanda ✓ atau ✗ dalam buku kau, lepas tu tekan:</p><div class="bxrow"><button class="bxbtn g" data-bx="mark|1">✓ Aku betul</button><button class="bxbtn r" data-bx="mark|0">✗ Aku salah</button></div>`}}
-    else{h+=`<p class="bxq">${esc(q.ar||q.q.replace(/\((gambar|picture)[^)]*\)/gi,'').trim())}</p>`;
-      h+=kq?`<div class="bxcard"><div class="bxsub">Kunci buku</div><div class="bxans y">${bxEmo(kq)?bxEmo(kq)+' ':''}${esc(kq)}</div></div>`:`<div class="bxcard"><div class="bxans y">📖 Soalan ni dalam buku sahaja</div><div class="bxsub">Tunjuk pada Mama atau Papa kalau tak pasti.</div></div>`;
-      h+=`<div class="bxrow"><button class="bxbtn g" data-bx="mark|1">✓ Sama / dah buat</button><button class="bxbtn r" data-bx="mark|0">✗ Tak sama</button></div>`}}
-  else if(v==='fix'){const q=qs[BX.fix[BX.fi]];if(!q){bxFinish();bxGo('done');return}
+    else{h+=`<div class="bxcard"><div class="bxans y">📖 Kunci belum ada untuk soalan ni</div><div class="bxsub">Tunjuk pada Mama atau Papa kalau tak pasti.</div></div>`+
+      `<div class="bxrow"><button class="bxbtn g" data-bx="mark|1">✓ Dah buat</button><button class="bxbtn r" data-bx="mark|0">✗ Tak pasti</button></div>`}}
+  else if(v==='fix'){const q=qs.find(x=>x.i===BX.fix[BX.fi]);if(!q){bxFinish();bxGo('done');return}
     h=top(bxProg(qs,-1))+`<div class="bxtt c">Jom betulkan! ${BX.fi+1} / ${BX.fix.length}</div>`+bxZoom(pg,q,'m/s '+ms)+
-      `<p class="bxq">${esc(q.q.replace(/\((gambar|picture)[^)]*\)/gi,'').trim()||q.ar||'')}</p>`+(q.a&&q.t!=='self'?`<div class="bxcard"><div class="bxans">${bxEmo(q.a)?bxEmo(q.a)+' ':''}${esc(q.a)}</div></div>`:'')+
-      bxSay('point','Baca soalan kuat-kuat dulu. '+esc(q.ex||'Tengok balik gambar tu.')+' Padam, tulis semula!')+`<button class="bxbtn g" data-bx="fixed">✏️ Dah betulkan</button>`}
+      `<p class="bxq">${bxQt(q)}</p>`+(q.A?`<div class="bxcard"><div class="bxans">${bxEmo(q.A)?bxEmo(q.A)+' ':''}${esc(q.A)}</div></div>`:'')+
+      bxSay('point','Baca soalan kuat-kuat dulu. '+esc(q.ex||'')+' Padam, tulis semula!')+`<button class="bxbtn g" data-bx="fixed">✏️ Dah betulkan</button>`}
   else if(v==='done'){const s=bxSc(BX.k),all=s.n&&s.sc===s.n,plan=bxPlan(),ni=plan.findIndex(p=>!(bxR(bxKey(p.b,p.ms))||{}).done);
-    h=bxConf()+top()+`<div class="bxcard bxscore"><div class="bxsub">Misi siap!</div><div class="bxn">${s.sc} / ${s.n}</div><div class="bxdots">${qs.map(q=>{const m=((r.a||{})[q.i]||{}).m;return`<i class="${m===1?'ok':'no'}">${m===1?'✓':'✗'}</i>`}).join('')}</div>
+    h=bxConf()+top()+`<div class="bxcard bxscore"><div class="bxsub">Misi siap!</div><div class="bxn">${s.sc} / ${s.n}</div><div class="bxres">${qs.map(q=>{const m=((r.a||{})[q.i]||{}).m;return`<div class="${m===1?'k':'s'}">${esc(q.no||'')} ${m===1?'✓':'✗'}</div>`}).join('')}</div>
       <div class="bxjar"><span>🏆</span><div><b>⭐ Hero Points masuk!</b><div class="bxsub">Siap sehelai +${BX_PT.sh}${all?' · Semua betul +'+BX_PT.all:''}</div></div></div></div>`+
       bxSay('cheer','JOB WELL DONE!'+(ni>=0?` Misi seterusnya pukul ${BX_T[ni]||''} ${bxPgEmo(plan[ni].b,bxPg(plan[ni].b,plan[ni].ms))}`:' Semua misi hari ni siap!'))+`<button class="bxbtn" data-bx="close">🗺 Balik ke jadual</button>`}
   el.innerHTML=`<div class="bxwrap">${h}</div>`}
-function bxNextI(qs){const a=(bxR(BX.k)||{}).a||{},n=qs.findIndex(q=>!a[q.i]);return n<0?qs.length:n}
+function bxNextI(qs){const a=(bxR(BX.k)||{}).a||{},q=qs.find(q=>!a[q.i]);return q?qs.indexOf(q):qs.length}
 function bxMark(i,m,u){const W=bxW(),r=W.r[BX.k]=W.r[BX.k]||{t:Date.now(),a:{}};r.a=r.a||{};r.a[i]={u:String(u||'').slice(0,60),m};bxSave()}
 function bxFinish(){const W=bxW(),r=W.r[BX.k];if(!r||r.done)return;const a=Object.values(r.a||{});r.sc=a.filter(x=>x.m===1).length;r.n=a.length;r.done=Date.now();Object.values(r.a||{}).forEach(x=>delete x.u);bxSave()}
-function bxAct(s){const[a,x]=s.split('|'),{pg}=bxCur(),qs=bxQs(pg),q=qs[BX.i];
+function bxAct(s){const[a,x]=s.split('|'),{pg,bid}=bxCur(),qs=bxQs(pg,bid),q=qs[BX.i];
   if(a==='close'){bxClose();return}
-  if(a==='written'){bxGo('q');return}
+  if(a==='go'&&/^(page|write)$/.test(x)){bxGo(x);return}
+  if(a==='written'){BX.i=bxNextI(qs);bxGo(BX.i>=qs.length?'fixs':'q');return}
   if(a==='show'){const i=document.getElementById('bxin');if(i)BX.ans=i.value.slice(0,200);BX.rev=1;bxDraw();return}
-  if(a==='pick'&&q){BX.pick=+x;const ok=bxOk(q.o[+x],q.a);bxMark(q.i,ok?1:0,q.o[+x]);bxDraw();return}
+  if(a==='key'&&q&&!BX.rev){if(x==='del')BX.ans=BX.ans.slice(0,-1);else if(x==='ok'){if(!BX.ans)return;BX.rev=1;bxMark(q.i,bxNumV(BX.ans)===bxNumV(q.A)?1:0,BX.ans)}else if(BX.ans.length<7)BX.ans+=x;bxDraw();return}
+  if(a==='pick'&&q&&BX.pick<0){const O=q.t==='obj'?q.o:bxW3(q);BX.pick=+x;bxMark(q.i,bxOk(O[+x],q.A)?1:0,O[+x]);bxDraw();return}
   if(a==='mark'&&q){bxMark(q.i,+x,BX.ans);BX.i=bxNextI(qs);BX.ans='';BX.pick=-1;BX.rev=0;bxGo(BX.i>=qs.length?'fixs':'q');return}
   if(a==='next'){BX.i=bxNextI(qs);BX.ans='';BX.pick=-1;BX.rev=0;bxGo(BX.i>=qs.length?'fixs':'q');return}
   if(a==='fixed'){const W=bxW(),r=W.r[BX.k];if(r){r.fx=r.fx||{};r.fx[BX.fix[BX.fi]]=Date.now();bxSave()}BX.fi++;if(BX.fi>=BX.fix.length){bxFinish();bxGo('done')}else bxDraw();return}}
