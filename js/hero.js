@@ -118,16 +118,16 @@ function hpLen(pts){const L=[0].concat(HPS.node,[HPS.tot]),A=[0].concat(HP_CP.ma
   for(let i=1;i<A.length;i++)if(pts<=A[i])return L[i-1]+(pts-A[i-1])/(A[i]-A[i-1])*(L[i]-L[i-1]);return HPS.tot}
 const HPD='M60 60 H300 A55 55 0 0 1 300 170 H60 A55 55 0 0 0 60 280 H300 A55 55 0 0 1 300 390 H60 C10 390 0 500 180 500';
 function hpRoadSvg(pos){const lp=hpLen(pos),[hx,hy]=hpPt(lp),T=(x,y,s,sz,f,ex)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="${sz}" fill="${f}" letter-spacing="1" ${ex||''}>${s}</text>`,open=pos>=HP_GOAL;
-  let s=`<svg class="hproad" viewBox="0 0 360 760" role="img" aria-label="Jalan ke phone: ${pos} points">`;
+  let s=`<svg class="hproad" viewBox="0 -44 360 804" role="img" aria-label="Jalan ke phone: ${pos} points">`;
   s+=`<path d="${HPD}" fill="none" stroke="#1B1B1F" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><path d="${HPD}" fill="none" stroke="#5A5A66" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>`;
   if(lp>1)s+=`<path d="${HPD}" fill="none" stroke="#E8443A" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${lp.toFixed(1)} ${HPS.tot.toFixed(0)}"/>`;
   s+=`<path d="${HPD}" fill="none" stroke="#FFD23F" stroke-width="3" stroke-dasharray="10 12" stroke-linecap="round" opacity=".9"/>`;
   s+=`<g transform="translate(60 60)"><rect x="-30" y="-15" width="60" height="30" rx="6" fill="#fff" stroke="#1B1B1F" stroke-width="3"/>${T(0,7,'MULA',18,'#1B1B1F')}</g>`;
   // phone
   s+=`<g${open?'':' class="hpdim2"'}><polygon points="${hpBurst(180,620,128,96,18)}" fill="#FFD23F" stroke="#1B1B1F" stroke-width="3.5"/><polygon points="${hpBurst(180,620,98,80,18)}" fill="#E8443A" stroke="#1B1B1F" stroke-width="3" transform="rotate(10 180 620)"/>
-   <g transform="rotate(-7 180 620)"><rect x="130" y="520" width="100" height="200" rx="20" fill="#1B1B1F"/><rect x="138" y="536" width="84" height="168" rx="10" fill="#2F6BD8"/><rect x="138" y="536" width="84" height="168" rx="10" fill="url(#hp-dotsW)"/><rect x="166" y="524" width="28" height="6" rx="3" fill="#4B4B55"/>
+   <g class="hpphone"><g transform="rotate(-7 180 620)"><rect x="130" y="520" width="100" height="200" rx="20" fill="#1B1B1F"/><rect x="138" y="536" width="84" height="168" rx="10" fill="#2F6BD8"/><rect x="138" y="536" width="84" height="168" rx="10" fill="url(#hp-dotsW)"/><rect x="166" y="524" width="28" height="6" rx="3" fill="#4B4B55"/>
    <use href="#hp-bolt" transform="translate(180 606) scale(3)" fill="#FFD23F" stroke="#1B1B1F" stroke-width="1" stroke-linejoin="round"/><path d="M146 548 Q150 540 160 540" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
-   ${open?'':`<path d="M166 668 V658 Q166 646 180 646 Q194 646 194 658 V668" fill="none" stroke="#FFD23F" stroke-width="5"/><rect x="160" y="666" width="40" height="28" rx="5" fill="#FFD23F" stroke="#1B1B1F" stroke-width="3"/><circle cx="180" cy="678" r="4" fill="#1B1B1F"/>`}</g>
+   ${open?'':`<path d="M166 668 V658 Q166 646 180 646 Q194 646 194 658 V668" fill="none" stroke="#FFD23F" stroke-width="5"/><rect x="160" y="666" width="40" height="28" rx="5" fill="#FFD23F" stroke="#1B1B1F" stroke-width="3"/><circle cx="180" cy="678" r="4" fill="#1B1B1F"/>`}</g></g>
    ${[[66,560],[296,580],[84,700],[288,700]].map(p=>`<use href="#hp-star" transform="translate(${p[0]} ${p[1]}) scale(.8)" fill="#fff" stroke="#1B1B1F" stroke-width="2.5"/>`).join('')}
    <path d="M108 718 H252 L242 734 L252 750 H108 L118 734 Z" fill="#E8443A" stroke="#1B1B1F" stroke-width="3" stroke-linejoin="round"/>${T(180,742,'GRAND REWARD',20,'#fff','stroke="#1B1B1F" stroke-width=".8"')}</g>`;
   HPS.pos.forEach((p,i)=>{const c=HP_CP[i],on=hpCpOn(c,pos);s+=`<g transform="translate(${p[0]} ${p[1]})"${on||c.img?'':' class="hpdim"'}>`;
@@ -147,13 +147,13 @@ function hpPop(t,neg){let e=document.getElementById('hppop');if(!e){e=document.c
 
 /* ---------- tab Maliq ---------- */
 const hpWhoTxt=w=>w==='Mama'||w==='Papa'?w:w==='auto'?'auto':'';
-function hpKid(id){if(id==='musa')return hpMusa();if(id!==HPK||!S.ready)return'';const M=hpModel();
+function hpKid(id,mid){if(id==='musa')return hpMusa();if(id!==HPK||!S.ready)return'';const M=hpModel();
   if(!M)return`<div class="card hpwait">${HPDEFS}<h2>Hero Points</h2><p class="note">${wkid()?'Hero Points akan dibuka tak lama lagi.':'Buka tab Kids untuk mulakan Hero Points.'}</p></div>`;
   const me=hpMe(),pos=M.pos,nx=HP_CP.find(c=>pos<c.at),stored=M.earned-pos;
   if(me){try{const sn=+localStorage.getItem('hpSeen')||0,got=HP_CP.filter(c=>hpCpOn(c,pos)).length;if(got>sn){const c=HP_CP[got-1];setTimeout(()=>hpPop(c.k==='b'?'BINTANG! RM10':c.k==='g'?'PHONE!!!':c.n.toUpperCase()+'!'),400);localStorage.setItem('hpSeen',got)}}catch(_){}}
-  let h=HPDEFS+`<div class="hpb">${(()=>{const f=((FM('maliq')||{}).hero||{}).face;return f?`<img class="hqhero hqface" src="${esc(bUrl({id:f}))}" alt="">`:'<img class="hqhero" src="img/hq/hero-s.webp" alt="">'})()}<div class="hpb-top"><div><div class="hpb-l">Hero Points</div><div class="hpbig">${pos.toLocaleString('en')}</div></div><div class="hpnext">${nx?`<b>${esc(nx.n.toUpperCase())}</b>${esc(nx.rs||nx.r)} · lagi ${nx.at-pos}`:'<b>PHONE DIBUKA!</b>Claim di bawah'}</div></div>`+
+  let h=HPDEFS+`<div class="hpb"><div class="hpb-ttl">📱 MISI DAPATKAN PHONE</div>${(()=>{const f=((FM('maliq')||{}).hero||{}).face;return f?`<img class="hqhero hqface" src="${esc(bUrl({id:f}))}" alt="">`:'<img class="hqhero" src="img/hq/hero-s.webp" alt="">'})()}<div class="hpb-top"><div><div class="hpb-l">Hero Points</div><div class="hpbig">${pos.toLocaleString('en')}</div></div><div class="hpnext">${nx?`<b>${esc(nx.n.toUpperCase())}</b>${esc(nx.rs||nx.r)} · lagi ${nx.at-pos}`:'<b>PHONE DIBUKA!</b>Claim di bawah'}</div></div>`+
     (stored>0?`<p class="hpchg">⚡ Kuasa simpanan ${stored} · masuk ke jalan sedikit demi sedikit</p>`:'')+hpRoadSvg(pos)+`</div>`;
-  h+=hpWeekCard(M,me)+hpRewards(M,me)+hpFeed(M);
+  h+=hpWeekCard(M,me)+(mid||'')+`<div class="card hplosc">${hpLoss(M,M.cw)}</div>`+hpRewards(M,me)+hpFeed(M);
   return h}
 function hpWeekCard(M,me){const D=M.D,cw=M.cw,tg=M.tgt(cw),wp=M.wkPts,food=M.H.food[cw]||'burger',cl=M.H.cl['w'+cw],gv=(D.given||{})['w'+cw],cuti=!!((D.cuti||{})[cw]||(typeof cjWkCuti==='function'&&cjWkCuti(cw)));
   if(!M.started)return`<div class="card hpw"><h2>Misi minggu ni</h2><p class="note">Hero Points mula Selasa, 1 Disember. Misi boleh ditick mula hari tu.</p></div>`;
@@ -165,9 +165,9 @@ function hpWeekCard(M,me){const D=M.D,cw=M.cw,tg=M.tgt(cw),wp=M.wkPts,food=M.H.f
   const cuti2=!!(typeof cjOn==='function'&&cjOn(iso(new Date()))),ms=(D.cfg.missions||[]).filter(m=>!cuti2||!(m.c==='Ulang kaji'||/kemas katil|basuh pinggan/i.test(m.n))),red=hpRedeem(M);   /* 30 Nov: misi yang bertindih dengan Jadual Cuti disorok masa cuti */let g='';
   h+=`<div class="hptasks">`;
   red.forEach(r=>{h+=hpRow(M,r,me,'redeem')});
-  let wkb='';if(cuti2&&typeof cjWkBig==='function'){wkb=cjWkBig(cw);if(wkb){h+=wkb;if(ms.length)h+=`<p class="hpgrp">Misi lain</p>`}}
+  let wkb='';if(cuti2&&typeof cjWkBig==='function'){wkb=cjWkBig(cw);if(wkb){h+=wkb;ms.forEach(m=>{h+=hpRow(M,m,me,'cjx')});return h+`</div></div>`}}
   ms.slice().sort((a,b)=>String(a.c).localeCompare(String(b.c))).forEach(m=>{if(m.c!==g){g=m.c;h+=`<p class="hpgrp">${esc(g)}${cuti&&g==='Ulang kaji'?' · pilihan minggu cuti':''}</p>`}h+=hpRow(M,m,me)});
-  return h+`</div>${hpLoss(M,cw)}${me?'':'<p class="note">Maliq tick dari tablet dia. Sahkan di tab Mira / Syafiq.</p>'}</div>`}
+  return h+`</div>${me?'':'<p class="note">Maliq tick dari tablet dia. Sahkan di tab Mira / Syafiq.</p>'}</div>`}
 /* 6 Dis 2026 (Mira): Maliq nampak setiap kesalahan, berapa kena tolak, dan jumlah besar */
 function hpLoss(M,cw){const L=M.ev.filter(e=>e.v<0&&hpWkKey(e.t)===cw).sort((a,b)=>b.t-a.t),tot=-L.reduce((a,e)=>a+e.v,0),ms=typeof cjMissed==='function'?cjMissed(cw):[],mt=ms.reduce((a,x)=>a+x.p,0);
   if(!L.length&&!ms.length)return`<div class="hploss ok"><b>0</b><span>Hilang points minggu ni<small>Tiada kesalahan. Hebat, hero!</small></span></div>`;
@@ -177,7 +177,7 @@ function hpLoss(M,cw){const L=M.ev.filter(e=>e.v<0&&hpWkKey(e.t)===cw).sort((a,b
 function hpRow(M,m,me,cls){const l=hpWeekTk(M,m.id),f=+m.f||1,can=me&&hpCanTick(M,m),st=l.map(k=>hpState(M,k)),wait=st.filter(x=>x==='wait').length,
   tdy=l.filter(k=>iso(new Date(k.t))===TODAY),full=l.length>=f||(f>=5&&tdy.length&&tdy.every(k=>hpState(M,k)==='ok')),
   last=l[l.length-1],undo=me&&last&&hpState(M,last)==='wait'&&iso(new Date(last.t))===TODAY;
-  const sub=cls==='redeem'?'misi tebus · dapat balik sebahagian':(f>=5?(tdy.length?'siap hari ni · ':'sehari sekali · '):'')+l.length+' / '+f+' minggu ni'+(wait?' · '+wait+' tunggu Mama / Papa':'')+(!m.v?' · terus masuk':'');
+  const sub=cls==='cjx'?`+${m.p} setiap kali`+(wait?' · tunggu Mama / Papa':''):cls==='redeem'?'misi tebus · dapat balik sebahagian':(f>=5?(tdy.length?'siap hari ni · ':'sehari sekali · '):'')+l.length+' / '+f+' minggu ni'+(wait?' · '+wait+' tunggu Mama / Papa':'')+(!m.v?' · terus masuk':'');
   return`<div class="hpm ${cls||''} ${full?'full':''} ${wait?'wait':''}"><button class="hpmb" ${can?`data-hp="tick|${m.id}"`:'disabled'}>${me&&typeof cjStk==='function'?cjStk(cjIk({n:m.n}),'sm'):''}<span class="hpck">${full?'✓':wait?'…':''}</span><span class="hpnm">${esc(m.n)}<small>${sub}</small></span><span class="hppv">+${m.p}</span></button>${undo?`<button class="hpundo" data-hp="undo|${last.id}" aria-label="Batal tick ${esc(m.n)}">↶</button>`:''}</div>`}
 function hpRewards(M,me){const pos=M.pos,D=M.D;
   return`<div class="card hprw"><h2>Ganjaran</h2>`+HP_CP.map((c,i)=>{const on=hpCpOn(c,pos),k='c'+i,cl=M.H.cl[k],gv=(D.given||{})[k];

@@ -2236,3 +2236,19 @@ body[data-th="maliq"] .blx{background:rgba(6,24,58,.88)!important;color:#7FE6FF!
 .cjc-f img{width:100%;height:100%;object-fit:contain}
 .hpfw{animation:cjbob 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
 @media(prefers-reduced-motion:reduce){.hpfw{animation:none}}
+/* Points Maliq susun baru (6 Dis 2026) */
+.kidbig[data-km="kp"] #hd-title{font-family:Fredoka,system-ui,sans-serif;font-weight:700;font-size:clamp(44px,8vw,72px);line-height:1;letter-spacing:.01em;color:#fff;text-shadow:0 0 18px rgba(54,214,255,.8),0 3px 0 #0A2A66}
+.hpb-ttl{position:relative;z-index:1;text-align:center;font:700 clamp(24px,4.5vw,34px) Fredoka,system-ui,sans-serif;color:#FFD23F;text-shadow:0 0 12px rgba(255,210,63,.6);margin:2px 0 10px}
+.hproad{overflow:visible;max-width:560px}
+.hpb{overflow:visible!important}
+.hpphone{animation:hpph 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes hpph{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-4deg) scale(1.04)}40%{transform:rotate(4deg) scale(1.04)}60%{transform:rotate(0) scale(1)}}
+.hplosc{padding:10px!important}.hplosc .hploss{margin:0}
+.cjwkn b{font-size:34px;color:#3ddc84}
+@media(prefers-reduced-motion:reduce){.hpphone{animation:none}}
+.hpm.cjx{margin-top:10px}
+.hpm.cjx .hpmb{min-height:84px!important;padding:10px!important;gap:14px;border-radius:20px!important;background:#0b1a33!important;border:1.5px solid #1f3d6b!important;color:#fff!important}
+.hpm.cjx .cjs.sm{width:64px;height:64px;border-radius:18px}.hpm.cjx .cjs.sm i{font-size:34px}
+.hpm.cjx .hpnm{font:700 21px Fredoka,sans-serif!important;color:#fff}.hpm.cjx .hpnm small{font-size:15px;color:#9fd8ff;font-weight:500}
+.hpm.cjx .hppv{font:700 26px Fredoka,sans-serif;color:#3ddc84}
+.hpm.cjx .hpck{width:40px;height:40px;border-radius:12px;background:#13306a;border-color:#3fe0ff;color:#3ddc84;font-size:22px}
