@@ -2252,3 +2252,10 @@ body[data-th="maliq"] .blx{background:rgba(6,24,58,.88)!important;color:#7FE6FF!
 .hpm.cjx .hpnm{font:700 21px Fredoka,sans-serif!important;color:#fff}.hpm.cjx .hpnm small{font-size:15px;color:#9fd8ff;font-weight:500}
 .hpm.cjx .hppv{font:700 26px Fredoka,sans-serif;color:#3ddc84}
 .hpm.cjx .hpck{width:40px;height:40px;border-radius:12px;background:#13306a;border-color:#3fe0ff;color:#3ddc84;font-size:22px}
+.cjgob{flex:none;min-height:60px;padding:0 14px;border-radius:16px;border:2px solid #3fe0ff;background:#0b2450;color:#fff;font:700 16px Fredoka,sans-serif;cursor:pointer;margin-right:8px;animation:cjpulse 1.8s ease-in-out infinite}
+.cjgob.big{min-height:72px;font-size:22px;padding:0 22px}
+.cjno2{display:block;width:100%;min-height:68px;margin-top:10px;border-radius:20px!important;border:3px solid #1B1B1F!important;background:#fff!important;color:#1B1B1F!important;font:700 22px Fredoka,system-ui,sans-serif!important;text-decoration:none!important;box-shadow:0 5px 0 #1B1B1F}
+.cjmq .cjqr{margin-top:12px}
+@media(max-width:600px){.cjgob{font-size:13px;padding:0 8px;min-height:52px}}
+@media(prefers-reduced-motion:reduce){.cjgob{animation:none}}
+.cjtm .cjgob{align-self:flex-start;margin:6px 0 0;min-height:52px}
