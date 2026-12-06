@@ -827,7 +827,7 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.ef
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.evc;if(!k)return;const M=S.family.meta=S.family.meta||{};M.evc=Object.assign({},M.evc||{},{[k]:t.value});save('family','meta');render(true)});
 
 /* v10: Finance ikut orang (Syafiq / Mira / Bersama), hutang & ansuran, sync tab FINANCE SYAFIQ / FINANCE MIRA, resize gambar */
-const FP=[['s','Syafiq'],['m','Mira'],['b','Bersama']],PN={s:'Syafiq',m:'Mira'},WHO={s:'syafiq',m:'mira'};
+const FP=[['b','Bersama'],['s','Syafiq'],['m','Mira']],PN={s:'Syafiq',m:'Mira'},WHO={s:'syafiq',m:'mira'};
 const FTP=[['overview','Ringkasan','Ringkasan'],['bulanan','Bulanan','Bill & transfer'],['debt','Hutang','Hutang & ansuran'],['simpan','Simpanan','Akaun & simpanan'],['rekod','Rekod','Rekod & cukai']];
 const FTB=[['overview','Ringkasan','Ringkasan bersama'],['bill','Bill','Semua bill'],['rekod','Rekod','Rekod']];
 const FTD=FTP;const fTabs=()=>S.fp==='b'?FTB:FTD;
