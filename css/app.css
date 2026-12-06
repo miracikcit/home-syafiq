@@ -2049,10 +2049,81 @@ body[data-th="maliq"] .blx{background:rgba(6,24,58,.88)!important;color:#7FE6FF!
 .cjtr.done .cjtc{opacity:.6}
 .cjtr.on .cjtt{border-color:#ff8a1f;color:#ff8a1f;box-shadow:0 0 14px #ff8a1f}
 .cjtr.on .cjtc{border:3px solid #ff8a1f}
-.cjtr.mini .cjtt{font-size:18px;top:6px;border-width:2px}
-.cjtr.mini .cjtc{background:transparent;border-style:dashed;padding:6px 12px}
-.cjtr.mini .cjtn{font-size:18px;color:#9fb6d6;flex:1}
-.cjtr.mini .ty{font-style:normal;font-size:14px;color:#6f87a8}
+.cjtr.cjmn .cjtt{font-size:18px;top:6px;border-width:2px}
+.cjtr.cjmn .cjtc{background:transparent;border-style:dashed;padding:6px 12px}
+.cjtr.cjmn .cjtn{font-size:18px;color:#9fb6d6;flex:1}
+.cjtr.cjmn .ty{font-style:normal;font-size:14px;color:#6f87a8}
 @media(max-width:600px){.cjtl{padding-left:76px}.cjtl::before{left:32px}.cjtt{left:-76px;width:70px;font-size:19px}.cjs{width:52px;height:52px}.cjs i{font-size:28px}.cjtn{font-size:19px}.cjtb{min-width:84px;font-size:16px;min-height:52px}}
 .cjbig2.cj-play .cjtbar i{color:#3ddc84}.cjbig2.cj-rest .cjtbar i,.cjbig2.cj-screen .cjtbar i{color:#3fe0ff}
 .cjtn{overflow-wrap:anywhere}
+/* ===== MOD MALIQ BESAR + MENGAJI (6 Dis 2026, Mira) ===== */
+.cjboom{position:fixed;inset:0;z-index:10001;pointer-events:none;overflow:hidden}
+/* pil bonus: satu baris sendiri, tiada tindih */
+.cjbp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 18px;position:relative;clear:both}
+.cjbp-l{flex:0 0 100%}
+.cjbpp{position:relative;flex:0 0 auto;white-space:nowrap;line-height:1.1}
+.cjbpp .cjs.sm{width:40px;height:40px}
+/* butang surah */
+.cjqr{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 12px}
+.cjqb{display:inline-flex;align-items:center;gap:10px;min-height:64px;padding:6px 18px 6px 8px;border-radius:20px;border:2px solid #3fe0ff;background:#0b2450;color:#fff;font:700 20px Fredoka,system-ui,sans-serif;cursor:pointer;text-align:left}
+.cjqb i{font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#13306a;font-size:24px;flex:none}
+.cjqb span{display:flex;flex-direction:column}.cjqb small{font-size:14px;font-weight:500;color:#9fd8ff}
+.cjqb.rd{border-color:#3ddc84;background:#123b26}.cjqb.rd i{background:#3ddc84;color:#04261a}
+.cjqb:not(.rd):not(.ok){animation:cjpulse 1.6s ease-in-out infinite}
+.cjqk{font:600 18px Fredoka,sans-serif;color:#ffd23f}
+@keyframes cjpulse{50%{box-shadow:0 0 0 6px #3fe0ff33,0 0 18px #3fe0ff88}}
+/* pembaca surah penuh skrin */
+.cjrd{position:fixed;inset:0;z-index:10000;background:#06122b;color:#eaf6ff;display:flex;justify-content:center;font-family:Fredoka,system-ui,sans-serif}
+.cjrd-in{width:min(900px,100%);display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom))}
+.cjrd-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cjrd-h>span{display:flex;align-items:center;gap:12px;font-size:26px}.cjrd-h small{font-size:18px;color:#9fd8ff;margin-left:6px}
+.cjrd-x{width:64px;height:64px;border-radius:50%;border:2px solid #3fe0ff;background:transparent;color:#fff;font-size:28px;cursor:pointer}
+.cjrd-bar{height:12px;border-radius:8px;background:#13306a;margin:14px 0;overflow:hidden}.cjrd-bar i{display:block;height:100%;background:linear-gradient(90deg,#3fe0ff,#3ddc84);transition:width .3s}
+.cjrd-a{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-family:"KFGQPC Hafs","Amiri","Geeza Pro",serif;font-size:clamp(40px,7vw,72px);line-height:2;margin:0;padding:10px;overflow:auto;color:#fff}
+.cjrd-w{flex:1;display:grid;place-items:center;font-size:22px;text-align:center}
+.cjrd-f{display:flex;gap:14px}
+.cjrd-b{flex:1;min-height:78px;border-radius:22px;border:2px solid #3fe0ff;background:#0b2450;color:#fff;font:700 24px Fredoka,sans-serif;cursor:pointer}
+.cjrd-b:disabled{opacity:.35}.cjrd-b.go{background:linear-gradient(180deg,#ffb547,#ff8a00);color:#1a1200;border:0}.cjrd-b.ok{background:linear-gradient(180deg,#3be6a8,#13a874);color:#04261a;border:0}
+/* kad Muqaddam */
+.cjmq{background:linear-gradient(160deg,#10305e,#0b1a33)!important;border:2px solid #3fe0ff!important;color:#eaf6ff;font-family:Fredoka,system-ui,sans-serif;border-radius:22px!important}
+.cjmq-h{display:flex;align-items:center;gap:14px}
+.cjmq-t{display:block;font-weight:700;font-size:22px;color:#3fe0ff}.cjmq-s{display:block;font-size:17px;color:#bcd3ef}
+.cjmq-r{margin-left:auto;text-align:center;background:#ff8a1f;color:#1a0d00;border-radius:16px;padding:6px 12px;font-weight:700;font-size:15px}.cjmq-r b{display:block;font-size:30px}
+.cjmq-bar{margin:14px 0 10px}
+.cjmq-d{display:flex;flex-wrap:wrap;gap:6px}
+.cjmd{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:#0b1a33;border:2px solid #1f3d6b;color:#9fb6d6}
+.cjmd.ok{background:#3ddc84;border-color:#3ddc84;color:#04261a}.cjmd.wait,.cjmd.rd{border-color:#ffd23f;color:#ffd23f}
+.cjmd.gift{width:44px;height:44px;font-size:24px;border-color:#ff8a1f;background:#3a2306}
+.cjmq-m{margin:12px 0 0;font-size:18px}.cjmq-m b{color:#ffd23f}
+/* kad camp lebih besar + Kapten Maliq */
+.cjc-rk .pic{width:72px!important;height:72px!important;overflow:hidden;background:#13306a!important;padding:0}
+.cjc-rk .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.cjc-rk span.now i{animation:cjbob 1.4s ease-in-out infinite}
+.cjc-bar i{background:linear-gradient(90deg,#3fe0ff,#3ddc84,#3fe0ff);background-size:200% 100%;animation:cjflow 2.4s linear infinite}
+@keyframes cjflow{to{background-position:-200% 0}}
+@keyframes cjbob{50%{transform:translateY(-5px)}}
+/* misi minggu (cuti) */
+.cjwk{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.cjwkr{display:flex;align-items:center;gap:14px;padding:10px;border-radius:20px;background:#0b1a33;border:1.5px solid #1f3d6b}
+.cjwkm{flex:1;min-width:0}.cjwkm b{display:block;font:700 21px Fredoka,sans-serif;color:#fff}.cjwkm small{font-size:15px;color:#9fd8ff}
+.cjwkb{height:12px;border-radius:8px;background:#13306a;margin-top:6px;overflow:hidden}.cjwkb i{display:block;height:100%;background:linear-gradient(90deg,#3fe0ff,#3ddc84)}
+.cjwkn{font:700 18px Fredoka,sans-serif;color:#9fd8ff}.cjwkn b{font-size:30px;color:#ffd23f}
+/* jalan Hero: Maliq berlari */
+.hprun{animation:hprun .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.hpspk{animation:hpspk 1.2s ease-in-out infinite}
+@keyframes hprun{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}
+@keyframes hpspk{50%{opacity:.2}}
+.cjbig2 .cjs.xl{animation:cjbob 2s ease-in-out infinite}
+/* tablet Maliq: semua besar */
+.kidbig #app .card{font-size:19px}
+.kidbig #app h2{font-size:24px!important}
+.kidbig #app .note{font-size:16px}
+.kidbig #app .btn,.kidbig #app .hpclaim{min-height:60px;font-size:20px;border-radius:18px}
+.kidbig #app .cjc-t{font-size:24px}.kidbig #app .cjc-s{font-size:17px}.kidbig #app .cjc-m{font-size:18px}
+.kidbig #app .cjc-rk{font-size:15px}.kidbig #app .cjc-rk i{width:56px;height:56px;font-size:26px}
+.kidbig #app .cjc-bar{height:20px}
+.kidbig #app .cjc-x{min-height:60px;font-size:20px;padding:0 22px}
+.kidbig #app .hpbig .hpwt h2{font-size:26px!important}.kidbig #app .hpbig .tot{font-size:26px}
+.kidbig #app .hpbig .hpbar{height:30px}.kidbig #app .hpbig .hpbar span{font-size:17px}
+.kidbig #app .hpf{min-height:64px;font-size:16px}
+@media(prefers-reduced-motion:reduce){.cjqb,.cjc-rk span.now i,.cjc-bar i,.hprun,.hpspk,.cjbig2 .cjs.xl{animation:none!important}}

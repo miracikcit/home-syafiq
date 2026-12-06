@@ -127,7 +127,9 @@ function hpRoadSvg(pos){const lp=hpLen(pos),[hx,hy]=hpPt(lp),T=(x,y,s,sz,f,ex)=>
     else s+=`<use href="#hp-star" fill="#FFD23F" stroke="#1B1B1F" stroke-width="2.6" stroke-linejoin="round" transform="scale(1.5)"/><g transform="translate(0 32)"><rect x="-19" y="-10" width="38" height="16" rx="5" fill="#fff" stroke="#1B1B1F" stroke-width="2"/>${T(0,3,'RM10',12,'#1B1B1F')}</g>`;
     s+='</g>'});
   {const ca=window.cjCampAt?cjCampAt(pos):null;if(ca&&ca.at<HP_GOAL){const[fx,fy]=hpPt(hpLen(ca.at));s+=`<g class="hpcamp" transform="translate(${fx.toFixed(1)} ${fy.toFixed(1)})"><circle r="21" fill="${ca.ok?'#3DDC84':'#4B6B25'}" stroke="#1B1B1F" stroke-width="3.5"/><text y="8" text-anchor="middle" font-size="22">⛺</text><g transform="translate(0 -34)"><rect x="-40" y="-11" width="80" height="20" rx="6" fill="#9BE35A" stroke="#1B1B1F" stroke-width="2"/>${T(0,4,'KEM ASKAR',13,'#1B1B1F')}</g></g>`}}
-  s+=`<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)})"><circle r="17" fill="#FFD23F" stroke="#1B1B1F" stroke-width="3.5"/><path d="M-13 -3 Q-7 -9 0 -4 Q7 -9 13 -3 Q12 5 4 4 Q0 1 -4 4 Q-12 5 -13 -3 Z" fill="#E8443A" stroke="#1B1B1F" stroke-width="2.5" stroke-linejoin="round"/><circle cx="-6" cy="-1" r="2.2" fill="#fff"/><circle cx="6" cy="-1" r="2.2" fill="#fff"/><path d="M-6 8 Q0 12 6 8" fill="none" stroke="#1B1B1F" stroke-width="2.5" stroke-linecap="round"/><g transform="translate(0 -30)"><rect x="-26" y="-10" width="52" height="18" rx="5" fill="#1B1B1F"/>${T(0,4,'MALIQ',13,'#FFD23F')}</g></g>`;
+  const run=typeof cjImg==='function'?cjImg('run'):'';   /* 6 Dis 2026 (Mira): doodle Maliq kepala besar berlari ganti smiley */
+  if(run){s+=`<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)})"><g class="hprun"><ellipse cx="0" cy="22" rx="20" ry="5" fill="#000" opacity=".25"/><image href="${esc(run)}" x="-40" y="-62" width="84" height="84"/></g><g class="hpspk" fill="#FFD23F"><path d="M-44 -40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M46 -52l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g></g>`}
+  else s+=`<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)})"><circle r="17" fill="#FFD23F" stroke="#1B1B1F" stroke-width="3.5"/><path d="M-13 -3 Q-7 -9 0 -4 Q7 -9 13 -3 Q12 5 4 4 Q0 1 -4 4 Q-12 5 -13 -3 Z" fill="#E8443A" stroke="#1B1B1F" stroke-width="2.5" stroke-linejoin="round"/><circle cx="-6" cy="-1" r="2.2" fill="#fff"/><circle cx="6" cy="-1" r="2.2" fill="#fff"/><path d="M-6 8 Q0 12 6 8" fill="none" stroke="#1B1B1F" stroke-width="2.5" stroke-linecap="round"/><g transform="translate(0 -30)"><rect x="-26" y="-10" width="52" height="18" rx="5" fill="#1B1B1F"/>${T(0,4,'MALIQ',13,'#FFD23F')}</g></g>`;
   return s+'</svg>'}
 
 /* ---------- pop komik ---------- */
@@ -146,7 +148,7 @@ function hpKid(id){if(id==='musa')return hpMusa();if(id!==HPK||!S.ready)return''
   return h}
 function hpWeekCard(M,me){const D=M.D,cw=M.cw,tg=M.tgt(cw),wp=M.wkPts,food=M.H.food[cw]||'burger',cl=M.H.cl['w'+cw],gv=(D.given||{})['w'+cw],cuti=!!((D.cuti||{})[cw]||(typeof cjWkCuti==='function'&&cjWkCuti(cw)));
   if(!M.started)return`<div class="card hpw"><h2>Misi minggu ni</h2><p class="note">Hero Points mula Selasa, 1 Disember. Misi boleh ditick mula hari tu.</p></div>`;
-  let h=`<div class="card hpw"><div class="hpwh">${hpFood(food,'hpwf')}<div class="hpwt"><div class="hpwr"><h2>Misi minggu ni</h2><span class="tot">${wp} / ${tg}</span></div><div class="hpbar"><i style="width:${Math.min(100,wp/tg*100).toFixed(1)}%"></i><span>${wp>=tg?'CAPAI! Claim '+esc(HP_FOOD[food]):'Lagi '+(tg-wp)+' untuk '+esc(HP_FOOD[food])+'!'}</span></div></div></div>`;
+  let h=`<div class="card hpw${me?' hpbig':''}"><div class="hpwh">${hpFood(food,'hpwf')}<div class="hpwt"><div class="hpwr"><h2>Misi minggu ni</h2><span class="tot">${wp} / ${tg}</span></div><div class="hpbar"><i style="width:${Math.min(100,wp/tg*100).toFixed(1)}%"></i><span>${wp>=tg?'CAPAI! Claim '+esc(HP_FOOD[food]):'Lagi '+(tg-wp)+' untuk '+esc(HP_FOOD[food])+'!'}</span></div></div></div>`;
   const s=M.R.streak?[0,1,2].map(i=>`<i class="${i<M.streak%3?'on':''}"></i>`).join(''):'';
   h+=`<div class="hpwr2">${M.R.streak?`<span class="hpstk">Streak ${s}${M.streak%3===2?' satu minggu lagi = +'+M.R.streak:''}</span>`:''}${cuti?'<span class="hpcuti">Minggu cuti</span>':''}</div>`;
   if(wp>=tg)h+=gv?`<p class="hpok">✓ ${esc(HP_FOOD[food])} dah dapat minggu ni</p>`:cl?`<p class="hpok">Claim dihantar. Tunggu Mama / Papa.</p>`:me?`<button class="hpclaim" data-hp="claim|w${cw}">CLAIM ${esc(HP_FOOD[food].toUpperCase())}</button>`:'';
@@ -154,6 +156,7 @@ function hpWeekCard(M,me){const D=M.D,cw=M.cw,tg=M.tgt(cw),wp=M.wkPts,food=M.H.f
   const cuti2=!!(typeof cjOn==='function'&&cjOn(iso(new Date()))),ms=(D.cfg.missions||[]).filter(m=>!cuti2||!(m.c==='Ulang kaji'||/kemas katil/i.test(m.n))),red=hpRedeem(M);   /* 30 Nov: misi yang bertindih dengan Jadual Cuti disorok masa cuti */let g='';
   h+=`<div class="hptasks">`;
   red.forEach(r=>{h+=hpRow(M,r,me,'redeem')});
+  let wkb='';if(cuti2&&typeof cjWkBig==='function'){wkb=cjWkBig(cw);if(wkb){h+=wkb;if(ms.length)h+=`<p class="hpgrp">Misi lain</p>`}}
   ms.slice().sort((a,b)=>String(a.c).localeCompare(String(b.c))).forEach(m=>{if(m.c!==g){g=m.c;h+=`<p class="hpgrp">${esc(g)}${cuti&&g==='Ulang kaji'?' · pilihan minggu cuti':''}</p>`}h+=hpRow(M,m,me)});
   return h+`</div>${me?'':'<p class="note">Maliq tick dari tablet dia. Sahkan di tab Mira / Syafiq.</p>'}</div>`}
 function hpRow(M,m,me,cls){const l=hpWeekTk(M,m.id),f=+m.f||1,can=me&&hpCanTick(M,m),st=l.map(k=>hpState(M,k)),wait=st.filter(x=>x==='wait').length,
