@@ -41,8 +41,13 @@ function hpDefaults(){const m=(n,c,f,p,v)=>({id:newId(),n,c,f,p,v,by:'Mama'}),q=
       m('Ulang kaji 20 minit','Ulang kaji',5,5,true),m('Latihan Matematik 1 muka surat','Ulang kaji',3,5,true),m('Latihan BM / English','Ulang kaji',3,5,true),m('Baca buku 15 minit','Ulang kaji',4,3,true),m('Siap homework tanpa diingatkan','Ulang kaji',5,5,true)],
     minus:[q('Tak kemas lepas main',-2),q('Melawan cakap',-5),q('Tipu',-10),q('Bergaduh dengan adik',-10)],
     bonus:[q('Tolong adik',5),q('Jujur mengaku salah',5),q('Cikgu puji',10)]}}}
-/* siling jalan ikut tarikh: phone (HP_GOAL) hanya bila tarikh akhir sampai */
-function hpCap(P){const s=hpT0(P.start),e=hpT0(P.end),n=Date.now();if(n>=e)return HP_GOAL;return Math.min(HP_GOAL-10,Math.round(HP_GOAL*Math.max(0,(n-s)/(e-s)))+HP_LEAD)}
+/* siling jalan ikut tarikh: phone (HP_GOAL) hanya bila tarikh akhir sampai.
+   6 Dis 2026 (Mira): hari cuti sekolah buka jalan lebih laju (latihan penuh), hari sekolah perlahan (malam: diari + sifir sahaja).
+   Hari cuti = dalam Jadual Cuti atau minggu ditanda "Minggu cuti". Kira: 30 hari cuti Dis + ~70 hari cuti 2027 x 25, hari sekolah x 6 ≈ 4500. */
+const HP_RC=25,HP_RS=6;
+function hpCap(P,D){const s=hpT0(P.start),e=hpT0(P.end),n=Date.now();if(n>=e)return HP_GOAL;let c=HP_LEAD;
+  for(let t=s;t<=n;t+=864e5){const d=iso(new Date(t+432e5)),cu=(typeof cjOn==='function'&&cjOn(d))||!!((D&&D.cuti)||{})[hpWkKey(t+432e5)];c+=cu?HP_RC:HP_RS}
+  return Math.min(HP_GOAL-10,Math.round(c))}
 
 function hpModel(){const D=hpDoc();if(!D||!D.cfg)return null;const H=hpHp(),R=D.cfg.rules||{},st=hpT0(D.start||'2026-12-01'),now=Date.now(),dec={},ev=[],pend=[];
   (D.log||[]).forEach(e=>{if(e.ref)dec[e.ref]=e});
@@ -72,7 +77,7 @@ function hpSync(){if(wkid()||!S.ready)return;if(typeof cjSync==='function')setTi
   /* 6 Dis 2026 (Mira): sebab tolak biasa + target treat minggu cuti ikut mata jadual (~50 sehari) */
   if(D.cfg&&!D.cfg.mv2){D.cfg.mv2=1;D.cfg.minus=D.cfg.minus||[];[['Tak gosok gigi',-2],['Tak dengar cakap',-3],['Tak basuh pinggan',-2],['Tak solat',-2]].forEach(([n,p])=>{if(!D.cfg.minus.some(x=>x.n===n))D.cfg.minus.push({id:newId(),n,p,by:'Mama'})});if((+D.cfg.ctarget||70)===70)D.cfg.ctarget=200;chD=true}
   if(D.cfg&&!D.cfg.sah2){D.cfg.sah2=1;(D.cfg.missions||[]).forEach(m=>m.v=true);D.cfg.rules=D.cfg.rules||{};D.cfg.rules.auto=0;chD=true}
-  const cap=hpCap(P);if(D.cap!==cap){D.cap=cap;chD=true}if(D.start!==P.start){D.start=P.start;chD=true}
+  const cap=hpCap(P,D);if(D.cap!==cap){D.cap=cap;chD=true}if(D.start!==P.start){D.start=P.start;chD=true}
   if(Date.now()-HP.synced>36e5){HP.synced=Date.now();const M=hpModel(),old=Date.now()-14*864e5,H=WL()['p-'+HPK]&&WL()['p-'+HPK].hp;
     if(M&&H&&(H.tk||[]).some(k=>k.t<old)){D.log=D.log||[];
       H.tk.forEach(k=>{if(k.t>=old||M.dec[k.id])return;if(M.ev.some(e=>e.id===k.id))D.log.push({id:newId(),t:Date.now(),v:hpClamp(k.p),n:k.n,w:'',k:'auto',ref:k.id,wt:k.t})});
