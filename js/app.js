@@ -140,7 +140,7 @@ function vHome(){const{y,m}=S.cal,first=new Date(y,m,1).getDay(),dim=new Date(y,
   let cells=DAYS.map(d=>`<div class="wd">${d.slice(0,3)}</div>`).join('')+'<div></div>'.repeat(first);
   for(let d=1;d<=dim;d++){const k=y+'-'+pad(m+1)+'-'+pad(d),ev=(by[k]||[]).sort((a,b)=>(a.time||'')<(b.time||'')?-1:1);
     cells+=`<button class="day ${k===TODAY?'today':''} ${k===S.sel?'sel':''}" data-day="${k}" aria-label="${d} ${MFULL[m]}${ev.length?', '+ev.length+' acara':''}"><span class="n">${d}</span>${ev.slice(0,2).map(e=>`<span class="ev ${e.tent?'tent':''}" style="--evc:${evCol(e.type||'lain')}">${esc(e.title)}</span>`).join('')}${ev.length>2?`<span class="more">+${ev.length-2}</span>`:''}</button>`}
-  if(wkid())return pvSwitch()+(typeof bxKid==='function'?bxKid():'')+(window.cjKid?cjKid():'')+famCard()+menuHomeCard()+kTiles(wme())+kidToday(wme());
+  if(wkid())return pvSwitch()+famCard()+menuHomeCard()+kTiles(wme())+kidToday(wme());
   let h=pvSwitch()+(S.evf?evForm():'')+famCard()+inboxCard()+menuHomeCard()+(S.ready?upcomingCard()+checkAllCard():'')+taxAlert()+`<div class="card"><div class="head"><h2>${MFULL[m]} ${y}</h2><div style="display:flex;gap:8px"><button class="round" data-cal="-1" aria-label="Bulan sebelum">‹</button><button class="round" data-cal="1" aria-label="Bulan depan">›</button></div></div><div class="cal">${cells}</div>${calLegend()}</div>`;
   const list=Object.entries(S.events).filter(([,e])=>S.sel?e.date===S.sel:e.date>=TODAY).sort((a,b)=>a[1].date===b[1].date?((a[1].time||'')<(b[1].time||'')?-1:1):a[1].date<b[1].date?-1:1);
   h+=`<div class="card"><div class="head"><h2>${S.sel?dLab(S.sel):'Semua plan akan datang'}</h2><div class="hr">${S.sel?`<button class="lk" data-day="">Tengok semua</button>`:''}<button class="sedit" data-evnew="">+ Plan</button></div></div>`+
@@ -170,10 +170,12 @@ const PC={syafiq:'ps',mira:'pm',maliq:'pk1',musa:'pk2'};
 const PTH={syafiq:'syafiq',mira:'mira',maliq:'maliq',musa:'musa'};   /* tema tab sendiri: Home kekal; Mira gaya Planner Mira (29 Nov 2026) */
 const PPOW='<svg class="ppow" viewBox="0 0 100 80" aria-hidden="true"><path d="M50 2l9 18 20-10-6 21 24 4-20 13 14 18-23-4-4 22-14-17-15 15-2-22-23 2 15-17L5 30l22-3-5-21 18 11z" fill="#FFD23F" stroke="#1B1B1F" stroke-width="3" stroke-linejoin="round"/><text x="50" y="49" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="22" fill="#E8443A" stroke="#1B1B1F" stroke-width="1">POW!</text></svg>';
 /* 29 Nov 2026 (Mira): tab anak 5 sahaja. Points = Hero Points + ringkasan + wellness; Belanja = duit belanja + perbelanjaan; Info = butiran + umur & sekolah + info penting. */
-const KT=[['ring','Points'],['aplus','A+'],['baca','Baca'],['sekolah','Jadual'],['belanja','Belanja'],['aktiviti','Aktiviti'],['info','Info']];   /* 30 Nov 2026 (Mira): A+ selepas Points */
-const PTMAP={wallet:'belanja',butiran:'info',umur:'info'},ptab=t=>PTMAP[t]||t;
+const KT=[['ring','Points'],['aplus','A+'],['sekolah','Jadual'],['belanja','Belanja'],['aktiviti','Aktiviti'],['info','Info']];   /* 30 Nov 2026 (Mira): A+ selepas Points */
+const PTMAP={wallet:'belanja',butiran:'info',umur:'info',baca:'aplus'},ptab=t=>PTMAP[t]||t;
 /* 30 Nov 2026 (Mira): setiap kad di tab yang berkaitan. Points = Hero Points + wellness; Jadual = sekolah, tugas, acara, checklist; Belanja = duit (komitmen dalam kad Aktiviti & komitmen); Info = biodata, umur, tahun ni & depan */
-const KTV={ring:id=>hpKid(id)+wellWeek(id),aplus:id=>apView(id),baca:id=>hbView(id),sekolah:id=>vKSek(id)+chToday(id)+personEvCard(id)+ckCard(id),belanja:id=>finDashKid(id)+vKWallet(id)+vKExp(id),aktiviti:id=>kAkt(id),info:id=>heroCard(id)+kBut(id)+kUmur(id)+kRingMs(id)+kInfo(id)};
+/* 6 Dis 2026 (Mira): Points = SEMUA misi (Camp Askar paling atas); Home tablet kekal asal; Baca masuk A+ */
+const ptsTop=id=>id==='maliq'&&typeof cjCampCard==='function'?cjCampCard(wkid()):'';
+const KTV={ring:id=>ptsTop(id)+hpKid(id)+wellWeek(id),aplus:id=>apView(id)+(wkid()?'':hbView(id)),baca:id=>hbView(id),sekolah:id=>vKSek(id)+chToday(id)+personEvCard(id)+ckCard(id),belanja:id=>finDashKid(id)+vKWallet(id)+vKExp(id),aktiviti:id=>kAkt(id),info:id=>heroCard(id)+kBut(id)+kUmur(id)+kRingMs(id)+kInfo(id)};
 /* tablet anak: menu bawah = Home + 5 tab yang sama (S.main kp / kj / kb / ka / ki), tick wellness dalam Points */
 const KMAIN=[['kp','Points','<path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6L12 16.4 6.6 19.3l1.3-6L3.3 9.2l6.1-.6z"/>','ring'],
   ['kap','A+','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12.5h6M12 9.5v6"/>','aplus'],
@@ -183,7 +185,7 @@ const KMAIN=[['kp','Points','<path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6L12 16.4 
   ['ka','Aktiviti','<path d="M3 12h4l3-7 4 14 3-7h4"/>','aktiviti'],
   ['ki','Info','<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/>','info']];   /* 30 Nov 2026: A+ selepas Points */
 const KTMAIN=t=>(KMAIN.find(x=>x[0]===t)||[])[3];
-function vKidMain(){const id=wme(),k=KTMAIN(S.main);if(!S.ready)return wait();if(k==='ring')return hpKid(id)+kWellBig(id);return KTV[k](id)}
+function vKidMain(){const id=wme(),k=KTMAIN(S.main);if(!S.ready)return wait();if(k==='ring')return ptsTop(id)+(window.cjKid?cjKid():'')+(typeof bxKid==='function'?bxKid():'')+hpKid(id)+kWellBig(id);return KTV[k](id)}
 const HARI=['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'];
 /* Panduan umum ikut umur (umur yang dicapai dalam tahun tu). Boleh diubah dalam app. */
 const MST=[[0,'Lahir · mula jadual imunisasi bayi di klinik (ikut buku rekod kesihatan)'],[1,'Suntikan MMR dan dos susulan ikut jadual klinik'],[4,'Boleh mula tadika'],[5,'Prasekolah (umur 5 hingga 6)'],
@@ -1117,7 +1119,7 @@ function render(force){const ae=document.activeElement;
   try{fhTick();tfTick()}catch(_){}
   if(!wkid()&&S.ready){try{hpSync();if(typeof cjSync==='function')cjSync()}catch(_){}}
   const kb=typeof kidsBadge==='function'?kidsBadge():0;   /* 30 Nov 2026: lencana tab Kids */
-  const TB=wkid()?[MAIN[0]].concat(KMAIN.filter(t=>t[0]!=='kbc'||wme()==='maliq')):MAIN;if(wkid()&&!TB.some(t=>t[0]===S.main))S.main='home';$('#tabs').classList.toggle('t6',TB.length>5);$('#tabs').innerHTML=TB.map(t=>`<button type="button" data-main="${t[0]}" ${(TB.some(x=>x[0]===S.main)?S.main:'lagi')===t[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}${t[0]==='kids'&&kb?`<i class="tabn" aria-label="${kb} perlu perhatian">${kb}</i>`:''}</button>`).join('');
+  const TB=wkid()?[MAIN[0]].concat(KMAIN.filter(t=>t[0]!=='kbc')):MAIN;if(wkid()&&!TB.some(t=>t[0]===S.main)&&!(S.main==='kbc'&&wme()==='maliq'))S.main='home';$('#tabs').classList.toggle('t6',TB.length>5);$('#tabs').innerHTML=TB.map(t=>`<button type="button" data-main="${t[0]}" ${(TB.some(x=>x[0]===S.main)?S.main:'lagi')===t[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}${t[0]==='kids'&&kb?`<i class="tabn" aria-label="${kb} perlu perhatian">${kb}</i>`:''}</button>`).join('');
   if(S.main==='finance')ftFix();if(S.fp!=='b')S.tw=S.fp;
   const F=fTabs().find(t=>t[0]===S.ft)||fTabs()[0],T=S.main==='home'&&S.person?['Keluarga',S.person==='profile'?'Butiran keluarga':pname(S.person)]:{home:[DAYS[now.getDay()]+', '+now.getDate()+' '+MFULL[now.getMonth()],'Home Syafiq'],finance:['Finance · '+(S.fp==='b'?'Bersama':PN[S.fp]),F[2]],check:['Sama-sama settle','Checklist'],goals:['Simpan sama-sama','Goals'],well:['Sihat sama-sama','Wellness'],menu:['Apa masak hari ni?','Menu'],kids:['Maliq & Musa','Kids'],lagi:['Semua yang lain','Lagi'],tetapan:['Telegram, kod anak, Apple Pay','Bot & tetapan'],kp:['Hero Points & wellness','Points'],kbc:['Buku cerita & sebutan','Baca'],kj:['Sekolah & beg esok','Jadual'],kb:['Duit belanja aku','Belanja'],ka:['Setiap minggu','Aktiviti'],ki:['Tentang aku','Info'],chores:['Tugas rumah bergilir','Chores'],parenting:['Doa dan tips','Parenting'],trips:['Bucket list keluarga','Trips']}[S.main]||['','Home Syafiq'];
   $('#hd-sub').textContent=T[0];$('#hd-title').textContent=T[1];

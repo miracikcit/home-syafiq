@@ -141,7 +141,7 @@ function hpKid(id){if(id==='musa')return hpMusa();if(id!==HPK||!S.ready)return''
   const me=hpMe(),pos=M.pos,nx=HP_CP.find(c=>pos<c.at),stored=M.earned-pos;
   if(me){try{const sn=+localStorage.getItem('hpSeen')||0,got=HP_CP.filter(c=>pos>=c.at).length;if(got>sn){const c=HP_CP[got-1];setTimeout(()=>hpPop(c.k==='b'?'BINTANG! RM10':c.k==='g'?'PHONE!!!':c.n.toUpperCase()+'!'),400);localStorage.setItem('hpSeen',got)}}catch(_){}}
   let h=HPDEFS+`<div class="hpb">${(()=>{const f=((FM('maliq')||{}).hero||{}).face;return f?`<img class="hqhero hqface" src="${esc(bUrl({id:f}))}" alt="">`:'<img class="hqhero" src="img/hq/hero-s.webp" alt="">'})()}<div class="hpb-top"><div><div class="hpb-l">Hero Points</div><div class="hpbig">${pos.toLocaleString('en')}</div></div><div class="hpnext">${nx?`<b>${esc(nx.n.toUpperCase())}</b>${esc(nx.r)} · lagi ${nx.at-pos}`:'<b>PHONE DIBUKA!</b>Claim di bawah'}</div></div>`+
-    (stored>0?`<p class="hpchg">⚡ Kuasa simpanan ${stored} · masuk ke jalan sedikit demi sedikit</p>`:'')+hpRoadSvg(pos)+`</div>`+(typeof cjCampCard==='function'?cjCampCard(false):'');
+    (stored>0?`<p class="hpchg">⚡ Kuasa simpanan ${stored} · masuk ke jalan sedikit demi sedikit</p>`:'')+hpRoadSvg(pos)+`</div>`;
   h+=hpWeekCard(M,me)+hpRewards(M,me)+hpFeed(M);
   return h}
 function hpWeekCard(M,me){const D=M.D,cw=M.cw,tg=M.tgt(cw),wp=M.wkPts,food=M.H.food[cw]||'burger',cl=M.H.cl['w'+cw],gv=(D.given||{})['w'+cw],cuti=!!((D.cuti||{})[cw]||(typeof cjWkCuti==='function'&&cjWkCuti(cw)));

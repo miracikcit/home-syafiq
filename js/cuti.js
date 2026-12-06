@@ -191,7 +191,7 @@ function cjKid(){if(!cjMe()||!S.ready)return'';const C=cjD();if(!C)return'';cons
   if(d>C.end)return'';
   if((C.free||{})[d])return`<div class="card cjk" data-ck="cjk"><div class="cjk-h"><span class="cjk-t">HARI BEBAS!</span></div><p class="cjsoon">Hari ni tiada jadual. Seronok dengan keluarga!</p>${nb}</div>`;
   const L=cjDay(d),{c,nx}=cjCur(L),m=cjNowMin(),wn=cjWeekName(d),pts=cjDayPts(d),mx=cjMax(d);
-  let h=cjCampCard(true)+`<div class="card cjk" data-ck="cjk"><div class="cjk-h"><span class="cjk-t">CUTI HERO${wn?' · '+esc(wn.toUpperCase()):''}</span><span class="cjk-p">⚡ ${pts} / ${mx}</span></div>`;
+  let h=`<div class="card cjk" data-ck="cjk"><div class="cjk-h"><span class="cjk-t">CUTI HERO${wn?' · '+esc(wn.toUpperCase()):''}</span><span class="cjk-p">⚡ ${pts} / ${mx}</span></div>`;
   if(c){const left=Math.max(1,Math.ceil(cjMin(c.t)+(+c.m||0)-m));
     h+=`<div class="cjnow cj-${c.k}"><span class="cjnow-l">SEKARANG · ${cjTs(c.t)} – ${cjTs(pad(Math.floor((cjMin(c.t)+(+c.m||0))/60))+':'+pad((cjMin(c.t)+(+c.m||0))%60))}</span><b class="cjnow-n">${esc(c.n.toUpperCase())}</b><span class="cjnow-d">${esc(c.d||'')}</span><span class="cjnow-left" id="cj-left">${left} minit lagi</span><div class="cjtbar" aria-hidden="true"><i id="cj-tbar" style="width:${Math.min(100,left/Math.max(1,+c.m||1)*100).toFixed(1)}%"></i><span>⏳</span></div>${c.lt?`<p class="cjlt">⚡ Siap dalam masa = <b>+${c.p} penuh</b>. Lewat = markah dipotong. 3 latihan on time = Kombo +3!</p>`:''}${c.k==='task'?cjTaskAct(d,c,true):c.k==='play'?cjPlayBoard(d,c):''}</div>`}
   else h+=`<div class="cjnow cj-rest"><b class="cjnow-n">${nx?'REHAT DULU':'HARI DAH HABIS!'}</b><span class="cjnow-d">${nx?'Misi seterusnya pukul '+cjTm(nx.t):'Tidur awal, esok ada misi baru.'}</span></div>`;
@@ -388,7 +388,7 @@ function cjNext(){const o=CJQ.shift();if(!o){cjShowing=false;return}cjShowing=tr
     <span class="cjbig">${esc(big)}</span>${typeof blHero==='function'&&o.ty!=='warn'?blHero({nag:'point',win:'cheer',full:'cheer',no:'talk',sent:'hero',start:b.k==='task'?'hero':b.k==='play'?'cheer':'point'}[o.ty]||'wave','pop')+(({nag:1,win:1,full:1,no:1})[o.ty]?`<span class="blline">"${esc(blLine({nag:'nag',win:'win',full:'win',no:'wrong'}[o.ty]))}"</span>`:''):''}<span class="cjsub">${sub}</span>${extra}<button class="cjgo" id="cjgo">${esc(btn)}</button>${btn2?`<button class="cjno2" id="cjno2">${esc(btn2)}</button>`:''}</div>`;
   document.body.appendChild(el);cjSound(o.ty==='start'?'start':o.ty);
   const v=o.v||0,ce=el.querySelector('#cjcount');if(ce&&v){const t0=performance.now(),run=t=>{const k=Math.min(1,(t-t0)/900);ce.textContent='+'+Math.round(v*k);if(k<1)requestAnimationFrame(run)};setTimeout(()=>requestAnimationFrame(run),450)}
-  const close=go=>{el.classList.add('out');setTimeout(()=>{el.remove();if(go&&o.ty==='nag'&&o.d){CJ.sheet=o.d+'|'+b.id;CJ.mo='';CJ.nt='';S.main='home';S.person=null;render(true);window.scrollTo(0,0)}cjNext()},220)};
+  const close=go=>{el.classList.add('out');setTimeout(()=>{el.remove();if(go&&o.ty==='nag'&&o.d){CJ.sheet=o.d+'|'+b.id;CJ.mo='';CJ.nt='';S.main='kp';S.person=null;render(true);window.scrollTo(0,0)}cjNext()},220)};
   el.querySelector('#cjgo').addEventListener('click',e=>{e.stopPropagation();close(true)});
   const n2=el.querySelector('#cjno2');if(n2)n2.addEventListener('click',e=>{e.stopPropagation();close(false)})}
 
@@ -419,4 +419,4 @@ setInterval(()=>{if(document.visibilityState==='visible')cjTick()},15000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(cjTick,1500)});
 setTimeout(cjTick,4000);
 /* blok baru bermula: kemas kini kad SEKARANG tanpa tunggu data */
-let cjLastBlk='';setInterval(()=>{if(!cjMe()||document.visibilityState!=='visible')return;const L=cjDay(cjToday()),{c}=cjCur(L),k=(c&&c.id)||'';if(k!==cjLastBlk){cjLastBlk=k;if(S.main==='home'&&!S.person)render()}},30000);
+let cjLastBlk='';setInterval(()=>{if(!cjMe()||document.visibilityState!=='visible')return;const L=cjDay(cjToday()),{c}=cjCur(L),k=(c&&c.id)||'';if(k!==cjLastBlk){cjLastBlk=k;if(S.main==='kp')render()}},30000);
