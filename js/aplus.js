@@ -21,7 +21,7 @@ const AP={v:'home',sh:null,sel:null,g:null,q:null,kq:null,f:null,ps:{},rm:null,r
 const apD=()=>{const D=hpDoc();return(D&&D.ap)||{}};
 function apDW(){const D=hpDoc();if(!D)return null;const a=D.ap=D.ap||{};['ok','no','qz','cfg'].forEach(k=>a[k]=a[k]||{});a.ch=a.ch||[];return a}
 const apK=()=>WL()['p-'+APK+'-ap']||{};
-function apKW(){const P=wdoc('p-'+APK+'-ap',{});['req','ay','rv','bz','qz','kq','kc','rec'].forEach(k=>P[k]=P[k]||{});return P}
+function apKW(){const P=wdoc('p-'+APK+'-ap',{});['req','ay','rv','bz','qz','kq','kc','rec','mj','mjd'].forEach(k=>P[k]=P[k]||{});return P}
 const apSaveK=()=>wsave('p-'+APK+'-ap');
 const apMe=()=>wkid()&&wme()===APK;
 const apCfg=()=>Object.assign({ql:2,ops:'+-x/',wcap:40},apD().cfg||{});
@@ -55,6 +55,8 @@ function apEvents(){const K=apK(),ev=[],q=K.qz||{};
   Object.keys(K.bz||{}).forEach(n=>{const b=K.bz[n];(b.w||[]).forEach((t,i)=>ev.push({id:'apw'+n+i,t,v:AP_PT.win,n:(n==='mx'?'Raksasa Campur':'Sifir '+n)+' menang sempurna'}));
     if(b.ko)ev.push({id:'apko'+n,t:b.ko+1,v:AP_PT.ko,n:(n==='mx'?'Raksasa Campur':'Raksasa Sifir '+n)+' KALAH'})});
   Object.keys(K.rv||{}).forEach(k=>(K.rv[k]||[]).forEach(d=>ev.push({id:'aprv'+k+d,t:apT(d),v:AP_PT.rv,n:'Ulang kaji '+apName(k)})));
+  const JR=(WL()['bk-jr-'+APK]||{}).d||{};Object.keys(JR).forEach(d=>ev.push({id:'apjr'+d,t:apT(d)+2,v:AP_PT.rv,n:'Murajaah Journal Ibadah'}));   /* Mac mini (jambatan_journal.mjs) tulis; tablet baca sahaja */
+  const MD=apK().mjd||{};Object.keys(MD).forEach(d=>(MD[d]||[]).slice(0,2).forEach((k,i)=>ev.push({id:'apmj'+d+i,t:apT(d)+3+i,v:AP_PT.rv,n:'Ayat lemah '+k})));
   const CH={};(apD().ch||[]).forEach(c=>CH[c.id]=c);
   Object.keys(K.kq||{}).forEach(id=>{const c=CH[id];if(!c)return;const it=apItems(c);Object.keys(K.kq[id]).forEach(i=>{const l=K.kq[id][i]||[];if(l.length>=2&&it[+i])ev.push({id:'apkq'+id+i,t:apT(l[1]),v:AP_PT.lv[c.p]||2,n:c.n+': '+it[+i].q})})});
   Object.keys(K.kc||{}).forEach(id=>{const c=CH[id];if(!c)return;(K.kc[id]||[]).forEach((t,i)=>ev.push({id:'apkc'+id+i,t,v:AP_PT.lv[c.p]||2,n:c.n+' +1'}))});
@@ -146,6 +148,7 @@ const apFmtS=s=>s>=60?Math.floor(s/60)+'m '+(s%60)+'s':s+'s';
 
 /* ---------- paparan ---------- */
 function apView(id){if(id==='musa')return apMusa();if(id!==APK)return'';if(!S.ready)return wait();if(!wkid())hpSync();apSeen();
+  if(AP.mq)return apMq();
   if(AP.v==='surah')return apSurah();if(AP.v==='sifir')return AP.g?apGame():AP.sel?apSifirOne(AP.sel):apSifir();
   if(AP.v==='quiz')return AP.q?apQuizRun():apQuizHome();if(AP.v==='ch'){const c=(apD().ch||[]).find(x=>x.id===AP.sel);if(c)return AP.kq?apKqRun(c):apCh(c);AP.v='home'}
   if(AP.v==='diari'&&typeof drCard==='function')return apBack('home')+drCard();
@@ -157,7 +160,8 @@ function apSeen(){if(!apMe())return;try{const got=apBadges().filter(b=>b[2]).map
 
 function apToday(){const K=apK(),out=[],qd=apMyQz();
   out.push({ic:AP_BOLT,n:'Pop Quiz hari ini',s:qd?'Markah '+qd[0]+'/20 · '+apFmtS(qd[1]):'20 soalan matematik, satu-satu',done:!!qd,go:'v|quiz',p:qd?AP_PT.q(qd[0]):3});
-  apDue().slice(0,3).forEach(d=>out.push({n:'Ulang '+d.n,s:d.kind==='s'?'Baca tanpa tengok, kemudian tekan ✓':'Main Blitz sekali, 8/10 ke atas',rv:d.k,kind:d.kind,p:AP_PT.rv,go:d.kind==='s'?'rv|'+d.k:'sel|'+d.k.slice(1)}));
+  apDue().slice(0,3).forEach(d=>out.push({n:'Ulang '+d.n,s:d.kind==='s'?(d.k==='ak'?'Baca sekali tanpa tengok':'Sambung ayat, tanpa tengok'):'Main Blitz sekali, 8/10 ke atas',rv:d.k,kind:d.kind,p:AP_PT.rv,go:d.kind==='s'?'rv|'+d.k:'sel|'+d.k.slice(1)}));
+  apMjDue().slice(0,2).forEach(k=>{const[s,a]=k.split(':');out.push({n:'Ayat lemah: '+apSuName(+s)+' '+a,s:'Sambung ayat sebelum dia, tanpa tengok',go:'mjw|'+k,p:AP_PT.rv})});
   const RVd=Object.keys(K.rv||{}).filter(k=>(K.rv[k]||[]).includes(TODAY));RVd.slice(0,2).forEach(k=>out.push({n:'Ulang '+apName(k),s:'Siap hari ni',done:true,p:AP_PT.rv}));
   const so=apSurOpen(),i=so.indexOf('now');if(i>-1){const s=AP_SUR[i],b=apBits(s.k,s.a).filter(Boolean).length;out.push({n:'Hafal '+s.n,s:b+' / '+s.a+(s.k==='ak'?' bahagian':' ayat')+' · dengar 3 kali dulu',go:'sur|'+i,p:AP_PT.s[3]})}
   const nk=AP_SIF.find(n=>!apKO(n));if(nk)out.push({n:'Lawan Raksasa Sifir '+nk,s:(apBz(nk).w||[]).length+' / 3 menang sempurna',go:'sel|'+nk,p:AP_PT.win});
@@ -348,7 +352,9 @@ function apClick(b,d){if(!d.ap)return false;const[a,x,y]=d.ap.split('|'),R=()=>(
   if(me){const P=apKW();
     if(a==='ay'){const s=AP_SUR[+x];if(!s)return R();const bits=apBits(s.k,s.a);bits[+y]=!bits[+y];P.ay[s.k]=bits.map(v=>v?'1':'0').join('');apSaveK();if(bits[+y])hpPop('POW!');return R()}
     if(a==='uji'){if(apSt(x))return R();P.req[x]=Date.now();apSaveK();AP.sh=null;hpPop('HANTAR!');toast('Mama / Papa akan uji kau. Baca depan mereka!');return R()}
-    if(a==='rv'){const l=P.rv[x]=P.rv[x]||[];if(!l.includes(TODAY)){l.push(TODAY);apSaveK();hpPop('+'+AP_PT.rv)}AP.sh=null;return R()}
+    if(a==='rv'){const su=AP_SUR.find(z=>z.k===x);if(su&&x!=='ak'&&!y){apMqStart(x,su.su);return true}const l=P.rv[x]=P.rv[x]||[];if(!l.includes(TODAY)){l.push(TODAY);apSaveK();hpPop('+'+AP_PT.rv)}AP.sh=null;AP.mq=null;return R()}
+    if(a==='mjw'){const[s1,a1]=x.split(':').map(Number);apMqStart('',s1,a1);return true}
+    if(a==='mq'){apMqAct(x);return R()}
     if(a==='rec'){apRecStart(x);return true}
     if(a==='recstop'){if(AP.rec&&AP.rec.r&&AP.rec.r.state==='recording')AP.rec.r.stop();return true}
     if(a==='recsend'){apRecSend(x);return true}
@@ -425,3 +431,35 @@ function apWorld(k){const me=apMe(),Sm=apSum(),W=AP_HQ.find(x=>x[0]===k);if(!W){
 document.addEventListener('keydown',e=>{if(AP.kq&&!AP.kq.end&&e.key==='Enter'&&e.target&&e.target.id==='apkin'){e.preventDefault();apClick(null,{ap:'kqok|1'});return}
   if(!AP.q||AP.q.end||!document.querySelector('.apqrun'))return;if(/^[0-9]$/.test(e.key))apKey(e.key);else if(e.key==='Backspace')apKey('del');else if(e.key==='Enter')apKey('ok');else return;e.preventDefault()});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='apkin'&&AP.kq)AP.kq.cur=e.target.value});
+
+/* ---------- Ulang kaji sambung ayat (6 Dis 2026) ----------
+   Teks dari data mushaf Journal Ibadah (miracikcit.github.io/journal-ibadah/data/mushaf/, KFGQPC, quran-ws/quran-text CC BY 4.0; asal sama, tiada salinan).
+   3 soalan dari surah yang sampai masa ulang kaji; Ulang = ayat lemah P.mj['s:a'] = {c, due}; Boleh 3 kali pada ayat lemah = buang.
+   Siap = rv hari ni (+1, sama macam dulu). Data gagal dimuat = cara lama (tekan ✓). */
+const AP_MQB='https://miracikcit.github.io/journal-ibadah/data/mushaf/';const apMqC={};
+const apSuName=n=>{const s=AP_SUR.find(z=>z.su===n&&z.k!=='ak');return s?s.n:'Surah '+n};
+function apMjDue(){const M=apK().mj||{};return Object.keys(M).filter(k=>M[k].due<=TODAY).sort((a,b)=>M[a].due<M[b].due?-1:1)}
+function apMqLoad(n){if(apMqC[n])return Promise.resolve(apMqC[n]);return fetch(AP_MQB+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>apMqC[n]=j.a.map(x=>x[0]))}
+let apMqBusy=0;
+function apMqStart(k,su,weak){if(apMqBusy||AP.mq)return;apMqBusy=1;apMqLoad(su).then(A=>{let qs;   /* weak = ayat jawapan; soalan = ayat sebelum dia */
+    if(weak){if(weak<2||weak>A.length)throw 0;qs=[weak-2]}else{qs=A.map((_,i)=>i).filter(i=>i<A.length-1).sort(()=>Math.random()-.5).slice(0,3)}
+    AP.mq={k,su,A,qs,i:0,st:'q',hint:0,res:[],w:weak?su+':'+weak:''};AP.sh=null;window.scrollTo(0,0);render(true)})
+  .catch(()=>toast('Tak dapat muat ayat. Cuba lagi bila ada internet.')).finally(()=>{apMqBusy=0})}
+function apMqAct(x){const q=AP.mq;if(!q)return;
+  if(x==='quit'){AP.mq=null;return}
+  if(x==='hint'){q.hint=1;return}
+  if(x==='ans'){q.st='a';return}
+  if(x==='ok'||x==='ulang'){const P=apKW(),ay=q.qs[q.i]+2,key=q.su+':'+ay,o=P.mj[key];
+    if(x==='ulang')P.mj[key]={c:0,due:apAddD(TODAY,1)};else if(o){o.c=(o.c||0)+1;if(o.c>=3)delete P.mj[key];else o.due=apAddD(TODAY,[1,3,7][o.c])}
+    q.res.push(x);apSaveK();if(x==='ok')hpPop(['POW!','BAM!','ZAP!'][q.i%3]);
+    if(q.i+1<q.qs.length){q.i++;q.st='q';q.hint=0}else{q.st='end';if(q.w){const m=P.mjd[TODAY]=P.mjd[TODAY]||[];if(m.length<2&&!m.includes(q.w)){m.push(q.w);apSaveK();setTimeout(()=>hpPop('+'+AP_PT.rv),700)}}if(q.k){const l=P.rv[q.k]=P.rv[q.k]||[];if(!l.includes(TODAY)){l.push(TODAY);apSaveK();setTimeout(()=>hpPop('+'+AP_PT.rv),700)}}}}}
+function apMq(){const q=AP.mq,n=apSuName(q.su),i=q.qs[q.i];
+  const top=`<button class="back apback" data-ap="mq|quit">‹ Keluar</button><div class="card apmq"><div class="aprow"><div class="apsp"><h2 style="margin:0">${q.k?'Ulang kaji '+esc(n):'Ayat lemah'}</h2><small class="apmut">${q.st==='end'?'Siap!':'Soalan '+(q.i+1)+' / '+q.qs.length}</small></div></div>`;
+  if(q.st==='end'){const ok=q.res.filter(r=>r==='ok').length;
+    return top+`<div class="apmqend"><b>${ok===q.res.length?'HEBAT, HERO!':'BAGUS, TERUS BERLATIH!'}</b><span>${ok} / ${q.res.length} boleh</span>${q.res.length-ok?`<small class="apmut">${q.res.length-ok} ayat masuk misi Ayat lemah esok.</small>`:''}</div><button class="apbtn" data-ap="mq|quit">SIAP</button></div>`}
+  const nx=q.A[i+1]||'';
+  return top+`<div class="apnote" style="text-align:center">Sambung ayat ni, Hero!</div>
+    <div class="apmqa">${esc(q.A[i])} <span class="apmqn">${i+1}</span></div>
+    ${q.st==='a'?`<div class="apmqa apmqans">${esc(nx)} <span class="apmqn">${i+2}</span></div><div class="apmqb"><button class="apbtn" style="background:#2E9E5B" data-ap="mq|ok">✓ BOLEH!</button><button class="apbtn w" data-ap="mq|ulang">↻ ULANG</button></div>`
+      :`${q.hint?`<div class="apmqh">${esc(nx.split(' ')[0])} …</div>`:`<button class="apbtn w" data-ap="mq|hint">💡 PETUNJUK</button>`}<button class="apbtn" data-ap="mq|ans">TENGOK JAWAPAN</button>`}
+    <p class="apmut" style="text-align:center">Teks: Mushaf Madinah KFGQPC</p></div>`}

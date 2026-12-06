@@ -1,5 +1,5 @@
 /* Home Syafiq: simpan app dalam phone (buka tanpa internet) dan hidang gambar dari Drive private (laluan blob/<id>). */
-const V = '2026.12.05-3';
+const V = '2026.12.06-1';
 const CORE = ['./', 'index.html', 'img/hq/bg.webp', 'fonts/hq-display.woff2', 'img/hq/hero-s.webp', 'img/hq/ik-english.webp', 'img/hq/ik-bm.webp', 'img/hq/ik-sifir.webp', 'img/hq/ik-matematik.webp', 'img/hq/ik-sains.webp', 'img/hq/ik-islam.webp', 'img/hq/ik-jawi.webp', 'img/hq/ik-misi-buku.webp', 'img/hq/ik-bilik-trofi.webp', 'img/hq/cikgu-hero.webp', 'img/hq/cikgu-wave.webp', 'img/hq/cikgu-talk.webp', 'img/hq/cikgu-think.webp', 'img/hq/cikgu-cheer.webp', 'img/hq/cikgu-point.webp', 'manifest.webmanifest', 'css/app.css?v=' + V, 'js/config.js?v=' + V, 'js/runtime.js?v=' + V, 'js/more.js?v=' + V, 'js/fin.js?v=' + V, 'js/bayar.js?v=' + V, 'js/hero.js?v=' + V, 'js/aplus.js?v=' + V, 'js/sbank.js?v=' + V, 'js/cuti.js?v=' + V, 'js/belajar.js?v=' + V, 'js/buku.js?v=' + V, 'js/fridge.js?v=' + V, 'js/diari.js?v=' + V, 'js/hb.js?v=' + V, 'js/eja.js?v=' + V, 'js/layout.js?v=' + V, 'js/tree.js?v=' + V, 'js/app.js?v=' + V, 'js/kids.js?v=' + V, 'icons/icon-180.png', 'icons/icon-192.png'];
 let CFG = null;
 

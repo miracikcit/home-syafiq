@@ -1970,3 +1970,13 @@ body[data-th="maliq"] .blx{background:rgba(6,24,58,.88)!important;color:#7FE6FF!
 .aphqs{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);white-space:nowrap;background:#0b1636;border:1.5px solid #3fd8ff;color:#3fd8ff;font-size:11px;border-radius:999px;padding:1px 8px}
 .aphqw{display:flex;align-items:center;gap:12px;margin:6px 0 14px}.aphqw img{width:64px;height:64px;border-radius:26%;box-shadow:0 0 0 2px rgba(63,216,255,.5)}.aphqw h2{margin:0}
 .aphqsoon b{display:block;margin-bottom:4px}
+
+/* Ulang kaji sambung ayat (6 Dis 2026, aplus.js apMq) */
+@font-face{font-family:"KFGQPC Hafs";src:url("https://miracikcit.github.io/journal-ibadah/data/mushaf/hafs.ttf") format("truetype");font-display:swap}
+.apmq .apmqa{font-family:"KFGQPC Hafs","Amiri","Geeza Pro",serif;direction:rtl;text-align:center;font-size:28px;line-height:2.1;background:#fff;color:#1B1B1F;border:2.5px solid #1B1B1F;box-shadow:3px 3px 0 #1B1B1F;border-radius:14px;padding:10px 12px;margin:10px 0}
+.apmq .apmqans{background:#FFF6D1}
+.apmq .apmqn{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:50%;border:2px solid #1B1B1F;font:700 13px system-ui;vertical-align:middle}
+.apmq .apmqh{font-family:"KFGQPC Hafs","Amiri",serif;direction:rtl;text-align:center;font-size:24px;border:2px dashed #E8443A;border-radius:12px;padding:4px;margin:8px 0}
+.apmq .apmqb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.apmq .apmqend{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 0;text-align:center}
+.apmq .apmqend b{font-family:"Bangers",Impact,sans-serif;font-weight:400;font-size:34px;letter-spacing:.04em;color:#E8443A}
