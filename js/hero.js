@@ -69,6 +69,8 @@ function hpSync(){if(wkid()||!S.ready)return;if(typeof cjSync==='function')setTi
   if(!P){P=WL()['pts-'+HPK+'-plan']={start:'2026-12-01',end:'2027-12-31'};setTimeout(()=>wsave('pts-'+HPK+'-plan'),0)}
   if(!D){D=WL()['pts-'+HPK]=hpDefaults();chD=true}
   /* 30 Nov 2026 (Mira): semua tick Maliq perlu Mama / Papa sahkan, tiada auto-sah. Sekali sahaja; Mira boleh ubah balik dalam Peraturan. */
+  /* 6 Dis 2026 (Mira): sebab tolak biasa + target treat minggu cuti ikut mata jadual (~50 sehari) */
+  if(D.cfg&&!D.cfg.mv2){D.cfg.mv2=1;D.cfg.minus=D.cfg.minus||[];[['Tak gosok gigi',-2],['Tak dengar cakap',-3],['Tak basuh pinggan',-2],['Tak solat',-2]].forEach(([n,p])=>{if(!D.cfg.minus.some(x=>x.n===n))D.cfg.minus.push({id:newId(),n,p,by:'Mama'})});if((+D.cfg.ctarget||70)<200)D.cfg.ctarget=200;chD=true}
   if(D.cfg&&!D.cfg.sah2){D.cfg.sah2=1;(D.cfg.missions||[]).forEach(m=>m.v=true);D.cfg.rules=D.cfg.rules||{};D.cfg.rules.auto=0;chD=true}
   const cap=hpCap(P);if(D.cap!==cap){D.cap=cap;chD=true}if(D.start!==P.start){D.start=P.start;chD=true}
   if(Date.now()-HP.synced>36e5){HP.synced=Date.now();const M=hpModel(),old=Date.now()-14*864e5,H=WL()['p-'+HPK]&&WL()['p-'+HPK].hp;
@@ -153,17 +155,23 @@ function hpWeekCard(M,me){const D=M.D,cw=M.cw,tg=M.tgt(cw),wp=M.wkPts,food=M.H.f
   h+=`<div class="hpwr2">${M.R.streak?`<span class="hpstk">Streak ${s}${M.streak%3===2?' satu minggu lagi = +'+M.R.streak:''}</span>`:''}${cuti?'<span class="hpcuti">Minggu cuti</span>':''}</div>`;
   if(wp>=tg)h+=gv?`<p class="hpok">✓ ${esc(HP_FOOD[food])} dah dapat minggu ni</p>`:cl?`<p class="hpok">Claim dihantar. Tunggu Mama / Papa.</p>`:me?`<button class="hpclaim" data-hp="claim|w${cw}">CLAIM ${esc(HP_FOOD[food].toUpperCase())}</button>`:'';
   if(me&&!cl)h+=`<div class="hpfoods">${Object.keys(HP_FOOD).map(k=>`<button class="hpf" data-hp="food|${k}" aria-pressed="${food===k}">${hpFood(k)}<span>${HP_FOOD[k]}</span></button>`).join('')}</div>`;
-  const cuti2=!!(typeof cjOn==='function'&&cjOn(iso(new Date()))),ms=(D.cfg.missions||[]).filter(m=>!cuti2||!(m.c==='Ulang kaji'||/kemas katil/i.test(m.n))),red=hpRedeem(M);   /* 30 Nov: misi yang bertindih dengan Jadual Cuti disorok masa cuti */let g='';
+  const cuti2=!!(typeof cjOn==='function'&&cjOn(iso(new Date()))),ms=(D.cfg.missions||[]).filter(m=>!cuti2||!(m.c==='Ulang kaji'||/kemas katil|basuh pinggan/i.test(m.n))),red=hpRedeem(M);   /* 30 Nov: misi yang bertindih dengan Jadual Cuti disorok masa cuti */let g='';
   h+=`<div class="hptasks">`;
   red.forEach(r=>{h+=hpRow(M,r,me,'redeem')});
   let wkb='';if(cuti2&&typeof cjWkBig==='function'){wkb=cjWkBig(cw);if(wkb){h+=wkb;if(ms.length)h+=`<p class="hpgrp">Misi lain</p>`}}
   ms.slice().sort((a,b)=>String(a.c).localeCompare(String(b.c))).forEach(m=>{if(m.c!==g){g=m.c;h+=`<p class="hpgrp">${esc(g)}${cuti&&g==='Ulang kaji'?' · pilihan minggu cuti':''}</p>`}h+=hpRow(M,m,me)});
-  return h+`</div>${me?'':'<p class="note">Maliq tick dari tablet dia. Sahkan di tab Mira / Syafiq.</p>'}</div>`}
+  return h+`</div>${hpLoss(M,cw)}${me?'':'<p class="note">Maliq tick dari tablet dia. Sahkan di tab Mira / Syafiq.</p>'}</div>`}
+/* 6 Dis 2026 (Mira): Maliq nampak setiap kesalahan, berapa kena tolak, dan jumlah besar */
+function hpLoss(M,cw){const L=M.ev.filter(e=>e.v<0&&hpWkKey(e.t)===cw).sort((a,b)=>b.t-a.t),tot=-L.reduce((a,e)=>a+e.v,0),ms=typeof cjMissed==='function'?cjMissed(cw):[],mt=ms.reduce((a,x)=>a+x.p*x.c,0);
+  if(!L.length&&!ms.length)return`<div class="hploss ok"><b>0</b><span>Hilang points minggu ni<small>Tiada kesalahan. Hebat, hero!</small></span></div>`;
+  return`<div class="hploss"><div class="hpl-h"><span class="hpl-t">💔 HILANG POINTS MINGGU NI</span><b class="hpl-n">${tot?'−'+tot:0}</b></div>`+
+   L.map(e=>`<div class="hpl-r"><span>${esc(e.n)}<small>${DAYS[new Date(e.t).getDay()]} ${dm(new Date(e.t))}</small></span><b>${e.v}</b></div>`).join('')+
+   (ms.length?`<p class="hpl-s">Terlepas (points tak dapat: ${mt})</p>`+ms.map(x=>`<div class="hpl-r miss"><span>Tak buat: ${esc(x.n)}<small>${x.c} kali · terlepas ${x.p*x.c} points</small></span><b>✗${x.c}</b></div>`).join(''):'')+`</div>`}
 function hpRow(M,m,me,cls){const l=hpWeekTk(M,m.id),f=+m.f||1,can=me&&hpCanTick(M,m),st=l.map(k=>hpState(M,k)),wait=st.filter(x=>x==='wait').length,
   tdy=l.filter(k=>iso(new Date(k.t))===TODAY),full=l.length>=f||(f>=5&&tdy.length&&tdy.every(k=>hpState(M,k)==='ok')),
   last=l[l.length-1],undo=me&&last&&hpState(M,last)==='wait'&&iso(new Date(last.t))===TODAY;
   const sub=cls==='redeem'?'misi tebus · dapat balik sebahagian':(f>=5?(tdy.length?'siap hari ni · ':'sehari sekali · '):'')+l.length+' / '+f+' minggu ni'+(wait?' · '+wait+' tunggu Mama / Papa':'')+(!m.v?' · terus masuk':'');
-  return`<div class="hpm ${cls||''} ${full?'full':''} ${wait?'wait':''}"><button class="hpmb" ${can?`data-hp="tick|${m.id}"`:'disabled'}><span class="hpck">${full?'✓':wait?'…':''}</span><span class="hpnm">${esc(m.n)}<small>${sub}</small></span><span class="hppv">+${m.p}</span></button>${undo?`<button class="hpundo" data-hp="undo|${last.id}" aria-label="Batal tick ${esc(m.n)}">↶</button>`:''}</div>`}
+  return`<div class="hpm ${cls||''} ${full?'full':''} ${wait?'wait':''}"><button class="hpmb" ${can?`data-hp="tick|${m.id}"`:'disabled'}>${me&&typeof cjStk==='function'?cjStk(cjIk({n:m.n}),'sm'):''}<span class="hpck">${full?'✓':wait?'…':''}</span><span class="hpnm">${esc(m.n)}<small>${sub}</small></span><span class="hppv">+${m.p}</span></button>${undo?`<button class="hpundo" data-hp="undo|${last.id}" aria-label="Batal tick ${esc(m.n)}">↶</button>`:''}</div>`}
 function hpRewards(M,me){const pos=M.pos,D=M.D;
   return`<div class="card hprw"><h2>Ganjaran</h2>`+HP_CP.map((c,i)=>{const on=pos>=c.at,k='c'+i,cl=M.H.cl[k],gv=(D.given||{})[k];
     const act=!on?(HP_CP.find(x=>pos<x.at)===c?`<span class="hpleft">lagi ${c.at-pos}</span>`:''):gv?'<span class="hpgot">✓ Dah dapat</span>':cl?'<span class="hpleft">Tunggu Mama / Papa</span>':me?`<button class="hpclaim sm" data-hp="claim|${k}">CLAIM</button>`:'<span class="hpleft">Belum claim</span>';
@@ -233,13 +241,21 @@ function hpRules(M){const D=M.D,R=M.R,open=!!S.open.hprule,c=(k,v,l)=>`<button c
   h+=row('Misi tebus','Lepas kena tolak, Maliq boleh dapat balik',[0,50,100].map(v=>c('tebus',v,v?v+'%':'Tutup')).join(''));
   h+=row('Streak 3 minggu','Capai target 3 minggu berturut',[0,20,30,50].map(v=>c('streak',v,v?'+'+v:'Tutup')).join(''));
   return h+`<p class="note">Ganjaran tetap: 7 bintang RM10, Perisai Gangsa RM30, Perak RM50, Emas hadiah pilihan (RM150), phone.</p></div>`}
-function hpLog(M){const L=(M.D.log||[]).filter(e=>e.k!=='auto').slice().sort((a,b)=>b.t-a.t),open=!!S.open.hplog;
-  let h=`<div class="card"><div class="head"><h2>Rekod points</h2><button class="sedit" data-open="hplog">${open?'Tutup':'Buka'}</button></div>`;
+function hpMinusBig(M){if(wkid()||!M)return'';const L=M.ev.filter(e=>e.v<0&&hpWkKey(e.t)===M.cw),tot=-L.reduce((a,e)=>a+e.v,0);
+  return`<div class="card hpmbig"><div class="head"><h2>Tolak points Maliq</h2><span class="tot hpneg">${tot?'−'+tot:0} minggu ni</span></div>
+   <div class="hpmq">${(M.D.cfg.minus||[]).map(x=>`<button class="hpqb hpminus" data-hp="q|m|${x.id}"><span>${esc(x.n)}</span><b>${x.p}</b></button>`).join('')}</div>
+   <label class="hpml" for="hp-mn">Sebab</label><input class="txt" id="hp-mn" maxlength="40" autocomplete="off" placeholder="Contoh: Tak kemas mainan" value="${esc(HP.mn||'')}">
+   <label class="hpml" for="hp-mv">Berapa points nak tolak</label><input class="txt" id="hp-mv" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="5" value="${esc(HP.mv||'')}">
+   <button class="btn hpmgo" data-hp="mcus|1">− TOLAK POINTS</button>
+   ${L.length?`<p class="hpsub">Tolakan minggu ni (tekan × untuk padam)</p>`+M.D.log.filter(e=>e.v<0&&hpWkKey(e.wt||e.t)===M.cw).sort((a,b)=>b.t-a.t).map(e=>`<div class="row"><span class="nm">${esc(e.n)}<small>${esc(e.w||'')} · ${dm(new Date(e.t))}</small></span><span class="tot hpneg">${e.v}</span><button class="del" data-hp="dl|${e.id}" aria-label="Padam tolakan ${esc(e.n)}">×</button></div>`).join(''):''}
+   <p class="note">Maliq nampak setiap tolakan dan sebab dalam kad Misi minggu ni. Padam points lain dalam Tracker Hero Points › Rekod points.</p></div>`}
+function hpLog(M){const L=(M.D.log||[]).filter(e=>e.k!=='auto').slice().sort((a,b)=>b.t-a.t),open=S.open.hplog!==false&&!S.open.hplogc;
+  let h=`<div class="card"><div class="head"><h2>Rekod points</h2><button class="sedit" data-open="hplogc">${open?'Tutup':'Buka'}</button></div>`;
   if(!open)return h+`<p class="note">${L.length} rekod oleh Mama dan Papa</p></div>`;
   return h+(L.slice(0,30).map(e=>`<div class="row"><span class="nm">${esc(e.n)}<small>${e.k==='x'?'ditolak · ':''}${esc(e.w||'')} · ${dm(new Date(e.t))}</small></span><span class="tot ${e.v<0?'hpneg':''}">${e.k==='x'?'✗':(e.v>0?'+':'')+e.v}</span><button class="del" data-hp="dl|${e.id}" aria-label="Buang rekod ${esc(e.n)}">×</button></div>`).join('')||'<p class="note">Belum ada.</p>')+`</div>`}
 
 /* ---------- klik ---------- */
-function hpForm(){const g=id=>document.getElementById(id);if(g('hp-n'))HP.f.n=g('hp-n').value;if(g('hp-c'))HP.f.c=g('hp-c').value;if(g('hp-fr'))HP.f.fr=g('hp-fr').value;if(g('hp-v'))HP.f.v=g('hp-v').checked;if(g('hp-cn'))HP.cn=g('hp-cn').value;if(g('hp-cv'))HP.cv=g('hp-cv').value}
+function hpForm(){const g=id=>document.getElementById(id);if(g('hp-n'))HP.f.n=g('hp-n').value;if(g('hp-c'))HP.f.c=g('hp-c').value;if(g('hp-fr'))HP.f.fr=g('hp-fr').value;if(g('hp-v'))HP.f.v=g('hp-v').checked;if(g('hp-cn'))HP.cn=g('hp-cn').value;if(g('hp-cv'))HP.cv=g('hp-cv').value;if(g('hp-mn'))HP.mn=g('hp-mn').value;if(g('hp-mv'))HP.mv=g('hp-mv').value}
 function hpLogAdd(D,e){D.log=D.log||[];D.log.push(Object.assign({id:newId(),t:Date.now(),w:hpWho()},e));hpSaveD()}
 function hpQ(v,n){const D=hpDoc(),R=D.cfg.rules||{};if(v<0&&R.cap){const t0=new Date();t0.setHours(0,0,0,0);const used=-(D.log||[]).filter(x=>x.v<0&&x.t>=t0.getTime()).reduce((a,x)=>a+x.v,0),room=R.cap-used;
     if(room<=0){toast('Had tolak hari ni dah capai (−'+R.cap+').');return}if(-v>room){v=-room;toast('Ditolak '+v+' sahaja (had −'+R.cap+' sehari).')}}
@@ -259,6 +275,7 @@ function hpClick(b,d){if(!d.hp)return false;const[a,x,y]=d.hp.split('|'),R=()=>(
   if(a==='give'){D.given=D.given||{};D.given[x]=Date.now();hpSaveD();return R()}
   if(a==='cuti'){D.cuti=D.cuti||{};if(D.cuti[x])delete D.cuti[x];else D.cuti[x]=1;hpSaveD();return R()}
   if(a==='q'){const z=(x==='b'?D.cfg.bonus:D.cfg.minus).find(q=>q.id===y);if(z)hpQ(+z.p,z.n);return R()}
+  if(a==='mcus'){const n=(HP.mn||'').trim(),v=Math.round(Math.abs(parseFloat(HP.mv)));if(!n){toast('Tulis sebab dulu.');return R()}if(!(v>0&&v<=50)){toast('Points antara 1 hingga 50.');return R()}hpQ(-v,n);HP.mn='';HP.mv='';return R()}
   if(a==='cus'){const n=HP.cn.trim(),v=Math.round(Math.abs(parseFloat(HP.cv)));if(!n){toast('Tulis sebab dulu.');return R()}if(!(v>0&&v<=50)){toast('Points antara 1 hingga 50.');return R()}hpQ(v*(+x),n);HP.cn='';HP.cv='';return R()}
   if(a==='tab'){F.tab=x;F.lvl='M';F.pts=5;return R()}
   if(a==='lv'){F.lvl=x;F.pts=(F.tab==='minus'?HP_LVM:HP_LV)[x].s;return R()}
@@ -269,7 +286,7 @@ function hpClick(b,d){if(!d.hp)return false;const[a,x,y]=d.hp.split('|'),R=()=>(
     F.n='';hpSaveD();toast('Ditambah: '+n);return R()}
   if(a==='rm'){const k=x==='plus'?'missions':x;D.cfg[k]=(D.cfg[k]||[]).filter(m=>m.id!==y);hpSaveD();return R()}
   if(a==='rule'){const v=+y;if(x==='target'||x==='ctarget')D.cfg[x]=v;else{D.cfg.rules=D.cfg.rules||{};D.cfg.rules[x]=v}hpSaveD();return R()}
-  if(a==='dl'){D.log=(D.log||[]).filter(e=>e.id!==x);hpSaveD();return R()}
+  if(a==='dl'){if(!confirm('Padam rekod points ni?'))return R();D.log=(D.log||[]).filter(e=>e.id!==x);hpSaveD();return R()}
   return R()}
 document.addEventListener('change',e=>{const t=e.target;if(t.id!=='hp-end'||wkid())return;const v=t.value,P=hpPlan();if(!P||!/^\d{4}-\d{2}-\d{2}$/.test(v))return;
   if(v<=TODAY){toast('Tarikh phone mesti selepas hari ni.');return render(true)}P.end=v;wsave('pts-'+HPK+'-plan');HP.synced=0;hpSync();toast('Tarikh phone: '+fmtD(v));render(true)});

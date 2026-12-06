@@ -1,12 +1,15 @@
 /* tree.js (29 Nov 2026, v2 30 Nov 2026): Family tree dalam tab Mira dan Syafiq. Tablet anak boleh tengok (family/* dalam kidRead), hanya ibu bapa boleh ubah.
- * Data: family/tree = {v:2, ppl:[{id, fam (1 = orang dalam app: nama, gambar, tarikh lahir dari family/<id>), n nama, pg panggilan, rel hubungan, jk 'L'|'P',
+ * Data: family/tree = {v:2, ppl:[{id, fam (1 = orang dalam app: nama, gambar, tarikh lahir dari family/<id>), n nama, pg panggilan, pgs {ab,ak,c}, est {dob}, rel hubungan, jk 'L'|'P',
  *   pa [id ibu bapa], sps [{id pasangan, st 'm' berkahwin | 'c' bercerai, d tarikh nikah, dc tarikh cerai}] (disimpan dua belah), o susunan adik-beradik,
  *   dob, tel, note, ph gambar {id}, c warna, dead, imp (masuk Tarikh penting)}]}. Data v1 (g generasi, sp) dinaik taraf oleh trUp() masa dibaca.
  * Paparan: susun atur JS (trTree) dengan garisan SVG. Fokus: tab Syafiq = belah Syafiq, tab Mira = belah Mira (S.open.trf {o tab, id}).
- *   Akar = moyang paling atas orang fokus (trTop). Saiz gambar 3 tahap (localStorage hs:trz).
+ *   Akar = moyang paling atas orang fokus (trTop). Gaya Album Moden disimpan dalam hs:trmode.
  * Edit: S.tr = {on, sel, add, d (draf), nw (orang baru belum disimpan), sure}. Klik: data-tr="aksi|id". Input: data-tf="medan", data-tsp="i|medan". */
 const TRC = ['#D6E6FB', '#E9DFFA', '#FBF2CC', '#FCE3CF', '#CBEBDD', '#F7D6DE', '#EDE7DF'];
-const TRZ = [{ w: 52, av: 34, f: 9.5 }, { w: 60, av: 42, f: 10.5 }, { w: 72, av: 52, f: 11.5 }];
+const TRMODES = { tree: 'Pokok', list: 'Senarai', radial: 'Bulatan' };
+let trAlbumMode = 'tree', trAlbumPlay = true;
+const trAlbumFolds = new Map();
+try { const saved = localStorage.getItem('hs:trmode'); if (Object.hasOwn(TRMODES, saved)) trAlbumMode = saved; } catch (_) {}
 const TRBASE = () => ({ v: 2, ppl: [
   { id: 'syafiq', fam: 1, o: 1, sps: [{ id: 'mira', st: 'm' }] }, { id: 'mira', fam: 1, o: 1, sps: [{ id: 'syafiq', st: 'm' }] },
   { id: 'maliq', fam: 1, o: 1, pa: ['syafiq', 'mira'] }, { id: 'musa', fam: 1, o: 2, pa: ['syafiq', 'mira'] }] });
@@ -28,7 +31,6 @@ const trDoc = () => { const t = S.family.tree; if (!(t && Array.isArray(t.ppl)))
 const trFind = id => trDoc().ppl.find(x => x.id === id);
 const trCan = () => !wkid();
 const trPaKey = x => (x && x.pa || []).slice().sort().join(',');
-function trZ() { let z = 1; try { const v = localStorage.getItem('hs:trz'); if (v != null) z = +v; } catch (e) {} return z >= 0 && z <= 2 ? z : 1; }
 function trView(x) {
   if (!x) return { n: '?', full: '', c: TRC[6] };
   if (!x.fam) return { n: x.pg || x.n || '?', full: x.n || '', ph: x.ph, dob: x.dob, tel: x.tel, c: x.c || TRC[6] };
@@ -45,79 +47,230 @@ function trTop(t, id) {
     x = ps[0]; }
   return x ? x.id : id;
 }
-/* susun atur: setiap unit = orang + pasangan (bekas di kiri, semasa di kanan), anak dikumpul ikut pasangan */
-function trLayout(t, rootId, W, GS, GC) {
-  const M = new Map(t.ppl.map(x => [x.id, x])), seen = new Set(), blood = new Set();
-  const kidsOf = id => t.ppl.filter(x => (x.pa || []).includes(id));
-  function build(id) {
-    if (seen.has(id) || !M.has(id)) return null;
-    seen.add(id); blood.add(id);
-    const x = M.get(id), sp = (x.sps || []).filter(s => M.has(s.id) && !seen.has(s.id));
-    sp.forEach(s => seen.add(s.id));
-    const ex = sp.filter(s => s.st === 'c'), cur = sp.filter(s => s.st !== 'c');
-    const mem = [...ex.slice().reverse().map(s => s.id), id, ...cur.map(s => s.id)];
-    const others = mem.filter(m => m !== id), keys = [...ex.slice().reverse().map(s => s.id), '', ...cur.map(s => s.id)];
-    const ks = kidsOf(id).filter(k => !seen.has(k.id)).sort((a, b) => ((a.o || 0) - (b.o || 0)) || String(a.dob || '').localeCompare(String(b.dob || '')));
-    const grp = new Map();
-    ks.forEach(k => { const o = (k.pa || []).find(p => p !== id), g = o && others.includes(o) ? o : ''; if (!grp.has(g)) grp.set(g, []); grp.get(g).push(k.id); });
-    const groups = keys.filter(g => grp.has(g)).map(g => ({ sp: g, kids: grp.get(g).map(build).filter(Boolean) })).filter(g => g.kids.length);
-    const cw = mem.length * W + (mem.length - 1) * GS;
-    let kw = 0; groups.forEach((g, gi) => g.kids.forEach((k, i) => { kw += k.w + (gi || i ? GC : 0) + (gi && !i ? GC : 0); }));
-    return { id, mem, sps: sp, groups, cw, kw, w: Math.max(cw, kw) };
-  }
-  return { u: build(rootId), seen, blood };
-}
-function trTree(foc, tg) {
-  const t = trDoc(), T = S.tr || {}, Z = TRZ[trZ()], W = Z.w, AV = Z.av, NH = AV + 30, RH = NH + 26, GS = 14, GC = 8;
-  const L = trLayout(t, trTop(t, foc), W, GS, GC); if (!L.u) return { h: '', seen: L.seen };
-  const pos = {}, lines = [], dash = [], marks = []; let maxD = 0;
-  const cx = id => pos[id].x + W / 2;
-  function place(u, x, d) {
-    maxD = Math.max(maxD, d);
-    const cl = x + (u.w - u.cw) / 2, y = d * RH, cy = y + AV / 2;
-    u.mem.forEach((m, i) => { pos[m] = { x: cl + i * (W + GS), y }; });
-    u.sps.forEach(s => { const a = u.mem.indexOf(u.id), b = u.mem.indexOf(s.id), x1 = cx(u.id), x2 = cx(s.id), arr = s.st === 'c' ? dash : lines;
-      if (Math.abs(a - b) === 1) { const l = Math.min(x1, x2) + AV / 2, r = Math.max(x1, x2) - AV / 2; arr.push(`M${l},${cy}H${r}`); marks.push([(x1 + x2) / 2, cy, s.st]); }
-      else { const top = y - 6; arr.push(`M${x1},${y}V${top}H${x2}V${y}`); marks.push([(x1 + x2) / 2, top, s.st]); } });
-    let kx = x + (u.w - u.kw) / 2;
-    u.groups.forEach((g, gi) => {
-      const start = [];
-      g.kids.forEach((k, i) => { if (gi || i) kx += GC; if (gi && !i) kx += GC; place(k, kx, d + 1); start.push(cx(k.id)); kx += k.w; });
-      const dx = g.sp ? (cx(u.id) + cx(g.sp)) / 2 : cx(u.id), dy = g.sp ? cy + 8 : y + NH, by = (d + 1) * RH - 11 - gi * 4;
-      lines.push(`M${dx},${dy}V${by}`, `M${Math.min(dx, ...start)},${by}H${Math.max(dx, ...start)}`, ...start.map(s => `M${s},${by}V${(d + 1) * RH - 2}`));
+/* Satu unit mengumpulkan ahli direct, pasangan dan anak mengikut ibu bapa. */
+function trLayout(t, rootId) {
+  const people = new Map(t.ppl.map(x => [x.id, x])), seen = new Set(), units = new Map();
+  function build(id, depth) {
+    if (seen.has(id) || !people.has(id)) return null;
+    seen.add(id);
+    const x = people.get(id);
+    const spouses = (x.sps || []).filter(s => people.has(s.id) && !seen.has(s.id));
+    spouses.forEach(s => seen.add(s.id));
+    const ex = spouses.filter(s => s.st === 'c').reverse(), current = spouses.filter(s => s.st !== 'c');
+    const order = [...ex.map(s => s.id), '', ...current.map(s => s.id)];
+    const children = new Map(order.map(key => [key, []]));
+    t.ppl.filter(k => (k.pa || []).includes(id) && !seen.has(k.id)).sort(trSiblingOrder).forEach(k => {
+      const other = k.pa.find(p => p !== id && children.has(p)) || '';
+      children.get(other).push(k.id);
     });
+    const u = { id, depth, ex, current, groups: [], count: 0 };
+    units.set(id, u);
+    children.forEach((ids, spouse) => {
+      const kids = ids.map(k => build(k, depth + 1)).filter(Boolean);
+      if (kids.length) u.groups.push({ spouse, kids });
+      u.count += kids.reduce((sum, k) => sum + 1 + k.count, 0);
+    });
+    return u;
   }
-  place(L.u, 0, 0);
-  const w = L.u.w, h = maxD * RH + NH;
-  const nodes = Object.keys(pos).map(id => { const x = t.ppl.find(p => p.id === id);
-    return trNode(x, pos[id], { fx: id === foc, sel: T.on && T.sel === id, tg: id === tg, up: !L.blood.has(id) && (x.pa || []).some(p => trFind(p)) }); }).join('');
-  const mk = marks.map(([x, y, st]) => `<span class="trmk ${st === 'c' ? 'c' : ''}" style="left:${x}px;top:${y}px" aria-hidden="true">${st === 'c' ? '💔' : '♥'}</span>`).join('');
-  return { seen: L.seen, h: `<div class="tree" style="width:${w}px;height:${h}px;--tw:${W}px;--ta:${AV}px;--tf:${Z.f}px"><svg class="trsvg" width="${w}" height="${h}" aria-hidden="true"><path d="${lines.join('')}"/><path class="c" d="${dash.join('')}"/></svg>${mk}${nodes}</div>` };
+  return { root: build(rootId, 0), seen, units };
 }
-function trNode(x, p, o) {
-  const v = trView(x), T = S.tr || {}, rel = x.rel || (x.fam ? PROLE[x.id] : '') || (x.dead ? 'Al-Fatihah' : '');
-  const act = T.on ? `data-tr="sel|${x.id}"` : `data-tr="view|${x.id}"`;
-  return `<button class="trn ${o.sel ? 'on' : ''} ${o.fx ? 'fx' : ''} ${o.tg ? 'tg' : ''} ${x.dead ? 'dead' : ''}" style="left:${p.x}px;top:${p.y}px" ${act} aria-label="${esc(v.full || v.n)}${rel ? ', ' + esc(rel) : ''}">
-    <span class="trav" style="background:${esc(v.c)}">${v.ph ? `<img src="${esc(bUrl(v.ph))}" alt="">` : esc(String(v.n).slice(0, 2).toUpperCase())}${T.on ? '<i class="trplus" aria-hidden="true">+</i>' : ''}${o.up ? '<i class="trup" aria-hidden="true">↑</i>' : ''}</span>
-    <b>${esc(v.n)}</b>${rel ? `<small>${esc(rel)}</small>` : ''}</button>`;
+function trSiblingOrder(a, b) {
+  return ((a.o || Infinity) - (b.o || Infinity) || 0)
+    || String(trView(a).dob || '9999').localeCompare(String(trView(b).dob || '9999'));
 }
-function trInfo(id, foc) {
+function trCalls(x, direct) {
+  const pg = x.pgs || {}, calls = [], base = direct || x;
+  const key = trPaKey(base);
+  const siblings = key ? trDoc().ppl.filter(q => trPaKey(q) === key).sort(trSiblingOrder) : [];
+  const i = siblings.findIndex(q => q.id === base.id), rank = Math.min(i, 5);
+  const youngest = i >= 0 && i === siblings.length - 1 && siblings.length > 2;
+  const suffix = youngest ? 'Su' : ['Long', 'Ngah', 'Lang', 'Andak', 'Cik', 'Uda'][rank];
+  const sex = p => p.jk || (p.fam ? ({ mira: 'P', syafiq: 'L', maliq: 'L', musa: 'L' })[p.id] : '');
+  const jk = sex(x), baseSex = sex(base);
+  const sibling = youngest ? 'Usu' : jk === 'P'
+    ? 'Kak ' + ['Long', 'Ngah', 'Lang', 'Andak', 'Chik', 'Uda'][rank]
+    : ['Along', 'Angah', 'Alang', 'Andak', 'Achik', 'Uda'][rank];
+  const directTitle = base.pgs?.ak || (/^(Mak|Pak)\s+/i.test(base.pg || '') ? base.pg : '');
+  const spouseSuffix = directTitle.replace(/^(Mak|Pak)\s+/i, '');
+  const akSuffix = direct ? (spouseSuffix || suffix) : suffix;
+  const add = (label, value, guess) => { if (value || guess) calls.push([label, value || guess, !value]); };
+  add('Panggilan', x.pg);
+  add('Adik-beradik', pg.ab, !direct && jk && i >= 0 ? sibling : '');
+  const prefix = jk === 'P' || (!jk && direct && baseSex === 'L') ? 'Mak' : jk === 'L' || (!jk && direct && baseSex === 'P') ? 'Pak' : '';
+  add('Anak buah', pg.ak, prefix && akSuffix && (spouseSuffix || i >= 0) ? prefix + ' ' + akSuffix : '');
+  add('Cucu', pg.c);
+  return calls;
+}
+const trYear = dob => String(dob || '').match(/^\d{4}/)?.[0] || '';
+function trBirth(x, v = trView(x)) {
+  const year = trYear(v.dob);
+  if (x.est?.dob && year) return '~' + year + ' (anggaran)';
+  return /^\d{4}-\d{2}-\d{2}$/.test(v.dob || '') ? fmtD(v.dob) : String(v.dob || '');
+}
+function trAvatar(v) {
+  const initials = [...String(v.n)].slice(0, 2).join('').toUpperCase();
+  const url = v.ph && bUrl(v.ph);
+  const color = /^#[\da-f]{3,8}$/i.test(v.c || '') ? v.c : TRC[6];
+  return `<span class="trav" style="background:${color}" aria-hidden="true"><span>${esc(initials)}</span>${url ? `<img src="${esc(url)}" alt="" loading="lazy">` : ''}</span>`;
+}
+function trNode(x, direct, foc, selected) {
+  const v = trView(x), birth = trBirth(x, v);
+  const calls = trCalls(x, direct).filter(([label]) => label !== 'Panggilan' || x.pg !== v.n);
+  const action = S.tr?.on ? 'sel' : 'view';
+  return `<button type="button" class="trn ${x.dead ? 'dead' : ''}" data-tr="${action}|${esc(x.id)}" data-tr-person="${esc(x.id)}" ${x.id === selected || x.id === foc ? 'aria-current="true"' : ''} aria-label="${esc(v.full || v.n)}">
+    ${trAvatar(v)}<b class="trname">${esc(v.n)}</b>
+    ${calls.map(([label, name, guess]) => `<span class="trcall">${label} <b class="${guess ? 'trauto' : ''}">${esc(name)}</b></span>`).join('')}
+    ${birth ? `<span class="trbirth ${x.est?.dob ? 'trest' : ''}">${esc(birth)}</span>` : ''}</button>`;
+}
+function trUnit(u, foc, selected, folded, position = '') {
+  const x = trFind(u.id);
+  const direct = trNode(x, null, foc, selected);
+  const pairs = u.current.length ? u.current.map(s => `<div class="trpair">${direct}<span class="trheart" aria-hidden="true"><i>♥</i></span>${trNode(trFind(s.id), x, foc, selected)}</div>`).join('') : `<div class="trpair solo">${direct}</div>`;
+  const ex = u.ex.map(s => {
+    const v = trView(trFind(s.id)), years = [trYear(s.d), trYear(s.dc)].filter(Boolean).join('–') || trYear(v.dob);
+    return `<button type="button" class="trex" data-tr="${S.tr?.on ? 'sel' : 'view'}|${esc(s.id)}" data-tr-person="${esc(s.id)}" aria-label="Bekas pasangan: ${esc(v.n)}" ${[foc, selected].includes(s.id) ? 'aria-current="true"' : ''}><b>${esc(v.n)}</b>${years ? `<span>${years}</span>` : ''}</button>`;
+  }).join('');
+  const toggle = u.count ? `<button type="button" class="trfold" data-tr="fold|${esc(u.id)}" aria-expanded="${!folded}" aria-label="${folded ? 'Buka ' + u.count + ' keturunan' : 'Lipat cabang'} ${esc(trView(x).n)}">${folded ? '+' + u.count + ' ▾' : 'Lipat ▴'}</button>` : '';
+  return `<div class="trunit ${u.depth ? '' : 'trroot'} ${u.current.length ? '' : 'trsingle'}" style="--tr-depth:${Math.min(u.depth, 8)};${position}">${ex ? `<div class="trexes">${ex}</div>` : ''}<div class="trpairs">${pairs}${toggle}</div></div>`;
+}
+function trTree(foc, selected, mode, owner, reveal = false) {
+  const t = trDoc(), L = trLayout(t, trTop(t, foc));
+  if (!L.root) return { ...L, h: '' };
+  const scope = owner + '|' + L.root.id;
+  if (!trAlbumFolds.has(scope)) trAlbumFolds.set(scope, new Map());
+  const overrides = trAlbumFolds.get(scope);
+  const folded = u => u.count && (overrides.get(u.id) ?? (u.depth >= 2 && !S.tr?.on));
+  const contains = (u, id) => u.id === id || [...u.ex, ...u.current].some(s => s.id === id);
+  function revealFocus(u) {
+    if (contains(u, foc)) return true;
+    if (!u.groups.some(g => g.kids.some(revealFocus))) return false;
+    if (folded(u)) overrides.set(u.id, false);
+    return true;
+  }
+  if (reveal) revealFocus(L.root);
+  const groups = u => folded(u) ? [] : u.groups;
+  const kids = u => groups(u).flatMap(g => g.kids);
+  const card = (u, style) => trUnit(u, foc, selected, folded(u), style);
+  if (mode === 'list') {
+    const row = u => `<li>${card(u)}${groups(u).map(g => `<ul>${g.kids.map(row).join('')}</ul>`).join('')}</li>`;
+    return { ...L, scope, h: `<ul class="trlist">${row(L.root)}</ul>` };
+  }
+
+  const gap = 20, pos = new Map(), sizes = new Map(), levels = [], lines = [], rings = [];
+  function measure(u) {
+    const width = (u.current.length ? 244 : 140) + (u.ex.length ? 78 : 0);
+    const height = Math.max(184 * Math.max(1, u.current.length) + 28, 56 * u.ex.length + 12);
+    const branch = kids(u).map(measure).reduce((sum, k, i) => sum + k.branch + (i ? gap : 0), 0);
+    const size = { width, height, branch: Math.max(width, branch), childrenWidth: branch };
+    sizes.set(u, size);
+    (levels[u.depth] ??= []).push(u);
+    return size;
+  }
+  const rootSize = measure(L.root);
+  let width, height;
+  if (mode === 'radial') {
+    const leaves = new Map();
+    function weigh(u) {
+      const weight = kids(u).map(weigh).reduce((a, b) => a + b, 0) || 1;
+      leaves.set(u, weight);
+      return weight;
+    }
+    weigh(L.root);
+    function angles(u, start, span) {
+      pos.set(u, { angle: start + span / 2 });
+      kids(u).forEach(k => {
+        const step = span * leaves.get(k) / leaves.get(u);
+        angles(k, start, step); start += step;
+      });
+    }
+    const turn = 2 * Math.PI;
+    angles(L.root, -Math.PI / 2, turn);
+    const radii = [0];
+    const clearance = levels.map(row => Math.max(...row.map(u => {
+      const size = sizes.get(u);
+      return Math.hypot(size.width, size.height) / 2;
+    })));
+    levels.slice(1).forEach((row, index) => {
+      const d = index + 1, order = row.map(u => (pos.get(u).angle + turn) % turn).sort((a, b) => a - b);
+      const separation = order.length > 1 ? Math.min(...order.map((a, i) => ((order[(i + 1) % order.length] - a + turn) % turn))) : Math.PI;
+      radii[d] = Math.ceil(Math.max(radii[d - 1] + clearance[d - 1] + clearance[d] + gap,
+        (2 * clearance[d] + gap) / (2 * Math.sin(separation / 2))));
+    });
+    const center = Math.ceil(radii.at(-1) + clearance.at(-1) + 14);
+    width = height = Math.max(320, 2 * center);
+    radii.slice(1).forEach(r => rings.push(`<circle cx="${center}" cy="${center}" r="${r}"/>`));
+    pos.forEach((p, u) => {
+      p.x = center + Math.cos(p.angle) * radii[u.depth];
+      p.y = center + Math.sin(p.angle) * radii[u.depth];
+    });
+    pos.forEach((p, u) => kids(u).forEach(k => {
+      const q = pos.get(k);
+      lines.push(`M${p.x},${p.y}L${q.x},${q.y}`);
+    }));
+  } else {
+    const rows = [12], rowHeights = levels.map(row => Math.max(...row.map(u => sizes.get(u).height)));
+    rowHeights.forEach(h => rows.push(rows.at(-1) + h + 28));
+    function place(u, left) {
+      const { branch, childrenWidth } = sizes.get(u), x = left + branch / 2, y = rows[u.depth];
+      pos.set(u, { x, y });
+      let next = left + (branch - childrenWidth) / 2;
+      groups(u).forEach(g => {
+        const size = sizes.get(u), former = u.ex.findIndex(s => s.id === g.spouse);
+        const from = former >= 0 ? x - size.width / 2 + 35 : x + (u.ex.length ? 39 : 0);
+        const pair = Math.max(0, u.current.findIndex(s => s.id === g.spouse));
+        g.kids.forEach(k => {
+          place(k, next);
+          const q = pos.get(k), to = q.x + (k.ex.length ? 39 : 0), mid = q.y - 14;
+          const start = y + (former >= 0 ? 56 * former + 25 : 184 * pair + 178);
+          lines.push(`M${from},${start}V${mid}H${to}V${q.y}`);
+          next += sizes.get(k).branch + gap;
+        });
+      });
+    }
+    place(L.root, 10);
+    width = rootSize.branch + 20;
+    height = rows.at(-1) - 16;
+  }
+  const nodes = [...pos].map(([u, p]) => card(u, `left:${p.x}px;top:${p.y}px;width:${sizes.get(u).width}px`)).join('');
+  return { ...L, scope, h: `<div class="tree ${mode === 'radial' ? 'trradial' : ''}" style="width:${width}px;height:${height}px">
+    <svg class="trsvg" width="${width}" height="${height}" aria-hidden="true">${rings.join('')}<path d="${lines.join('')}"/></svg>${nodes}</div>` };
+}
+function trInfo(id, foc, units) {
   const t = trDoc(), x = trFind(id); if (!x) return '';
-  const v = trView(x), a = ageY(v.dob), nx = nextOcc(v.dob), r = [], nm = q => esc(trView(trFind(q)).n);
-  if (v.full && v.full !== v.n) r.push(['Nama', esc(v.full)]);
-  if (x.rel || x.fam) r.push(['Hubungan', esc(x.rel || PROLE[x.id] || '')]);
-  if (x.jk) r.push(['Jantina', x.jk === 'L' ? 'Lelaki' : 'Perempuan']);
-  if (v.dob) r.push(['Tarikh lahir', esc(fmtD(v.dob)) + (a != null && !x.dead ? ' · ' + a + ' thn' : '')]);
-  if (nx && !x.dead) r.push(['Birthday', nx.days === 0 ? 'Hari ni! 🎉' : 'lagi ' + nx.days + ' hari']);
-  if (x.dead) r.push(['', 'Al-Fatihah']);
-  const pa = (x.pa || []).filter(trFind); if (pa.length) r.push(['Anak kepada', pa.map(nm).join(' & ')]);
-  (x.sps || []).filter(s => trFind(s.id)).forEach(s => r.push([s.st === 'c' ? 'Bekas pasangan' : 'Pasangan',
-    nm(s.id) + (s.st === 'c' ? ' · bercerai' + (s.dc ? ' ' + esc(fmtD(s.dc)) : '') : ' · berkahwin') + (s.d ? ' · nikah ' + esc(fmtD(s.d)) : '')]));
-  const kids = t.ppl.filter(q => (q.pa || []).includes(id)); if (kids.length) r.push(['Anak', kids.map(k => esc(trView(k).n)).join(', ')]);
-  if (v.tel && !wkid()) r.push(['Phone', `<a href="tel:${esc(String(v.tel).replace(/[^0-9+]/g, ''))}">${esc(v.tel)}</a>`]);
-  if (x.note) r.push(['Nota', esc(x.note)]);
-  return `<div class="trinfo"><b>${esc(v.n)}</b>${r.length ? `<dl class="bio">${r.map(([k, val]) => `<div><dt>${k}</dt><dd>${val}</dd></div>`).join('')}</dl>` : '<p class="note">Belum ada butiran.</p>'}
-    ${id !== foc ? `<div class="trbtns"><button class="btn ghost" data-tr="foc|${id}">Fokus pada ${esc(v.n)}</button></div>` : ''}</div>`;
+  const v = trView(x), year = trYear(v.dob), birth = trBirth(x, v);
+  const exact = !x.est?.dob && /^\d{4}-\d{2}-\d{2}$/.test(v.dob || '');
+  const age = exact ? ageY(v.dob) : x.est?.dob && year ? new Date().getFullYear() - +year : null;
+  const nx = exact && nextOcc(v.dob), rows = [], nm = q => esc(trView(trFind(q)).n);
+  const relation = x.rel || (x.fam && PROLE[x.id]);
+  if (relation) rows.push(['Hubungan', esc(relation)]);
+  if (x.jk) rows.push(['Jantina', x.jk === 'L' ? 'Lelaki' : 'Perempuan']);
+  if (birth) rows.push(['Tarikh lahir', esc(birth)]);
+  if (!x.dead && Number.isFinite(age) && age >= 0) rows.push(['Umur', (x.est?.dob ? '~' : '') + age + ' tahun']);
+  if (nx && !x.dead) rows.push(['Birthday', nx.days === 0 ? 'Hari ni! 🎉' : 'lagi ' + nx.days + ' hari']);
+  if (x.dead) rows.push(['', 'Al-Fatihah']);
+  const pa = (x.pa || []).filter(trFind);
+  if (pa.length) rows.push(['Anak kepada', pa.map(nm).join(' &amp; ')]);
+  const unit = [...units.values()].find(u => u.current.some(s => s.id === id));
+  trCalls(x, unit && trFind(unit.id)).forEach(([label, name, guess]) =>
+    rows.push([label, guess ? `<span class="trauto">${esc(name)}</span> <small>(anggaran)</small>` : esc(name)]));
+  (x.sps || []).forEach(s => {
+    const other = trFind(s.id); if (!other) return;
+    const spouse = trView(other), bd = trBirth(other, spouse);
+    rows.push([s.st === 'c' ? 'Bekas pasangan' : 'Pasangan',
+      esc(spouse.full || spouse.n) + (bd ? ' · lahir ' + esc(bd) : '')
+      + (s.d ? ' · nikah ' + esc(fmtD(s.d)) : '') + (s.st === 'c' && s.dc ? ' · cerai ' + esc(fmtD(s.dc)) : ''), true]);
+  });
+  const kids = t.ppl.filter(q => (q.pa || []).includes(id)).sort(trSiblingOrder);
+  if (kids.length) rows.push(['Anak', kids.map(k => esc(trView(k).n)).join(', '), true]);
+  if (v.tel && !wkid()) rows.push(['Phone', `<a href="tel:${esc(String(v.tel).replace(/[^0-9+]/g, ''))}">${esc(v.tel)}</a>`]);
+  if (x.note) rows.push(['Nota', esc(x.note), true]);
+  const mini = !!S.open.trmini;
+  return `<section class="trinfo" aria-label="Butiran keluarga" aria-live="polite">
+    <div class="trinfohead">${trAvatar(v)}<strong>${esc(v.full || v.n)}</strong>
+      <button type="button" data-tr="mini|1" aria-label="${mini ? 'Besarkan panel' : 'Kecilkan panel'}" aria-expanded="${!mini}">${mini ? '▴' : '▾'}</button>
+      <button type="button" data-tr="close|1" aria-label="Tutup panel">✕</button></div>
+    ${mini ? '' : `<div class="trinfobody"><dl>${rows.map(([key, val, wide]) => `<div class="${wide ? 'trwide' : ''}"><dt>${key}</dt><dd>${val}</dd></div>`).join('')}</dl>
+      ${id !== foc ? `<button type="button" class="trfocusbtn" data-tr="foc|${esc(id)}">Fokus pada ${esc(v.n)}</button>` : ''}</div>`}</section>`;
 }
 const trF = (k, lab, ph, type) => `<label class="fl">${lab}<input class="txt" data-tf="${k}" type="${type || 'text'}" value="${esc(S.tr.d[k] ?? '')}" placeholder="${esc(ph || '')}" autocomplete="off" maxlength="120"></label>`;
 /* pilihan "Anak kepada": pasangan dalam pokok + seorang sahaja; tak boleh pilih diri sendiri atau keturunan sendiri */
@@ -147,8 +300,10 @@ function trPanel() {
       ${s.st === 'c' ? `<label class="fl">Tarikh cerai<input class="txt" type="date" data-tsp="${i}|dc" value="${esc(s.dc || '')}"></label>` : ''}</div>`; }).join('');
   return `<div class="trp"><b>${T.nw ? 'Orang baru' + (d.rel ? ': ' + esc(d.rel) : '') : 'Ubah: ' + esc(v.n)}</b>
     <div class="form">${x.fam ? '' : trF('n', 'Nama penuh', 'cth Ahmad bin Ali')}${trF('pg', 'Panggilan', 'cth Atuk, Opah, Pak Long')}${trF('rel', 'Hubungan', 'cth Abang Syafiq')}
+      ${trF('pgs.ab', 'Adik-beradik panggil', 'cth Kak Long')}${trF('pgs.ak', 'Anak buah panggil', 'cth Pak Ngah')}${trF('pgs.c', 'Cucu panggil', 'cth Opah')}
       ${x.fam ? '' : `<label class="fl">Jantina<span class="trjk"><button class="${d.jk === 'L' ? 'on' : ''}" data-tr="jk|L" aria-pressed="${d.jk === 'L'}">Lelaki</button><button class="${d.jk === 'P' ? 'on' : ''}" data-tr="jk|P" aria-pressed="${d.jk === 'P'}">Perempuan</button></span></label>`}
       ${x.fam ? '' : trF('dob', 'Tarikh lahir', '', 'date') + trF('tel', 'Phone', 'cth 012-345 6789', 'tel')}
+      <label class="trck"><input type="checkbox" data-tf="est.dob" ${d['est.dob'] ? 'checked' : ''}> Tarikh lahir dianggar</label>
       <label class="fl">Anak kepada<select class="txt" data-tf="pa"><option value="">Tiada / belum tahu</option>${po.map(([k, n]) => `<option value="${esc(k)}" ${d.pa === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
       ${sps ? `<div class="fl trspw">Pasangan<div class="trsps">${sps}</div></div>` : ''}
       ${trF('note', 'Nota', 'cth kampung, kerja, cerita')}
@@ -164,32 +319,90 @@ function trFoc(owner) { const f = S.open.trf; return f && f.o === owner && trFin
 function treeCard(owner) {
   if (!S.ready) return '';
   owner = owner === 'mira' ? 'mira' : 'syafiq';
-  const T = S.tr || {}, on = !!T.on, vw = !on && S.open.trv && trFind(S.open.trv) ? S.open.trv : null, foc = trFoc(owner);
-  const R = trTree(foc, vw), z = trZ();
+  const T = S.tr || {}, on = !!T.on, foc = trFoc(owner), mode = trAlbumMode;
+  const vw = !on && S.open.trvOwner === owner && trFind(S.open.trv) ? S.open.trv : null;
+  const scopeKey = owner + '|' + foc + '|' + mode;
+  const old = document.querySelector('.ftree .trwrap');
+  const changed = old?.dataset.trChart !== scopeKey, play = changed || trAlbumPlay;
+  const R = trTree(foc, on ? T.sel : vw, mode, owner, old?.dataset.trFocus !== owner + '|' + foc);
+  trAlbumPlay = false;
   let loose = '';
-  if (on) { const seen = new Set([...R.seen, ...trTree('syafiq').seen, ...trTree('mira').seen]), lo = trDoc().ppl.filter(x => !seen.has(x.id));
-    if (lo.length) loose = `<div class="trloose"><p class="note">Belum disambung. Tekan, kemudian pilih "Anak kepada" atau tambah pasangan:</p><div class="trbtns">${lo.map(x => `<button class="btn ghost ${T.sel === x.id ? 'on' : ''}" data-tr="sel|${x.id}">${esc(trView(x).n)}</button>`).join('')}</div></div>`; }
+  if (on) {
+    const t = trDoc(), seen = new Set([...R.seen, ...trLayout(t, trTop(t, 'syafiq')).seen, ...trLayout(t, trTop(t, 'mira')).seen]);
+    const lo = t.ppl.filter(x => !seen.has(x.id));
+    if (lo.length) loose = `<div class="trloose"><p class="note">Belum disambung. Tekan, kemudian pilih "Anak kepada" atau tambah pasangan:</p><div class="trbtns">${lo.map(x => `<button class="btn ghost ${T.sel === x.id ? 'on' : ''}" data-tr="sel|${esc(x.id)}">${esc(trView(x).n)}</button>`).join('')}</div></div>`;
+  }
   const tabs = ['syafiq', 'mira'].map(id => `<button role="tab" aria-selected="${foc === id}" data-tr="foc|${id}">Belah ${esc(pname(id))}</button>`).join('')
     + (foc !== 'syafiq' && foc !== 'mira' ? `<button role="tab" aria-selected="true" data-tr="foc|${owner}" aria-label="Tutup fokus">${esc(trView(trFind(foc)).n)} ✕</button>` : '');
-  trCenter();
-  return `<div class="card ftree" data-ck="tree"><div class="head"><h2>Family tree</h2><span class="trzm"><button data-tr="z|-1" aria-label="Rapatkan gambar" ${z <= 0 ? 'disabled' : ''}>−</button><button data-tr="z|1" aria-label="Besarkan gambar" ${z >= 2 ? 'disabled' : ''}>+</button></span>${trCan() ? `<button class="sedit ${on ? 'on' : ''}" data-tr="edit|1">${on ? 'Siap' : 'Edit'}</button>` : ''}</div>
-    <div class="trfoc" role="tablist">${tabs}</div>
-    <div class="trwrap">${R.h}</div>${loose}${vw ? trInfo(vw, foc) : ''}${trPanel()}</div>`;
+  const modes = Object.entries(TRMODES).map(([id, label]) =>
+    `<button type="button" aria-pressed="${mode === id}" data-tr="mode|${id}">${label}</button>`).join('');
+  trCenter(changed ? null : old, on && T.sel || foc, mode, scopeKey);
+  return `<div class="card ftree" data-ck="tree"><div class="head"><h2>Family tree</h2>${trCan() ? `<button class="sedit ${on ? 'on' : ''}" data-tr="edit|1">${on ? 'Siap' : 'Edit'}</button>` : ''}</div>
+    <div class="trfoc" role="tablist" aria-label="Belah keluarga">${tabs}</div>
+    <div class="trmodes" role="group" aria-label="Gaya paparan">${modes}</div>
+    <div class="trtools">${R.root?.count ? '<button type="button" data-tr="all|open">Buka semua</button><button type="button" data-tr="all|fold">Lipat</button>' : ''}<button type="button" data-tr="replay|1">Main semula</button></div>
+    <div class="trwrap ${play ? 'trenter' : ''}" data-tr-chart="${esc(scopeKey)}" data-tr-focus="${esc(owner + '|' + foc)}" role="region" aria-label="Carta keluarga" tabindex="0">${R.h || '<p class="note">Belum ada ahli keluarga.</p>'}</div>
+    ${loose}${trPanel()}${vw ? trInfo(vw, foc, R.units) : ''}</div>`;
 }
-/* tengahkan orang yang dipilih / fokus selepas render */
-function trCenter() { requestAnimationFrame(() => { const w = document.querySelector('.ftree .trwrap'); if (!w) return;
-  const n = w.querySelector('.trn.on') || w.querySelector('.trn.tg') || w.querySelector('.trn.fx'); if (n) w.scrollLeft = Math.max(0, n.offsetLeft + n.offsetWidth / 2 - w.clientWidth / 2); }); }
+function trCenter(old, id, mode, key) {
+  const scroll = old && [old.scrollLeft, old.scrollTop];
+  const panelTop = document.querySelector('.ftree .trinfobody')?.scrollTop;
+  const active = document.activeElement;
+  const action = active?.closest('.ftree') ? active.dataset.tr : null;
+  requestAnimationFrame(() => {
+    const w = document.querySelector('.ftree .trwrap');
+    if (!w || w.dataset.trChart !== key) return;
+    if (scroll) { w.scrollLeft = scroll[0]; w.scrollTop = scroll[1]; }
+    else if (mode !== 'list') {
+      const n = (mode === 'tree' && id === S.person ? null : [...w.querySelectorAll('[data-tr-person]')].find(el => el.dataset.trPerson === id)) || w.querySelector('.trn'); /* Pokok: mula dari moyang di atas */
+      if (n) {
+        const a = n.getBoundingClientRect(), b = w.getBoundingClientRect();
+        w.scrollLeft += a.left - b.left + (a.width - b.width) / 2;
+        if (mode === 'radial') w.scrollTop += a.top - b.top + (a.height - b.height) / 2;
+      }
+    }
+    const panel = document.querySelector('.ftree .trinfobody');
+    if (panel && panelTop && !S.open.trResetPanel) panel.scrollTop = panelTop;
+    S.open.trResetPanel = false;
+    if (action && document.activeElement === document.body) {
+      const next = [...document.querySelectorAll('.ftree [data-tr]')].find(el => el.dataset.tr === action);
+      next?.focus({ preventScroll: true });
+    }
+  });
+}
 function trSaveDoc(t) { t.v = 2; S.family.tree = t; save('family', 'tree'); }
 function trClone() { return JSON.parse(JSON.stringify(trDoc())); }
 function trSel(id) { const x = trFind(id); if (!x) return; S.tr.sel = id; S.tr.add = false; S.tr.sure = false; S.tr.nw = null;
   S.tr.d = { n: x.n || '', pg: x.pg || '', rel: x.rel || '', jk: x.jk || '', dob: x.dob || '', tel: x.tel || '', note: x.note || '', c: x.c || '', dead: !!x.dead, imp: !!x.imp, ph: x.ph || null,
+    'pgs.ab': x.pgs?.ab || '', 'pgs.ak': x.pgs?.ak || '', 'pgs.c': x.pgs?.c || '', 'est.dob': !!x.est?.dob,
     pa: trPaKey(x), sps: (x.sps || []).filter(s => trFind(s.id)).map(s => Object.assign({}, s)) }; }
 function trClick(b, d) {
   if (!d.tr) return false;
   const [a, v] = d.tr.split('|'), R = () => (render(true), true);
-  if (a === 'view') { S.open.trv = S.open.trv === v ? null : v; return R(); }
+  if (a === 'view') {
+    S.open.trv = v; S.open.trvOwner = S.person; S.open.trmini = false; S.open.trResetPanel = true;
+    return R();
+  }
+  if (a === 'mini') { S.open.trmini = !S.open.trmini; return R(); }
+  if (a === 'close') { S.open.trv = null; return R(); }
   if (a === 'foc') { S.open.trf = { o: S.person, id: v }; S.open.trv = null; return R(); }
-  if (a === 'z') { try { localStorage.setItem('hs:trz', String(Math.max(0, Math.min(2, trZ() + (+v))))); } catch (e) {} return R(); }
+  if (a === 'mode' && Object.hasOwn(TRMODES, v)) {
+    trAlbumMode = v;
+    try { localStorage.setItem('hs:trmode', v); } catch (_) {}
+    return R();
+  }
+  if (a === 'replay') { trAlbumPlay = true; return R(); }
+  if (a === 'fold' || a === 'all') {
+    const t = trDoc(), foc = trFoc(S.person), L = trLayout(t, trTop(t, foc));
+    const overrides = L.root && trAlbumFolds.get(S.person + '|' + L.root.id);
+    if (!overrides) return true;
+    if (a === 'all') L.units.forEach(u => { if (u.count) overrides.set(u.id, v === 'fold' && u.depth > 0); });
+    else {
+      const u = L.units.get(v);
+      if (u?.count) overrides.set(v, !(overrides.get(v) ?? (u.depth >= 2 && !S.tr?.on)));
+    }
+    return R();
+  }
   if (!trCan()) return true;
   S.tr = S.tr || {};
   if (a === 'edit') { S.tr = S.tr.on ? {} : { on: true }; S.open.trv = null; return R(); }
@@ -222,6 +435,14 @@ function trClick(b, d) {
     if (!x.fam && !tr(D.n) && !tr(D.pg)) { toast('Isi nama atau panggilan dulu.'); return true; }
     if (nw) t.ppl.push(x);
     ['pg', 'rel', 'note'].forEach(k => { x[k] = tr(D[k]) || undefined; });
+    const pgs = { ...x.pgs }, est = { ...x.est };
+    ['ab', 'ak', 'c'].forEach(k => {
+      const value = tr(D['pgs.' + k]);
+      if (value) pgs[k] = value; else delete pgs[k];
+    });
+    if (D['est.dob']) est.dob = 1; else delete est.dob;
+    x.pgs = Object.keys(pgs).length ? pgs : undefined;
+    x.est = Object.keys(est).length ? est : undefined;
     x.c = D.c || undefined;
     if (!x.fam) { x.n = tr(D.n) || undefined; x.jk = D.jk || undefined; x.dob = D.dob || undefined; x.tel = tr(D.tel).slice(0, 30) || undefined; x.dead = D.dead || undefined; x.imp = D.imp || undefined; x.ph = D.ph || undefined; }
     const pa = (D.pa ? D.pa.split(',') : []).filter(id => id !== x.id && has(id)); x.pa = pa.length ? pa : undefined;

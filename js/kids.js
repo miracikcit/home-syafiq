@@ -28,7 +28,7 @@ function vKids(){if(!S.ready)return wait();const id=KIDS.includes(S.kid)?S.kid:'
   if(id==='maliq'){
     const op=!!(typeof CJ!=='undefined'&&CJ.dk.hptr);
     h+=(typeof blHelpCard==='function'?blHelpCard():'')+(typeof apParentMini==='function'?apParentMini():'')+
-      `<div class="hpth">${hpWellCard().replace('data-person="maliq"','data-kidv="hp"')}<details class="card hptrk" data-dk="hptr" data-ck="hptr" ${op?'open':''}><summary><span>Tracker Hero Points</span>${(()=>{const M=hpModel();return M&&M.pend.length?`<i class="kidsn">${M.pend.length}</i>`:''})()}</summary><div class="hptrin">${hpParent()}</div></details></div>`+
+      `<div class="hpth">${typeof hpMinusBig==='function'?hpMinusBig(hpModel()):''}${hpWellCard().replace('data-person="maliq"','data-kidv="hp"')}<details class="card hptrk" data-dk="hptr" data-ck="hptr" ${op?'open':''}><summary><span>Tracker Hero Points</span>${(()=>{const M=hpModel();return M&&M.pend.length?`<i class="kidsn">${M.pend.length}</i>`:''})()}</summary><div class="hptrin">${hpParent()}</div></details></div>`+
       (typeof cjParent==='function'?cjParent():'')+(typeof bkCard==='function'?bkCard():'')+
       kidsAp()+(typeof hbCard==='function'?'<div class="hpth">'+hbCard()+'</div>':'')+(typeof drCard==='function'?'<div class="hpth">'+drCard()+'</div>':'')}
   else h+=`<div class="hpth">${hpMusa()}</div>`+(typeof apMusa==='function'?apMusa():'');
