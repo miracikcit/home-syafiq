@@ -1,4 +1,4 @@
-/* aplus.js (29 Nov 2026): tab A+ Maliq. Hafal Surah Lazim + Ayat Kursi, Raksasa Sifir 1–12 (Blitz), Pop Quiz harian 20 soalan + scoreboard,
+/* aplus.js (29 Nov 2026): tab A+ Maliq. Surah Hafalan + Ayat Kursi, Raksasa Sifir 1–12 (Blitz), Pop Quiz harian 20 soalan + scoreboard,
  * cabaran tambahan dari Mama / Papa (Hafalan, Kuiz, Kiraan), ulang kaji automatik, lencana, pangkat, sijil, rakaman bacaan.
  * Data (Code.gs: kid boleh baca pts-maliq dan tulis p-maliq-*, upload audio sahaja):
  *   well/pts-maliq.ap   ibu bapa tulis, tablet baca: {ok:{key:{s,t,w,pre}}, no:{key:t}, ch:[cabaran], qz:{mira|syafiq:{tarikh:[markah,saat]}}, cfg:{ql,ops,wcap}}
@@ -79,12 +79,12 @@ function apQStats(){const q=apK().qz||{},ds=Object.keys(q).sort();let best=null,
   const cur=prev&&(prev===TODAY||apAddD(prev,1)===TODAY)?stk:0,l7=ds.filter(d=>d>apAddD(TODAY,-7)).map(d=>q[d][0]);
   return{ds,q,best,fast,stk:cur,mx,avg:l7.length?Math.round(l7.reduce((a,b)=>a+b,0)/l7.length*10)/10:null}}
 function apBadges(){const O=apD().ok||{},has=k=>!!O[k],Q=apQStats(),rvN=Object.values(apK().rv||{}).reduce((a,l)=>a+l.length,0);
-  return[['Surah pertama','#FFD23F',AP_SUR.some(s=>has(s.k))],['4 Qul','#FFD23F',['s109','s112','s113','s114'].every(has)],['Ayat Kursi','#FFD23F',has('ak')],['Hafiz Lazim','#E8443A',AP_SUR.every(s=>has(s.k))],
+  return[['Surah pertama','#FFD23F',AP_SUR.some(s=>has(s.k))],['4 Qul','#FFD23F',['s109','s112','s113','s114'].every(has)],['Ayat Kursi','#FFD23F',has('ak')],['Hafiz Surah','#E8443A',AP_SUR.every(s=>has(s.k))],
     ['Raksasa pertama','#7BC67E',apKOs().length>0],['Sifir 1–6','#7BC67E',[1,2,3,4,5,6].every(apKO)],['Sifir Master','#2F6BD8',AP_SIF.every(apKO)&&!!apBz('mx').ko],
     ['Pop 20/20','#F6A6C1',Q.ds.some(d=>Q.q[d][0]>=20)],['Kilat','#F6A6C1',!!(Q.fast&&Q.fast[0]<=90)],['Streak 7','#E8443A',Q.mx>=7],['Streak 30','#E8443A',Q.mx>=30],
     ['Rajin ulang','#2F6BD8',rvN>=20],['Cabaran Mama','#B78AE0',apChs().some(c=>apChDone(c).all)]]}
 function apCerts(){const O=apD().ok||{},out=[];
-  if(AP_SUR.every(s=>O[s.k]))out.push(['Hafal Surah Lazim & Ayat Kursi',Math.max(...AP_SUR.map(s=>O[s.k].t))]);
+  if(AP_SUR.every(s=>O[s.k]))out.push(['Surah Hafalan & Ayat Kursi',Math.max(...AP_SUR.map(s=>O[s.k].t))]);
   if(AP_SIF.every(apKO))out.push(['Kalahkan semua Raksasa Sifir 1–12',Math.max(...AP_SIF.map(n=>apBz(n).ko))]);
   apChs().forEach(c=>{if(apChDone(c).all)out.push(['Siap cabaran '+c.n,0])});return out}
 
@@ -178,11 +178,11 @@ function apHome(){const me=apMe(),Sm=apSum(),pct=Sm.nx?Sm.n/Sm.nx[0]*100:100,Q=a
   if(!wkid())h+=apParent();
   return h}
 
-/* Surah Lazim (7 Dis 2026, Mira): senarai kad; tekan = pembaca hafalan penuh skrin hfOpen (hafal.js) */
+/* Surah Hafalan (dulu Surah Lazim; 7 Dis 2026, Mira): senarai kad; tekan = pembaca hafalan penuh skrin hfOpen (hafal.js) */
 function apSurah(){const so=apSurOpen(),me=apMe(),ni=so.indexOf('now'),n=apSum().sur,
   dots=(s,st)=>`<span class="hfdots" aria-hidden="true">${apBits(s.k,s.a).map(v=>`<i class="${v||st==='done'||st==='wait'?'on':''}"></i>`).join('')}</span>`,
   un=s=>s.k==='ak'?' bahagian':' ayat',cnt=s=>apBits(s.k,s.a).filter(Boolean).length;
-  let h=apBack('home')+`<div class="hftop"><div class="hftt"><h2>Surah Lazim</h2><b>${n} / ${AP_SUR.length} hafal</b></div><span class="hfbar"><i style="width:${(n/AP_SUR.length*100).toFixed(1)}%"></i></span></div>`;
+  let h=apBack('home')+`<div class="hftop"><div class="hftt"><h2>Surah Hafalan</h2><b>${n} / ${AP_SUR.length} hafal</b></div><span class="hfbar"><i style="width:${(n/AP_SUR.length*100).toFixed(1)}%"></i></span></div>`;
   if(ni>-1){const s=AP_SUR[ni],c=cnt(s);h+=`<button class="hfnow" data-ap="sur|${ni}">${blHero(c?'cheer':'point')}<span class="hfnt"><small>${c?'SAMBUNG HAFAL':'JOM MULA HAFAL'}</small><b>${esc(s.n)}</b>${dots(s,'now')}<em>${c} / ${s.a}${un(s)} dah hafal</em></span><span class="hfgo">${me?(c?'SAMBUNG ›':'MULA ›'):'BUKA ›'}</span></button>`}
   return h+`<div class="hfgrid">${AP_SUR.map((s,i)=>{const st=so[i];return`<button class="hfcard ${st}" data-ap="sur|${i}"><span class="hfno">${st==='done'?'✓':st==='lock'?'🔒':i+1}</span><span class="hfct"><b>${esc(s.n)}</b>${dots(s,st)}<small>${st==='done'?apStr(apStars(s.k)):st==='wait'?'Tunggu Mama / Papa uji':st==='now'?cnt(s)+' / '+s.a+un(s):s.a+un(s)+' · baca dan dengar dulu'}</small></span></button>`}).join('')}</div>`}
 
@@ -393,9 +393,13 @@ function apHQ(me,Sm){const hr=(FM('maliq')||{}).hero,img=hr&&hr.id?bUrl(hr):'img
    ${nx?`<button class="aphqnow" data-ap="${esc(nx.go)}">⏰ <span>Sekarang: <b>${esc(nx.n)}</b></span></button>`:''}
    <div class="aphqg">${AP_HQ.map(([k,n])=>{const T=apHQTasks(k,me),left=T[0]-T[1],soon=k==='jawi';
      return`<button class="aphqa" data-ap="w|${k}">${left>0?`<span class="aphqd">${left}</span>`:''}<span class="aphqi"><img src="img/hq/ik-${k}.webp" alt="">${soon?'<span class="aphqs">akan datang</span>':''}</span><b>${esc(n)}</b>${T[0]?`<span class="aphqp"><i style="width:${Math.round(T[1]/T[0]*100)}%"></i></span>`:''}</button>`}).join('')}</div></div>`}
+/* Kad Muqaddam dalam Hero Ilmu Islam (7 Dis 2026, Mira): data dan pembaca sama dengan kad Points (cuti.js); ibu bapa tengok sahaja */
+function apMqTile(me){if(typeof cjD!=='function'||!cjD())return'';const d=cjToday(),M=cjQr().m||{},n=cjMqDone(),tot=CJ_MQ.length,kh=cjMqKhatam(),L=kh?[]:cjMqToday(d),rd=L.filter(x=>M[x[0]]===d).length,nx=L.find(x=>M[x[0]]!==d)||L[0],
+  go=kh?'rd|q|'+(+(cjQr().q||{}).s||2):nx?'rd|m|'+nx[0]+'|'+d:'',sub=kh?'Khatam! 🎉 Sambung Al-Quran':!nx?'Tunggu Mama / Papa sahkan':rd>=L.length?'Hari ni dah siap ✓':'Seterusnya: '+esc(nx[1]),tg=me&&go?'button':'div';
+  return`<${tg} class="apworld" ${tg==='button'?`data-cj="${go}"`:''} style="background:#CDEFE6">${cjStk('mengaji','')}<b>Muqaddam</b><small>${n} / ${tot} surah<br>${sub}</small>${apBar(n/tot*100,'#E8443A')}</${tg}>`}
 function apWorld(k){const me=apMe(),Sm=apSum(),W=AP_HQ.find(x=>x[0]===k);if(!W){AP.v='home';return apHome()}
   const head=`<button class="back apback" data-ap="v|home">‹ Markas</button><div class="aphqw"><img src="img/hq/ik-${k}.webp" alt=""><h2>${esc(W[1])}</h2></div>`,wrap=x=>head+`<div class="apworlds">${x}</div>`;
-  const surah=()=>{const wait=AP_SUR.filter(s=>apSt(s.k)==='wait').length;return`<button class="apworld" data-ap="v|surah" style="background:#FFD23F">${AP_BOOK}<b>Surah Lazim</b><small>${Sm.sur} hafal${wait?' · '+wait+' tunggu uji':''}</small>${apBar(Sm.sur/AP_SUR.length*100,'#E8443A')}${wait?`<span class="apbdg">${wait} uji</span>`:''}</button>`};
+  const surah=()=>{const wait=AP_SUR.filter(s=>apSt(s.k)==='wait').length;return`<button class="apworld" data-ap="v|surah" style="background:#FFD23F">${typeof cjStk==='function'?cjStk('surah',''):AP_BOOK}<b>Surah Hafalan</b><small>${Sm.sur} / ${AP_SUR.length} hafal${wait?' · '+wait+' tunggu uji':''}</small>${apBar(Sm.sur/AP_SUR.length*100,'#E8443A')}${wait?`<span class="apbdg">${wait} uji</span>`:''}</button>`};
   const sifir=`<button class="apworld" data-ap="v|sifir" style="background:#DCE8FF"><span class="apic">${apMon(7)}</span><b>Raksasa Sifir</b><small>${Sm.ko} / 12 kalah</small>${apBar(Sm.ko/12*100,'#E8443A')}</button>`;
   const quiz=`<button class="apworld" data-ap="v|quiz" style="background:#FFE0DA">${AP_BOLT}<b>Pop Quiz</b><small>${apMyQz()?'Hari ni '+apMyQz()[0]+'/20':'Belum main hari ni'}</small>${apBar(apMyQz()?apMyQz()[0]/20*100:0,'#E8443A')}</button>`;
   const eja=typeof ejTile==='function'?ejTile(me):'',dr=typeof drTiles==='function'?drTiles(me):'';
@@ -405,7 +409,8 @@ function apWorld(k){const me=apMe(),Sm=apSum(),W=AP_HQ.find(x=>x[0]===k);if(!W){
   if(k==='english'||k==='bm')return wrap((lgE?eja:esok('🔤','Eja Hero'))+baca+(lgD?dr:esok('📔','Diari Hero')+(me?`<button class="apworld drtile" data-dr="otak" style="background:#CFE9FF"><span class="apic dremo">🧠</span><b>Misi Otak</b><small>Semak buku atau latihan</small>${apBar(0,'#E8443A')}</button>`:'')))+soon(k==='english'?'Latihan tatabahasa dan perkataan baru ikut tema.':'Tatabahasa (imbuhan, kata nama) dan bina ayat.');
   if(k==='sifir')return wrap(sifir);
   if(k==='matematik')return wrap(quiz+(me?`<button class="apworld drtile" data-dr="otak" style="background:#CFE9FF"><span class="apic dremo">🧠</span><b>Misi Otak</b><small>Semak buku atau latihan</small>${apBar(0,'#E8443A')}</button>`:''))+soon('Wang, masa dan jam, ukuran, pecahan.');
-  if(k==='islam')return wrap(surah())+soon('Doa harian, rukun Islam dan Iman, wuduk dan solat.');
+  if(k==='islam'){const sn=(ic,n,t)=>`<div class="apworld apsn">${ic}<b>${n}</b><small>${t}</small><span class="apsnt">Akan datang</span></div>`,em=e=>`<span class="cjs" aria-hidden="true"><i>${e}</i></span>`;
+    return head+`<div class="apworlds apisl">${surah()}${apMqTile(me)}${sn(em('🤲'),'Doa Harian','Doa makan, tidur, keluar rumah')}${sn(em('🕌'),'Rukun Islam & Iman','5 Islam, 6 Iman')}${sn(em('💧'),'Wuduk','Cara ambil wuduk')}${sn(cjStk('solat',''),'Solat','Gerakan dan bacaan solat')}</div>`}
   if(k==='sains')return wrap(`<button class="apworld" data-ap="w|misi-buku" style="background:#DDF2D0"><span class="apic dremo">📗</span><b>Buku Sains</b><small>Dibuat dalam Misi Buku</small>${apBar(0,'#E8443A')}</button>`)+soon('Kuiz gambar Sains. Buku Lembaran PBD Sains dibuat dalam Misi Buku.');
   if(k==='jawi')return head+soon('Kenal huruf Jawi, sambung huruf, eja Jawi.');
   if(k==='misi-buku')return head+(me?(typeof bxKid==='function'&&bxKid())||'<div class="card"><p class="note">Tiada misi buku hari ni.</p></div>':(typeof bxParent==='function'?'<div class="card">'+(bxParent()||'<p class="note">Tiada misi buku hari ni.</p>')+'</div>':''));

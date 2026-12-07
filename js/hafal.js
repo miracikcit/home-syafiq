@@ -1,4 +1,4 @@
-/* Pembaca hafalan Surah Lazim Maliq (7 Dis 2026, Mira): gaya sama dengan pembaca Al-Waqiah (quran-kanak.js), disesuaikan untuk hafal.
+/* Pembaca Surah Hafalan Maliq (7 Dis 2026, Mira): gaya sama dengan pembaca Al-Waqiah (quran-kanak.js), disesuaikan untuk hafal.
    Setiap ayat 3 langkah: 1 Dengar (Arab tajwid, rumi, BM, EN) → 2 Susun perkataan → 3 Tutup (baca tanpa tengok, semak sendiri) → ✓ DAH HAFAL.
    ★ Semua = seluruh surah, tutup / tunjuk, rakam, UJI SAYA. Tanda hafal = p-maliq-ap.ay (sama macam dulu), hanya bila surah 'now' dan tablet Maliq.
    Teks dari QKanak.muat (data mushaf Journal), tiada AI. Ayat Kursi = 2:255 dipotong ikut waqaf kepada 5 bahagian (teks asal dipotong, bukan ditaip). */

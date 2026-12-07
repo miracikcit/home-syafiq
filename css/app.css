@@ -2374,3 +2374,11 @@ button.cjq-n{cursor:pointer}
 .hfpow{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-6deg);font-size:clamp(60px,14vw,120px);font-weight:700;color:#ffd45e;text-shadow:0 6px 0 #0b2450;pointer-events:none;animation:hfpow .9s ease-out both}@keyframes hfpow{0%{opacity:0;scale:.4}25%{opacity:1;scale:1.1}70%{opacity:1;scale:1}100%{opacity:0}}
 @media (max-width:520px){.hfnow{flex-wrap:wrap}.hfnow .blhero{width:76px;height:76px}.hfgo{width:100%;text-align:center}.hfnav button{min-width:42px;height:44px}.hfmsg .blhero{width:70px;height:70px}}
 @media (prefers-reduced-motion:reduce){.hfpow,.hftiles .bad{animation:none}}
+
+/* ---------- Hero Ilmu Islam: 6 kad sama besar, 3 sebaris di iPad (7 Dis 2026) ---------- */
+.apisl .apworld{min-height:190px;padding:14px;gap:6px}
+.apisl .cjs{margin-bottom:4px}
+.apisl .apworld b{line-height:1.15}
+.apisl .apsnt{margin-top:auto;align-self:flex-start;border:1.5px dashed currentColor;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
+.apisl .apsn .cjs{filter:saturate(.7)}
+@media (min-width:700px){.apisl{gap:16px}.apisl .apworld{min-height:270px;padding:18px}.apisl .cjs{width:96px;height:96px;border-radius:24px}.apisl .cjs i{font-size:52px}.apisl .apworld b{font-size:25px}.apisl .apworld small{font-size:16px;line-height:1.3}.apisl .apsnt{font-size:15px}}
