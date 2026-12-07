@@ -31,9 +31,8 @@ const cjSteps=b=>(b.st&&b.st.length?b.st:CJ_STEPS[b.n])||[];
 function cjSchool(){const b=(t,m,k,n,d,p,x)=>Object.assign({id:newId(),t,m,k,n,d,p:p||0},x||{});
   return[b('06:00',15,'task','Solat Subuh','Bangun pukul 6, solat Subuh',1),
     b('06:15',20,'task','Mengaji Al-Waqiah','Tekan BUKA SURAH, baca Surah Al-Waqiah',2,{qr:'w'}),
-    b('06:35',10,'task','Gosok gigi','Gosok gigi pagi sampai bersih',2),
-    b('06:45',45,'rest','Mandi & sarapan','Mandi dan makan sarapan'),
-    b('07:30',60,'play','Main pagi','Main dalam rumah, tolong Bonda kalau diminta'),
+    b('06:35',55,'rest','Mandi & sarapan','Mandi, gosok gigi dan sarapan',0,{pz:cjPzDef('pagi')}),
+    b('07:30',60,'play','Main pagi','Main dalam rumah, tolong Bonda kalau diminta',0,{pz:cjPzDef('main')}),
     b('08:30',30,'task','Latihan 1 · Misi Buku','Buat helai buku hari ni. Siap dalam 30 minit = markah penuh!',5,{lt:1}),
     b('09:00',15,'rest','Rehat','Minum air, regang badan'),
     b('09:15',30,'task','Latihan 2 · Raksasa Sifir / Pop Quiz','Buka A+ › Raksasa Sifir atau Pop Quiz. Siap on time = penuh!',5,{lt:1}),
@@ -42,7 +41,7 @@ function cjSchool(){const b=(t,m,k,n,d,p,x)=>Object.assign({id:newId(),t,m,k,n,d
     b('10:45',75,'play','Main bebas','Main dalam rumah, tanpa skrin'),
     b('12:00',120,'task','Nap','Baring dan tidur. Tunggu dalam bilik sampai pukul 2',1,{nn:1}),
     b('14:00',10,'task','Solat Zuhur','Ambil wuduk, solat Zuhur',1),
-    b('14:10',50,'screen','Lunch + TV','Makan tengah hari sambil tengok TV sampai pukul 3'),
+    b('14:10',50,'screen','Lunch + TV','Makan tengah hari sambil tengok TV sampai pukul 3',0,{pz:cjPzDef('lunch')}),
     b('15:00',30,'task','Latihan 4 · Misi Buku','Helai buku seterusnya. 30 minit, jom!',5,{lt:1}),
     b('15:30',15,'rest','Rehat','Minum air, snek'),
     b('15:45',30,'task','Latihan 5 · Surah / baca kuat','Ulang surah dalam A+ atau baca kuat 15 minit',5,{lt:1}),
@@ -50,12 +49,12 @@ function cjSchool(){const b=(t,m,k,n,d,p,x)=>Object.assign({id:newId(),t,m,k,n,d
     b('16:35',10,'task','Solat Asar','Solat Asar dulu, baru main luar',1),
     b('16:45',120,'play','Main di luar','Basikal, bola, main dengan kawan. Balik pukul 6:45'),
     b('18:45',15,'task','Balik & mandi','Balik on time pukul 6:45, terus mandi',1),
-    b('19:00',15,'rest','Makan malam','Makan dengan keluarga'),
+    b('19:00',15,'rest','Makan malam','Makan dengan keluarga',0,{pz:cjPzDef('malam')}),
     b('19:15',10,'task','Solat Maghrib','Solat Maghrib',1),
     b('19:25',35,'task','Mengaji Muqaddam','3 surah Muqaddam hari ni. Tekan BUKA pada setiap surah',3,{qr:'m'}),
     b('20:00',30,'task','Diari','Tulis Diari Hero sampai Isyak',3,{dr:'w'}),
     b('20:30',15,'task','Solat Isyak','Solat Isyak',1),
-    b('20:45',10,'task','Gosok gigi','Gosok gigi malam sebelum tidur',2),
+    b('20:45',10,'rest','Siap tidur','Gosok gigi, tukar baju tidur',0,{pz:cjPzDef('tidur')}),
     b('20:55',5,'task','Tidur','Baring, tidur pukul 9',1,{nn:1})]}
 const CJ_CAMP={s:'2026-12-07',e:'2026-12-26',d:'2026-12-27',tg:550,n:'Kem Askar'};
 const CJ_RK=[['Rekrut',0,'🪖'],['Prebet',140,'⭐'],['Koperal',280,'🎖️'],['Sarjan',420,'🏅'],['Kapten',550,'👑']];
@@ -65,10 +64,10 @@ const CJ_IKR=[[/subuh|zuhur|asar|maghrib|isyak|solat/i,'solat'],[/mengaji/i,'men
 const cjIk=b=>b.ik||((CJ_IKR.find(r=>r[0].test(b.n||''))||[])[1])||'jam';
 const cjStk=(k,c)=>`<span class="cjs ${c||''}" aria-hidden="true"><i>${CJ_IK[k]||'⭐'}</i><img src="img/cj/${k}.webp" alt="" onerror="this.remove()"></span>`;
 /* aktiviti bonus = pil kecil (6 Dis 2026, Mira): Maliq tick, Mama / Papa sahkan */
-const CJ_BP=[['bp-adik','Uruskan adik','adik',1],['bp-pinggan','Basuh pinggan','pinggan',1],['bp-sidai','Sidai baju','sidai',1],['bp-behave','Behave','behave',1],['bp-dengar','Dengar cakap Bonda','dengar',1]];
+const CJ_BP=[['bp-behave','Behave','behave',1],['bp-dengar','Dengar cakap Bonda','dengar',1]];
 const CJ_X=[['xlt','Latihan extra 15 minit','Eja / Sifir / Quiz 15 minit lagi',3],['xbk','Baca kuat 10 minit','Baca buku kuat-kuat depan Mama',2],['xch','Chore pilihan Mama','Tanya Mama nak tolong apa',2]];
 function cjDefaults(){const b=(t,m,k,n,d,p,x)=>Object.assign({id:newId(),t,m,k,n,d,p:p||0},x||{});
-  return{jv:5,camp:Object.assign({},CJ_CAMP),start:'2026-12-05',end:'2027-01-03',wcap:300,full:5,stk:10,nag:15,ailim:20,free:{},mk:CJ_MK.slice(),rw:CJ_RW.slice(),
+  return{jv:6,camp:Object.assign({},CJ_CAMP),start:'2026-12-05',end:'2027-01-03',wcap:300,full:5,stk:10,nag:15,ailim:20,free:{},mk:CJ_MK.slice(),rw:CJ_RW.slice(),
     bh:{'2026-12-08':'Bekas air, kain lap, pembaris','2026-12-10':'Kertas A4, pensel warna','2026-12-11':'Berus kasut, sabun','2026-12-14':'Soda penaik, cuka, pewarna makanan, botol kecil, dulang','2026-12-15':'Kacang hijau, kapas, bekas plastik','2026-12-16':'Kertas, syiling, besen air','2026-12-17':'Magnet','2026-12-18':'Gula, 3 gelas, pewarna makanan, sudu','2026-12-21':'Bahan sarapan esok','2026-12-23':'Duit kecil dan senarai barang pasar','2026-12-24':'Barang mainan / makanan untuk dijual, kertas harga','2026-12-25':'Bahan biskut (tepung, mentega, gula, telur)','2026-12-28':'Buku baru, plastik balut, pita pelekat, label nama','2026-12-29':'Kertas lukisan, pensel warna','2026-12-31':'Baju sekolah, seterika (dengan Bonda)','2027-01-01':'Kertas, sampul surat'},
     wd:cjSchool(),we:cjSchool(),wdOld:[b('06:00',60,'task','Mandi & Subuh','Bangun, mandi, solat Subuh, kemas katil',2),
       b('07:00',30,'rest','Sarapan','Makan sarapan dengan keluarga'),
@@ -125,31 +124,31 @@ const cjWkCuti=w=>cjOn(w)||cjOn(cjAddD(w,4));   /* minggu (Isnin) dikira minggu 
 function cjTm(t){const m=cjMin(t),h=Math.floor(m/60),mm=pad(m%60),h12=h%12||12;return h12+':'+mm+' '+(h<12?'pagi':h<14?'tengah hari':h<19?'petang':'malam')}
 const cjTs=t=>{const m=cjMin(t),h=Math.floor(m/60);return(h%12||12)+':'+pad(m%60)};
 /* blok satu hari (kosong kalau bukan cuti atau hari bebas). Misi Tema ambil teks tarikh tu. */
-function cjDay(d,all){const C=cjD();if(!C||!cjOn(d)||(!all&&(C.free||{})[d]))return[];const w=new Date(d+'T12:00').getDay(),L=(w===0||w===6?C.we:C.wd)||[];
-  return L.filter(b=>!b.bo&&(!b.dw||!b.dw.length||b.dw.includes(w))).map(b=>Object.assign({},b,b.tm&&(C.th||{})[d]?{d:C.th[d]}:{})).sort((a,b)=>cjMin(a.t)-cjMin(b.t))}
+function cjDay(d,all){const C=cjD();if(!C||!cjOn(d)||(!all&&(C.free||{})[d]))return[];const w=new Date(d+'T12:00').getDay(),L=(C.od||{})[d]||(w===0||w===6?C.we:C.wd)||[];
+  return cjShift(d,L.filter(b=>!b.bo&&(!b.dw||!b.dw.length||b.dw.includes(w))).map(b=>Object.assign({},b,b.tm&&(C.th||{})[d]?{d:C.th[d]}:{})).sort((a,b)=>cjMin(a.t)-cjMin(b.t)))}
 function cjCur(L){const m=cjNowMin();let c=null,nx=null;L.forEach(b=>{const s=cjMin(b.t);if(s<=m&&m<s+(+b.m||0))c=b;if(s>m&&!nx)nx=b});return{c,nx}}
 const cjSub=(d,id)=>((cjK().sub||{})[d]||{})[id];
 const cjStp=(d,id)=>(((cjK().stp||{})[d]||{})[id])||[];
 const cjPl=(d,id)=>((cjK().pl||{})[d]||{})[id];
 const cjWh=d=>(cjK().wh||{})[d];
 function cjSt(d,id){const s=cjSub(d,id),x=(cjDec()[d]||{})[id];
-  if(x&&x.s==='ok')return'ok';if(s&&(!x||s.t>x.t))return'wait';if(x&&x.s==='no')return'no';return''}
+  if(x&&x.s==='ok')return'ok';if(s&&(!x||s.t>x.t))return'wait';if(x&&(x.s==='no'||x.s==='x'))return x.s;return''}
 function cjWeekName(d){const C=cjD();return((C&&C.thw)||{})[cjWk(d)]||''}
 function cjDayPts(d){const D=hpDoc();return((D&&D.log)||[]).filter(e=>e.k==='cj'&&String(e.ref||'').startsWith('cj:'+d+':')).reduce((a,e)=>a+(+e.v||0),0)}
-function cjMax(d){const C=cjD(),L=cjDay(d).filter(b=>b.k==='task'&&!b.bo);return L.reduce((a,b)=>a+(+b.p||0),0)+(L.length&&C?+C.full||0:0)}
+function cjMax(d){const C=cjD(),L=cjNeed(d);return L.reduce((a,b)=>a+(+b.p||0),0)+(L.length&&C?+C.full||0:0)}
 /* semua yang tunggu disahkan (semua tarikh), paling lama dulu */
 function cjPend(){const S2=cjK().sub||{},out=[];Object.keys(S2).sort().forEach(d=>Object.keys(S2[d]).forEach(id=>{if(cjSt(d,id)==='wait')out.push(Object.assign({d,id},S2[d][id]))}));return out.sort((a,b)=>a.t-b.t)}
 
 /* ibu bapa: tulis jadual lalai sekali (Mac mini perlukan jadual dalam data untuk hantar peringatan) */
 function cjSync(){if(wkid()||!S.ready)return;const D=hpDoc();if(!D)return;
   /* jv 2 (2 Dis 2026, Mira): jadual Isnin–Jumaat baru mula 6 pagi dengan dua blok Diari Hero; ganti sekali sahaja, lepas tu Mama ubah sendiri */
-  if(D.cj){if((D.cj.jv||1)<5){const keep=L=>{const N=cjSchool(),O=(L||[]).slice();N.forEach(b=>{let i=O.findIndex(o=>o.n===b.n&&o.t===b.t);if(i<0)i=O.findIndex(o=>o.n===b.n);if(i<0&&b.qr==='w')i=O.findIndex(o=>o.n==='Mengaji');if(i>=0){b.id=O[i].id;O.splice(i,1)}});return N};D.cj.wd=keep(D.cj.wd);D.cj.we=keep(D.cj.we);D.cj.jv=5;D.cj.wcap=Math.max(+D.cj.wcap||0,300);D.cj.camp=D.cj.camp||Object.assign({},CJ_CAMP);setTimeout(hpSaveD,0)}return}D.cj=cjDefaults();setTimeout(hpSaveD,0)}
+  if(D.cj){if(D.cj.jv===5){['wd','we'].forEach(k=>{D.cj[k]=cjTo6(D.cj[k])});D.cj.jv=6;setTimeout(hpSaveD,0)}else if((D.cj.jv||1)<5){const keep=L=>{const N=cjSchool(),O=(L||[]).slice();N.forEach(b=>{let i=O.findIndex(o=>o.n===b.n&&o.t===b.t);if(i<0)i=O.findIndex(o=>o.n===b.n);if(i<0&&b.qr==='w')i=O.findIndex(o=>o.n==='Mengaji');if(i>=0){b.id=O[i].id;O.splice(i,1)}});return N};D.cj.wd=keep(D.cj.wd);D.cj.we=keep(D.cj.we);D.cj.jv=6;D.cj.wcap=Math.max(+D.cj.wcap||0,300);D.cj.camp=D.cj.camp||Object.assign({},CJ_CAMP);setTimeout(hpSaveD,0)}return}D.cj=cjDefaults();setTimeout(hpSaveD,0)}
 
 /* ---------- mata ---------- */
 function cjUsed(D,wk){return(D.log||[]).filter(e=>e.k==='cj'&&hpWkKey(e.wt||e.t)===wk).reduce((a,e)=>a+(+e.v||0),0)}
 function cjAdd(D,ref,v,n,d){if((D.log||[]).some(e=>e.ref===ref))return 0;const room=Math.max(0,(+D.cj.wcap||100)-cjUsed(D,cjWk(d))),x=Math.min(+v||0,room);
   D.log=D.log||[];D.log.push({id:newId(),t:Date.now(),w:hpWho(),v:x,n,k:'cj',ref,wt:cjT12(d)});return x}
-function cjFullDay(d){const L=cjDay(d).filter(b=>b.k==='task'&&!b.bo);return L.length>0&&L.every(b=>cjSt(d,b.id)==='ok')}
+function cjFullDay(d){const L=cjNeed(d);return L.length>0&&L.every(b=>cjSt(d,b.id)==='ok')}
 function cjBonus(D,d){const C=D.cj;if(cjFullDay(d))cjAdd(D,'cj:'+d+':full',+C.full||0,'Cuti · Hari Hero Penuh',d);
   const wk=cjWk(d);let n=0;for(let i=0;i<7;i++){const x=cjAddD(wk,i);if((D.log||[]).some(e=>e.ref==='cj:'+x+':full'))n++}
   if(n>=5&&+C.stk)cjAdd(D,'cj:wk:'+wk,+C.stk,'Cuti · Streak 5 hari penuh',d);
@@ -157,7 +156,7 @@ function cjBonus(D,d){const C=D.cj;if(cjFullDay(d))cjAdd(D,'cj:'+d+':full',+C.fu
 /* markah latihan bertimer: siap dalam blok = penuh; lepas rehat sekali (<= 2x masa + 15 min) = 60%; lagi lewat = 20% (min 1) */
 function cjSug(d,b){const s=cjSub(d,b.id),p=+b.p||0;if(!b.lt)return{v:p,ot:0};const st=new Date(d+'T'+b.t+':00').getTime(),el=((s?s.t:Date.now())-st)/6e4,m=+b.m||30;
   if(el<=m)return{v:p,ot:1};if(el<=2*m+15)return{v:Math.max(1,Math.round(p*.6)),ot:0};return{v:Math.max(1,Math.round(p*.2)),ot:0}}
-function cjDecide(d,id,ok,c,vo){const D=hpDoc();if(!D||!D.cj)return 0;const b=cjDay(d,true).find(z=>z.id===id)||cjSub(d,id)||{n:'Blok',p:0};
+function cjDecide(d,id,ok,c,vo){const D=hpDoc();if(!D||!D.cj)return 0;const b=cjFind(d,id)||cjSub(d,id)||{n:'Blok',p:0};
   D.cjd=D.cjd||{};const dd=D.cjd[d]=D.cjd[d]||{};let v=0;
   if(ok){const sg=b.lt?cjSug(d,b):{v:+b.p||0,ot:0},pv=vo!=null?+vo:sg.v;dd[id]={s:'ok',t:Date.now(),w:hpWho(),v:0,ot:sg.ot&&pv>=(+b.p||0)?1:0};v=cjAdd(D,'cj:'+d+':'+id,pv,'Cuti · '+b.n,d);dd[id].v=v;cjBonus(D,d)}
   else dd[id]={s:'no',t:Date.now(),w:hpWho(),c:c||''};
@@ -243,13 +242,13 @@ function cjKid(){if(!cjMe()||!S.ready)return'';const C=cjD();if(!C)return'';cons
     h+=`<div class="cjbig2 cj-${c.k}">${cjStk(cjIk(c),'xl')}<div class="cjb2-m"><span class="cjnow-l">SEKARANG · ${cjTs(c.t)} – ${cjTs(et)}</span><b class="cjb2-n">${esc(cjBn(c))}</b>${c.k==='task'?`<span class="cjb2-p">+${c.p} HERO POINTS</span>`:''}<span class="cjnow-d">${esc(c.d||'')}</span>
       <span class="cjclock" id="cj-clock" data-end="${end}">${cjClk(left)}</span><span class="cjnow-left" id="cj-left" hidden></span><div class="cjtbar" aria-hidden="true"><i id="cj-tbar" style="width:${Math.min(100,left/Math.max(1,+c.m||1)*100).toFixed(1)}%"></i></div>
       ${c.lt?`<p class="cjlt">⚡ Siap dalam masa = <b>+${c.p} penuh</b>. Lewat = markah dipotong. 3 latihan on time = Kombo +3!</p>`:''}</div>
-      <div class="cjb2-a">${c.k==='task'?cjTaskAct(d,c,true):c.k==='play'?cjPlayBoard(d,c):''}</div></div>`}
+      <div class="cjb2-a">${c.k==='task'?cjTaskAct(d,c,true):c.k==='play'?cjPlayBoard(d,c):''}${cjPzRow(d,c)}</div></div>`}
   else h+=`<div class="cjbig2 cj-rest">${cjStk(nx?cjIk(nx):'tidur','xl')}<div class="cjb2-m"><b class="cjb2-n">${nx?'Rehat dulu':'Hari dah habis!'}</b><span class="cjnow-d">${nx?'Misi seterusnya pukul '+cjTm(nx.t)+': '+esc(nx.n):'Tidur awal, esok ada misi baru.'}</span></div></div>`;
   h+=`<div class="cjbp"><span class="cjbp-l">⭐ Bonus hari ni</span>${CJ_BP.map(x=>{const st=cjSt(d,x[0]);return`<button class="cjbpp ${st}" data-cj="bp|${x[0]}" ${st==='ok'||st==='wait'?'disabled':''}>${cjStk(x[2],'sm')}${esc(x[1])} <b>${st==='ok'?'✓':st==='wait'?'⏳':'+'+x[3]}</b></button>`}).join('')}</div>`;
   h+=`<div class="cjtl">`+L.map(b=>{const s0=cjMin(b.t),past=m>=s0+(+b.m||0),now=c&&c.id===b.id,st=b.k==='task'?cjSt(d,b.id):'';
-    if(b.k!=='task')return`<div class="cjtr cjmn ${past?'past':''} ${now?'on':''}"><span class="cjtt">${cjTs(b.t)}</span><div class="cjtc">${cjStk(cjIk(b),'sm')}<span class="cjtn">${esc(b.n)}</span><i class="ty">${CJ_TY[b.k]}</i></div></div>`;
+    if(b.k!=='task')return`<div class="cjtr cjmn ${past?'past':''} ${now?'on':''}"><span class="cjtt">${cjTs(b.t)}</span><div class="cjtc">${cjStk(cjIk(b),'sm')}<span class="cjtn">${esc(b.n)}</span><i class="ty">${CJ_TY[b.k]}</i>${now?'':cjPzRow(d,b)}</div></div>`;
     const miss=past&&(st===''||st==='no');
-    const act=st==='ok'?`<span class="cjtb ok">✓</span>`:st==='wait'?`<span class="cjtb wt">⏳</span>`:now?`<span class="cjtb nw">SEKARANG</span>`:miss?`<button class="cjtb go" data-cj="sheet|${d}|${b.id}">DAH SIAP</button>`:st==='no'?`<span class="cjtb no">↺</span>`:`<span class="cjtb later">Nanti</span>`;
+    const act=st==='ok'?`<span class="cjtb ok">✓</span>`:st==='wait'?`<span class="cjtb wt">⏳</span>`:now?`<span class="cjtb nw">SEKARANG</span>`:miss?`<button class="cjtb go" data-cj="sheet|${d}|${b.id}">DAH SIAP</button>`:st==='x'?`<span class="cjtb later">✕</span>`:st==='no'?`<span class="cjtb no">↺</span>`:`<span class="cjtb later">Nanti</span>`;
     const qb=b.qr==='m'&&miss&&!now?cjQrBtns(d,b):'';
     return`<div class="cjtr ${st==='ok'?'done':''} ${now?'on':''} ${past?'past':''}"><span class="cjtt">${cjTs(b.t)}</span><div class="cjtc">${cjStk(cjIk(b))}<div class="cjtm"><b class="cjtn">${esc(cjBn(b))}</b><span class="cjtp">+${b.p}${b.lt?' ⏱':''}</span>${st==='ok'||st==='wait'?'':cjGoBtn(d,b)}</div>${act}</div></div>`+qb+(CJ.sheet===d+'|'+b.id&&!now?cjSheet(d,b):'')}).join('')+`</div>`;
   return h+nb+`<p class="note">Tekan DAH SIAP lepas buat. Mama atau Papa akan sahkan, baru Hero Points masuk.</p></div>`}
@@ -261,6 +260,7 @@ function cjTaskAct(d,b,big){const st=cjSt(d,b.id),x=(cjDec()[d]||{})[b.id];
   const otak=b.qr&&big?cjQrBtns(d,b):big&&b.lt&&!b.bl&&cjGoBtn(d,b)?`<div class="cjotak">${cjGoBtn(d,b,1)}</div>`:big&&(b.bl||/otak/i.test(b.n))?`<div class="cjotak"><button class="cjob y" data-cj="otak|sb">📘 Semak buku</button><button class="cjob b" data-cj="otak|lt">📝 Latihan app</button></div>`:big&&(b.dr||/diari/i.test(b.n))?`<div class="cjotak"><button class="cjob y" data-dr="open|${b.dr||'w'}">📔 Buka Diari Hero</button></div>`:'';
   if(st==='ok')return`<p class="cjok">✓ JOB WELL DONE! +${x&&x.v!=null?x.v:b.p}</p>`+otak;
   if(st==='wait')return`<p class="cjwait">⏳ Dah hantar. Tunggu Mama / Papa sahkan.</p>`+otak;
+  if(st==='x')return`<p class="cjno">✕ Tak buat${x&&x.w?' · '+esc(x.w):''}</p>`;
   const no=st==='no'?`<p class="cjno">↺ ${esc((x&&x.c)||'Cuba lagi')}${x&&x.w?' · '+esc(x.w):''}</p>`:'';
   if(CJ.sheet===d+'|'+b.id)return no+cjSheet(d,b);
   const sp=cjSteps(b),tk=cjStp(d,b.id),M=cjQr().m||{},mq=b.qr==='m'&&!cjMqKhatam()?cjMqToday(d):[],all=sp.every((_,i)=>tk[i])&&mq.every(x=>M[x[0]]===d);
@@ -273,7 +273,7 @@ function cjSheet(d,b){return`<div class="cjsheet"><p class="cjq">Macam mana tadi
 
 /* ---------- ibu bapa ---------- */
 const cjWhen=t=>{const x=new Date(t);return pad(x.getHours())+':'+pad(x.getMinutes())};
-function cjPendRows(list){return list.map(p=>{const key=p.d+'|'+p.id,b=cjDay(p.d,true).find(z=>z.id===p.id)||p,x=(cjDec()[p.d]||{})[p.id];
+function cjPendRows(list){return list.map(p=>{const key=p.d+'|'+p.id,b=cjFind(p.d,p.id)||p,x=(cjDec()[p.d]||{})[p.id];
   const sg=b.lt?cjSug(p.d,b):null,vo=CJ.vo[key]!=null?CJ.vo[key]:sg?sg.v:null;
   const sel=sg?`<label class="cjvo">⏱ ${sg.ot?'On time ⚡':'Lewat'} · markah <select class="txt sel" id="cjvo-${esc(p.d+p.id)}" data-cjvo="${esc(key)}">${[...new Set([+b.p||0,Math.max(1,Math.round((+b.p||0)*.6)),Math.max(1,Math.round((+b.p||0)*.2))])].map(v=>`<option ${v===vo?'selected':''}>${v}</option>`).join('')}</select></label>`:'';
   return`<div class="cjp"><div class="cjp-m"><b>${esc(b.n)}</b> <span class="cjpts">+${vo!=null?vo:+b.p||0}</span>${sel}<small>${p.d===cjToday()?'':esc(dm(new Date(p.d+'T12:00')))+' · '}${cjWhen(p.t)}${p.mo?' '+CJ_MO[p.mo]:''}${x&&x.s==='no'?' · hantar semula':''}</small>${p.nt?`<span class="cjnt">"${esc(p.nt)}"</span>`:''}</div>
@@ -286,8 +286,7 @@ function cjParent(){if(wkid()||!S.ready)return'';cjSync();const C=cjD();if(!C)re
   let h=cjCampCard(false)+`<div class="card cjpar" data-ck="cjpar"><div class="head"><h2>Cuti Maliq</h2><span class="tot">${cjDayPts(vd)} / ${cjMax(vd)}</span><button class="sedit" data-cj="ed">${CJ.ed?'Tutup':'✎ Ubah jadual'}</button></div>
    <p class="note">${vd===d?'Hari ni':esc(fmtD(vd))}${cjWeekName(vd)?' · '+esc(cjWeekName(vd)):''} · minggu ni ${used} / ${+C.wcap||100} mata · cuti ${esc(fmtD(C.start))} – ${esc(fmtD(C.end))}</p>`;
   if(p.length)h+=`<p class="hpsub">Tunggu sahkan${p.length>1?` <button class="lk" data-cj="okall">✓ Semua</button>`:''}</p>`+cjPendRows(p);
-  h+=`<div class="cjlist par">`+(fr?`<p class="note">Hari bebas. Tiada jadual, tiada peringatan.</p>`:L.filter(b=>b.k==='task').map(b=>{const st=cjSt(vd,b.id),s=cjSub(vd,b.id),x=(cjDec()[vd]||{})[b.id];
-    return`<div class="cjr cj-task"><span class="cjr-t">${cjTs(b.t)}</span><span class="cjr-n">${esc(b.n)}<small>+${b.p}${s&&s.nt?' · "'+esc(s.nt)+'"':''}${st==='no'&&x&&x.c?' · '+esc(x.c):''}</small></span><span class="cjr-s">${st==='ok'?`<button class="cjmini ok" data-cj="undo|${vd}|${b.id}" aria-label="Batal sahkan ${esc(b.n)}">✓ ${x&&x.v!=null?'+'+x.v:''}</button>`:st==='wait'?'<i class="wt">⏳</i>':vd>d?'':`<button class="cjmini" data-cj="ok|${vd}|${b.id}" aria-label="Sahkan ${esc(b.n)}">Sahkan</button>`}</span></div>`}).join(''))+`</div>`;
+  h+=`<div class="cjlist par">`+(fr?`<p class="note">Hari bebas. Tiada jadual, tiada peringatan.</p>`:L.map(b=>cjParRow(vd,b,L)).join(''))+`</div>`;
   if(window.blStudyRows)h+=blStudyRows(vd)+blAiLine([vd],vd===d?'hari ni':esc(fmtD(vd)));
   const wh=cjWh(vd);if(wh&&!(D.whg||{})[vd])h+=`<div class="cjp"><div class="cjp-m"><b>🎡 Hadiah roda: ${esc(wh.r)}</b><small>Hari Hero Penuh</small></div><div class="cjp-a"><button class="mini hpyes" data-cj="whg|${vd}">Dah tunaikan</button></div></div>`;
   const tm=cjAddD(d<C.start?cjAddD(C.start,-1):d,1),bh=(C.bh||{})[tm];if(bh&&cjOn(tm)&&!(C.free||{})[tm])h+=`<p class="cjbh">🧺 Bahan Misi Tema ${tm===cjAddD(d,1)?'esok':esc(fmtD(tm))}: <b>${esc(bh)}</b></p>`;
@@ -296,7 +295,7 @@ function cjParent(){if(wkid()||!S.ready)return'';cjSync();const C=cjD();if(!C)re
 /* penambahbaikan 8: laporan 7 hari */
 function cjReport(end){const days=[];for(let i=6;i>=0;i--){const x=cjAddD(end,-i);if(cjOn(x))days.push(x)}if(!days.length)return'<p class="note">Belum ada hari cuti.</p>';
   const miss={},mood={a:0,b:0,c:0};let pts=0;
-  const rows=days.map(x=>{const L=cjDay(x).filter(b=>b.k==='task'),ok=L.filter(b=>cjSt(x,b.id)==='ok').length;pts+=cjDayPts(x);
+  const rows=days.map(x=>{const L=cjNeed(x),ok=L.filter(b=>cjSt(x,b.id)==='ok').length;pts+=cjDayPts(x);
     if(x<cjToday())L.forEach(b=>{if(cjSt(x,b.id)!=='ok')miss[b.n]=(miss[b.n]||0)+1});Object.values((cjK().sub||{})[x]||{}).forEach(s=>{if(mood[s.mo]!=null)mood[s.mo]++});
     const fr=(cjD().free||{})[x];return{x,ok,n:L.length,fr}});
   const P=typeof blS==='function'?blS():{},sub={};(P.s||[]).concat((P.lt||[]).map(z=>Object.assign({},z,{bkn:'Latihan '+(typeof BL_SN==='function'?BL_SN(z.sub):z.sub)}))).filter(z=>days.includes(z.d)).forEach(z=>{const k=z.bkn||'Lain';sub[k]=sub[k]||[0,0];sub[k][0]+=z.ok;sub[k][1]+=z.n});
@@ -318,6 +317,7 @@ function cjEditor(){const E=CJ.ed,t=CJ.edt,tb=[['wd','Isnin – Jumaat'],['we','
       <input class="txt" id="cje-${t}-${i}-n" data-cje="${t}|${i}|n" value="${esc(b.n)}" maxlength="40" aria-label="Nama blok">
       <input class="txt" id="cje-${t}-${i}-d" data-cje="${t}|${i}|d" value="${esc(b.d||'')}" maxlength="120" placeholder="${b.tm?'Ikut Misi Tema hari tu':'Apa nak buat'}" aria-label="Penerangan">
       ${b.k==='task'?`<input class="txt" id="cje-${t}-${i}-st" data-cje="${t}|${i}|st" value="${esc(cjSteps(b).join(', '))}" maxlength="200" placeholder="Langkah kecil, pisah dengan koma (pilihan)" aria-label="Langkah kecil">`:''}
+      ${(b.pz||[]).length?`<div class="cjpz">${b.pz.map((p,j)=>`<button class="cjpzb ${p.w?'w':''}" data-cj="epz|${t}|${i}|${j}" aria-label="Buang pil ${esc(p.n)}">${esc(p.n)} ×</button>`).join('')}</div>`:''}
       <div class="cjeb-a">${b.tm?'<span class="note">Guna Misi Tema</span>':''}<button class="mini" data-cj="emv|${t}|${i}|-1" aria-label="Naik">↑</button><button class="mini" data-cj="emv|${t}|${i}|1" aria-label="Turun">↓</button><button class="mini" data-cj="erm|${t}|${i}" aria-label="Buang ${esc(b.n)}">×</button></div></div>`).join('')+
       `<button class="btn ghost" data-cj="eadd|${t}">＋ Tambah blok</button>`;
     const scr=L.filter(b=>b.k==='screen').reduce((a,b)=>a+(+b.m||0),0);if(scr>60)h+=`<p class="cjwarn">Masa skrin ${scr} minit. Mira tetapkan 1 jam sahaja.</p>`}
@@ -361,6 +361,8 @@ function cjClick(b,d){if(d.cj==null)return false;const[a,x,y,z]=d.cj.split('|'),
     if(a==='otak'){if(!window.blOpen)return true;if(x==='sb'){blOpen('home');blSbStart()}else{BLS.lt=null;blOpen('lt')}return true}
     if(a==='cancel'){CJ.sheet=null;return R()}
     if(a==='xo'){CJ.xo=!CJ.xo;return R()}
+    if(a==='pz'){cjPzKid(x,y);return R()}
+    if(a==='pzx'){const P=cjKW();P.pk=P.pk||{};(P.pk[x]=P.pk[x]||{})[y]={t:Date.now(),v:0};cjSaveK();toast('Dibatalkan. Jadual balik asal.');return R()}
     if(a==='bp'){const X=CJ_BP.find(q=>q[0]===x),d0=cjToday(),st=cjSt(d0,x);if(!X||st==='ok'||st==='wait')return R();
       const P=cjKW();(P.sub[d0]=P.sub[d0]||{})[x]={t:Date.now(),mo:'',nt:'',n:'Bonus · '+X[1],p:X[3]};cjSaveK();try{cjSound('sent')}catch(_){}toast('Dihantar! Mama / Papa akan sahkan.');return R()}
     if(a==='xs'){const X=CJ_X.find(q=>q[0]===x),d0=cjToday(),st=cjSt(d0,x);if(!X||st==='ok'||st==='wait')return R();
@@ -376,6 +378,7 @@ function cjClick(b,d){if(d.cj==null)return false;const[a,x,y,z]=d.cj.split('|'),
   if(a==='okall'){const p=cjPend();let t=0;p.forEach(q=>{const k=q.d+'|'+q.id;t+=cjDecide(q.d,q.id,true,'',CJ.vo[k]);delete CJ.vo[k]});hpSaveD();toast(p.length+' misi disahkan, +'+t+' mata.');return R()}
   if(a==='rej'){CJ.rej=CJ.rej===x+'|'+y?null:x+'|'+y;return R()}
   if(a==='no'){delete CJ.vo[x+'|'+y];cjDecide(x,y,false,CJ_NO[+z]||'');hpSaveD();CJ.rej=null;toast('Maliq diminta buat lagi.');return R()}
+  if(cjParAct(D,a,x,y))return R();
   if(a==='undo'){cjUndo(x,y);hpSaveD();toast('Pengesahan dibatalkan.');return R()}
   if(a==='whg'){D.whg=D.whg||{};D.whg[x]=Date.now();hpSaveD();return R()}
   if(a==='free'){const C=D.cj;C.free=C.free||{};if(C.free[x])delete C.free[x];else C.free[x]=1;hpSaveD();return R()}
@@ -383,12 +386,13 @@ function cjClick(b,d){if(d.cj==null)return false;const[a,x,y,z]=d.cj.split('|'),
   if(!CJ.ed)return R();const E=CJ.ed;
   if(a==='etab'){CJ.edt=x;return R()}
   if(a==='emv'){const L=E[x],i=+y,j=i+(+z);if(L[j]){[L[i],L[j]]=[L[j],L[i]]}return R()}
+  if(a==='epz'){E[x][+y].pz.splice(+z,1);return R()}
   if(a==='erm'){E[x].splice(+y,1);return R()}
   if(a==='eadd'){const L=E[x],last=L[L.length-1],t=last?cjMin(last.t)+(+last.m||0):480;L.push({id:newId(),t:pad(Math.floor(t/60)%24)+':'+pad(t%60),m:30,k:'task',n:'Misi baru',d:'',p:2});return R()}
   if(a==='efree'){E.free=E.free||{};if(E.free[x])delete E.free[x];else E.free[x]=1;return R()}
   if(a==='ereset'){const keep={free:E.free,th:E.th,thw:E.thw};CJ.ed=Object.assign(cjDefaults(),keep);toast('Jadual asal dimuat. Tekan Simpan untuk guna.');return R()}
   if(a==='esave'){if(E.end<E.start){toast('Tarikh habis mesti selepas tarikh mula.');return R()}['wd','we'].forEach(k=>E[k].sort((p,q)=>cjMin(p.t)-cjMin(q.t)));
-    D.cj=E;hpSaveD();CJ.ed=null;toast('Jadual disimpan.');return R()}
+    Object.keys(E.od||{}).forEach(k=>{if(k>=cjToday())delete E.od[k]});D.cj=E;hpSaveD();CJ.ed=null;toast('Jadual disimpan.');return R()}
   return R()}
 window.cjClick=cjClick;
 
@@ -435,7 +439,7 @@ function cjWheel(o){const C=cjD()||{},rw=(C.rw&&C.rw.length?C.rw:CJ_RW).slice(0,
 function cjNext(){const o=CJQ.shift();if(!o){cjShowing=false;return}cjShowing=true;if(o.ty==='wheel'){if(cjWh(o.d)){cjNext();return}return cjWheel(o)}const b=o.b||{},M=window.hpModel?hpModel():null;
   const ttl={task:'MASA '+String(b.n||'').toUpperCase()+'!',play:'MASA MAIN!',screen:'MASA SKRIN',rest:String(b.n||'REHAT').toUpperCase()}[b.k]||'';
   let cls='',big='',sub='',btn='OKAY!',btn2='',extra='',burst='#FFD23F';
-  if(o.ty==='start'){cls='cj-'+b.k;big=ttl;sub=(o.pre?o.pre+' ':'')+(b.k==='task'?esc(b.d||''):esc(b.n)+(b.d?' · '+esc(b.d):''))+(b.k!=='task'?` <b>${+b.m||0} minit</b>`:'');
+  if(o.ty==='start'){const wj=(b.pz||[]).filter(p=>p.w).map(p=>esc(p.n)).join(', ');cls='cj-'+b.k;big=ttl;sub=(o.pre?o.pre+' ':'')+(wj?'Wajib: <b>'+wj+'</b>. ':'')+(b.k==='task'?esc(b.d||''):esc(b.n)+(b.d?' · '+esc(b.d):''))+(b.k!=='task'?` <b>${+b.m||0} minit</b>`:'');
     if(b.k==='task'){extra=`<span class="cjpp">+${b.p} HERO POINTS bila Mama sahkan</span>`;btn='OKAY, AKU MULA!'}else if(b.k==='play'){btn='YEAH!';burst='#9BE3B0'}else if(b.k==='screen'){btn='OKAY';burst='#A9C8FF'}}
   else if(o.ty==='nag'){cls='cj-nag';big=String(b.n||'').toUpperCase()+' DAH SIAP?';sub='Kalau dah siap, tekan DAH SIAP. Kalau belum, jom buat sekarang!';btn='DAH SIAP!';btn2='BELUM, AKU BUAT SEKARANG';burst='#FFB000'}
   else if(o.ty==='warn'){cls='cj-warn';big='5 MINIT LAGI!';sub='Masa skrin nak habis. Simpan game atau video sekarang.';btn='OKAY';burst='#A9C8FF'}
@@ -461,8 +465,8 @@ function cjTick(){if(!cjMe()||!S.ready)return;const C=cjD();if(!C)return;const d
   const first=!seen.init;seen.init=1;const dec=cjDec();
   const wins=[];
   Object.keys(dec).filter(x=>x>=cjAddD(d,-7)).forEach(x=>Object.keys(dec[x]).forEach(id=>{const r=dec[x][id],k='a'+x+'|'+id+'|'+r.t;if(seen[k])return;seen[k]=1;ch=true;if(first)return;
-    const n=(cjSub(x,id)||{}).n||(cjDay(x,true).find(q=>q.id===id)||{}).n||'';
-    if(r.s==='ok')wins.push({v:+r.v||0,n});else cjPopShow({ty:'no',c:r.c,w:r.w,n})}));
+    const n=(cjSub(x,id)||{}).n||(cjFind(x,id)||{}).n||'';
+    if(r.s==='ok')wins.push({v:+r.v||0,n});else if(r.s!=='x')cjPopShow({ty:'no',c:r.c,w:r.w,n})}));
   {const rk=cjRk(Math.max(0,cjCampPts()));if(seen.rk==null||first){seen.rk=rk;ch=true}else if(rk>seen.rk){ch=true;seen.rk=rk;setTimeout(()=>cjPopShow({ty:'full',v:0,big:'NAIK PANGKAT: '+CJ_RK[rk][0].toUpperCase()+'!',sub:rk===4?'Kapten Maliq! Misi Camp Askar berjaya!':'Teruskan, askar! Kapten makin dekat.'}),50)}}
   if(wins.length)cjPopShow({ty:'win',v:wins.reduce((a,w)=>a+w.v,0),n:wins.map(w=>w.n).join(' · ')});   /* "Sahkan semua" = satu animasi */
   const D=hpDoc();((D&&D.log)||[]).forEach(e=>{if(e.k!=='cj'||!/(:full$|^cj:wk:)/.test(e.ref||''))return;const k='b'+e.ref;if(seen[k])return;seen[k]=1;ch=true;if(first||!e.v)return;
@@ -485,13 +489,14 @@ let cjLastBlk='';setInterval(()=>{if(!cjMe()||document.visibilityState!=='visibl
 /* ---------- Misi minggu ni masa cuti = kiraan dari jadual (6 Dis 2026, Mira: "Ganti dengan jadual", tak dikira dua kali) ---------- */
 const CJ_WKG=[['solat','Solat 5 waktu',b=>/solat/i.test(b.n)],['gigi','Gosok gigi',b=>/gigi/i.test(b.n)],['mengaji','Mengaji',b=>!!b.qr||/mengaji/i.test(b.n)],['buku','Latihan on time',b=>!!b.lt],['diari','Diari',b=>!!b.dr||/diari/i.test(b.n)]];
 function cjWkBig(wk){const days=[];for(let i=0;i<7;i++){const x=cjAddD(wk,i);if(cjOn(x))days.push(x)}if(!days.length)return'';
-  const rows=CJ_WKG.map(([ik,n,f])=>{let done=0,tot=0,p=0,lo=99,got=0;days.forEach(x=>cjDay(x).filter(b=>b.k==='task'&&f(b)).forEach(b=>{tot++;p=Math.max(p,+b.p||0);lo=Math.min(lo,+b.p||0);const st=cjSt(x,b.id),dx=(cjDec()[x]||{})[b.id]||{};if(st==='ok'){done++;got+=dx.v!=null?+dx.v:(+b.p||0)}}));return{ik,n,done,tot,got,p:lo<p?lo+'–'+p:p}}).filter(r=>r.tot);
+  const rows=CJ_WKG.map(([ik,n,f])=>{let done=0,tot=0,p=0,lo=99,got=0;days.forEach(x=>cjNeed(x).filter(f).forEach(b=>{tot++;p=Math.max(p,+b.p||0);lo=Math.min(lo,+b.p||0);const st=cjSt(x,b.id),dx=(cjDec()[x]||{})[b.id]||{};if(st==='ok'){done++;got+=dx.v!=null?+dx.v:(+b.p||0)}}));return{ik,n,done,tot,got,p:lo<p?lo+'–'+p:p}}).filter(r=>r.tot);
   const nd=days.filter(x=>!(cjD().free||{})[x]).length;CJ_BP.forEach(x=>{const done=days.filter(d=>cjSt(d,x[0])==='ok').length;if(nd)rows.push({ik:x[2],n:x[1],done,tot:nd,got:done*x[3],p:x[3]})});
+  const G={};days.forEach(x=>cjDay(x).forEach(b=>(b.pz||[]).forEach(p=>{if(/gigi/i.test(p.n))return;const g=G[p.n]=G[p.n]||{ik:cjPzIk(p),n:p.n,got:0,p:+p.p||0},dx=(cjDec()[x]||{})[p.id]||{};if(cjSt(x,p.id)==='ok')g.got+=dx.v!=null?+dx.v:(+p.p||0)})));rows.push(...Object.values(G));
   return`<div class="cjwk">${rows.map(r=>`<div class="cjwkr">${cjStk(r.ik,'')}<div class="cjwkm"><b>${esc(r.n)}</b><small>+${r.p} setiap kali</small></div><span class="cjwkn"><b>+${r.got}</b></span></div>`).join('')}</div><p class="note">Kiraan datang dari jadual cuti. Tekan DAH SIAP dalam jadual, tak perlu tick dua kali.</p>`}
 window.cjWkBig=cjWkBig;
 /* tugasan jadual yang terlepas minggu ni (blok dah tamat, tak dihantar / ditolak), dikumpul ikut nama */
 function cjMissed(wk){const out={},t=cjToday(),m=cjNowMin();for(let i=0;i<7;i++){const x=cjAddD(wk,i);if(!cjOn(x)||x>t)continue;
-  cjDay(x).forEach(b=>{if(b.k!=='task'||b.bo)return;if(x===t&&m<cjMin(b.t)+(+b.m||0)+60)return;const st=cjSt(x,b.id);if(st==='ok'||st==='wait')return;const n=cjBn(b),o=out[n]=out[n]||{n,p:0,c:0};o.c++;o.p+=+b.p||0})}
+  cjNeed(x).forEach(b=>{if(cjSt(x,b.id)!=='x'&&x===t&&m<cjMin(b.t)+(+b.m||0)+60)return;const st=cjSt(x,b.id);if(st==='ok'||st==='wait')return;const n=cjBn(b),o=out[n]=out[n]||{n,p:0,c:0};o.c++;o.p+=+b.p||0})}
   return Object.values(out).sort((a,b)=>b.p-a.p)}
 window.cjMissed=cjMissed;
 /* butang BUAT terus dari jadual (6 Dis 2026, Mira) */
@@ -502,3 +507,101 @@ function cjGo(d,id){const b=cjDay(d,true).find(z=>z.id===id);if(!b)return;const 
   if(b.qr==='m'){const M=cjQr().m||{},x=cjMqToday(d).find(z=>M[z[0]]!==d)||cjMqToday(d)[0];if(x)return cjRdOpen('m',x[0],d);return}
   if(/buku/i.test(n)&&typeof bxPlan==='function'){const p=bxPlan()[0];if(p)return bxOpen(p.b,p.ms);toast('Tiada Misi Buku hari ni.');return}
   if(typeof AP==='object'){S.main='kap';AP.sh=null;if(/sifir/i.test(n)){AP.v='sifir';AP.g=null;AP.sel=null;AP.sm='blitz'}else if(/eja/i.test(n)){AP.v='w';AP.w='english'}else{AP.v='w';AP.w='islam'}window.scrollTo(0,0);render(true)}}
+
+/* ---------- Jadual v3 (7 Dis 2026, Mira): pil wajib / bonus dalam slot (b.pz), ✕ ✓, tukar aktiviti, tambah kad ----------
+ * pz: [{id,n,p,w:1 wajib,x:minit tambahan}] · cj.od[tarikh] = jadual hari tu sahaja · pilih pil x: kid p-maliq-cj.pk, ibu bapa cjpk ({t,v}, terbaru menang)
+ * cjShift MESTI sama dengan day_blocks() dalam Mac mini cuti_push.py. Status 'x' = ibu bapa tanda tak buat (0 mata, tiada tolakan). */
+const CJ_PZ0='2026-12-07',CJ_XS=15;   /* sebelum tarikh ni pil wajib tak dikira */
+const CJ_PZ={pagi:[['pz-gigi1','Gosok gigi',2,1],['bp-pinggan','Basuh pinggan',1,1],['pz-sampah','Buang sampah',1,1],['pz-sarapan','Buat sarapan sendiri',2]],
+  main:[['pz-mainadik','Main dengan adik',1],['pz-exercise','Exercise',1],['bp-adik','Jaga adik',1],['bp-sidai','Sidai baju',1,0,30]],
+  lunch:[['pz-pinggan2','Basuh pinggan',1,1]],malam:[['pz-pinggan3','Basuh pinggan',1,1]],tidur:[['pz-gigi2','Gosok gigi',2,1]]};
+const cjPzMk=(id,n,p,w,x)=>Object.assign({id,n,p},w?{w:1}:{},x?{x}:{});
+function cjPzDef(k){return CJ_PZ[k].map(a=>cjPzMk(...a))}
+const cjPzIk=p=>/gigi/i.test(p.n)?'gigi':/pinggan/i.test(p.n)?'pinggan':/sarapan/i.test(p.n)?'sarapan':/sidai/i.test(p.n)?'sidai':/adik/i.test(p.n)?'adik':/exercise/i.test(p.n)?'luar':'bintang';
+const cjHM=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
+/* jadual jv 5 -> 6: slot Gosok gigi jadi pil (id blok lama kekal supaya yang dah disahkan tak hilang); blok yang Mama ubah tak disentuh */
+function cjTo6(L){L=(L||[]).slice();const f=(n,t)=>L.find(b=>b.n===n&&(!t||t(cjMin(b.t)))),put=(b,k)=>{if(b&&!b.pz)b.pz=cjPzDef(k)};
+  const g1=f('Gosok gigi',t=>t<720),ms=f('Mandi & sarapan'),g2=f('Gosok gigi',t=>t>=720);put(ms,'pagi');
+  if(g1&&ms){ms.pz[0].id=g1.id;if(cjMin(g1.t)+(+g1.m||0)===cjMin(ms.t)){ms.t=g1.t;ms.m=(+ms.m||0)+(+g1.m||0)}ms.d='Mandi, gosok gigi dan sarapan';L=L.filter(b=>b!==g1)}
+  put(f('Main pagi'),'main');put(f('Lunch + TV'),'lunch');put(f('Makan malam'),'malam');
+  if(g2){const p=cjPzDef('tidur');p[0].id=g2.id;Object.assign(g2,{id:newId(),k:'rest',n:'Siap tidur',d:'Gosok gigi, tukar baju tidur',p:0,pz:p})}
+  return L}
+function cjPick(d,id){const a=((cjK().pk||{})[d]||{})[id],b=(((hpDoc()||{}).cjpk||{})[d]||{})[id],z=!a?b:!b?a:a.t>b.t?a:b;return!!(z&&z.v)}
+const cjLock=b=>/solat/i.test(b.n||'');
+/* slot main / rehat pertama selepas i yang cukup panjang untuk beri x minit, tanpa melepasi waktu solat */
+function cjAbs(L,i,x){for(let j=i+1;j<L.length;j++){if(cjLock(L[j]))return-1;if(L[j].k!=='task'&&(+L[j].m||0)>=x+CJ_XS)return j}return-1}
+function cjShift(d,L){L.forEach((b,i)=>(b.pz||[]).forEach(p=>{const x=+p.x||0;if(!x||!cjPick(d,p.id))return;const j=cjAbs(L,i,x);if(j<0)return;
+  b.m=(+b.m||0)+x;for(let q=i+1;q<=j;q++)L[q].t=cjHM(cjMin(L[q].t)+x);L[j].m-=x}));return L}
+/* semua yang wajib hari tu: misi + pil wajib */
+function cjNeed(d){const out=[];cjDay(d).forEach(b=>{if(b.k==='task')out.push(b);if(d>=CJ_PZ0)(b.pz||[]).forEach(p=>{if(p.w)out.push({id:p.id,n:p.n,p:p.p,t:b.t,m:b.m,k:'task',w:1})})});return out}
+function cjFind(d,id){for(const b of cjDay(d,true)){if(b.id===id)return b;const p=(b.pz||[]).find(z=>z.id===id);if(p)return{id,n:(p.w?'':'Bonus · ')+p.n,p:p.p}}return null}
+function cjPzAt(d,id){const L=cjDay(d),i=L.findIndex(b=>(b.pz||[]).some(p=>p.id===id));return i<0?null:{L,i,b:L[i],p:L[i].pz.find(p=>p.id===id)}}
+const cjPzOpen=(d,b)=>d>cjToday()||(d===cjToday()&&cjNowMin()<cjMin(b.t)+(+b.m||0));
+const cjPzCan=(d,q)=>!!q.p.x&&!cjPick(d,q.p.id)&&cjPzOpen(d,q.b)&&cjAbs(q.L,q.i,+q.p.x)>=0;
+function cjPzRow(d,b){if(!(b.pz||[]).length)return'';const kid=wkid();
+  return`<div class="cjpz ${kid?'cjkd':''}">${b.pz.map(p=>{const st=cjSt(d,p.id),pk=p.x&&cjPick(d,p.id)&&st!=='ok'&&st!=='wait';
+    return`<button class="cjpzb ${p.w?'w':''} ${st} ${pk?'pk':''}" data-cj="pz|${d}|${p.id}" ${kid&&(st==='ok'||st==='wait')?'disabled':''} aria-label="${esc(p.n)}${p.w?', wajib':', bonus'}${st==='ok'?', disahkan':st==='wait'?', tunggu sahkan':''}">${st==='ok'?'✓ ':st==='wait'?'⏳ ':st==='no'?'↺ ':''}${esc(p.n)} <b>${pk?'dipilih':'+'+p.p}</b></button>${pk&&cjPzOpen(d,b)?`<button class="cjpzb off" data-cj="pzx|${d}|${p.id}" aria-label="Batal ${esc(p.n)}">✕</button>`:''}`}).join('')}</div>`}
+function cjPzMsg(d,id){const q=cjPzAt(d,id),w=q&&q.L.slice(q.i+1).find(b=>b.k==='task');return q?q.p.n+' dipilih. '+q.b.n+' tambah '+q.p.x+' minit'+(w?', '+w.n+' mula '+cjTs(w.t):'')+'.':''}
+/* tablet: pil biasa = hantar terus; pil x (Sidai baju) = pilih dulu, tekan lagi bila siap */
+function cjPzKid(d,id){const q=cjPzAt(d,id),st=cjSt(d,id);if(!q||d!==cjToday()||st==='ok'||st==='wait')return;const P=cjKW();
+  if(cjPzCan(d,q)){P.pk=P.pk||{};(P.pk[d]=P.pk[d]||{})[id]={t:Date.now(),v:1};cjSaveK();toast(cjPzMsg(d,id)+' Tekan lagi bila dah siap.');return}
+  (P.sub[d]=P.sub[d]||{})[id]={t:Date.now(),mo:'',nt:'',n:(q.p.w?'':'Bonus · ')+q.p.n,p:+q.p.p||0};cjSaveK();try{cjSound('sent')}catch(_){}toast('Dihantar! Mama / Papa akan sahkan.')}
+
+/* ibu bapa: satu baris jadual */
+const CJ_ADD=[['Wajib (pil)',[['Gosok gigi',2],['Buang sampah',1],['Basuh pinggan',1]]],['Bonus (pil)',[['Buat sarapan sendiri',2],['Main dengan adik',1],['Jaga adik',1],['Exercise',1],['Sidai baju',1,30]]],
+  ['Latihan (kad sendiri)',[['Misi Buku',5,30,'Helai buku hari ni'],['Raksasa Sifir',5,30,'Buka A+ › Raksasa Sifir'],['Eja Hero',5,30,'Buka A+ › Eja Hero'],['Baca kuat',5,15,'Baca buku kuat-kuat']]]];
+function cjParRow(d,b,L){const t0=cjToday(),st=cjSt(d,b.id),s=cjSub(d,b.id),x=(cjDec()[d]||{})[b.id],task=b.k==='task',mv=CJ.mv&&CJ.mv!==b.id,lock=cjLock(b),n=esc(cjBn(b));
+  const ic=!task?(cjPzOpen(d,b)?'<i>+ Tambah</i>':''):lock?'':mv?'<i>Tukar</i>':'<i>⇅</i>';
+  const sub=`${+b.m||0} minit${task?` <em>+${st==='ok'&&x&&x.v!=null?x.v:b.p}</em>`:''}${st==='wait'?' ⏳':''}${s&&s.nt?' "'+esc(s.nt)+'"':''}${st==='no'&&x&&x.c?' '+esc(x.c):''}`;
+  const in2=`<span><b>${n}</b><small>${sub}</small></span>${ic}`;
+  const btn=task?(lock?`<div class="cjq-n">${in2}</div>`:`<button class="cjq-n" data-cj="mv|${d}|${b.id}" aria-label="${mv?'Tukar dengan':'Alih'} ${n}">${in2}</button>`):ic?`<button class="cjq-n" data-cj="ad|${d}|${b.id}" aria-label="Tambah dalam ${n}">${in2}</button>`:`<div class="cjq-n">${in2}</div>`;
+  const act=task&&d<=t0?`<button class="cjq-b n" data-cj="tb|${d}|${b.id}" aria-pressed="${st==='x'}" aria-label="Tak buat ${n}">✕</button><button class="cjq-b y" data-cj="${st==='ok'?'undo':'ok'}|${d}|${b.id}" aria-pressed="${st==='ok'}" aria-label="Buat ${n}">✓</button>`:'';
+  return`<div class="cjq ${task?'':'cjfr'} ${st==='x'?'tak':''} ${CJ.mv===b.id?'sel':mv?(task&&!lock?'tgt':'dim'):''}"><span class="cjq-t">${cjTs(b.t)}</span><div class="cjq-c">${btn}${cjPzRow(d,b)}</div>${act}</div>`
+    +(CJ.mv===b.id?`<div class="cjq-m"><p>Tekan kad yang nak ditukar dengan <b>${n}</b>.</p><button class="btn ghost" data-cj="mvc">Batal</button></div>`:'')
+    +(CJ.ad&&CJ.ad.id===b.id?cjAddForm(d,b):'')
+    +(CJ.ms&&CJ.ms.id===b.id?`<div class="cjq-m" role="status"><p>${esc(CJ.ms.tx)} Hari ni sahaja.</p><div><button class="btn" data-cj="evd|${d}">Setiap hari</button><button class="btn ghost" data-cj="mvu">Undo</button><button class="btn ghost" data-cj="mvc">Okay</button></div></div>`:'')}
+/* ruang kosong dalam slot: kalau slot dah mula, kad baru bermula dari sekarang (bulat 5 minit) */
+function cjRoom(d,b){const off=d===cjToday()?Math.max(0,Math.ceil((cjNowMin()-cjMin(b.t))/5)*5):0;return{off,m:(+b.m||0)-off}}
+function cjAddForm(d,b){const A=CJ.ad,rm=cjRoom(d,b).m,[g,i]=A.w.split('-').map(Number),o=CJ_ADD[g][1][i],ln=[10,15,20,30,45,60].filter(m=>m<=rm);
+  if(g===2&&!ln.includes(A.m))A.m=ln.filter(m=>m<=o[2]).pop()||0;
+  return`<div class="cjq-m"><label class="fl">Tambah dalam ${esc(b.n)}<select class="txt sel" id="cjad-w" data-cjad="w">${CJ_ADD.map((G,x)=>x===2&&!ln.length?'':`<optgroup label="${G[0]}">${G[1].map((z,y)=>`<option value="${x}-${y}" ${A.w===x+'-'+y?'selected':''}>${z[0]} (+${z[1]})</option>`).join('')}</optgroup>`).join('')}</select></label>
+   ${g===2?`<label class="fl">Berapa lama<select class="txt sel" id="cjad-m" data-cjad="m">${ln.map(m=>`<option value="${m}" ${A.m===m?'selected':''}>${m} minit</option>`).join('')}</select></label>`:''}
+   <div><button class="btn" data-cj="adp|${d}|${b.id}">Masukkan</button><button class="btn ghost" data-cj="mvc">Batal</button></div></div>`}
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.cjad;if(!k||!CJ.ad)return;if(k==='w'){CJ.ad.w=e.target.value;CJ.ad.m=0}else CJ.ad.m=+e.target.value;render(true)});
+/* ubah satu senarai jadual; blok dicari ikut masa asal + nama supaya jalan untuk wd, we dan od. Pulangkan true kalau jumpa */
+function cjOp(L,o,off){const at=k=>L.findIndex(b=>b.t===k.t&&b.n===k.n),i=at(o.a);if(i<0)return false;const b=L[i];
+  if(o.k==='sw'){const j=at(o.b);if(j<0)return false;const c=L[j];L[i]=Object.assign({},c,{t:b.t,m:b.m});L[j]=Object.assign({},b,{t:c.t,m:c.m});return true}
+  if(o.k==='pz'){if((b.pz||[]).some(p=>p.n===o.p.n))return false;b.pz=(b.pz||[]).concat([Object.assign({},o.p)]);return true}
+  const s=cjMin(b.t),m=+b.m||0,rest=m-off-o.m;if(rest<0)return false;const N=[Object.assign({},o.c,{t:cjHM(s+off),m:o.m})];
+  if(off)N.unshift(Object.assign({},b,{m:off}));if(rest){const z=Object.assign({},b,{t:cjHM(s+off+o.m),m:rest});if(off){z.id=newId();delete z.pz}N.push(z)}
+  else if(!off&&(b.pz||[]).length)N[0].pz=b.pz;   /* slot habis diambil: pil ikut kad baru */
+  L.splice(i,1,...N);return true}
+const cjBase=(C,d)=>{const w=new Date(d+'T12:00').getDay();return(C.od||{})[d]||(w===0||w===6?C.we:C.wd)||[]};
+const cjCopy=o=>JSON.parse(JSON.stringify(o));
+/* pil yang dah dipilih mesti masih ada ruang selepas jadual diubah */
+const cjXn=d=>{let n=0;const C=cjD(),w=cjBase(C,d).reduce((a,b)=>a+(+b.m||0),0),L=cjDay(d);cjBase(C,d).forEach(b=>{const v=L.find(z=>z.id===b.id);if(v&&(+v.m||0)>(+b.m||0))n++});return w?n:0};
+function cjToday1(D,d,o,off,id,tx){const C=D.cj,old={od:cjCopy(C.od||{}),wd:cjCopy(C.wd),we:cjCopy(C.we)},n0=cjXn(d),L=cjCopy(cjBase(C,d));
+  if(!cjOp(L,o,off||0)){toast(o.k==='pz'?'Pil tu dah ada dalam slot ni.':'Tak cukup masa dalam slot ni.');return}
+  C.od=C.od||{};C.od[d]=L.sort((a,b)=>cjMin(a.t)-cjMin(b.t));
+  if(cjXn(d)<n0){C.od=old.od;toast('Tak cukup masa sebab Sidai baju dah dipilih. Pilih masa lebih pendek atau slot lain.');return}
+  CJ.ms={id,tx,o,old};CJ.ad=null;CJ.mv=null;hpSaveD()}
+function cjParAct(D,a,d,id){const C=D.cj;if(!C)return false;const L=d&&/^\d{4}-/.test(d)?cjDay(d):[],b=L.find(z=>z.id===id),B=d&&b?cjBase(C,d).find(z=>z.id===id):null,key=z=>({t:z.t,n:z.n});
+  if(a==='tb'){const on=cjSt(d,id)==='x';cjUndo(d,id);if(!on){D.cjd=D.cjd||{};(D.cjd[d]=D.cjd[d]||{})[id]={s:'x',t:Date.now(),w:hpWho()}}hpSaveD();toast(on?'Tanda dibuang.':'Ditanda tak buat. 0 points.');return true}
+  if(a==='pz'){const q=cjPzAt(d,id),st=cjSt(d,id);if(!q||d>cjToday())return true;
+    if(st==='ok'){cjUndo(d,id);toast('Pengesahan dibatalkan.')}
+    else if(st!=='wait'&&cjPzCan(d,q)){D.cjpk=D.cjpk||{};(D.cjpk[d]=D.cjpk[d]||{})[id]={t:Date.now(),v:1};toast(cjPzMsg(d,id))}
+    else toast('Disahkan +'+cjDecide(d,id,true,'')+'.');hpSaveD();return true}
+  if(a==='pzx'){D.cjpk=D.cjpk||{};(D.cjpk[d]=D.cjpk[d]||{})[id]={t:Date.now(),v:0};hpSaveD();toast('Dibatalkan. Jadual balik asal.');return true}
+  if(a==='mvc'){CJ.mv=CJ.ad=CJ.ms=null;return true}
+  if(a==='mv'){CJ.ad=CJ.ms=null;if(!b||!B)return true;if(!CJ.mv){CJ.mv=id;return true}if(CJ.mv===id){CJ.mv=null;return true}
+    const p=L.find(z=>z.id===CJ.mv),P=cjBase(C,d).find(z=>z.id===CJ.mv);CJ.mv=null;if(!P||cjLock(P)||cjLock(B))return true;
+    cjToday1(D,d,{k:'sw',a:key(P),b:key(B)},0,P.id,p.n+' kini '+cjTs(b.t)+', '+b.n+' kini '+cjTs(p.t)+'.');return true}
+  if(a==='ad'){CJ.mv=CJ.ms=null;CJ.ad=CJ.ad&&CJ.ad.id===id?null:{id,w:'0-0',m:0};return true}
+  if(a==='adp'){if(!b||!B||!CJ.ad)return true;const[g,i]=CJ.ad.w.split('-').map(Number),o=CJ_ADD[g][1][i];
+    if(g<2)cjToday1(D,d,{k:'pz',a:key(B),p:cjPzMk('pz-'+newId(),o[0],o[1],g===0,o[2])},0,id,o[0]+' masuk dalam '+b.n+'.');
+    else{const rm=cjRoom(d,b);if(!CJ.ad.m||CJ.ad.m>rm.m){toast('Tak cukup masa dalam slot ni.');return true}const c={id:newId(),k:'task',n:o[0],d:o[3],p:o[1],lt:1};
+      cjToday1(D,d,{k:'cd',a:key(B),m:CJ.ad.m,c},rm.off,rm.off||(+B.m||0)>CJ.ad.m?id:c.id,o[0]+' masuk pada '+cjTs(cjHM(cjMin(b.t)+rm.off))+'.')}return true}
+  if(a==='evd'){const M=CJ.ms;CJ.ms=null;if(!M)return true;let n=0;['wd','we'].forEach(k=>{const Z=cjCopy(C[k]||[]);if(cjOp(Z,M.o,0)){C[k]=Z.sort((p,q)=>cjMin(p.t)-cjMin(q.t));n++}});
+    Object.keys(C.od||{}).forEach(k=>{if(k>d)cjOp(C.od[k],M.o,0)});hpSaveD();toast(n?'Disimpan untuk setiap hari.':'Jadual asal dah lain. Ubah melalui ✎ Ubah jadual.');return true}
+  if(a==='mvu'){const M=CJ.ms;CJ.ms=null;if(M){Object.assign(C,M.old);hpSaveD();toast('Jadual balik asal.')}return true}
+  return false}
