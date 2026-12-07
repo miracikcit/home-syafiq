@@ -200,7 +200,8 @@ const CJ_MQ=[[1,'Al-Fatihah',7],[114,'An-Nas',6],[113,'Al-Falaq',5],[112,'Al-Ikh
 const CJ_MQR={n:'Tengok fireworks di hotel',ic:'🎆',by:'2026-12-31'};
 const CJ_SN={56:["Al-Waqi'ah",96],2:['Al-Baqarah',286],3:['Ali Imran',200],4:["An-Nisa'",176]};
 const cjSn=n=>{const m=CJ_MQ.find(x=>x[0]===n);return m?[m[1],m[2]]:CJ_SN[n]||['Surah '+n,0]};
-const cjQr=()=>cjK().qr||{};
+/* 8 Dis 2026 (Mira): surah yang dibaca dalam Journal Ibadah (well/bk-jr-maliq .m, Mac mini tulis, tablet baca sahaja) dikira sekali; bacaan tablet menang. Tetap perlu Mama / Papa sahkan blok hari tu */
+const cjQr=()=>{const q=cjK().qr||{};return{...q,m:{...((WL()['bk-jr-'+CJK]||{}).m||{}),...(q.m||{})}}};
 function cjMqBid(d){const b=cjDay(d,true).find(z=>z.qr==='m');return b?b.id:''}
 /* ok = disahkan · wait = dihantar · rd = dibaca belum hantar / ditolak · '' = belum */
 function cjMqSt(n){const d=(cjQr().m||{})[n];if(!d)return'';const id=cjMqBid(d),s=id?cjSt(d,id):'';return s==='ok'?'ok':s==='wait'?'wait':'rd'}
@@ -228,7 +229,7 @@ window.cjMqCard=cjMqCard;
 function cjRdOpen(m,s,d){s=+s;const dd=/^\d{4}-\d\d-\d\d$/.test(d||'')?d:cjToday(),q=cjQr().q||{};
   const saveQ=(su,a)=>{const P=cjKW();P.qr=P.qr||{};P.qr.q={s:su,a};cjSaveK()};
   const hujung=m==='m'?{t:(cjQr().m||{})[s]===dd?'✓ DAH BACA':'✓ DAH BACA SURAH NI',fn:()=>{const P=cjKW();P.qr=P.qr||{};P.qr.m=P.qr.m||{};P.qr.m[s]=dd;cjSaveK();cjBoom();
-      const nx=cjMqToday(dd).find(x=>P.qr.m[x[0]]!==dd);if(nx)return cjRdOpen('m',nx[0],dd);render();if(dd===cjToday())cjAuto('m')}}
+      const nx=cjMqToday(dd).find(x=>(cjQr().m||{})[x[0]]!==dd);if(nx)return cjRdOpen('m',nx[0],dd);render();if(dd===cjToday())cjAuto('m')}}
     :m==='w'?{t:'✓ DAH HABIS BACA',fn:()=>{render();cjAuto('w')}}
     :m==='q'&&s<114?{t:'Surah seterusnya ›',fn:()=>{saveQ(s+1,0);cjRdOpen('q',s+1)}}:null;
   QKanak.buka({s,nama:cjSn(s)[0],ingat:m==='q'?'':'h:'+m+':'+s,i:m==='q'&&+q.s===s?+q.a||0:0,hujung,sandaran:apMqLoad,tutup:i=>{if(m==='q'&&i>=0)saveQ(s,i);render()}})}
