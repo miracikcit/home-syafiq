@@ -457,7 +457,7 @@ function apMqLoad(n){n=+n;if(!(Number.isInteger(n)&&n>=1&&n<=114))return Promise
 let apMqPreT=0;
 function apMqPre(){try{if(apMqPreT||!apMe()||navigator.onLine===false)return;apMqPreT=1;let bad=0;
     const L=[...new Set(AP_SUR.filter(s=>s.k!=='ak').map(s=>s.su).concat(Object.keys(apK().mj||{}).filter(apMjOk).map(k=>+k.split(':')[0])))];
-    L.reduce((p,n)=>p.then(()=>apMqLoad(n)).catch(()=>{bad=1}),Promise.resolve()).then(()=>{if(bad)setTimeout(()=>{apMqPreT=0},60000)})}catch(_){}}
+    L.reduce((p,n)=>p.then(()=>apMqLoad(n)).catch(()=>{bad=1}),Promise.resolve()).then(()=>[56].concat(CJ_MQ.map(x=>x[0])).reduce((p,n)=>p.then(()=>QKanak.muat(n)).catch(()=>{bad=1}),Promise.resolve())).then(()=>{if(bad)setTimeout(()=>{apMqPreT=0},60000)})}catch(_){}}
 window.addEventListener('online',()=>{apMqPreT=0;apMqPre()});
 let apMqBusy=0;
 function apMqStart(k,su,weak){const q0=AP.mq||null;if(apMqBusy||(q0&&q0.st!=='off'))return;apMqBusy=1;
@@ -494,7 +494,7 @@ function apMq(){const q=AP.mq,n=apSuName(q.su);
     return top+`<div class="apmqend"><b>${ok===q.res.length?'HEBAT, HERO!':'BAGUS, TERUS BERLATIH!'}</b><span>${ok} / ${q.res.length} boleh</span>${q.res.length-ok?`<small class="apmut">${q.res.length-ok} ayat masuk misi Ayat lemah esok.</small>`:''}</div><button class="apbtn" data-ap="mq|quit">SIAP</button></div>`}
   const nx=q.A[i+1]||'';
   return top+`<div class="apnote" style="text-align:center">Sambung ayat ni, Hero!</div>
-    <div class="apmqa">${esc(q.A[i])} <span class="apmqn">${i+1}</span></div>
-    ${q.st==='a'?`<div class="apmqa apmqans">${esc(nx)} <span class="apmqn">${i+2}</span></div><div class="apmqb"><button class="apbtn" style="background:#2E9E5B" data-ap="mq|ok">✓ BOLEH!</button><button class="apbtn w" data-ap="mq|ulang">↻ ULANG</button></div>`
+    <div class="apmqa">${esc(q.A[i])} <span class="apmqn">${QKanak.nom(i+1)}</span></div>
+    ${q.st==='a'?`<div class="apmqa apmqans">${esc(nx)} <span class="apmqn">${QKanak.nom(i+2)}</span></div><div class="apmqb"><button class="apbtn" style="background:#2E9E5B" data-ap="mq|ok">✓ BOLEH!</button><button class="apbtn w" data-ap="mq|ulang">↻ ULANG</button></div>`
       :`${q.hint?`<div class="apmqh">${esc(nx.split(' ')[0])} …</div>`:`<button class="apbtn w" data-ap="mq|hint">💡 PETUNJUK</button>`}<button class="apbtn" data-ap="mq|ans">TENGOK JAWAPAN</button>`}
     <p class="apmut" style="text-align:center">Teks: Mushaf Madinah KFGQPC</p></div>`}

@@ -221,29 +221,14 @@ function cjMqCard(kid){const C=cjD();if(!C)return'';const d=cjToday();if(d>'2027
    <div class="cjmq-d">${dots}<span class="cjmd gift">${CJ_MQR.ic}</span></div>
    ${kid&&left&&cjMe()?(()=>{const d0=cjToday(),M=cjQr().m||{};return`<div class="cjqr">${cjMqToday(d0).map(x=>{const rd=M[x[0]]===d0;return`<button class="cjqb ${rd?'rd':''}" data-cj="rd|m|${x[0]}|${d0}"><i>${rd?'✓':'📿'}</i><span>${esc(x[1])}<small>${x[2]} ayat${rd?' · dah baca':' · BUKA'}</small></span></button>`}).join('')}</div>`})():''}<p class="cjmq-m">${!left?`<b>KHATAM MUQADDAM!</b> Hadiah: ${esc(CJ_MQR.n)} ${CJ_MQR.ic}. Esok pagi mula Al-Quran.`:late?'Sambung terus sampai khatam, kamu hampir sampai!':`Habiskan sebelum <b>malam 31 Disember</b> = <b>${esc(CJ_MQR.n)} ${CJ_MQR.ic}</b>. ${pace<=3?'3 surah sehari, kamu on track!':'Perlu '+pace+' surah sehari.'}`}</p></div>`}
 window.cjMqCard=cjMqCard;
-/* pembaca penuh skrin: satu ayat satu skrin, tulisan besar (luar render() supaya kedudukan tak hilang) */
-const CJR={m:'',s:0,i:0,A:null,d:''};
-function cjRdOpen(m,s,d){CJR.m=m;CJR.s=+s;CJR.A=null;CJR.d=/^\d{4}-\d\d-\d\d$/.test(d||'')?d:cjToday();CJR.i=m==='q'&&+((cjQr().q||{}).s)===+s?Math.max(0,+((cjQr().q||{}).a)||0):0;
-  let el=document.getElementById('cjrd');if(!el){el=document.createElement('div');el.id='cjrd';el.className='cjrd';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);
-    el.addEventListener('click',e=>{const t=e.target.closest('[data-rd]');if(t)cjRdAct(t.dataset.rd)})}
-  cjRdDraw();apMqLoad(CJR.s).then(A=>{if(CJR.s===+s){CJR.A=A;CJR.i=Math.min(CJR.i,A.length-1);cjRdDraw()}}).catch(()=>{if(CJR.s===+s){CJR.A=[];cjRdDraw()}})}
-function cjRdDraw(){const el=document.getElementById('cjrd');if(!el)return;const[nm]=cjSn(CJR.s),A=CJR.A,n=A?A.length:0,last=n&&CJR.i>=n-1,d=cjToday();
-  const marked=CJR.m==='m'&&(cjQr().m||{})[CJR.s]===CJR.d;
-  let body=!A?'<p class="cjrd-w">Sedang buka surah…</p>':!n?'<p class="cjrd-w">Tak dapat buka surah. Sambung internet, kemudian cuba lagi.</p>':`<p class="cjrd-a" lang="ar" dir="rtl">${esc(A[CJR.i])}</p>`;
-  el.innerHTML=`<div class="cjrd-in"><div class="cjrd-h"><span>${cjStk('mengaji','sm')}<b>${esc(nm)}</b>${n?`<small>ayat ${CJR.i+1} / ${n}</small>`:''}</span><button class="cjrd-x" data-rd="x" aria-label="Tutup">✕</button></div>
-    <div class="cjrd-bar"><i style="width:${n?((CJR.i+1)/n*100).toFixed(1):0}%"></i></div>${body}
-    <div class="cjrd-f"><button class="cjrd-b" data-rd="p" ${CJR.i<=0?'disabled':''}>‹ Sebelum</button>${last?(CJR.m==='m'?`<button class="cjrd-b ok" data-rd="ok">${marked?'✓ DAH BACA':'✓ DAH BACA SURAH NI'}</button>`:CJR.m==='q'?(CJR.s<114?`<button class="cjrd-b ok" data-rd="nx">Surah seterusnya ›</button>`:`<button class="cjrd-b ok" data-rd="x">✓ Khatam! Tutup</button>`):`<button class="cjrd-b ok" data-rd="x">✓ HABIS! Tutup</button>`):`<button class="cjrd-b go" data-rd="n" ${n?'':'disabled'}>Seterusnya ›</button>`}</div></div>`}
+/* pembaca penuh skrin = quran-kanak.js (sama dengan Journal Ibadah): m 'w' Al-Waqiah · 'm' Muqaddam · 'q' Al-Quran (ingat ayat terakhir) */
+function cjRdOpen(m,s,d){s=+s;const dd=/^\d{4}-\d\d-\d\d$/.test(d||'')?d:cjToday(),q=cjQr().q||{};
+  const saveQ=(su,a)=>{const P=cjKW();P.qr=P.qr||{};P.qr.q={s:su,a};cjSaveK()};
+  const hujung=m==='m'?{t:(cjQr().m||{})[s]===dd?'✓ DAH BACA':'✓ DAH BACA SURAH NI',fn:()=>{const P=cjKW();P.qr=P.qr||{};P.qr.m=P.qr.m||{};P.qr.m[s]=dd;cjSaveK();cjBoom();
+      const nx=cjMqToday(dd).find(x=>P.qr.m[x[0]]!==dd);if(nx)return cjRdOpen('m',nx[0],dd);render()}}
+    :m==='q'&&s<114?{t:'Surah seterusnya ›',fn:()=>{saveQ(s+1,0);cjRdOpen('q',s+1)}}:null;
+  QKanak.buka({s,nama:cjSn(s)[0],i:m==='q'&&+q.s===s?+q.a||0:0,hujung,sandaran:apMqLoad,tutup:i=>{if(m==='q'&&i>=0)saveQ(s,i);render()}})}
 function cjBoom(){const c=document.createElement('div');c.className='cjboom';c.innerHTML=cjConfetti(40);document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}
-function cjRdSaveQ(){if(CJR.m!=='q'||!CJR.A||!CJR.A.length)return;CJR.i=Math.min(CJR.i,CJR.A.length-1);const P=cjKW();P.qr=P.qr||{};P.qr.q={s:CJR.s,a:CJR.i};cjSaveK()}
-function cjRdAct(a){const n=CJR.A?CJR.A.length:0;
-  if(a==='x'){cjRdSaveQ();const el=document.getElementById('cjrd');if(el)el.remove();return render()}
-  if(a==='p'&&CJR.i>0)CJR.i--;else if(a==='n'&&CJR.i<n-1)CJR.i++;
-  else if(a==='nx'&&CJR.s<114){const P=cjKW();P.qr=P.qr||{};P.qr.q={s:CJR.s+1,a:0};cjSaveK();return cjRdOpen('q',CJR.s+1)}
-  else if(a==='ok'){const P=cjKW();P.qr=P.qr||{};P.qr.m=P.qr.m||{};const dd=CJR.d;P.qr.m[CJR.s]=dd;cjSaveK();cjBoom();
-    const nx=cjMqToday(dd).find(x=>P.qr.m[x[0]]!==dd);if(nx)return cjRdOpen('m',nx[0],dd);const el=document.getElementById('cjrd');if(el)el.remove();return render()}
-  cjRdDraw()}
-
-
 /* ---------- tablet Maliq ---------- */
 function cjKid(){if(!cjMe()||!S.ready)return'';const C=cjD();if(!C)return'';const d=cjToday();
   const nb=cjPushBtn('kid');
