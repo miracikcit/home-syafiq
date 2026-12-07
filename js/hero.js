@@ -77,6 +77,8 @@ function hpSync(){if(wkid()||!S.ready)return;if(typeof cjSync==='function')setTi
   /* 6 Dis 2026 (Mira): sebab tolak biasa + target treat minggu cuti ikut mata jadual (~50 sehari) */
   if(D.cfg&&!D.cfg.mv2){D.cfg.mv2=1;D.cfg.minus=D.cfg.minus||[];[['Tak gosok gigi',-2],['Tak dengar cakap',-3],['Tak basuh pinggan',-2],['Tak solat',-2]].forEach(([n,p])=>{if(!D.cfg.minus.some(x=>x.n===n))D.cfg.minus.push({id:newId(),n,p,by:'Mama'})});if((+D.cfg.ctarget||70)===70)D.cfg.ctarget=200;chD=true}
   if(D.cfg&&!D.cfg.sah2){D.cfg.sah2=1;(D.cfg.missions||[]).forEach(m=>m.v=true);D.cfg.rules=D.cfg.rules||{};D.cfg.rules.auto=0;chD=true}
+  /* 8 Dis 2026 (Mira): harga misi hari sekolah ikut senarai baru; yang Mama dah ubah tak disentuh */
+  if(D.cfg&&!D.cfg.mv3){D.cfg.mv3=1;(D.cfg.missions||[]).forEach(m=>{[['Basuh pinggan lepas makan',3,1],['Lipat & simpan baju',8,5],['Baca buku 15 minit',3,5]].forEach(([n,a,b])=>{if(m.n===n&&+m.p===a)m.p=b})});chD=true}
   const cap=hpCap(P,D);if(D.cap!==cap){D.cap=cap;chD=true}if(D.start!==P.start){D.start=P.start;chD=true}
   if(Date.now()-HP.synced>36e5){HP.synced=Date.now();const M=hpModel(),old=Date.now()-14*864e5,H=WL()['p-'+HPK]&&WL()['p-'+HPK].hp;
     if(M&&H&&(H.tk||[]).some(k=>k.t<old)){D.log=D.log||[];

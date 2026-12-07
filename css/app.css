@@ -2387,3 +2387,15 @@ button.cjq-n{cursor:pointer}
 .hftop .mqdl{margin:12px 0 0;font-size:18px;line-height:1.35;color:#cfe6ff}
 .hfcard.done small{color:#ffd45e}
 div.hfnow,div.hfcard{cursor:default}
+
+/* 8 Dis 2026: pop up sahkan di phone ibu bapa + markah extra */
+.cjokp{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,20,35,.6);padding:16px 12px calc(16px + env(safe-area-inset-bottom))}
+.cjokb{width:100%;max-width:440px;max-height:88vh;overflow:auto;box-sizing:border-box;background:#fff;color:#1b1b1f;border-radius:24px;padding:20px 18px;text-align:center}
+.cjokb>small{font-weight:800;letter-spacing:.06em;color:#2f6bd8}.cjokb h2{margin:6px 0;font-size:25px;line-height:1.2;color:#1b1b1f}.cjokb p{margin:4px 0;font-size:14px;color:#5a5a66}
+.cjokl{display:block;margin:16px 0 8px;font-size:15px}.cjokx{display:flex;gap:8px}.cjokx button{flex:1;min-width:0;min-height:52px;border:2px solid #d9dbe3;border-radius:14px;background:#fff;color:#1b1b1f;font:inherit;font-size:18px;font-weight:800}
+.cjokx button[aria-pressed=true],.cjxt button[aria-pressed=true]{background:#ffd23f;border-color:#1b1b1f;color:#1b1b1f}
+.cjoky{width:100%;min-height:62px;margin-top:18px;border:0;border-radius:16px;background:#1f8a4c;color:#fff;font:inherit;font-size:21px;font-weight:800}.cjoky small{display:block;font-size:13px;font-weight:600}
+.cjokf{display:flex;gap:8px;margin-top:8px}.cjokn{flex:1;min-height:48px;border:0;border-radius:14px;background:#eef0f5;color:#1b1b1f;font:inherit;font-weight:700}
+.cjokr{display:grid;gap:8px;margin-bottom:8px}.cjokr button{min-height:50px;border:2px solid #d9dbe3;border-radius:14px;background:#fff;color:#1b1b1f;font:inherit;font-weight:700}.cjokr+.cjokn{width:100%}
+.cjxt{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin-top:6px}.cjxt span{font-size:13px;font-weight:700;white-space:nowrap}.cjxt button{flex:1;min-width:0;min-height:40px;border:1.5px solid #d9dbe3;border-radius:10px;background:#fff;color:#1b1b1f;font:inherit;font-weight:800}
+.cjxw{display:block;margin:10px auto;padding:10px 18px;border:3px solid #1b1b1f;border-radius:16px;background:#ffd23f;color:#1b1b1f;font-size:24px;font-weight:800}.cjxw small{display:block;font-size:16px}
