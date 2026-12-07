@@ -55,7 +55,7 @@ function hpModel(){const D=hpDoc();if(!D||!D.cfg)return null;const H=hpHp(),R=D.
   H.tk.forEach(k=>{if(dec[k.id]||k.t<st)return;const p=hpClamp(k.p);
     if(!k.v||(R.auto!==0&&now>hpDead(k.t)))ev.push({t:k.t,at:k.t,v:p,n:k.n,w:'',k:'tk',id:k.id});else pend.push(k)});
   /* A+ (aplus.js): mata auto quiz / blitz / ulang kaji / kuiz / kiraan, dihadkan seminggu (cfg.wcap). Mata yang ibu bapa sahkan ada dalam log. */
-  if(window.apEvents){const cap=apWcap(),used={};apEvents().forEach(e=>{if(e.t<st)return;const w=hpWkKey(e.t),u=used[w]||0,v=Math.max(0,Math.min(e.v,cap-u));used[w]=u+v;if(v>0)ev.push({t:e.t,at:e.t,v,n:(/^(Baca|Buku)/.test(e.n)?'':'A+ · ')+e.n,w:'',k:'ap',id:e.id})})}
+  if(window.apEvents){const cap=apWcap(),used={};apEvents().forEach(e=>{if(e.t<st)return;if(e.nc){ev.push({t:e.t,at:e.t,v:e.v,n:e.n,w:'',k:'ap',id:e.id});return}const w=hpWkKey(e.t),u=used[w]||0,v=Math.max(0,Math.min(e.v,cap-u));used[w]=u+v;if(v>0)ev.push({t:e.t,at:e.t,v,n:(/^(Baca|Buku)/.test(e.n)?'':'A+ · ')+e.n,w:'',k:'ap',id:e.id})})}
   const wk={};ev.forEach(e=>{const w=hpWkKey(e.t);wk[w]=(wk[w]||0)+e.v});
   const tgt=w=>((D.cuti||{})[w]||(typeof cjWkCuti==='function'&&cjWkCuti(w)))?(+D.cfg.ctarget||70):(+D.cfg.target||100),cw=hpWkKey(now);
   let streak=0,bonus=0;
