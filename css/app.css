@@ -2347,3 +2347,30 @@ button.cjq-n{cursor:pointer}
 .cjrun .cjdone{width:100%;min-height:80px;font-size:30px;border-radius:22px}
 .cjnowrun{margin:8px 0;padding:10px 12px;border-radius:12px;background:#ffd23f;color:#2b2000}
 .cjses{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(128,128,128,.25)}.cjses span{min-width:0}.cjses small{display:block}.cjses>b{white-space:nowrap}
+
+/* ---------- Surah Lazim: senarai + pembaca hafalan (7 Dis 2026, hafal.js; asas .qkrd dari quran-kanak.js) ---------- */
+.hftop,.hfnow,.hfcard{background:#0d2350;color:#f2f8ff;border:2px solid #2c5aa8;border-radius:22px;font-family:Fredoka,Nunito,system-ui,sans-serif}
+.hftop{padding:16px 20px;margin:10px 0 14px}.hftt{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.hftop h2{margin:0!important;color:#fff!important;font-size:28px!important}.hftt b{font-size:19px;color:#ffd45e}
+.hfbar{display:block;height:12px;border-radius:8px;background:#13306a;overflow:hidden;margin-top:12px}.hfbar i{display:block;height:100%;background:linear-gradient(90deg,#3fe0ff,#3ddc84)}
+.hfnow{width:100%;display:flex;align-items:center;gap:16px;padding:14px 18px;margin-bottom:16px;text-align:left;border-color:#ffb547;background:linear-gradient(120deg,#123a86,#0d2350);cursor:pointer}
+.hfnow .blhero{width:112px;height:112px;object-fit:contain;flex:none;margin:0}.hfnt{flex:1;min-width:0;display:grid;gap:5px}.hfnt small{font-size:15px;font-weight:700;color:#ffd45e}.hfnt b{font-size:clamp(25px,4.4vw,36px);line-height:1.1}.hfnt em{font-style:normal;font-size:17px;color:#9fd8ff}
+.hfgo{flex:none;background:linear-gradient(180deg,#ffb547,#ff8a00);color:#1a1200;font-weight:700;font-size:20px;border-radius:18px;padding:16px 20px;white-space:nowrap}
+.hfdots{display:flex;flex-wrap:wrap;gap:5px}.hfdots i{width:13px;height:13px;border-radius:50%;background:#1d3f7c;border:1px solid #3c6cc0}.hfdots i.on{background:#3ddc84;border-color:#3ddc84}
+.hfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px}
+.hfcard{display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:104px;text-align:left;cursor:pointer}.hfcard.now{border-color:#3fe0ff}.hfcard.done{border-color:#ffd45e}.hfcard.wait{border-color:#b9c9ff}.hfcard.lock{background:#0a1a3c;border-color:#1d3f7c}
+.hfno{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:23px;font-weight:700;background:#13306a;color:#fff}.hfcard.now .hfno{background:#1c66c9}.hfcard.done .hfno{background:#ffd45e;color:#1a1200}
+.hfct{min-width:0;display:grid;gap:6px}.hfct b{font-size:21px;line-height:1.15}.hfct small{font-size:15px;color:#9fd8ff}
+.hfnav{flex:none;display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.hfnav button{min-width:48px;height:48px;border-radius:16px;border:2px solid #2c5aa8;background:#0d2350;color:#fff;font-size:19px;font-weight:700;padding:0 8px}.hfnav .on{background:#13804f;border-color:#3ddc84}.hfnav .all{padding:0 16px}.hfnav [aria-current]{border-color:#ffd45e;box-shadow:0 0 0 3px #ffd45e}
+.hfst{flex:none;display:flex;gap:8px;margin-bottom:12px}.hfst button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-bottom:5px solid #13306a;background:none;color:#9fd8ff;font-size:clamp(16px,2.5vw,21px);font-weight:700;padding:0}.hfst i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#13306a;color:#fff;font-size:16px}
+.hfst .ok{border-color:#3ddc84}.hfst .ok i{background:#3ddc84;color:#04261a}.hfst [aria-current]{border-color:#ffb547;color:#fff}.hfst [aria-current] i{background:#ffb547;color:#1a1200}
+.hfgap{display:inline-block;min-width:1.5em;line-height:1.3;border-bottom:4px dashed #2c5aa8;margin:0 .08em}.hfgap.nx{border-color:#ffd45e}
+.hftiles{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}.hftiles button{min-width:76px;min-height:76px;padding:2px 18px;border-radius:20px;border:2px solid #3fe0ff;background:#123a86;color:#fff;font:400 clamp(30px,5vw,44px)/1.8 "KFGQPC Hafs",Amiri,"Geeza Pro",serif!important}.hftiles .bad{border-color:#ff8b98;background:#8e2334;animation:hfshk .3s}
+@keyframes hfshk{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.hfhid{display:inline-block;border:2px solid #2c5aa8;border-radius:16px;background:#13306a;color:transparent!important;font:inherit!important;line-height:1.5!important;padding:0 .18em;margin:.1em 0;-webkit-user-select:none;user-select:none}
+.hfmsg{display:flex;align-items:center;gap:14px;margin-bottom:12px}.hfmsg .blhero{width:96px;height:96px;object-fit:contain;flex:none;margin:0}.qkrd .hfmsg p{background:#0d2350;border-radius:18px;padding:13px 17px;font-size:clamp(18px,2.6vw,22px);line-height:1.35}
+.hfrow{text-align:center;padding:6px 10px;border-bottom:2px solid #13306a;border-radius:14px}.hfrow.play{background:#123a86}.qkrd .hfrow .qk-ar{font-size:clamp(30px,5.4vw,46px);line-height:1.85}.hfrow small{font-size:clamp(15px,2.2vw,19px);color:#ffe08a}
+.hfcov{width:100%;min-height:72px;border:2px dashed #2c5aa8;border-radius:16px;background:#0d2350;color:#9fd8ff;font-size:18px;font-weight:600}
+.hfrec{display:grid;gap:12px;background:#0d2350;border-radius:20px;padding:16px 18px;margin-top:18px;font-size:20px}.hfrec small{font-size:16px;color:#9fd8ff;font-weight:400}.hfrec audio{width:100%}.hfr2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hfpow{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-6deg);font-size:clamp(60px,14vw,120px);font-weight:700;color:#ffd45e;text-shadow:0 6px 0 #0b2450;pointer-events:none;animation:hfpow .9s ease-out both}@keyframes hfpow{0%{opacity:0;scale:.4}25%{opacity:1;scale:1.1}70%{opacity:1;scale:1}100%{opacity:0}}
+@media (max-width:520px){.hfnow{flex-wrap:wrap}.hfnow .blhero{width:76px;height:76px}.hfgo{width:100%;text-align:center}.hfnav button{min-width:42px;height:44px}.hfmsg .blhero{width:70px;height:70px}}
+@media (prefers-reduced-motion:reduce){.hfpow,.hftiles .bad{animation:none}}

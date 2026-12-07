@@ -148,7 +148,7 @@ const apMsg=s=>s>=20?'SEMPURNA! Hero matematik!':s>=16?'HEBAT! Hampir sempurna!'
 const apFmtS=s=>s>=60?Math.floor(s/60)+'m '+(s%60)+'s':s+'s';
 
 /* ---------- paparan ---------- */
-function apView(id){if(id==='musa')return apMusa();if(id!==APK)return'';if(!S.ready)return wait();if(!wkid())hpSync();apSeen();apMqPre();
+function apView(id){if(id==='musa')return apMusa();if(id!==APK)return'';if(!S.ready)return wait();if(!wkid())hpSync();apSeen();apMqPre();hfSync();
   if(AP.mq)return apMq();
   if(AP.v==='surah')return apSurah();if(AP.v==='sifir')return AP.g?apGame():AP.sel?apSifirOne(AP.sel):apSifir();
   if(AP.v==='quiz')return AP.q?apQuizRun():apQuizHome();if(AP.v==='ch'){const c=(apD().ch||[]).find(x=>x.id===AP.sel);if(c)return AP.kq?apKqRun(c):apCh(c);AP.v='home'}
@@ -178,29 +178,13 @@ function apHome(){const me=apMe(),Sm=apSum(),pct=Sm.nx?Sm.n/Sm.nx[0]*100:100,Q=a
   if(!wkid())h+=apParent();
   return h}
 
-/* Surah */
-function apSurah(){const so=apSurOpen(),pos=['c','r','c','l'];
-  let h=apBack('home')+`<div class="card"><div class="aprow">${AP_BOOK}<div class="apsp"><h2 style="margin:0">Surah Lazim</h2><small class="apmut">${apSum().sur} / ${AP_SUR.length} hafal · tekan bulatan</small></div></div>
-   <div class="aplg"><span><i style="background:#FFD23F"></i>lulus</span><span><i style="background:#DCE8FF"></i>tunggu Mama / Papa</span><span><i style="background:#E8443A"></i>boleh hafal</span><span><i style="background:#E9E4D2"></i>kunci</span></div></div>
-   <div class="apmap">${AP_SUR.map((s,i)=>{const st=so[i],b=apBits(s.k,s.a).filter(Boolean).length;return`<div class="apmr ${pos[i%4]}"><button class="apnode ${st}" data-ap="sur|${i}"><span class="apdisc">${st==='lock'?'🔒':s.k==='ak'?'★':i+1}</span><small>${esc(s.n)}</small><span class="apns">${st==='done'?apStr(apStars(s.k)):st==='wait'?'tunggu uji':st==='now'?b+'/'+s.a+(s.k==='ak'?' bhg':' ayat'):s.a+(s.k==='ak'?' bhg':' ayat')}</span></button></div>`}).join('')}</div>`;
-  if(AP.sh!=null)h+=`<div class="apscrim" data-ap="close|1"></div><div class="apsheet" role="dialog" aria-label="${esc(AP_SUR[AP.sh].n)}">${apSheet(AP.sh,so[AP.sh])}</div>`;
-  return h}
-function apSheet(i,st){const s=AP_SUR[i],me=apMe(),pl=apAU.key===s.k,ak=s.k==='ak';
-  const listen=`<div class="apau"><button class="applay ${pl?'on':''}" data-ap="${pl?'stop|1':'play|'+i}">${pl?'■ Berhenti':'▶ Dengar '+(ak?'Ayat Kursi':'semua')}</button>${ak?'':Array.from({length:s.a},(_,k)=>`<button class="apayb" data-ap="play|${i}|${k+1}">${k+1}</button>`).join('')}</div>`;
-  if(st==='lock')return`<h3>${esc(s.n)}</h3><p class="apmut">Terbuka bila surah sebelum ni dah diuji Mama / Papa. Boleh dengar dulu.</p>${listen}<button class="apbtn w" data-ap="close|1">OK</button>`;
-  if(st==='done'){const o=(apD().ok||{})[s.k],due=apDue().find(d=>d.k===s.k);
-    return`<h3>${esc(s.n)} ${apStr(o.s||3)}</h3><p class="apmut">${o.pre?'Dah hafal (ditanda Mama).':'Lulus, disahkan '+esc(o.w||'Mama / Papa')+' '+dm(new Date(o.t))+'.'} ${due?'Masa untuk ulang kaji!':'Ulang kaji seterusnya akan keluar dalam Misi hari ini.'}</p>${listen}
-     ${due&&me?`<button class="apbtn" data-ap="rv|${s.k}">${ak?'✓ DAH ULANG':'JOM ULANG KAJI!'}</button>`:''}<button class="apbtn w" data-ap="close|1">Tutup</button>`}
-  const bits=apBits(s.k,s.a),all=bits.every(Boolean),rec=(apK().rec||{})[s.k],R=AP.rec&&AP.rec.k===s.k?AP.rec:null;
-  if(st==='wait')return`<h3>${esc(s.n)}</h3><div class="apnote">Dah minta Mama / Papa uji. Baca depan mereka, bintang keluar lepas diuji.${rec?' Rakaman dah dihantar.':''}</div>${listen}<button class="apbtn w" data-ap="close|1">Tutup</button>`;
-  return`<h3>${esc(s.n)} · ${s.a} ${ak?'bahagian':'ayat'}</h3>
-   <div class="apstep ok"><span class="apn">1</span><div class="apsp"><b>Dengar</b><small>Dengar penuh 3 kali. Tekan nombor untuk ulang satu ayat.</small>${listen}</div></div>
-   <div class="apstep ${all?'ok':''}"><span class="apn">2</span><div class="apsp"><b>Hafal ${ak?'bahagian':'ayat'} demi ${ak?'bahagian':'ayat'}</b><small>Tekan yang dah boleh baca tanpa tengok</small>
-    <div class="apay">${bits.map((v,k)=>`<button ${me?`data-ap="ay|${i}|${k}"`:'disabled'} aria-pressed="${v}">${ak?'Bahagian':'Ayat'} ${k+1}</button>`).join('')}</div></div></div>
-   <div class="apstep ${rec?'ok':''}"><span class="apn">3</span><div class="apsp"><b>Rakam bacaan <span class="apmut">(pilihan)</span></b><small>Mama / Papa boleh dengar dari phone</small>
-    <div class="apau">${!me?'':R&&R.on?`<button class="applay on" data-ap="recstop|1">■ Berhenti rakam</button>`:R&&R.blob?`<audio controls src="${R.url}"></audio><button class="applay" data-ap="recsend|${s.k}">Hantar rakaman</button><button class="apayb" data-ap="recdel|1">Buang</button>`:`<button class="applay" data-ap="rec|${s.k}">● ${rec?'Rakam semula':'Rakam'}</button>`}${rec?'<span class="apmut">✓ dihantar</span>':''}</div></div></div>
-   <div class="apstep"><span class="apn">4</span><div class="apsp"><b>Uji dengan Mama / Papa</b><small>Lancar, tajwid betul, tanpa tengok = 3 bintang</small></div></div>
-   ${me?`<button class="apbtn" ${all?`data-ap="uji|${s.k}"`:'disabled'}>${all?'UJI SAYA!':'Hafal semua dulu'}</button>`:''}<button class="apbtn w" data-ap="close|1">Tutup</button>`}
+/* Surah Lazim (7 Dis 2026, Mira): senarai kad; tekan = pembaca hafalan penuh skrin hfOpen (hafal.js) */
+function apSurah(){const so=apSurOpen(),me=apMe(),ni=so.indexOf('now'),n=apSum().sur,
+  dots=(s,st)=>`<span class="hfdots" aria-hidden="true">${apBits(s.k,s.a).map(v=>`<i class="${v||st==='done'||st==='wait'?'on':''}"></i>`).join('')}</span>`,
+  un=s=>s.k==='ak'?' bahagian':' ayat',cnt=s=>apBits(s.k,s.a).filter(Boolean).length;
+  let h=apBack('home')+`<div class="hftop"><div class="hftt"><h2>Surah Lazim</h2><b>${n} / ${AP_SUR.length} hafal</b></div><span class="hfbar"><i style="width:${(n/AP_SUR.length*100).toFixed(1)}%"></i></span></div>`;
+  if(ni>-1){const s=AP_SUR[ni],c=cnt(s);h+=`<button class="hfnow" data-ap="sur|${ni}">${blHero(c?'cheer':'point')}<span class="hfnt"><small>${c?'SAMBUNG HAFAL':'JOM MULA HAFAL'}</small><b>${esc(s.n)}</b>${dots(s,'now')}<em>${c} / ${s.a}${un(s)} dah hafal</em></span><span class="hfgo">${me?(c?'SAMBUNG ›':'MULA ›'):'BUKA ›'}</span></button>`}
+  return h+`<div class="hfgrid">${AP_SUR.map((s,i)=>{const st=so[i];return`<button class="hfcard ${st}" data-ap="sur|${i}"><span class="hfno">${st==='done'?'✓':st==='lock'?'🔒':i+1}</span><span class="hfct"><b>${esc(s.n)}</b>${dots(s,st)}<small>${st==='done'?apStr(apStars(s.k)):st==='wait'?'Tunggu Mama / Papa uji':st==='now'?cnt(s)+' / '+s.a+un(s):s.a+un(s)+' · baca dan dengar dulu'}</small></span></button>`}).join('')}</div>`}
 
 /* Sifir */
 function apSifir(){const K=apKOs().length,mxo=K>=6;
@@ -326,7 +310,7 @@ function apClick(b,d){if(!d.ap)return false;const[a,x,y]=d.ap.split('|'),R=()=>(
   if(a==='v'){if(AP.v==='w'&&x!=='home')AP.bw=AP.w;else if(AP.v==='w')AP.bw=null;if(x==='home'&&AP.bw&&AP.v!=='w'){x='w';AP.w=AP.bw;AP.bw=null}AP.v=x;AP.sh=null;AP.g=null;AP.q=null;AP.kq=null;AP.sel=null;apStop();window.scrollTo(0,0);return R()}
   if(a==='w'){AP.v='w';AP.w=x;AP.sh=null;apStop();window.scrollTo(0,0);return R()}
   if(a==='baca'){S.main='kbc';window.scrollTo(0,0);return R()}
-  if(a==='sur'){AP.v='surah';AP.sh=+x;return R()}
+  if(a==='sur'){AP.v='surah';AP.sh=null;R();hfOpen(+x);return true}
   if(a==='close'){AP.sh=null;apStop();if(AP.rec&&AP.rec.r&&AP.rec.r.state==='recording')AP.rec.r.stop();AP.rec=null;return R()}
   if(a==='play'){const s=AP_SUR[+x];if(s)apPlay(apSurUrls(s,y?+y:0),s.k);return true}
   if(a==='stop'){apStop();return R()}
@@ -457,7 +441,7 @@ function apMqLoad(n){n=+n;if(!(Number.isInteger(n)&&n>=1&&n<=114))return Promise
 let apMqPreT=0;
 function apMqPre(){try{if(apMqPreT||!apMe()||navigator.onLine===false)return;apMqPreT=1;let bad=0;
     const L=[...new Set(AP_SUR.filter(s=>s.k!=='ak').map(s=>s.su).concat(Object.keys(apK().mj||{}).filter(apMjOk).map(k=>+k.split(':')[0])))];
-    L.reduce((p,n)=>p.then(()=>apMqLoad(n)).catch(()=>{bad=1}),Promise.resolve()).then(()=>[56].concat(CJ_MQ.map(x=>x[0])).reduce((p,n)=>p.then(()=>QKanak.muat(n)).catch(()=>{bad=1}),Promise.resolve())).then(()=>{if(bad)setTimeout(()=>{apMqPreT=0},60000)})}catch(_){}}
+    L.reduce((p,n)=>p.then(()=>apMqLoad(n)).catch(()=>{bad=1}),Promise.resolve()).then(()=>[56].concat(CJ_MQ.map(x=>x[0]),2).reduce((p,n)=>p.then(()=>QKanak.muat(n)).catch(()=>{bad=1}),Promise.resolve())).then(()=>{if(bad)setTimeout(()=>{apMqPreT=0},60000)})}catch(_){}}
 window.addEventListener('online',()=>{apMqPreT=0;apMqPre()});
 let apMqBusy=0;
 function apMqStart(k,su,weak){const q0=AP.mq||null;if(apMqBusy||(q0&&q0.st!=='off'))return;apMqBusy=1;
