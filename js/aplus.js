@@ -103,7 +103,7 @@ const AP_LIST=`<svg class="apic" viewBox="0 0 48 48" aria-hidden="true"><rect x=
 const apMedal=(f,on)=>`<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23" fill="${on?f:'#E9E4D2'}" stroke="#1B1B1F" stroke-width="3"/><path d="M26 11l4.3 9 9.9 1.2-7.3 6.8 1.9 9.8L26 33l-8.8 4.8 1.9-9.8-7.3-6.8 9.9-1.2z" fill="#fff" stroke="#1B1B1F" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
 const apStr=n=>`<span class="apstar">${'★'.repeat(n)}</span>${'☆'.repeat(3-n)}`;
 const apBar=(p,c)=>`<span class="apbar"><i style="width:${Math.max(0,Math.min(100,p)).toFixed(1)}%${c?';background:'+c:''}"></i></span>`;
-const apBack=(v,t)=>`<button class="back apback" data-ap="v|${v}">‹ ${t||'A+'}</button>`;
+const apBack=v=>`<button class="back apback" data-ap="v|${v}">‹ BACK</button>`;
 
 /* ---------- audio bacaan (everyayah.com, Mishary Alafasy) ---------- */
 const apAU={el:null,list:[],i:0,key:''};
@@ -192,7 +192,7 @@ function apSifir(){const K=apKOs().length,mxo=K>=6;
    <div class="apvg">${AP_SIF.map(n=>{const b=apBz(n),w=(b.w||[]).length;return`<button class="apvil ${b.ko?'ko':''}" data-ap="sel|${n}">${apMon(n)}${b.ko?'<span class="apstamp">KALAH</span>':''}<b>Sifir ${n}</b>${apBar(b.ko?0:100-w*33,'#E8443A')}<span class="apns">${b.ko?'✓ ulang kaji':apStr(w)}</span></button>`}).join('')}
    <button class="apvil ${apBz('mx').ko?'ko':''} ${mxo?'':'lk'}" ${mxo?'data-ap="sel|mx"':'disabled'}>${apMon('mx')}${apBz('mx').ko?'<span class="apstamp">KALAH</span>':''}<b>Campur</b><span class="apns">${mxo?'boss akhir':'buka bila 6 kalah'}</span></button></div>`}
 function apSifirOne(n){const b=apBz(n),w=(b.w||[]).length,mx=n==='mx',nm=mx?'RAKSASA CAMPUR':'RAKSASA SIFIR '+n;
-  let h=`<button class="back apback" data-ap="sel|0">‹ Raksasa</button><div class="aparena">${apMon(n,'apboss')}<b class="apan">${nm}</b>${apBar(b.ko?0:100-w*33,'#E8443A')}<small>${b.ko?'KALAH · main lagi untuk ulang kaji':w+' / 3 kemenangan sempurna'}${b.b!=null?' · terbaik '+b.b+'/10'+(b.bt?' '+b.bt+'s':''):''}</small></div>`;
+  let h=`<button class="back apback" data-ap="sel|0">‹ BACK</button><div class="aparena">${apMon(n,'apboss')}<b class="apan">${nm}</b>${apBar(b.ko?0:100-w*33,'#E8443A')}<small>${b.ko?'KALAH · main lagi untuk ulang kaji':w+' / 3 kemenangan sempurna'}${b.b!=null?' · terbaik '+b.b+'/10'+(b.bt?' '+b.bt+'s':''):''}</small></div>`;
   if(!mx)h+=`<div class="ap2"><button class="apbtn ${AP.sm==='latih'?'y':'w'}" data-ap="sm|latih">Latih</button><button class="apbtn ${AP.sm==='blitz'?'y':'w'}" data-ap="sm|blitz">Blitz</button></div>`;
   if(!mx&&AP.sm==='latih')return h+`<div class="card"><div class="head"><h2>Sifir ${n}</h2><button class="sedit" data-ap="hideall|${n}">${AP.hide[n]?'Tunjuk semua':'Sorok jawapan'}</button></div><p class="apmut">${AP.hide[n]?'Sebut jawapan, kemudian tekan untuk semak.':'Baca kuat-kuat 3 kali.'}</p>
    <div class="aptbl">${Array.from({length:12},(_,k)=>{const hid=AP.hide[n]&&!AP.hide[n][k];return`<button data-ap="peek|${n}|${k}">${n} × ${k+1} = <b>${hid?'?':n*(k+1)}</b></button>`}).join('')}</div></div>`;
@@ -307,7 +307,7 @@ function apKqOk(){const q=AP.kq,c=(apD().ch||[]).find(x=>x.id===AP.sel);if(!q||!
   render(true);setTimeout(()=>{const e=document.getElementById('apkin');if(e)e.focus()},60)}
 function apClick(b,d){if(!d.ap)return false;const[a,x,y]=d.ap.split('|'),R=()=>(render(true),true),me=apMe();apFormRead();
   if(a==='open'){S.main='home';S.person=APK;S.ptab='aplus';AP.v='home';window.scrollTo(0,0);return R()}
-  if(a==='v'){if(AP.v==='w'&&x!=='home')AP.bw=AP.w;else if(AP.v==='w')AP.bw=null;if(x==='home'&&AP.bw&&AP.v!=='w'){x='w';AP.w=AP.bw;AP.bw=null}AP.v=x;AP.sh=null;AP.g=null;AP.q=null;AP.kq=null;AP.sel=null;apStop();window.scrollTo(0,0);return R()}
+  if(a==='v'){let v=x;if(AP.v==='w'&&x!=='home')AP.bw=AP.w;else if(AP.v==='w')AP.bw=null;if(x==='home'&&AP.bw&&AP.v!=='w'){v='w';AP.w=AP.bw;AP.bw=null}AP.v=v;AP.sh=null;AP.g=null;AP.q=null;AP.kq=null;AP.sel=null;apStop();window.scrollTo(0,0);return R()}
   if(a==='w'){AP.v='w';AP.w=x;AP.sh=null;apStop();window.scrollTo(0,0);return R()}
   if(a==='baca'){S.main='kbc';window.scrollTo(0,0);return R()}
   if(a==='sur'){AP.v='surah';AP.sh=null;R();hfOpen(+x);return true}
@@ -398,7 +398,7 @@ function apMqTile(me){if(typeof cjD!=='function'||!cjD())return'';const d=cjToda
   go=kh?'rd|q|'+(+(cjQr().q||{}).s||2):nx?'rd|m|'+nx[0]+'|'+d:'',sub=kh?'Khatam! 🎉 Sambung Al-Quran':!nx?'Tunggu Mama / Papa sahkan':rd>=L.length?'Hari ni dah siap ✓':'Seterusnya: '+esc(nx[1]),tg=me&&go?'button':'div';
   return`<${tg} class="apworld" ${tg==='button'?`data-cj="${go}"`:''} style="background:#CDEFE6">${cjStk('mengaji','')}<b>Muqaddam</b><small>${n} / ${tot} surah<br>${sub}</small>${apBar(n/tot*100,'#E8443A')}</${tg}>`}
 function apWorld(k){const me=apMe(),Sm=apSum(),W=AP_HQ.find(x=>x[0]===k);if(!W){AP.v='home';return apHome()}
-  const head=`<button class="back apback" data-ap="v|home">‹ Markas</button><div class="aphqw"><img src="img/hq/ik-${k}.webp" alt=""><h2>${esc(W[1])}</h2></div>`,wrap=x=>head+`<div class="apworlds">${x}</div>`;
+  const head=`<button class="back apback" data-ap="v|home">‹ BACK</button><div class="aphqw"><img src="img/hq/ik-${k}.webp" alt=""><h2>${esc(W[1])}</h2></div>`,wrap=x=>head+`<div class="apworlds">${x}</div>`;
   const surah=()=>{const wait=AP_SUR.filter(s=>apSt(s.k)==='wait').length;return`<button class="apworld" data-ap="v|surah" style="background:#FFD23F">${typeof cjStk==='function'?cjStk('surah',''):AP_BOOK}<b>Surah Hafalan</b><small>${Sm.sur} / ${AP_SUR.length} hafal${wait?' · '+wait+' tunggu uji':''}</small>${apBar(Sm.sur/AP_SUR.length*100,'#E8443A')}${wait?`<span class="apbdg">${wait} uji</span>`:''}</button>`};
   const sifir=`<button class="apworld" data-ap="v|sifir" style="background:#DCE8FF"><span class="apic">${apMon(7)}</span><b>Raksasa Sifir</b><small>${Sm.ko} / 12 kalah</small>${apBar(Sm.ko/12*100,'#E8443A')}</button>`;
   const quiz=`<button class="apworld" data-ap="v|quiz" style="background:#FFE0DA">${AP_BOLT}<b>Pop Quiz</b><small>${apMyQz()?'Hari ni '+apMyQz()[0]+'/20':'Belum main hari ni'}</small>${apBar(apMyQz()?apMyQz()[0]/20*100:0,'#E8443A')}</button>`;
