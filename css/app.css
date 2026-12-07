@@ -1132,10 +1132,7 @@ button.mbig{-webkit-appearance:none; appearance:none; color:inherit}
 @keyframes cjpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 .cjok,.cjwait,.cjno{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:15px;border:2px solid #1B1B1F;border-radius:12px;padding:8px 10px;background:#fff;margin:0}
 .cjok{background:#D6F3DF}.cjno{background:#FFE0DA}
-.cjsheet{background:#fff;border:2px solid #1B1B1F;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;color:#1B1B1F}
 .cjq{font-weight:600;margin:0}
-.cjmood{display:flex;gap:8px}.cjmood button{flex:1;font-size:28px;padding:6px 0;border:2px solid #1B1B1F;border-radius:12px;background:#fff;cursor:pointer}
-.cjmood button[aria-pressed="true"]{background:#FFD23F}
 .cjlab{font-size:13px;color:#4B4B55}
 .cjrow{display:flex;gap:8px;align-items:center}.cjrow.wrap{flex-wrap:wrap}
 .cjnx{font-size:14px;margin:0;color:#1B1B1F}
@@ -2297,6 +2294,16 @@ body[data-th="maliq"] .blx{background:rgba(6,24,58,.88)!important;color:#7FE6FF!
 .bxres div{border-radius:14px;padding:10px 4px;text-align:center;font:700 20px "Fredoka",system-ui,sans-serif}
 .bxres .k{background:#2ec27e;color:#05301b}.bxres .s{background:#ff5470;color:#fff}
 @media(prefers-reduced-motion:reduce){.bxmsring{animation:none}}
+
+/* DAH SIAP: pop up "Okay ke, Maliq?" + Kata Maliq untuk ibu bapa (7 Dis 2026) */
+.cjask .cjbox{padding-top:26px;max-height:100%;overflow-y:auto}
+.cja1,.cja2{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}.cja1[hidden],.cja2[hidden]{display:none}
+.cjask .cjgo,.cjask .cjno2,.cjmic{width:100%;min-height:64px}
+.cjax{position:absolute;top:12px;right:12px;width:56px;height:56px;border-radius:50%;border:3px solid currentColor;background:transparent;color:inherit;font-size:24px;cursor:pointer;z-index:2}
+#cj-why{width:100%;font:600 22px/1.4 Fredoka,system-ui,sans-serif;padding:14px;border-radius:18px;border:3px solid #1B1B1F;background:#fff;color:#1B1B1F;resize:none}#cj-why::placeholder{color:#5d6470}
+.cjmic{border-radius:18px;border:3px solid #1B1B1F;background:#A9C8FF;color:#1B1B1F;font:700 22px Fredoka,system-ui,sans-serif;cursor:pointer}.cjmic[aria-pressed="true"]{background:#E8443A;color:#fff}
+.cjmich{min-height:22px;font-size:17px}
+.cjfbs{margin:10px 0}.cjfb{display:flex;flex-direction:column;gap:2px;padding:10px 12px;margin:6px 0;border-radius:12px;border:1px solid rgba(128,128,128,.35)}.cjfb.nw{border-left:5px solid #E8443A}.cjfb small{opacity:.75}.cjfb span{overflow-wrap:anywhere}
 /* ===== JADUAL v3: pil wajib / bonus, ✕ ✓, tukar, tambah (7 Dis 2026, Mira) ===== */
 .cjpz{display:flex;flex-wrap:wrap;gap:7px;padding:0 10px 9px}
 .cjpzb{min-height:32px;border-radius:16px;border:1.5px solid #2d6da8;background:#bfdcf7;color:#173a59;padding:2px 10px;font:500 14px/1.2 var(--display,sans-serif);cursor:pointer}

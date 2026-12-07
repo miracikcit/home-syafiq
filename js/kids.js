@@ -9,6 +9,7 @@ const KIDS=['maliq','musa'];
 function kidsItems(id){if(wkid()||!S.ready)return[];const out=[],add=(n,l,g)=>{if(n>0)out.push([n,l,g])};   /* [bilangan, label, kad sasaran] */
   if(id==='maliq'){
     if(typeof cjPend==='function')add(cjPend().length,'misi cuti tunggu sahkan','cjpar');
+    if(typeof cjFbNew==='function')add(cjFbNew().length,'kata Maliq (tak okay)','cjpar');
     const D=hpDoc()||{},ack=D.hlp||{};add((((WL()['p-maliq-help']||{}).h)||[]).filter(h=>!ack[h.id]&&Date.now()-h.t<3*864e5).length,'minta tolong','cjhelp');
     const M=typeof hpModel==='function'?hpModel():null;if(M){add(M.pend.length,'tick Hero Points','hptr');add(Object.keys(M.H.cl).filter(k=>!(D.given||{})[k]).length,'claim hadiah','hptr')}
     if(typeof apPend==='function')add(apPend().length,'uji A+','apmini');

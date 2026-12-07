@@ -170,7 +170,7 @@ function blSbClick(a,x){const s=BLS.sb;s.err='';
 
 /* hantar DAH SIAP Misi Otak hari ni (kalau ada dan belum dihantar) */
 function blSubmitOtak(note){const d=cjToday(),L=cjDay(d),b=L.find(z=>z.k==='task'&&(z.bl||/otak/i.test(z.n)));
-  if(b&&['','no'].includes(cjSt(d,b.id))&&cjMin(b.t)<=cjNowMin()){const P=cjKW();(P.sub[d]=P.sub[d]||{})[b.id]={t:Date.now(),mo:'',nt:note.slice(0,120),n:b.n,p:+b.p||0};cjSaveK();cjPopShow({ty:'sent',b})}
+  if(b&&['','no'].includes(cjSt(d,b.id))&&cjMin(b.t)<=cjNowMin())cjFin(d,b.id,b.n,b.p,note)
   else toast('Disimpan: '+note)}
 function blSoundOk(){try{cjSound('win')}catch(_){}}
 
