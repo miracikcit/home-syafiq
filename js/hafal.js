@@ -1,5 +1,5 @@
 /* Pembaca Surah Hafalan Maliq (7 Dis 2026, Mira): gaya sama dengan pembaca Al-Waqiah (quran-kanak.js), disesuaikan untuk hafal.
-   Setiap ayat 3 langkah: 1 Dengar (Arab tajwid, rumi, BM, EN) → 2 Susun perkataan → 3 Tutup (baca tanpa tengok, semak sendiri) → ✓ DAH HAFAL.
+   Setiap ayat 3 langkah: 1 Dengar (Arab tajwid, rumi, BM, EN) → 2 Susun perkataan → 3 Tutup = CUBA HAFAL (baca, tekan kotak ikut nombor, semak sendiri, boleh ulang semula) → ✓ DAH HAFAL.
    ★ Semua = seluruh surah, tutup / tunjuk, rakam, UJI SAYA. Tanda hafal = p-maliq-ap.ay (sama macam dulu), hanya bila surah 'now' dan tablet Maliq.
    Teks dari QKanak.muat (data mushaf Journal), tiada AI. Ayat Kursi = 2:255 dipotong ikut waqaf kepada 5 bahagian (teks asal dipotong, bukan ditaip). */
 const HF={o:null,A:null,B:null,i:0,st:1,show:0,peek:{},hide:0,sus:null,err:0,ke:0,t:0,tm:0,sig:'',au:null,aut:0};
@@ -55,7 +55,7 @@ const hfNum=i=>{const n=hfNo(i);return n?`<span class="qk-no">&nbsp;${QKanak.nom
 const hfSize=x=>x[0].length>200?'s':x[0].length>110?'m':'';
 const hfBis=()=>HF.B?`<div class="qk-bs"><p lang="ar" dir="rtl">${QKanak.warna(HF.B,'')}</p></div>`:'';
 function hfSusNew(){const W=hfWords(HF.A[HF.i]);let m=hfMix(W.map((_,i)=>i));for(let n=0;n<9&&m.every((v,i)=>v===i);n++)m=hfMix(m);HF.sus={W,m,n:0,bad:-1}}
-function hfStep(n){if(n===2&&hfWords(HF.A[HF.i]).length<2)n=3;HF.st=n;HF.show=0;HF.peek={};HF.sus=null;if(n===2)hfSusNew()}
+function hfStep(n){if(n===2&&hfWords(HF.A[HF.i]).length<2)n=3;HF.st=n;HF.show=0;HF.peek={};HF.kb=0;HF.sus=null;if(n===2)hfSusNew()}
 function hfGo(i){HF.i=i;HF.hide=0;if(i<HF.A.length)hfStep(1);else HF.peek={}}
 function hfDraw(keep){const el=hfEl(),o=HF.o;if(!el||!o)return;const y=keep&&el.querySelector('.qk-b')?el.querySelector('.qk-b').scrollTop:0;hfQuiet();
   const un=hfAk()?'bahagian':'ayat',A=HF.A,head=`<div class="qk-h"><span><b>${esc(o.n)}</b>${A?`<small>${HF.i<A.length?un+' '+(HF.i+1)+' / '+A.length:'semua '+un}</small>`:''}</span><button type="button" class="qk-x" data-hf="x" aria-label="Tutup">✕</button></div>`;
@@ -64,6 +64,8 @@ function hfDraw(keep){const el=hfEl(),o=HF.o;if(!el||!o)return;const y=keep&&el.
   const nav=`<div class="hfnav" role="group" aria-label="Pilih ${un}">${A.map((_,i)=>`<button type="button" class="${bits[i]||okAll?'on':''}" data-hf="g${i}" ${HF.i===i?'aria-current="true"':''} aria-label="${un} ${i+1}${bits[i]||okAll?', dah hafal':''}">${i+1}</button>`).join('')}<button type="button" class="all" data-hf="g${A.length}" ${HF.i===A.length?'aria-current="true"':''}>★ Semua</button></div>`;
   el.innerHTML=`<div class="qk-in">${head}${nav}${HF.i<A.length?hfOne():hfAll(bits,st)}</div>`;HF.sig=hfSig();
   if(y)el.querySelector('.qk-b').scrollTop=y}
+/* kotak seterusnya dalam CUBA HAFAL; -1 = semua dah dibuka */
+const hfNx=W=>W.findIndex((_,i)=>!HF.peek[i]);
 function hfOne(){const x=HF.A[HF.i],W=hfWords(x),one=W.length<2,S3=HF.st,last=HF.i===HF.A.length-1;
   const steps=`<div class="hfst">${[[1,'Dengar'],[2,'Susun'],[3,'Tutup']].filter(s=>!(one&&s[0]===2)).map((s,i)=>`<button type="button" data-hf="s${s[0]}" class="${s[0]<S3?'ok':''}" ${s[0]===S3?'aria-current="step"':''}><i>${s[0]<S3?'✓':i+1}</i>${s[1]}</button>`).join('')}</div>`;
   let b='',f='';
@@ -73,9 +75,10 @@ function hfOne(){const x=HF.A[HF.i],W=hfWords(x),one=W.length<2,S3=HF.st,last=HF
     b=`<p class="qk-t">${done?'🎉 Betul! Baca sekali kuat-kuat.':'Tekan perkataan ikut susunan'}</p><p class="qk-ar ${hfSize(x)} hfline" lang="ar" dir="rtl">${W.map((w,i)=>i<q.n?QKanak.warna(x,'',w[0],w[1]):`<span class="hfgap ${i===q.n?'nx':''}">&nbsp;</span>`).join(' ')}${done?hfNum(HF.i):''}</p>
      ${done?'':`<div class="hftiles" dir="rtl">${q.m.map(i=>q.used&&q.used[i]?'':`<button type="button" lang="ar" class="${q.bad===i?'bad':''}" data-hf="w${i}">${esc(x[0].slice(W[i][0],W[i][1]))}</button>`).join('')}</div>`}`;
     f=done?`<button type="button" class="qk-btn" data-hf="s2">↻ Susun lagi</button><button type="button" class="qk-btn go" data-hf="s3">Cuba tutup ›</button>`:`<button type="button" class="qk-btn" data-hf="s1">‹ Dengar semula</button>`}
-  else{b=`<p class="qk-t">${HF.show?'Betul tak bacaan kamu?':'Baca tanpa tengok'}</p>${HF.show?'':'<p class="qk-t s">Lupa? Tekan satu kotak untuk intai.</p>'}
-     <p class="qk-ar ${hfSize(x)} hfline" lang="ar" dir="rtl">${W.map((w,i)=>HF.show||HF.peek[i]?QKanak.warna(x,'',w[0],w[1]):`<button type="button" class="hfhid" data-hf="k${i}" aria-label="Intai perkataan ${i+1}">${esc(x[0].slice(w[0],w[1]))}</button>`).join(' ')}${hfNum(HF.i)}</p>`;
-    f=HF.show?`<button type="button" class="qk-btn" data-hf="no">↻ Ulang lagi</button><button type="button" class="qk-btn ok" data-hf="ok">${hfCan()?'✓ DAH HAFAL':last?'✓ Boleh!':'✓ Boleh! Seterusnya'}</button>`:`<button type="button" class="qk-btn" data-hf="s1">‹ Dengar semula</button><button type="button" class="qk-btn go" data-hf="show">Dah baca, semak ›</button>`}
+  else{const nx=hfNx(W),end=HF.show||nx<0;
+    b=`<h2 class="hfcuba">CUBA HAFAL</h2><p class="qk-t s">${end?'Betul tak bacaan kamu?':W.length>1?'Baca tanpa tengok. Tekan kotak ikut nombor untuk semak.':'Baca tanpa tengok. Tekan kotak untuk semak.'}</p>
+     <p class="qk-ar ${hfSize(x)} hfline" lang="ar" dir="rtl">${W.map((w,i)=>end||HF.peek[i]?QKanak.warna(x,'',w[0],w[1]):`<button type="button" class="hfhid ${i===nx?'nx'+(HF.kb?' bad':''):''}" data-hf="k${i}" aria-label="Kotak ${i+1}">${esc(x[0].slice(w[0],w[1]))}<i>${i+1}</i></button>`).join(' ')}${hfNum(HF.i)}</p>`;
+    f=end?`<button type="button" class="qk-btn" data-hf="s3">↻ Ulang semula</button><button type="button" class="qk-btn ok" data-hf="ok">${hfCan()?'✓ DAH HAFAL':last?'✓ Boleh!':'✓ Boleh! Seterusnya'}</button>`:`<button type="button" class="qk-btn" data-hf="s1">‹ Dengar semula</button><button type="button" class="qk-btn go" data-hf="show">Dah baca, semak ›</button>`}
   return steps+`<div class="qk-b"><div class="qk-m">${b}</div></div><div class="qk-f">${f}</div>`}
 function hfAll(bits,st){const o=HF.o,me=apMe(),n=bits.filter(Boolean).length,all=n===bits.length,rec=(apK().rec||{})[o.k],R=AP.rec&&AP.rec.k===o.k?AP.rec:null,un=hfAk()?'bahagian':'ayat',ok=(apD().ok||{})[o.k],due=st==='done'&&apDue().find(d=>d.k===o.k);
   const msg=st==='lock'?['think','Surah ni masih berkunci. Baca dan dengar dulu, hafal bila surah sebelum dah lulus.']:st==='wait'?['wave','Dah minta diuji! Baca depan Mama / Papa.']:st==='done'?['cheer','Dah lulus '+'★'.repeat(ok&&ok.s||3)+(due?' Masa untuk ulang kaji!':' Baca selalu supaya tak lupa.')]:all?['cheer','Semua '+un+' dah hafal! Tutup semua, baca sekali, kemudian minta diuji.']:['talk',n+' / '+bits.length+' '+un+' dah hafal. Tekan nombor di atas untuk sambung.'];
@@ -100,7 +103,7 @@ function hfTap(e){const t=e.target.closest('[data-hf],[data-qk]');e.stopPropagat
   if(a==='recdel')return apClick(null,{ap:'recdel|1'});
   if(n>=0&&c==='w'){const q=HF.sus,x=HF.A[HF.i];if(!q||q.n>=q.W.length)return;const tx=i=>x[0].slice(q.W[i][0],q.W[i][1]);
     q.used=q.used||{};if(tx(n)===tx(q.n)){q.used[n]=1;q.n++;q.bad=-1;if(q.n>=q.W.length){HF.t=now;hfDraw(1);hfCheer('BAM!');return}}else q.bad=n;return hfDraw(1)}
-  if(n>=0&&c==='k'){HF.peek[n]=1;return hfDraw(1)}
+  if(n>=0&&c==='k'){const W=hfWords(HF.A[HF.i]);HF.kb=n===hfNx(W)?0:1;if(!HF.kb){HF.peek[n]=1;if(hfNx(W)<0)HF.t=now}return hfDraw(1)}   /* ikut nombor sahaja; silap = kotak betul bergoyang */
   if(n>=0&&c==='v'){HF.peek[n]=1;return hfDraw(1)}
   if(now-HF.t<350)return;HF.t=now;   /* tekan dua kali laju */
   if(n>=0&&c==='g'){if(n<=HF.A.length)hfGo(n)}
@@ -108,7 +111,6 @@ function hfTap(e){const t=e.target.closest('[data-hf],[data-qk]');e.stopPropagat
   else if(a==='p'){if(HF.i)hfGo(HF.i-1)}
   else if(a==='show')HF.show=1;
   else if(a==='hide'){HF.hide=HF.hide?0:1;HF.peek={}}
-  else if(a==='no'){hfMark(HF.i,false);hfStep(1)}
   else if(a==='ok'){const can=hfCan();hfMark(HF.i,true);const b=hfBits(),L=HF.A.length;let nx=HF.i+1;if(can){nx=b.indexOf(false,HF.i+1);if(nx<0)nx=b.indexOf(false);if(nx<0)nx=L}hfGo(nx);hfDraw();hfCheer(can&&nx===L?'HEBAT!':'POW!');if(can&&nx===L)cjBoom();return}
   else if(a==='uji'){if(!hfCan()||!hfBits().every(Boolean))return;if(AP.rec&&AP.rec.on)return toast('Berhenti rakam dulu.');if(AP.rec&&AP.rec.blob)return toast('Hantar atau buang rakaman dulu.');hfClose(1);apClick(null,{ap:'uji|'+k});return}
   else if(a==='rv'){hfClose(1);apClick(null,{ap:'rv|'+k});return}
