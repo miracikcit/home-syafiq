@@ -150,7 +150,7 @@ const apFmtS=s=>s>=60?Math.floor(s/60)+'m '+(s%60)+'s':s+'s';
 /* ---------- paparan ---------- */
 function apView(id){if(id==='musa')return apMusa();if(id!==APK)return'';if(!S.ready)return wait();if(!wkid())hpSync();apSeen();apMqPre();hfSync();
   if(AP.mq)return apMq();
-  if(AP.v==='surah')return apSurah();if(AP.v==='sifir')return AP.g?apGame():AP.sel?apSifirOne(AP.sel):apSifir();
+  if(AP.v==='surah')return apSurah();if(AP.v==='muq')return apMuq();if(AP.v==='sifir')return AP.g?apGame():AP.sel?apSifirOne(AP.sel):apSifir();
   if(AP.v==='quiz')return AP.q?apQuizRun():apQuizHome();if(AP.v==='ch'){const c=(apD().ch||[]).find(x=>x.id===AP.sel);if(c)return AP.kq?apKqRun(c):apCh(c);AP.v='home'}
   if(AP.v==='diari'&&typeof drCard==='function')return apBack('home')+drCard();
   if(AP.v==='w')return apWorld(AP.w);
@@ -393,10 +393,21 @@ function apHQ(me,Sm){const hr=(FM('maliq')||{}).hero,img=hr&&hr.id?bUrl(hr):'img
    ${nx?`<button class="aphqnow" data-ap="${esc(nx.go)}">⏰ <span>Sekarang: <b>${esc(nx.n)}</b></span></button>`:''}
    <div class="aphqg">${AP_HQ.map(([k,n])=>{const T=apHQTasks(k,me),left=T[0]-T[1],soon=k==='jawi';
      return`<button class="aphqa" data-ap="w|${k}">${left>0?`<span class="aphqd">${left}</span>`:''}<span class="aphqi"><img src="img/hq/ik-${k}.webp" alt="">${soon?'<span class="aphqs">akan datang</span>':''}</span><b>${esc(n)}</b>${T[0]?`<span class="aphqp"><i style="width:${Math.round(T[1]/T[0]*100)}%"></i></span>`:''}</button>`}).join('')}</div></div>`}
-/* Kad Muqaddam dalam Hero Ilmu Islam (7 Dis 2026, Mira): data dan pembaca sama dengan kad Points (cuti.js); ibu bapa tengok sahaja */
-function apMqTile(me){if(typeof cjD!=='function'||!cjD())return'';const d=cjToday(),M=cjQr().m||{},n=cjMqDone(),tot=CJ_MQ.length,kh=cjMqKhatam(),L=kh?[]:cjMqToday(d),rd=L.filter(x=>M[x[0]]===d).length,nx=L.find(x=>M[x[0]]!==d)||L[0],
-  go=kh?'rd|q|'+(+(cjQr().q||{}).s||2):nx?'rd|m|'+nx[0]+'|'+d:'',sub=kh?'Khatam! 🎉 Sambung Al-Quran':!nx?'Tunggu Mama / Papa sahkan':rd>=L.length?'Hari ni dah siap ✓':'Seterusnya: '+esc(nx[1]),tg=me&&go?'button':'div';
-  return`<${tg} class="apworld" ${tg==='button'?`data-cj="${go}"`:''} style="background:#CDEFE6">${cjStk('mengaji','')}<b>Muqaddam</b><small>${n} / ${tot} surah<br>${sub}</small>${apBar(n/tot*100,'#E8443A')}</${tg}>`}
+/* Kad Muqaddam dalam Hero Ilmu Islam (7 Dis 2026, Mira): data dan pembaca sama dengan kad Points (cuti.js); tekan = dashboard apMuq */
+function apMqTile(){if(typeof cjD!=='function'||!cjD())return'';const d=cjToday(),M=cjQr().m||{},n=cjMqDone(),tot=CJ_MQ.length,kh=cjMqKhatam(),L=kh?[]:cjMqToday(d),nx=L.find(x=>M[x[0]]!==d),
+  sub=kh?'Khatam! 🎉':nx?'Seterusnya: '+esc(nx[1]):L.length?'Hari ni dah siap ✓':'Tunggu Mama / Papa sahkan';
+  return`<button class="apworld" data-ap="v|muq" style="background:#CDEFE6">${cjStk('mengaji','')}<b>Muqaddam</b><small>${n} / ${tot} surah<br>${sub}</small>${apBar(n/tot*100,'#E8443A')}</button>`}
+/* Dashboard Muqaddam (7 Dis 2026, Mira): gaya sama Surah Hafalan. Hanya 3 surah hari ni dibuka dengan butang DAH BACA (rd|m); yang lain baca sahaja (rd|b),
+   supaya ulang surah yang dah disahkan tak tukar tarikhnya dan kiraan tak turun */
+function apMuq(){if(typeof cjD!=='function'||!cjD())return apBack('home');const d=cjToday(),me=apMe(),M=cjQr().m||{},n=cjMqDone(),tot=CJ_MQ.length,kh=cjMqKhatam(),L=kh?[]:cjMqToday(d),rd=L.filter(x=>M[x[0]]===d).length,nx=L.find(x=>M[x[0]]!==d),
+  dl=Math.max(0,Math.round((cjT12(CJ_MQR.by)-cjT12(d))/864e5)),tag=(c,go,h)=>me&&go?`<button class="${c}" data-cj="${go}">${h}</button>`:`<div class="${c}">${h}</div>`;
+  let h=apBack('home')+`<div class="hftop"><div class="hftt"><h2>Muqaddam</h2><b>${n} / ${tot} surah</b></div><span class="hfbar"><i style="width:${(n/tot*100).toFixed(1)}%"></i></span><p class="mqdl">${CJ_MQR.ic} ${kh?'Khatam! Hadiah: '+esc(CJ_MQR.n):d>CJ_MQR.by?'Sambung sampai khatam!':'Khatam sebelum 31 Disember = '+esc(CJ_MQR.n)+' · lagi '+dl+' hari'}</p></div>`;
+  const dots=`<span class="hfdots" aria-hidden="true">${L.map(x=>`<i class="${M[x[0]]===d?'on':''}"></i>`).join('')}</span>`;
+  if(kh){const q=+(cjQr().q||{}).s||2;h+=tag('hfnow','rd|q|'+q,`${blHero('cheer')}<span class="hfnt"><small>KHATAM MUQADDAM!</small><b>Al-Quran</b><em>${esc(cjSn(q)[0])}</em></span>${me?'<span class="hfgo">BUKA ›</span>':''}`)}
+  else if(nx)h+=tag('hfnow','rd|m|'+nx[0]+'|'+d,`${blHero(rd?'cheer':'point')}<span class="hfnt"><small>${rd?'SAMBUNG BACA':'JOM BACA HARI NI'}</small><b>${esc(nx[1])}</b>${dots}<em>${rd} / ${L.length} surah hari ni</em></span>${me?`<span class="hfgo">${rd?'SAMBUNG':'MULA'} ›</span>`:''}`);
+  else h+=tag('hfnow','',`${blHero('cheer')}<span class="hfnt"><small>HEBAT!</small><b>${L.length?'Hari ni dah siap ✓':'Semua dah dibaca'}</b>${dots}<em>${L.length?'Esok sambung lagi':'Tunggu Mama / Papa sahkan'}</em></span>`);
+  return h+`<div class="hfgrid">${CJ_MQ.map((x,i)=>{const z=cjMqSt(x[0]),td=L.includes(x),r0=M[x[0]]===d,c=z==='ok'?'done':z==='wait'?'wait':td?'now':'lock';
+    return tag('hfcard '+c,c==='now'?'rd|m|'+x[0]+'|'+d:'rd|b|'+x[0],`<span class="hfno">${z==='ok'||z==='wait'||(td&&r0)?'✓':i+1}</span><span class="hfct"><b>${esc(x[1])}</b><small>${x[2]} ayat · ${z==='ok'?'dah lulus':z==='wait'?'tunggu Mama / Papa sahkan':td?(r0?'dah baca hari ni':'baca hari ni'):'belum'}</small></span>`)}).join('')}</div>`}
 function apWorld(k){const me=apMe(),Sm=apSum(),W=AP_HQ.find(x=>x[0]===k);if(!W){AP.v='home';return apHome()}
   const head=`<button class="back apback" data-ap="v|home">‹ BACK</button><div class="aphqw"><img src="img/hq/ik-${k}.webp" alt=""><h2>${esc(W[1])}</h2></div>`,wrap=x=>head+`<div class="apworlds">${x}</div>`;
   const surah=()=>{const wait=AP_SUR.filter(s=>apSt(s.k)==='wait').length;return`<button class="apworld" data-ap="v|surah" style="background:#FFD23F">${typeof cjStk==='function'?cjStk('surah',''):AP_BOOK}<b>Surah Hafalan</b><small>${Sm.sur} / ${AP_SUR.length} hafal${wait?' · '+wait+' tunggu uji':''}</small>${apBar(Sm.sur/AP_SUR.length*100,'#E8443A')}${wait?`<span class="apbdg">${wait} uji</span>`:''}</button>`};
@@ -410,7 +421,7 @@ function apWorld(k){const me=apMe(),Sm=apSum(),W=AP_HQ.find(x=>x[0]===k);if(!W){
   if(k==='sifir')return wrap(sifir);
   if(k==='matematik')return wrap(quiz+(me?`<button class="apworld drtile" data-dr="otak" style="background:#CFE9FF"><span class="apic dremo">🧠</span><b>Misi Otak</b><small>Semak buku atau latihan</small>${apBar(0,'#E8443A')}</button>`:''))+soon('Wang, masa dan jam, ukuran, pecahan.');
   if(k==='islam'){const sn=(ic,n,t)=>`<div class="apworld apsn">${ic}<b>${n}</b><small>${t}</small><span class="apsnt">Akan datang</span></div>`,em=e=>`<span class="cjs" aria-hidden="true"><i>${e}</i></span>`;
-    return head+`<div class="apworlds apisl">${surah()}${apMqTile(me)}${sn(em('🤲'),'Doa Harian','Doa makan, tidur, keluar rumah')}${sn(em('🕌'),'Rukun Islam & Iman','5 Islam, 6 Iman')}${sn(em('💧'),'Wuduk','Cara ambil wuduk')}${sn(cjStk('solat',''),'Solat','Gerakan dan bacaan solat')}</div>`}
+    return head+`<div class="apworlds apisl">${surah()}${apMqTile()}${sn(em('🤲'),'Doa Harian','Doa makan, tidur, keluar rumah')}${sn(em('🕌'),'Rukun Islam & Iman','5 Islam, 6 Iman')}${sn(em('💧'),'Wuduk','Cara ambil wuduk')}${sn(cjStk('solat',''),'Solat','Gerakan dan bacaan solat')}</div>`}
   if(k==='sains')return wrap(`<button class="apworld" data-ap="w|misi-buku" style="background:#DDF2D0"><span class="apic dremo">📗</span><b>Buku Sains</b><small>Dibuat dalam Misi Buku</small>${apBar(0,'#E8443A')}</button>`)+soon('Kuiz gambar Sains. Buku Lembaran PBD Sains dibuat dalam Misi Buku.');
   if(k==='jawi')return head+soon('Kenal huruf Jawi, sambung huruf, eja Jawi.');
   if(k==='misi-buku')return head+(me?(typeof bxKid==='function'&&bxKid())||'<div class="card"><p class="note">Tiada misi buku hari ni.</p></div>':(typeof bxParent==='function'?'<div class="card">'+(bxParent()||'<p class="note">Tiada misi buku hari ni.</p>')+'</div>':''));
