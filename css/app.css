@@ -2335,3 +2335,14 @@ button.cjq-n{cursor:pointer}
 .cjq.sel .cjq-c{border:2px solid #8d3a55}.cjq.tgt .cjq-c{border:2px dashed #8d3a55}.cjq.dim{opacity:.5}
 .cjq-m{border:2px solid #8d3a55;border-radius:12px;padding:10px 12px;margin:2px 0 8px}
 .cjq-m p{margin:0 0 8px}.cjq-m>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cjq-m .btn{width:auto;margin:0}
+/* timer pil + kad slot besar (7 Dis 2026, Mira) */
+.cjtr.cjsl .cjtc{flex-wrap:wrap;border:2px dashed #3a5f96}.cjtr.cjsl.on .cjtc{border:3px dashed #ff8a1f}
+.cjtr.cjsl .cjtn{flex:1}.cjtr.cjsl .ty{font-style:normal;font-size:15px;color:#9fb6d6}
+.cjpzb.run{background:#ffd23f;border-color:#fff;color:#2b2000}
+.cjrun{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:#3a1c00;border:4px solid #ff8a1f;border-radius:26px;padding:20px 16px;margin:0 0 18px;color:#fff}
+.cjrun-l{font:700 18px Fredoka,system-ui,sans-serif;color:#ffd23f}
+.cjrun-n{font:700 30px/1.15 Fredoka,system-ui,sans-serif;overflow-wrap:anywhere}
+.cjrun-c{font:700 clamp(80px,17vw,140px)/1 Fredoka,system-ui,sans-serif;color:#ff8a1f;font-variant-numeric:tabular-nums}
+.cjrun .cjdone{width:100%;min-height:80px;font-size:30px;border-radius:22px}
+.cjnowrun{margin:8px 0;padding:10px 12px;border-radius:12px;background:#ffd23f;color:#2b2000}
+.cjses{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(128,128,128,.25)}.cjses span{min-width:0}.cjses small{display:block}.cjses>b{white-space:nowrap}
