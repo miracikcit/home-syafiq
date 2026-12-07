@@ -203,10 +203,10 @@ function hbPageCommit(full){const P=hbW(),b=P.bk[HB.id];if(!b||!HR.E.length)retu
   E.filter(w=>w.st==='fixed'||w.st==='later').forEach(w=>{const x=b.bad[w.n]||{n:0};x.n++;x.r=hrBare(w.raw);x.why=w.why;x.st=w.st==='later'||x.st==='later'?'later':'fixed';b.bad[w.n]=x;hbLtAdd(P,w,b.lg)});
   if(!HR.saved){b.tx=((b.tx||'')+' '+HR.E.map(w=>w.raw).join(' ')).trim().slice(-4000);HR.saved=1}
   const s=HB.ses;if(s){s.np+=pg;s.nw+=E.length;s.ok+=ok;s.sec+=sec}
-  HR.active=0;HR.E=HR.E.slice(HR.base);HR.base=0;hbSave()}
+  HR.active=0;HR.E=HR.E.slice(HR.base);HR.base=0;hbSave();if(pg&&s&&Date.now()-s.t>=9e5)cjAuto('surah','Baca kuat: '+b.n)}
 function hbSesEnd(){const s=HB.ses;HB.ses=null;if(!s||!(s.np||s.nw))return;const P=hbW();P.s.push(s);P.s=P.s.slice(-300);if(s.np){P.dd=P.dd||{};if(!P.dd[s.d]||P.dd[s.d]>s.t)P.dd[s.d]=s.t}hbSave()}
 function hbPageDone(){hrTick();hrRecStop();hbCue('');HR.mode='done';hbFixShow(false);hbPageCommit(true);hrSay(HB_SAY[HR.lang].turn,null,.85);HB.just=1;hbGo('cam','page')}
-function hbFinish(){const P=hbW(),b=P.bk[HB.id];if(!b)return;b.done=Date.now();hbSesEnd();hbSave();hrSay(HB_SAY[b.lg].end,null,.85);hbGo('done')}
+function hbFinish(){const P=hbW(),b=P.bk[HB.id];if(!b)return;b.done=Date.now();hbSesEnd();hbSave();cjAuto('surah','Habis baca: '+b.n);hrSay(HB_SAY[b.lg].end,null,.85);hbGo('done')}
 
 /* ---------- kamera + baca teks muka surat (Tesseract, 0 token) ---------- */
 async function hbCamOn(){hbCamOff();const ct=HB.ct,v=hbEl('hbvid');if(!v)return;HB.A={prev:null,moved:0,still:0,t0:Date.now(),last:HB.A&&HB.A.last};

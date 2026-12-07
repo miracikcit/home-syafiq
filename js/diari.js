@@ -81,7 +81,7 @@ function drDraw(){const el=document.getElementById('drv');if(!el)return;const v=
     b=blSays(bad.length?'point':'cheer',bad.length?`<b>${bad.length} tempat nak dibaiki.</b> Betulkan dalam kotak, lepas tu tekan semak lagi.`:`<b>${esc(blLine('win'))}</b> Tiada yang salah!`)+drPaper(E.tx,bad)+
      bad.map(r=>`<div class="drhint"><b>${esc(r.w)}</b><span>${esc(r.h||'Cuba semak ejaan perkataan ni.')}${DR.tries>=2&&r.c?` Ejaan betul: <b>${esc(r.c)}</b>`:''}</span></div>`).join('')+
      (bad.length?drTa(E)+`<button class="drgo" data-dr="recheck">DAH BETULKAN, SEMAK LAGI ${blTok(null)}</button>${DR.tries>=2?'<button class="btn ghost" data-dr="go">Teruskan dulu, latih nanti</button>':''}`:`<button class="drgo" data-dr="go">SETERUSNYA ›</button>`)}
-  else if(v==='ready'){b=blSays('cheer',`<b>${esc(blLine('win'))}</b> Sekarang cerita apa yang Maliq tulis depan kamera, macam pembaca berita!`)+drPaper(E.tx)+
+  else if(v==='ready'){if(DR.d===drToday()&&E.ck&&drOkC(drChk(E.tx)))cjAuto('dw','',1);b=blSays('cheer',`<b>${esc(blLine('win'))}</b> Sekarang cerita apa yang Maliq tulis depan kamera, macam pembaca berita!`)+drPaper(E.tx)+
      (E.rec?`<p class="cjok">✓ Episod ${E.ep} dah dirakam${E.sv?' dan disimpan':''}.</p>`:'')+
      `<button class="drgo" data-dr="cam">🎥 ${E.rec?'RAKAM SEMULA':'CERITA DEPAN KAMERA'}</button><button class="btn ghost" data-dr="edit">✎ Ubah tulisan</button><div class="drtokr">${blTok(null,'kamera dan hiasan')}</div>`}
   else if(v==='cam'){b=`<div class="drstage"><canvas id="drcv" width="${DR_W}" height="${DR_H}"></canvas><div class="drtele" id="drtele"><div id="drtin"></div></div><div class="drcount" id="drcnt" hidden></div><span class="drrec" id="drrec" hidden></span><div class="drvu" aria-hidden="true"><i id="drvu"></i></div></div>
@@ -110,7 +110,7 @@ function drAct(k){const[a,x]=k.split('|'),E=drEnt();if(!E)return;
   if(a==='check'){if(!drOkC(drChk(E.tx)))return;E.t=E.t||Date.now();drSave();if(!E.ck)return drAsk();if(E.ck.id&&!E.fx)return drPoll(E.ck.id);DR.tries=0;DR.v=drBad(E).length?'fix':'ready';return drDraw()}
   if(a==='skip'){clearInterval(DR.tm);DR.wait=null;DR.v='ready';return drDraw()}
   if(a==='recheck'){DR.tries++;drSave();if(!drOkC(drChk(E.tx)))toast('Semak ayat, huruf besar dan noktah juga.');return drDraw()}
-  if(a==='go'){if(!drOkC(drChk(E.tx))){toast('Perlu 3 ayat, huruf besar dan noktah dulu.');DR.v='write';return drDraw()}E.left=drBad(E).map(r=>r.w);drSave();DR.v='ready';return drDraw()}
+  if(a==='go'){if(!drOkC(drChk(E.tx))){toast('Perlu 3 ayat, huruf besar dan noktah dulu.');DR.v='write';return drDraw()}E.left=drBad(E).map(r=>r.w);drSave();DR.v='ready';drDraw();cjAuto('dw');return}
   if(a==='edit'){DR.v='write';return drDraw()}
   if(a==='cam'){drCamOff();DR.v='cam';drDraw();return drCamOn()}
   if(a==='camback'){drCamOff();DR.v='ready';return drDraw()}
@@ -155,7 +155,7 @@ function drStop(){if(DC.ph!=='rec')return;DC.ph='outro';DC.t1=performance.now();
   drCamUI();setTimeout(()=>{try{DC.mr&&DC.mr.state!=='inactive'&&DC.mr.stop()}catch(_){drRecDone()}},1800)}
 function drRecDone(){const E=drEnt(),type=(DC.mr&&DC.mr.mimeType)||(DC.ch[0]&&DC.ch[0].type)||'video/mp4';if(!DC.ch.length){DC.err='Tiada video dirakam. Cuba lagi.';DC.ph='idle';return drCamUI()}
   DC.blob=new Blob(DC.ch,{type});DC.type=type;DC.url=URL.createObjectURL(DC.blob);const raw=DC.raw,ep=DC.ep,sec=DC.sec;drCamOff();DC.raw=raw;
-  if(E){E.ep=ep;E.rec=Date.now();E.sec=sec;E.sv=0;drSave()}DR.v='done';drDraw()}
+  if(E){E.ep=ep;E.rec=Date.now();E.sec=sec;E.sv=0;drSave()}DR.v='done';drDraw();cjAuto('dv')}
 async function drSaveVid(){if(!DC.blob)return;const E=drEnt(),ext=/mp4/.test(DC.type)?'mp4':'webm',f=new File([DC.blob],'diari-maliq-ep'+(E.ep||1)+'.'+ext,{type:DC.type.split(';')[0]}),ok=()=>{E.sv=1;drSave();toast('Disimpan. Bagitahu Mama, video dah sedia!');drDraw()};
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});ok()}catch(e){if(!e||e.name!=='AbortError')toast('Tak dapat simpan. Cuba sekali lagi.')}return}
   const a=document.createElement('a');a.href=DC.url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();ok()}

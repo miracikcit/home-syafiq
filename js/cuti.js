@@ -228,7 +228,8 @@ window.cjMqCard=cjMqCard;
 function cjRdOpen(m,s,d){s=+s;const dd=/^\d{4}-\d\d-\d\d$/.test(d||'')?d:cjToday(),q=cjQr().q||{};
   const saveQ=(su,a)=>{const P=cjKW();P.qr=P.qr||{};P.qr.q={s:su,a};cjSaveK()};
   const hujung=m==='m'?{t:(cjQr().m||{})[s]===dd?'✓ DAH BACA':'✓ DAH BACA SURAH NI',fn:()=>{const P=cjKW();P.qr=P.qr||{};P.qr.m=P.qr.m||{};P.qr.m[s]=dd;cjSaveK();cjBoom();
-      const nx=cjMqToday(dd).find(x=>P.qr.m[x[0]]!==dd);if(nx)return cjRdOpen('m',nx[0],dd);render()}}
+      const nx=cjMqToday(dd).find(x=>P.qr.m[x[0]]!==dd);if(nx)return cjRdOpen('m',nx[0],dd);render();if(dd===cjToday())cjAuto('m')}}
+    :m==='w'?{t:'✓ DAH HABIS BACA',fn:()=>{render();cjAuto('w')}}
     :m==='q'&&s<114?{t:'Surah seterusnya ›',fn:()=>{saveQ(s+1,0);cjRdOpen('q',s+1)}}:null;
   QKanak.buka({s,nama:cjSn(s)[0],i:m==='q'&&+q.s===s?+q.a||0:0,hujung,sandaran:apMqLoad,tutup:i=>{if(m==='q'&&i>=0)saveQ(s,i);render()}})}
 function cjBoom(){const c=document.createElement('div');c.className='cjboom';c.innerHTML=cjConfetti(40);document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}
@@ -275,6 +276,14 @@ function cjTaskAct(d,b,big){const st=cjSt(d,b.id),x=(cjDec()[d]||{})[b.id];
 /* DAH SIAP (7 Dis 2026, Mira): satu tekan = terus dihantar untuk disahkan + confetti, kemudian SATU pop up Cikgu Hero "Okay ke, Maliq?" */
 function cjFin(d,id,n,p,nt,q){const st=cjSt(d,id);if(st==='ok'||st==='wait')return false;const P=cjKW();(P.sub[d]=P.sub[d]||{})[id]={t:Date.now(),mo:'',nt:String(nt||'').slice(0,120),n,p:+p||0};const bx=typeof bxSub==='function'?bxSub(d,id):null;if(bx)P.sub[d][id].bx=bx;   /* Misi Buku: [muka surat siap, jumlah] */
   cjSaveK();if(!q){cjBoom();cjPopShow({ty:'ask',d,id,n})}return true}
+/* AUTO SIAP (7 Dis 2026, Mira "buat semua"): kerja siap dalam app = blok hari ni dihantar sendiri. DAH SIAP kekal sebagai sandaran.
+ * k: 'sifir' (Pop Quiz habis, atau 3 pusingan Raksasa 8/10 ke atas) · 'eja' · 'surah' (ulang surah / hantar rakaman / baca kuat) · 'w' Al-Waqiah · 'm' 3 surah Muqaddam · 'dw' diari ditulis · 'dv' diari dirakam.
+ * Blok lt mesti dah MULA; yang lain mesti dah sampai masanya. once = jangan hantar semula blok yang ditolak. */
+const CJ_AU={sifir:b=>!!b.lt&&/sifir|quiz/i.test(b.n),eja:b=>!!b.lt&&/eja/i.test(b.n),surah:b=>!!b.lt&&/surah|baca/i.test(b.n),w:b=>b.qr==='w',m:b=>b.qr==='m',dw:b=>b.dr==='w'||(!b.dr&&/diari/i.test(b.n)&&!/kamera/i.test(b.n)),dv:b=>b.dr==='v'||(!b.dr&&/diari/i.test(b.n)&&/kamera/i.test(b.n))};
+function cjAutoB(k,once){const d=cjToday();return cjMe()&&cjOn(d)?cjDay(d).find(b=>b.k==='task'&&CJ_AU[k](b)&&(once?['']:['','no']).includes(cjSt(d,b.id))&&(b.lt?!!cjGoT(d,b.id):cjMin(b.t)<=cjNowMin()))||null:null}
+function cjAuto(k,nt,once){const b=cjAutoB(k,once);if(!b)return;const d=cjToday();   /* tunggu simpanan lain siap dulu supaya snapshot tak tindih */
+  Promise.race([Promise.all(Object.values(Q)),new Promise(r=>setTimeout(r,4000))]).then(()=>{if(cjAutoB(k,once)&&cjFin(d,b.id,b.n,b.p,nt))render()})}
+function cjAutoSf(ok){if(ok<8||!cjAutoB('sifir'))return;const d=cjToday(),P=cjKW(),n=(P.az&&P.az.d===d?+P.az.sf||0:0)+1;P.az={d,sf:n>=3?0:n};cjSaveK();if(n>=3)cjAuto('sifir','Raksasa Sifir 3 pusingan');else toast('Raksasa Sifir '+n+' / 3 pusingan. Sambung!')}
 function cjFinBlk(d,id){const b=cjDay(d).find(q=>q.id===id);if(!b)return false;const tk=cjStp(d,id);
   const past=d<cjToday()||cjNowMin()>=cjMin(b.t)+(+b.m||0);   /* kad lewat tiada senarai langkah, jadi satu tekan sahaja */
   if(!past&&d===cjToday()&&typeof bxIsB==='function'&&bxIsB(b)){const[n,t]=bxCnt(id);if(n<t){toast('Tinggal '+(t-n)+' muka surat lagi.');return false}return cjFin(d,id,b.n,b.p)}

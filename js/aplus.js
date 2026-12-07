@@ -122,7 +122,7 @@ async function apRecStart(k){if(!navigator.mediaDevices||!window.MediaRecorder)r
   catch(e){toast('Mikrofon tak dapat dibuka. Benarkan mikrofon untuk Home Syafiq.')}}
 async function apRecSend(k){const R=AP.rec;if(!R||!R.blob)return;try{const A=await window.claude.use('assets'),ext=/webm/.test(R.blob.type)?'webm':'m4a';
     toast('Menghantar rakaman…');const up=await A.upload(new File([R.blob],'rakaman-'+k+'-'+Date.now()+'.'+ext,{type:R.blob.type}));
-    const P=apKW();P.rec[k]={id:up.id,t:Date.now(),s:R.secs||0};apSaveK();AP.rec=null;toast('Rakaman dihantar. Mama / Papa boleh dengar.');render(true)}
+    const P=apKW();P.rec[k]={id:up.id,t:Date.now(),s:R.secs||0};apSaveK();AP.rec=null;toast('Rakaman dihantar. Mama / Papa boleh dengar.');render(true);cjAuto('surah','Rakaman '+apName(k))}
   catch(e){toast(e&&e.code==='preview'?'Preview: tak disimpan':'Rakaman tak dapat dihantar. Cuba lagi.')}}
 async function apRecPlay(id){try{toast('Memuatkan rakaman…');const r=await fetch('blob/'+encodeURIComponent(id));if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());apStop();const a=new Audio(u);a.play().catch(()=>toast('Tekan sekali lagi untuk dengar.'))}
   catch(e){toast('Rakaman tak dapat dibuka.')}}
@@ -311,8 +311,8 @@ function apGameEnd(){const g=AP.g;g.end=1;g.t1=Date.now();if(!apMe())return;cons
   if(b.b==null||g.ok>b.b||(g.ok===b.b&&Math.round(secs)<(b.bt||999))){b.b=g.ok;b.bt=Math.round(secs)}
   if(g.ok===10&&secs<=40&&!b.ko){b.w=b.w||[];b.w.push(Date.now());if(b.w.length>=3){b.ko=Date.now();g.ko=1;setTimeout(()=>hpPop('KALAH!!!'),200)}else setTimeout(()=>hpPop('SEMPURNA!'),200)}
   if(b.ko&&!g.ko&&g.ok>=8&&apDue().some(d=>d.k==='f'+g.n)){(P.rv['f'+g.n]=P.rv['f'+g.n]||[]).push(TODAY);g.rv=1}
-  apSaveK()}
-function apQuizEnd(){const q=AP.q;q.end=1;q.t1=Date.now();const sc=q.ans.filter((a,i)=>a===q.qs[i].c).length,secs=Math.round((q.t1-q.t0)/1000);
+  apSaveK();cjAutoSf(g.ok)}
+function apQuizEnd(){const q=AP.q;q.end=1;q.t1=Date.now();const sc=q.ans.filter((a,i)=>a===q.qs[i].c).length,secs=Math.round((q.t1-q.t0)/1000);if(apMe())setTimeout(()=>cjAuto('sifir','Pop Quiz '+sc+'/'+q.qs.length),900);
   if(q.mode!=='daily'||apMyQz())return;const Qb=apQStats().best;
   if(apMe()){const P=apKW();P.qz[TODAY]=[sc,secs,Date.now()];apSaveK();q.pts=AP_PT.q(sc);q.rec=!Qb||sc>Qb[0]||(sc===Qb[0]&&secs<Qb[1]);hpPop(sc>=20?'20/20!!!':sc+'/20')}
   else if(!wkid()){const A=apDW();if(!A)return;const w=wme();A.qz[w]=A.qz[w]||{};A.qz[w][TODAY]=[sc,secs];hpSaveD()}}
@@ -356,7 +356,7 @@ function apClick(b,d){if(!d.ap)return false;const[a,x,y]=d.ap.split('|'),R=()=>(
     if(a==='uji'){if(apSt(x))return R();P.req[x]=Date.now();apSaveK();AP.sh=null;hpPop('HANTAR!');toast('Mama / Papa akan uji kau. Baca depan mereka!');return R()}
     if(a==='rv'){const su=AP_SUR.find(z=>z.k===x);if(su&&x!=='ak'&&!y){apMqStart(x,su.su);return true}
       if(y&&AP.mq&&AP.mq.st==='off'&&Date.now()-(AP.mq.t||0)<600)return true;   /* y=1: cara lama (✓ DAH ULANG) bila teks ayat tak dapat dimuat; abaikan tekan dua kali laju */
-      const l=P.rv[x]=P.rv[x]||[];if(!l.includes(TODAY)){l.push(TODAY);apSaveK();hpPop('+'+AP_PT.rv)}AP.sh=null;AP.mq=null;return R()}
+      const l=P.rv[x]=P.rv[x]||[];if(!l.includes(TODAY)){l.push(TODAY);apSaveK();hpPop('+'+AP_PT.rv)}AP.sh=null;AP.mq=null;setTimeout(()=>cjAuto('surah','Ulang '+apName(x)),900);return R()}
     if(a==='mjw'){if(!apMjOk(x))return R();const[s1,a1]=x.split(':').map(Number);apMqStart('',s1,a1);return true}
     if(a==='mq'){apMqAct(x);return R()}
     if(a==='rec'){apRecStart(x);return true}
@@ -481,7 +481,7 @@ function apMqAct(x){const q=AP.mq;if(!q)return;const now=Date.now();
     if(x==='ulang')P.mj[key]={c:0,due:apAddD(TODAY,1)};else if(o&&typeof o==='object'){o.c=(+o.c||0)+1;if(o.c>=3)delete P.mj[key];else o.due=apAddD(TODAY,[1,3,7][o.c])}
     q.res.push(x);apSaveK();if(x==='ok')hpPop(['POW!','BAM!','ZAP!'][q.i%3]);
     if(q.i+1<q.qs.length){q.i++;q.st='q';q.hint=0}
-    else{q.st='end';
+    else{q.st='end';setTimeout(()=>cjAuto('surah','Ulang '+apSuName(q.su)),1500);
       if(q.w&&x==='ok'){const m=Array.isArray(P.mjd[TODAY])?P.mjd[TODAY]:(P.mjd[TODAY]=[]);if(m.length<2&&!m.includes(q.w)){m.push(q.w);apSaveK();setTimeout(()=>hpPop('+'+AP_PT.rv),700)}}   /* +1 hanya bila BOLEH */
       if(q.k){const l=P.rv[q.k]=P.rv[q.k]||[];if(!l.includes(TODAY)){l.push(TODAY);apSaveK();setTimeout(()=>hpPop('+'+AP_PT.rv),700)}}}}}
 function apMq(){const q=AP.mq,n=apSuName(q.su);

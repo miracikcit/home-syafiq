@@ -78,6 +78,6 @@ function ejAct(a){const[k,x]=a.split('|');
     ejDraw();if(!EJ.res)setTimeout(ejSay,250);return}
   if(k==='next'){EJ.i++;if(EJ.i>=EJ_N){ejFinish();return}ejSetup();ejDraw();setTimeout(ejSay,250);const el=ejEl();if(el)el.scrollTop=0}}
 function ejFinish(){const P=ejW(),t=EJ.t||ejToday(),o=P.d[t];if(!o||EJ.sc>=o.sc)P.d[t]={lg:EJ.lg,sc:EJ.sc,n:EJ_N,k:(o&&o.k||0)+1};else o.k=(o.k||0)+1;
-  Object.keys(P.d).sort().slice(0,-60).forEach(d=>delete P.d[d]);if(!ejSim)wsave('p-maliq-ej');EJ.v='done';ejDraw()}
+  Object.keys(P.d).sort().slice(0,-60).forEach(d=>delete P.d[d]);if(!ejSim)wsave('p-maliq-ej');EJ.v='done';ejDraw();if(!ejSim)cjAuto('eja','Eja Hero '+EJ.sc+'/'+EJ_N)}
 function ejClick(b,d){if(!d.ej)return false;if(d.ej==='open'){ejOpen();return true}
   if(d.ej==='pv'){const D=ejD().d||{},ks=Object.keys(D).sort().slice(-7);toast(ks.length?'Eja Hero: '+ks.map(k=>D[k].sc+'/'+D[k].n).join(' · '):'Maliq belum main Eja Hero.');return true}return false}
