@@ -224,14 +224,14 @@ function cjMqCard(kid){const C=cjD();if(!C)return'';const d=cjToday();if(d>'2027
    <div class="cjmq-d">${dots}<span class="cjmd gift">${CJ_MQR.ic}</span></div>
    ${kid&&left&&cjMe()?(()=>{const d0=cjToday(),M=cjQr().m||{};return`<div class="cjqr">${cjMqToday(d0).map(x=>{const rd=M[x[0]]===d0;return`<button class="cjqb ${rd?'rd':''}" data-cj="rd|m|${x[0]}|${d0}"><i>${rd?'✓':'📿'}</i><span>${esc(x[1])}<small>${x[2]} ayat${rd?' · dah baca':' · BUKA'}</small></span></button>`}).join('')}</div>`})():''}<p class="cjmq-m">${!left?`<b>KHATAM MUQADDAM!</b> Hadiah: ${esc(CJ_MQR.n)} ${CJ_MQR.ic}. Esok pagi mula Al-Quran.`:late?'Sambung terus sampai khatam, kamu hampir sampai!':`Habiskan sebelum <b>malam 31 Disember</b> = <b>${esc(CJ_MQR.n)} ${CJ_MQR.ic}</b>. ${pace<=3?'3 surah sehari, kamu on track!':'Perlu '+pace+' surah sehari.'}`}</p></div>`}
 window.cjMqCard=cjMqCard;
-/* pembaca penuh skrin = quran-kanak.js (sama dengan Journal Ibadah): m 'w' Al-Waqiah · 'm' Muqaddam · 'q' Al-Quran (ingat ayat terakhir) */
+/* pembaca penuh skrin = quran-kanak.js (sama dengan Journal Ibadah): m 'w' Al-Waqiah · 'm' Muqaddam · 'q' Al-Quran (ingat ayat terakhir dalam data); 'w' / 'm' ingat dalam tablet (ingat) dan tanya Sambung / Mula semula */
 function cjRdOpen(m,s,d){s=+s;const dd=/^\d{4}-\d\d-\d\d$/.test(d||'')?d:cjToday(),q=cjQr().q||{};
   const saveQ=(su,a)=>{const P=cjKW();P.qr=P.qr||{};P.qr.q={s:su,a};cjSaveK()};
   const hujung=m==='m'?{t:(cjQr().m||{})[s]===dd?'✓ DAH BACA':'✓ DAH BACA SURAH NI',fn:()=>{const P=cjKW();P.qr=P.qr||{};P.qr.m=P.qr.m||{};P.qr.m[s]=dd;cjSaveK();cjBoom();
       const nx=cjMqToday(dd).find(x=>P.qr.m[x[0]]!==dd);if(nx)return cjRdOpen('m',nx[0],dd);render();if(dd===cjToday())cjAuto('m')}}
     :m==='w'?{t:'✓ DAH HABIS BACA',fn:()=>{render();cjAuto('w')}}
     :m==='q'&&s<114?{t:'Surah seterusnya ›',fn:()=>{saveQ(s+1,0);cjRdOpen('q',s+1)}}:null;
-  QKanak.buka({s,nama:cjSn(s)[0],i:m==='q'&&+q.s===s?+q.a||0:0,hujung,sandaran:apMqLoad,tutup:i=>{if(m==='q'&&i>=0)saveQ(s,i);render()}})}
+  QKanak.buka({s,nama:cjSn(s)[0],ingat:m==='q'?'':'h:'+m+':'+s,i:m==='q'&&+q.s===s?+q.a||0:0,hujung,sandaran:apMqLoad,tutup:i=>{if(m==='q'&&i>=0)saveQ(s,i);render()}})}
 function cjBoom(){const c=document.createElement('div');c.className='cjboom';c.innerHTML=cjConfetti(40);document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}
 /* ---------- tablet Maliq ---------- */
 function cjKid(){if(!cjMe()||!S.ready)return'';const C=cjD();if(!C)return'';const d=cjToday();
