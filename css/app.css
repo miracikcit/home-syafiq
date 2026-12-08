@@ -2399,3 +2399,12 @@ div.hfnow,div.hfcard{cursor:default}
 .cjokr{display:grid;gap:8px;margin-bottom:8px}.cjokr button{min-height:50px;border:2px solid #d9dbe3;border-radius:14px;background:#fff;color:#1b1b1f;font:inherit;font-weight:700}.cjokr+.cjokn{width:100%}
 .cjxt{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin-top:6px}.cjxt span{font-size:13px;font-weight:700;white-space:nowrap}.cjxt button{flex:1;min-width:0;min-height:40px;border:1.5px solid #d9dbe3;border-radius:10px;background:#fff;color:#1b1b1f;font:inherit;font-weight:800}
 .cjxw{display:block;margin:10px auto;padding:10px 18px;border:3px solid #1b1b1f;border-radius:16px;background:#ffd23f;color:#1b1b1f;font-size:24px;font-weight:800}.cjxw small{display:block;font-size:16px}
+/* Senarai kerja & markah (8 Dis 2026) */
+.cjls>summary small{margin-left:auto;font-size:13px;font-weight:600;opacity:.7}.cjls>summary::after{margin-left:0}
+.cjlsin{padding:0 14px 12px}.cjlh{margin:10px 0 2px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+.cjlr{display:flex;align-items:center;gap:6px;min-height:44px;border-bottom:1px solid rgba(27,27,31,.12)}
+.cjlr>span{flex:1;min-width:0;line-height:1.2}.cjlr b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cjlr small{display:block;font-size:11px;opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cjlr>i{width:26px;text-align:center;font-style:normal;font-size:17px;font-weight:800}
+.cjlr>button{flex:none;width:40px;height:40px;border:1.5px solid #1b1b1f;border-radius:10px;background:#fff;color:#1b1b1f;font:inherit;font-size:20px;font-weight:800;line-height:1;padding:0}
+.cjlr>button.x{border-color:transparent;background:transparent;color:#ff6b5e}.cjlr>button.x[aria-pressed=true]{width:auto;padding:0 10px;font-size:13px;background:#b3261e;color:#fff;border-color:#b3261e}
+.cjla{display:grid;grid-template-columns:64px 1fr auto;gap:6px;margin:10px 0 4px}.cjla .txt,.cjla .btn{min-height:44px;margin:0}.cjla #cjls-n{grid-column:1/-1}

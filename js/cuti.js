@@ -349,6 +349,23 @@ function cjOkPop(p,n){const b=cjFind(p.d,p.id)||p,key=p.d+'|'+p.id,max=+b.p||0,s
 setInterval(cjOkTick,3000);
 function cjHome(){if(wkid()||!S.ready)return'';cjSync();const p=cjPend();if(!p.length)return'';
   return`<div class="card cjh" data-ck="cjhome"><div class="head"><h2>Maliq tunggu sahkan</h2>${p.length>1?`<button class="sedit" data-cj="okall">✓ Semua (${p.length})</button>`:''}</div>${cjPendRows(p)}</div>`}
+/* 8 Dis 2026 (Mira): Senarai kerja & markah dalam Kids › Maliq. Satu baris setiap kerja (ikut NAMA, semua slot + hari sekali), − / + ubah mata, × buang chore (tekan dua kali),
+   baris bawah tambah chore baru ke dalam kad pilihan. Simpan terus ke pts-maliq.cj (wd, we, od). Kerja yang dah disahkan tak berubah. */
+const cjLsAll=C=>[C.wd,C.we].concat(Object.values(C.od||{}));
+function cjLsModel(){const C=cjD();if(!C)return null;const pil=[],blk=[],kad=[];
+  (C.wd||[]).forEach(b=>{if(b.pz){if(!kad.includes(b.n))kad.push(b.n);b.pz.forEach(z=>{let r=pil.find(x=>x.n===z.n);if(!r)pil.push(r={n:z.n,p:+z.p||0,w:!!z.w,k:[]});if(!r.k.includes(b.n))r.k.push(b.n)})}
+    else if(!b.bo&&((+b.p||0)>0||b.lt)&&!blk.some(x=>x.n===b.n))blk.push({n:b.n,p:+b.p||0})});
+  return{pil,blk,kad}}
+function cjLsSet(D,t,n,v){cjLsAll(D.cj).forEach(L=>(L||[]).forEach(b=>{if(t==='b'){if(b.n===n&&!b.pz)b.p=v}else(b.pz||[]).forEach(z=>{if(z.n===n)z.p=v})}));CJ.ed=null;hpSaveD()}
+function cjList(){if(wkid()||!S.ready)return'';const M=cjLsModel();if(!M)return'';
+  const row=(t,r,i)=>`<div class="cjlr"><span><b>${esc(r.n)}</b>${t==='p'?`<small>${r.w?'wajib · ':''}${esc(r.k.join(', '))}</small>`:''}</span><button data-cj="ls-|${t}|${i}" aria-label="Kurang mata ${esc(r.n)}">−</button><i>${r.p}</i><button data-cj="ls+|${t}|${i}" aria-label="Tambah mata ${esc(r.n)}">+</button>${t==='p'?`<button class="x" data-cj="lsx|${i}" aria-pressed="${CJ.lsd===r.n}" aria-label="Buang ${esc(r.n)}">${CJ.lsd===r.n?'Buang?':'×'}</button>`:''}</div>`;
+  return`<details class="card hptrk cjls" data-dk="ls" data-ck="cjls" ${CJ.dk.ls?'open':''}><summary><span>Senarai kerja & markah</span><small>${M.pil.length+M.blk.length} kerja</small></summary><div class="cjlsin">
+   <p class="cjlh">Chores</p>${M.pil.map((r,i)=>row('p',r,i)).join('')}
+   <div class="cjla"><input class="txt" id="cjls-n" placeholder="Chore baru" maxlength="40" value="${esc(CJ.lsn||'')}" aria-label="Nama chore baru"><select class="txt sel" id="cjls-p" aria-label="Mata">${[1,2,3,5,7,10].map(v=>`<option ${v===(CJ.lsp||5)?'selected':''}>${v}</option>`).join('')}</select><select class="txt sel" id="cjls-k" aria-label="Masuk dalam kad">${M.kad.map(k=>`<option ${k===CJ.lsk?'selected':''}>${esc(k)}</option>`).join('')}</select><button class="btn" data-cj="lsadd">+ Tambah</button></div>
+   <p class="cjlh">Jadual</p>${M.blk.map((r,i)=>row('b',r,i)).join('')}
+   <p class="note">Berubah terus dan Maliq nampak di tablet. Kerja yang dah disahkan kekal markah lama.</p></div></details>`}
+document.addEventListener('input',e=>{if(e.target.id==='cjls-n')CJ.lsn=e.target.value});
+document.addEventListener('change',e=>{const i=e.target.id;if(i==='cjls-p')CJ.lsp=+e.target.value;else if(i==='cjls-k')CJ.lsk=e.target.value});
 function cjParent(){if(wkid()||!S.ready)return'';cjSync();const C=cjD();if(!C)return'';const d=cjToday(),p=cjPend(),D=hpDoc();
   const vd=d<C.start?C.start:d>C.end?C.end:d,L=cjDay(vd),fr=!!(C.free||{})[vd],wk=cjWk(vd),used=cjUsed(D,wk);
   let h=cjCampCard(false)+`<div class="card cjpar" data-ck="cjpar"><div class="head"><h2>Cuti Maliq</h2><span class="tot">${cjDayPts(vd)} / ${cjMax(vd)}</span><button class="sedit" data-cj="ed">${CJ.ed?'Tutup':'✎ Ubah jadual'}</button></div>
@@ -443,6 +460,13 @@ function cjClick(b,d){if(d.cj==null)return false;const[a,x,y,z]=d.cj.split('|'),
     return R()}
   if(wkid())return R();
   const D=hpDoc();if(!D)return R();
+  if(a==='ls+'||a==='ls-'){const M=cjLsModel(),r=M&&(x==='p'?M.pil:M.blk)[+y];CJ.lsd=null;if(r)cjLsSet(D,x,r.n,Math.max(x==='b'?1:0,Math.min(20,r.p+(a==='ls+'?1:-1))));return R()}
+  if(a==='lsx'){const M=cjLsModel(),r=M&&M.pil[+x];if(!r)return R();if(CJ.lsd!==r.n){CJ.lsd=r.n;return R()}
+    cjLsAll(D.cj).forEach(L=>(L||[]).forEach(b=>{if(b.pz)b.pz=b.pz.filter(z=>z.n!==r.n)}));CJ.lsd=null;CJ.ed=null;hpSaveD();toast(r.n+' dibuang dari senarai.');return R()}
+  if(a==='lsadd'){const M=cjLsModel(),g=i=>document.getElementById(i),n=String((g('cjls-n')||{}).value||'').trim().slice(0,40),v=+((g('cjls-p')||{}).value)||5,k=(g('cjls-k')||{}).value;
+    if(!M||!n){toast('Taip nama chore dulu.');return R()}if(M.pil.some(r=>r.n.toLowerCase()===n.toLowerCase())){toast(n+' dah ada dalam senarai. Ubah mata dengan − / +.');return R()}
+    const z='pz-'+newId();let ok=0;cjLsAll(D.cj).forEach(L=>(L||[]).forEach(b=>{if(b.n===k&&b.pz){b.pz.push(cjPzMk(z,n,v));ok=1}}));if(!ok){toast('Kad tu tiada dalam jadual.');return R()}
+    CJ.lsn='';CJ.lsd=null;CJ.ed=null;hpSaveD();toast(n+' +'+v+' masuk dalam '+k+'.');return R()}
   if(a==='ok'){const q=x+'|'+y;if(cjSt(x,y)==='ok')return R();const v=cjDecide(x,y,true,'',CJ.vo[q],CJ.xt[q]);delete CJ.vo[q];delete CJ.xt[q];hpSaveD();toast('Disahkan +'+v+'. Maliq nampak animasi di tablet.');CJ.rej=null;return R()}
   if(a==='okall'){const p=cjPend();let t=0;p.forEach(q=>{const k=q.d+'|'+q.id;t+=cjDecide(q.d,q.id,true,'',CJ.vo[k],CJ.xt[k]);delete CJ.vo[k];delete CJ.xt[k]});hpSaveD();toast(p.length+' misi disahkan, +'+t+' mata.');return R()}
   if(a==='fbok'){D.cjfb=Math.max(+D.cjfb||0,+x||0);hpSaveD();return R()}
