@@ -39,7 +39,10 @@ const pc=w=>w==='s'?'ps':'pm';
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
 function fail(e){toast(e&&e.code==='conflict'?'Ada perubahan dari phone lain. Data dah dikemas kini, cuba ubah lagi.':'Tak dapat simpan. Cuba lagi.')}
 function save(col,id){if(!db)return toast('Data tak dapat disimpan sekarang.');const d=JSON.parse(JSON.stringify(S[col][id]));
-  const k=col+'/'+id;Q[k]=(Q[k]||Promise.resolve()).then(()=>db.collection(col).doc(id).set(d)).catch(fail);if(col==='lists'&&id!=='fin-sync')finTouch(id);else if(col==='goals'||(col==='well'&&/^fin-[sm]$/.test(id)))finTouch(col==='goals'?'goals':id)}
+  /* 8 Dis 2026: simpanan TAK lagi beratur di belakang simpanan sebelumnya yang masih dalam perjalanan. Dulu salinan baru hanya masuk
+     stor phone selepas simpanan lama siap (~2.5 s); dalam masa tu snapshot ganti S[col] dengan salinan lama, jadi sahkan seterusnya dibina
+     atas data lama dan tindih yang sebelumnya (Mira sahkan kerja Maliq yang sama berulang-ulang). runtime.write sendiri jaga susunan. */
+  const k=col+'/'+id;Q[k]=Promise.resolve().then(()=>db.collection(col).doc(id).set(d)).catch(fail);if(col==='lists'&&id!=='fin-sync')finTouch(id);else if(col==='goals'||(col==='well'&&/^fin-[sm]$/.test(id)))finTouch(col==='goals'?'goals':id)}
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 
 function yearModel(y){const R=S.archive&&S.archive.yearly&&S.archive.yearly.raw;if(R&&R!==ARCHRAW)buildArch(R);if(y<2026)return ARCH[y]||{groups:[]};
