@@ -392,6 +392,7 @@ function shrink(f,max){return new Promise((res,rej)=>{const u=URL.createObjectUR
   im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 fileIn.addEventListener('change',async()=>{const f=fileIn.files&&fileIn.files[0],[kind,id]=String(fileIn.dataset.t||'').split('|');if(!f||!id)return;
   try{const blob=await rzOpen(f,kind==='doc'||kind==='nric'?'doc':'photo');if(!blob)return;toast('Tengah upload…');const r=await assets.upload(blob);
+    if(kind==='photo-cj'){cjLsPhoto(id,r);toast('Gambar siap. Tekan Simpan.');render(true);return}
     if(kind==='tree'){trPhoto(id,r);toast('Siap upload.');render(true);return}
     const p=S.family[id]=S.family[id]||{};
     if(kind==='photo')p.photo={id:r.id};else p.nric={id:r.id,name:f.name,type:r.contentType||f.type||'',at:TODAY};

@@ -2402,9 +2402,16 @@ div.hfnow,div.hfcard{cursor:default}
 /* Senarai kerja & markah (8 Dis 2026) */
 .cjls>summary small{margin-left:auto;font-size:13px;font-weight:600;opacity:.7}.cjls>summary::after{margin-left:0}
 .cjlsin{padding:0 14px 12px}.cjlh{margin:10px 0 2px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
-.cjlr{display:flex;align-items:center;gap:6px;min-height:44px;border-bottom:1px solid rgba(27,27,31,.12)}
-.cjlr>span{flex:1;min-width:0;line-height:1.2}.cjlr b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cjlr small{display:block;font-size:11px;opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cjlr>i{width:26px;text-align:center;font-style:normal;font-size:17px;font-weight:800}
-.cjlr>button{flex:none;width:40px;height:40px;border:1.5px solid #1b1b1f;border-radius:10px;background:#fff;color:#1b1b1f;font:inherit;font-size:20px;font-weight:800;line-height:1;padding:0}
-.cjlr>button.x{border-color:transparent;background:transparent;color:#ff6b5e}.cjlr>button.x[aria-pressed=true]{width:auto;padding:0 10px;font-size:13px;background:#b3261e;color:#fff;border-color:#b3261e}
-.cjla{display:grid;grid-template-columns:64px 1fr auto;gap:6px;margin:10px 0 4px}.cjla .txt,.cjla .btn{min-height:44px;margin:0}.cjla #cjls-n{grid-column:1/-1}
+.cjlr{display:flex;gap:8px;margin:8px 0}.cjls .cjlsin button{font-family:inherit}
+.cjlp{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 12px;border:1.5px solid #dfe4ec;border-radius:16px;background:#f3f6fa;color:#1b1b1f}.cjlp.ok{background:#e3f5e9;border-color:#a9dcba}
+.cjlp>span:last-child{flex:1;min-width:0;line-height:1.25}.cjlp b{display:block;font-size:16px;overflow-wrap:anywhere}.hpth .cjls .cjlp small{font-size:13px;color:#4b4b55!important}
+.cjlo{position:relative;flex:none;width:36px;height:36px;padding:0;border:3px solid #a3591b;border-radius:50%;background:#fff;color:#a3591b;font-size:13px;font-weight:800}.cjlo::after{content:'';position:absolute;inset:-9px}.cjlo.ok{background:#1f8a4c;border-color:#1f8a4c;color:#fff;font-size:18px}.cjlo:disabled{opacity:.35}
+.cjlb{flex:none;width:52px;border:1.5px solid #dfe4ec;border-radius:16px;background:#fff;font-size:18px;padding:0}.cjlb[aria-expanded=true]{background:#ffd23f;border-color:#1b1b1f}
+.cjls .cjs.sm{width:40px;height:40px}.cjls .cjs.sm i{font-size:22px}
+.cjle{margin:0 0 14px;padding:12px;border:2px solid #1b1b1f;border-radius:16px;background:#fff;color:#1b1b1f}.cjle label{font-size:13px;font-weight:700}#cjle#cjle .txt{width:100%;min-height:44px;margin:4px 0 0;font-size:16px;background:#f3f6fa!important;color:#1b1b1f!important;border:1.5px solid #b9c0cc!important;border-radius:12px;box-shadow:none!important}.cjlen{font-size:17px}
+.cjlei{display:flex;align-items:center;gap:8px}#cjle#cjle .cjlei .txt{flex:1;min-width:0;margin:0}.cjlei .btn{flex:none;width:auto;margin:0;padding:0 12px;min-height:44px}
+.cjlem{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:8px}.cjlem button{min-width:0;min-height:44px;padding:0;border:1.5px solid #dfe4ec;border-radius:10px;background:#fff;font-size:20px}.cjlem button[aria-pressed=true],.cjle .pill[aria-pressed=true]{background:#ffd23f;border-color:#1b1b1f;color:#1b1b1f}
+.cjlep{display:flex;align-items:center;gap:8px;margin-top:12px}.cjlep>span{font-weight:700}.cjlep>b{min-width:28px;text-align:center;font-size:20px}.cjlep>button{min-width:44px;min-height:44px;border:1.5px solid #1b1b1f;border-radius:12px;background:#fff;color:#1b1b1f;font-size:20px;font-weight:800}.cjlep>.pill{margin-left:auto;padding:0 14px;font-size:14px}
+.cjlek{display:flex;flex-wrap:wrap;gap:6px}.cjlek .pill{min-height:44px;padding:0 12px;border:1.5px solid #b9c0cc;border-radius:12px;background:#fff;color:#1b1b1f;font-size:14px}
+.cjles{display:flex;gap:8px;margin-top:14px}.cjles .btn{flex:1;min-width:0;min-height:46px;margin:0;padding:0 8px}#cjle#cjle .btn.ghost{background:#fff!important;color:#1b1b1f!important;border:1.5px solid #b9c0cc!important;box-shadow:none!important}#cjle#cjle .cjles .btn.del{color:#b3261e!important;border-color:#b3261e!important}.cjladd{width:100%;min-height:48px;margin:6px 0}
+.cjs.pzi{display:inline-grid;vertical-align:middle;width:28px;height:28px;border-radius:8px;border-width:1px;box-shadow:none;margin-right:6px}.cjs.pzi i{font-size:17px}
