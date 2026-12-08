@@ -2416,3 +2416,17 @@ div.hfnow,div.hfcard{cursor:default}
 .cjlxx{flex:none;width:36px;height:44px;padding:0;border:0;background:none;color:#b3261e;font-size:20px}.cjlmo{width:100%;min-height:44px;border:1px dashed currentColor;border-radius:10px;background:none;color:#fff;font-size:14px;font-weight:700}.cjle .cjlmo{color:#1b1b1f}
 .cjtc:has(>.cjpz){flex-wrap:wrap}
 .cjs.pzi{display:inline-grid;vertical-align:middle;width:28px;height:28px;border-radius:8px;border-width:1px;box-shadow:none;margin-right:6px}.cjs.pzi i{font-size:17px}
+
+/* Tolak points: padat + boleh lipat + edit (9 Dis) */
+.hpmbig.hpmc{padding-top:10px;padding-bottom:10px}
+.hpmbig .hpmq{gap:6px;margin:6px 0 8px}
+.hpmbig .hpqb{padding:5px 9px;font-size:13px;min-height:0;border-radius:999px}
+.hpmbig .hpqb.hped{padding:0;gap:0;overflow:hidden}
+.hpmbig .hpedb{display:flex;gap:6px;align-items:center;background:none;border:0;font:inherit;color:inherit;padding:5px 4px 5px 9px;cursor:pointer}
+.hpmbig .hped .del{min-width:30px;min-height:30px}
+.hpmbig .hpmtool{display:flex;justify-content:flex-end;margin-top:-2px}
+.hpmbig .hpmrow{display:flex;gap:8px}
+.hpmbig .hpmrow .txt{min-height:44px;font-size:16px}
+.hpmbig .hpmrow .hpmv{width:72px;flex:none;text-align:center}
+.hpmbig .hpmgo{min-height:46px;margin-top:8px;font-size:17px}
+.hpmbig .hpmadd{width:100%;min-height:40px;margin-top:8px}

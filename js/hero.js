@@ -261,14 +261,19 @@ function hpRules(M){const D=M.D,R=M.R,open=!!S.open.hprule,c=(k,v,l)=>`<button c
   h+=row('Misi tebus','Lepas kena tolak, Maliq boleh dapat balik',[0,50,100].map(v=>c('tebus',v,v?v+'%':'Tutup')).join(''));
   h+=row('Streak 3 minggu','Capai target 3 minggu berturut',[0,20,30,50].map(v=>c('streak',v,v?'+'+v:'Tutup')).join(''));
   return h+`<p class="note">Ganjaran tetap: Fireworks di hotel (600 + khatam Muqaddam), 6 bintang RM10, Perisai Gangsa RM30, Perak RM50, Emas hadiah pilihan (RM150), phone.</p></div>`}
-function hpMinusBig(M){if(wkid()||!M)return'';const L=M.ev.filter(e=>e.v<0&&hpWkKey(e.t)===M.cw),tot=-L.reduce((a,e)=>a+e.v,0);
-  return`<div class="card hpmbig"><div class="head"><h2>Tolak points Maliq</h2><span class="tot hpneg">${tot?'−'+tot:0} minggu ni</span></div>
-   <div class="hpmq">${(M.D.cfg.minus||[]).map(x=>`<button class="hpqb hpminus" data-hp="q|m|${x.id}"><span>${esc(x.n)}</span><b>${x.p}</b></button>`).join('')}</div>
-   <label class="hpml" for="hp-mn">Sebab</label><input class="txt" id="hp-mn" maxlength="40" autocomplete="off" placeholder="Contoh: Tak kemas mainan" value="${esc(HP.mn||'')}">
-   <label class="hpml" for="hp-mv">Berapa points nak tolak</label><input class="txt" id="hp-mv" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="5" value="${esc(HP.mv||'')}">
+function hpMinusBig(M){if(wkid()||!M)return'';const L=M.ev.filter(e=>e.v<0&&hpWkKey(e.t)===M.cw),tot=-L.reduce((a,e)=>a+e.v,0),op=!!S.open.hpmb,ed=op&&!!S.open.hpmed;
+  const hd=`<div class="head"><h2>Tolak points Maliq</h2><div class="hr"><span class="tot hpneg">${tot?'−'+tot:0} minggu ni</span><button class="sedit dd${op?' on':''}" data-open="hpmb" aria-expanded="${op}">${op?'Tutup ▴':'Buka ▾'}</button></div></div>`;
+  if(!op)return`<div class="card hpmbig hpmc">${hd}</div>`;
+  const chips=(M.D.cfg.minus||[]).map(x=>ed?`<span class="hpqb hpminus hped"><button class="hpedb" data-hp="me|m|${x.id}" aria-label="Ubah ${esc(x.n)}"><span>${esc(x.n)}</span><b>${x.p}</b></button><button class="del" data-hp="rm|minus|${x.id}" aria-label="Buang ${esc(x.n)}">×</button></span>`:`<button class="hpqb hpminus" data-hp="q|m|${x.id}"><span>${esc(x.n)}</span><b>${x.p}</b></button>`).join('');
+  return`<div class="card hpmbig hpmc">${hd}
+   <div class="hpmtool"><button class="lk" data-open="hpmed">${ed?'Siap edit':'✎ Edit senarai'}</button></div>
+   <div class="hpmq">${chips}</div>
+   ${ed?'<p class="hpsub">Tekan satu untuk ubah nama / points, × untuk buang. Tulis di bawah untuk tambah sebab tetap.</p>':''}
+   <div class="hpmrow"><input class="txt" id="hp-mn" maxlength="40" autocomplete="off" placeholder="Sebab, contoh: Tak kemas mainan" aria-label="Sebab" value="${esc(HP.mn||'')}"><input class="txt hpmv" id="hp-mv" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="5" aria-label="Berapa points nak tolak" value="${esc(HP.mv||'')}"></div>
+   ${ed?`<button class="btn hpmadd" data-hp="madd|1">+ TAMBAH SEBAB TETAP</button>`:''}
    <button class="btn hpmgo" data-hp="mcus|1">− TOLAK POINTS</button>
    ${L.length?`<p class="hpsub">Tolakan minggu ni (tekan × untuk padam)</p>`+M.D.log.filter(e=>e.v<0&&hpWkKey(e.wt||e.t)===M.cw).sort((a,b)=>b.t-a.t).map(e=>`<div class="row"><span class="nm">${esc(e.n)}<small>${esc(e.w||'')} · ${dm(new Date(e.t))}</small></span><span class="tot hpneg">${e.v}</span><button class="del" data-hp="dl|${e.id}" aria-label="Padam tolakan ${esc(e.n)}">×</button></div>`).join(''):''}
-   <p class="note">Maliq nampak setiap tolakan dan sebab dalam kad Misi minggu ni. Padam points lain dalam Tracker Hero Points › Rekod points.</p></div>`}
+   </div>`}
 function hpLog(M){const L=(M.D.log||[]).filter(e=>e.k!=='auto').slice().sort((a,b)=>b.t-a.t),open=S.open.hplog!==false&&!S.open.hplogc;
   let h=`<div class="card"><div class="head"><h2>Rekod points</h2><button class="sedit" data-open="hplogc">${open?'Tutup':'Buka'}</button></div>`;
   if(!open)return h+`<p class="note">${L.length} rekod oleh Mama dan Papa</p></div>`;
@@ -304,6 +309,8 @@ function hpClick(b,d){if(!d.hp)return false;const[a,x,y]=d.hp.split('|'),R=()=>(
     if(F.tab==='plus')(D.cfg.missions=D.cfg.missions||[]).push({id:newId(),n,c:F.c,f:+F.fr||1,p:F.pts,v:!!F.v,by});
     else(D.cfg[F.tab]=D.cfg[F.tab]||[]).push({id:newId(),n,p:F.tab==='minus'?-F.pts:F.pts,by});
     F.n='';hpSaveD();toast('Ditambah: '+n);return R()}
+  if(a==='madd'){const n=(HP.mn||'').trim(),v=Math.round(Math.abs(parseFloat(HP.mv)));if(!n){toast('Tulis sebab dulu.');return R()}if(!(v>0&&v<=50)){toast('Points antara 1 hingga 50.');return R()}(D.cfg.minus=D.cfg.minus||[]).push({id:newId(),n,p:-v,by:hpWho()||'Mama'});HP.mn='';HP.mv='';hpSaveD();toast('Ditambah: '+n);return R()}
+  if(a==='me'){const z=(D.cfg.minus||[]).find(q=>q.id===y);if(!z)return R();const n=prompt('Nama sebab',z.n);if(n===null)return R();const v=prompt('Berapa points ditolak (1–50)',String(Math.abs(z.p)));if(v===null)return R();const pv=Math.round(Math.abs(parseFloat(v)));if(!n.trim()||!(pv>0&&pv<=50)){toast('Nama kosong atau points tak sah.');return R()}z.n=n.trim().slice(0,40);z.p=-pv;hpSaveD();return R()}
   if(a==='rm'){const k=x==='plus'?'missions':x;D.cfg[k]=(D.cfg[k]||[]).filter(m=>m.id!==y);hpSaveD();return R()}
   if(a==='rule'){const v=+y;if(x==='target'||x==='ctarget')D.cfg[x]=v;else{D.cfg.rules=D.cfg.rules||{};D.cfg.rules[x]=v}hpSaveD();return R()}
   if(a==='dl'){if(!confirm('Padam rekod points ni?'))return R();{const e=(D.log||[]).find(z=>z.id===x),m=e&&String(e.ref||'').match(/^cj:(\d{4}-\d\d-\d\d):(.+)$/);if(m&&!/^(full|kombo)$/.test(m[2])&&typeof cjUndo==='function'){cjUndo(m[1],m[2]);return R()}}D.log=(D.log||[]).filter(e=>e.id!==x);hpSaveD();return R()}
