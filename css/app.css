@@ -2019,7 +2019,7 @@ body[data-th="maliq"] .blx{background:rgba(6,24,58,.88)!important;color:#7FE6FF!
 .ejfb b{display:block;font:700 28px "Fredoka",system-ui,sans-serif}.ejfb span{font-size:20px}.ejfb em{font-style:normal;font-weight:700;color:#FFD23F;letter-spacing:.08em}
 .ejfb .blhero{width:86px;height:86px;flex:0 0 auto}
 .ejdone h2{font:700 34px "Fredoka",system-ui,sans-serif;color:#FFD23F;margin:0;letter-spacing:.04em}
-.ejdone .blhero{width:150px;height:150px}.ejbig{font-size:70px;line-height:1}
+.ejdone .blhero{width:150px;height:150px}
 .ejstars{display:flex;gap:4px;font-size:34px}.ejstars i{font-style:normal;color:#2a3b70}.ejstars i.on{color:#FFD23F;text-shadow:0 0 10px rgba(255,210,63,.7)}
 .ejmsg{margin:0;font-size:20px}.ejmsg b{white-space:nowrap}
 .ejrow{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
@@ -2486,3 +2486,6 @@ div.hfnow,div.hfcard{cursor:default}
 .ktph{display:block;width:min(400px,100%);aspect-ratio:1;object-fit:cover;border-radius:18px;margin:0 auto;background:#fff;border:5px solid #fff;box-sizing:border-box}.ktph.s{width:min(300px,70%)}
 .ktic{width:56px;height:56px;border-radius:14px;object-fit:cover;vertical-align:middle;margin:-4px 12px -4px 0;flex:none}.ktbh .ktic{margin:0}.apic .ktic{width:100%;height:100%;margin:0}
 .bxbtn.ktask{display:flex;align-items:center;justify-content:center}
+/* foto Eja Hero (9 Dis 2026) */
+.ktph.ejph{width:min(300px,62vw)}
+.ejms{display:inline-grid;justify-items:center;gap:4px;margin:6px}.ejms .ktph.ejph{width:96px;border-width:3px;border-radius:12px}

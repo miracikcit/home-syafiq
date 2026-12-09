@@ -3,22 +3,24 @@
  * BM + English selang-seli ikut hari. Senarai siap (0 token). Tiada Hero Points KECUALI pusingan extra lepas latihan (+2, EJ.bn, kata.js; Mira 9 Dis).
  * Perkataan salah diulang dalam pusingan seterusnya. Data: well/p-maliq-ej {m:{lg|w:kali salah}, d:{tarikh:{lg,sc,n,k}}} */
 const EJ_W={
- en:[['cat','🐱','kucing'],['dog','🐶','anjing'],['sun','☀️','matahari'],['fish','🐟','ikan'],['bird','🐦','burung'],['tree','🌳','pokok'],['book','📘','buku'],['milk','🥛','susu'],['cake','🍰','kek'],['ball','⚽','bola'],
-  ['moon','🌙','bulan'],['star','⭐','bintang'],['frog','🐸','katak'],['duck','🦆','itik'],['rain','🌧️','hujan'],['ship','🚢','kapal'],['bike','🚲','basikal'],['door','🚪','pintu'],['hand','✋','tangan'],['foot','🦶','kaki'],
-  ['apple','🍎','epal'],['house','🏠','rumah'],['chair','🪑','kerusi'],['table','🍽️','meja'],['water','💧','air'],['happy','😀','gembira'],['think','🤔','fikir'],['sleep','😴','tidur'],['smile','😊','senyum'],['train','🚆','kereta api'],
-  ['plane','✈️','kapal terbang'],['truck','🚚','lori'],['clock','🕒','jam'],['bread','🍞','roti'],['grape','🍇','anggur'],['lemon','🍋','lemon'],['tiger','🐯','harimau'],['horse','🐴','kuda'],['sheep','🐑','biri-biri'],['snake','🐍','ular'],
-  ['robot','🤖','robot'],['heart','❤️','hati'],['cloud','☁️','awan'],['flower','🌸','bunga'],['school','🏫','sekolah'],['friend','🧑‍🤝‍🧑','kawan'],['mother','👩','ibu'],['father','👨','bapa'],['banana','🍌','pisang'],['orange','🍊','oren'],
-  ['rocket','🚀','roket'],['rabbit','🐰','arnab'],['monkey','🐒','monyet'],['turtle','🐢','penyu'],['garden','🌷','taman'],['pencil','✏️','pensel'],['window','🪟','tingkap'],['jump','🤸','lompat'],['swim','🏊','berenang'],['read','📖','baca'],
-  ['write','✍️','tulis'],['green','🟢','hijau'],['yellow','🟡','kuning'],['purple','🟣','ungu'],['brown','🟤','coklat'],['seven','7️⃣','tujuh'],['eight','8️⃣','lapan'],['three','3️⃣','tiga'],['hero','🦸','wira'],['brave','🦁','berani'],
-  ['strong','💪','kuat'],['fast','⚡','laju'],['big','🐘','besar'],['small','🐜','kecil'],['hot','🔥','panas'],['cold','🧊','sejuk'],['egg','🥚','telur'],['bed','🛏️','katil'],['cup','☕','cawan'],['hat','🎩','topi']],
- ms:[['ikan','🐟','fish'],['kucing','🐱','cat'],['ayam','🐔','chicken'],['buku','📘','book'],['bola','⚽','ball'],['pokok','🌳','tree'],['rumah','🏠','house'],['kereta','🚗','car'],['bulan','🌙','moon'],['bintang','⭐','star'],
-  ['hujan','🌧️','rain'],['awan','☁️','cloud'],['bunga','🌸','flower'],['epal','🍎','apple'],['pisang','🍌','banana'],['susu','🥛','milk'],['roti','🍞','bread'],['nasi','🍚','rice'],['telur','🥚','egg'],['air','💧','water'],
-  ['meja','🍽️','table'],['kerusi','🪑','chair'],['pintu','🚪','door'],['tingkap','🪟','window'],['katil','🛏️','bed'],['jam','🕒','clock'],['kasut','👟','shoes'],['baju','👕','shirt'],['topi','🧢','cap'],['beg','🎒','bag'],
-  ['pensel','✏️','pencil'],['sekolah','🏫','school'],['cikgu','🧑‍🏫','teacher'],['kawan','🧑‍🤝‍🧑','friend'],['ibu','👩','mother'],['bapa','👨','father'],['adik','👶','younger sibling'],['gajah','🐘','elephant'],['harimau','🐯','tiger'],['arnab','🐰','rabbit'],
-  ['monyet','🐒','monkey'],['katak','🐸','frog'],['burung','🐦','bird'],['ular','🐍','snake'],['kuda','🐴','horse'],['lembu','🐄','cow'],['itik','🦆','duck'],['penyu','🐢','turtle'],['kapal','🚢','ship'],['roket','🚀','rocket'],
-  ['basikal','🚲','bicycle'],['lori','🚚','truck'],['matahari','☀️','sun'],['gembira','😀','happy'],['sedih','😢','sad'],['tidur','😴','sleep'],['makan','🍽️','eat'],['minum','🥤','drink'],['lari','🏃','run'],['lompat','🤸','jump'],
-  ['baca','📖','read'],['tulis','✍️','write'],['senyum','😊','smile'],['fikir','🤔','think'],['berani','🦁','brave'],['kuat','💪','strong'],['laju','⚡','fast'],['besar','🐘','big'],['kecil','🐜','small'],['panas','🔥','hot'],
-  ['sejuk','🧊','cold'],['merah','🔴','red'],['biru','🔵','blue'],['hijau','🟢','green'],['kuning','🟡','yellow'],['satu','1️⃣','one'],['dua','2️⃣','two'],['tiga','3️⃣','three'],['wira','🦸','hero'],['robot','🤖','robot']]};
+ en:[['cat','kucing'],['dog','anjing'],['sun','matahari'],['fish','ikan'],['bird','burung'],['tree','pokok'],['book','buku'],['milk','susu'],['cake','kek'],['ball','bola'],
+  ['moon','bulan'],['star','bintang'],['frog','katak'],['duck','itik'],['rain','hujan'],['ship','kapal'],['bike','basikal'],['door','pintu'],['hand','tangan'],['foot','kaki'],
+  ['apple','epal'],['house','rumah'],['chair','kerusi'],['table','meja'],['water','air'],['happy','gembira'],['think','fikir'],['sleep','tidur'],['smile','senyum'],['train','kereta api'],
+  ['plane','kapal terbang'],['truck','lori'],['clock','jam'],['bread','roti'],['grape','anggur'],['lemon','lemon'],['tiger','harimau'],['horse','kuda'],['sheep','biri-biri'],['snake','ular'],
+  ['robot','robot'],['heart','hati'],['cloud','awan'],['flower','bunga'],['school','sekolah'],['friend','kawan'],['mother','ibu'],['father','bapa'],['banana','pisang'],['orange','oren'],
+  ['rocket','roket'],['rabbit','arnab'],['monkey','monyet'],['turtle','penyu'],['garden','taman'],['pencil','pensel'],['window','tingkap'],['jump','lompat'],['swim','berenang'],['read','baca'],
+  ['write','tulis'],['green','hijau'],['yellow','kuning'],['purple','ungu'],['brown','coklat'],['seven','tujuh'],['eight','lapan'],['three','tiga'],['hero','wira'],['brave','berani'],
+  ['strong','kuat'],['fast','laju'],['big','besar'],['small','kecil'],['hot','panas'],['cold','sejuk'],['egg','telur'],['bed','katil'],['cup','cawan'],['hat','topi']],
+ ms:[['ikan','fish'],['kucing','cat'],['ayam','chicken'],['buku','book'],['bola','ball'],['pokok','tree'],['rumah','house'],['kereta','car'],['bulan','moon'],['bintang','star'],
+  ['hujan','rain'],['awan','cloud'],['bunga','flower'],['epal','apple'],['pisang','banana'],['susu','milk'],['roti','bread'],['nasi','rice'],['telur','egg'],['air','water'],
+  ['meja','table'],['kerusi','chair'],['pintu','door'],['tingkap','window'],['katil','bed'],['jam','clock'],['kasut','shoes'],['baju','shirt'],['topi','cap'],['beg','bag'],
+  ['pensel','pencil'],['sekolah','school'],['cikgu','teacher'],['kawan','friend'],['ibu','mother'],['bapa','father'],['adik','younger sibling'],['gajah','elephant'],['harimau','tiger'],['arnab','rabbit'],
+  ['monyet','monkey'],['katak','frog'],['burung','bird'],['ular','snake'],['kuda','horse'],['lembu','cow'],['itik','duck'],['penyu','turtle'],['kapal','ship'],['roket','rocket'],
+  ['basikal','bicycle'],['lori','truck'],['matahari','sun'],['gembira','happy'],['sedih','sad'],['tidur','sleep'],['makan','eat'],['minum','drink'],['lari','run'],['lompat','jump'],
+  ['baca','read'],['tulis','write'],['senyum','smile'],['fikir','think'],['berani','brave'],['kuat','strong'],['laju','fast'],['besar','big'],['kecil','small'],['panas','hot'],
+  ['sejuk','cold'],['merah','red'],['biru','blue'],['hijau','green'],['kuning','yellow'],['satu','one'],['dua','two'],['tiga','three'],['wira','hero'],['robot','robot']]};
+/* foto img/kt/e-<perkataan BM>.webp (Codex, 9 Dis 2026, Mira: jangan emoji); BM + English kongsi foto */
+const ejPh=(w,lg)=>ktPh('e-'+(lg==='en'?w[1]:w[0]).replace(/[^a-z]+/g,'-'),'ejph');
 const EJ_N=9,EJ_LG={en:{nm:'English',say:'en'},ms:{nm:'Bahasa Melayu',say:'ms'}};
 const EJ={v:null,lg:'en',q:[],i:0,fill:[],ch:[],used:[],res:null,sc:0,miss:[]};
 const ejToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -40,7 +42,7 @@ function ejSetup(){const w=EJ.q[EJ.i][0],r=ejRnd(Date.now()+EJ.i),L=[...w],nb=L.
   while(ext.length<(nb===1?2:nb===2?1:2)){const c=az[Math.floor(r()*26)];if(!miss.includes(c)&&!ext.includes(c))ext.push(c)}
   EJ.blank=idx;EJ.fill=idx.map(()=>null);EJ.ch=ejShuf(miss.concat(ext),r);EJ.used=EJ.ch.map(()=>false);EJ.res=null}
 function ejTile(me){const t=(ejD().d||{})[ejToday()],lg=ejLgOf(ejToday());
-  return`<button class="apworld ejtile" data-ej="${me?'open':'pv'}" style="background:#FFE3A8"><span class="apic dremo">🔤</span><b>Eja Hero</b><small>${t?'Hari ni '+t.sc+' / '+t.n+' ⭐':'Hari ni: '+EJ_LG[lg].nm}</small>${typeof apBar==='function'?apBar(t?100:0,'#E8443A'):''}</button>`}
+  return`<button class="apworld ejtile" data-ej="${me?'open':'pv'}" style="background:#FFE3A8"><span class="apic">${ktIc('eja')}</span><b>Eja Hero</b><small>${t?'Hari ni '+t.sc+' / '+t.n+' betul':'Hari ni: '+EJ_LG[lg].nm}</small>${typeof apBar==='function'?apBar(t?100:0,'#E8443A'):''}</button>`}
 const ejEl=()=>document.getElementById('ejv');
 function ejOpen(bn){if(!ejMe()){toast('Eja Hero dimainkan di tablet Maliq.');return}
   EJ.bn=typeof bn==='string'?bn:'';EJ.won=0;EJ.t=ejToday();EJ.lg=ejLgOf(EJ.t);EJ.q=ejPick(EJ.lg);EJ.i=0;EJ.sc=0;EJ.miss=[];ejSetup();
@@ -50,18 +52,18 @@ function ejOpen(bn){if(!ejMe()){toast('Eja Hero dimainkan di tablet Maliq.');ret
 function ejClose(){try{speechSynthesis.cancel()}catch(_){}const el=ejEl();if(el)el.remove();EJ.v=null;render(true)}
 function ejSay(){const w=EJ.q[EJ.i];if(!w||!ejEl()||EJ.v!=='q')return;if(typeof hrSay==='function')hrSay(w[0],null,1,EJ_LG[EJ.lg].say)}
 function ejHero(m){return typeof blHero==='function'?blHero(m,'ejh'):''}
-function ejDraw(){const el=ejEl();if(!el)return;const top=`<div class="ejtop"><button class="ejx" data-ejx="close" aria-label="Tutup">✕</button><span>Soalan ${Math.min(EJ.i+1,EJ_N)} / ${EJ_N}</span>${EJ.v==='done'?'':ktTag(EJ.bn)}<span class="ejsc">⭐ ${EJ.sc}</span></div>`;
+function ejDraw(){const el=ejEl();if(!el)return;const top=`<div class="ejtop"><button class="ejx" data-ejx="close" aria-label="Tutup">✕</button><span>Soalan ${Math.min(EJ.i+1,EJ_N)} / ${EJ_N}</span>${EJ.v==='done'?'':ktTag(EJ.bn)}<span class="ejsc">★ ${EJ.sc}</span></div>`;
   if(EJ.v==='done'){const all=EJ.sc===EJ_N;
-    el.innerHTML=top+`<div class="ejcard ejdone">${ejHero('cheer')}<div class="ejbig">${all?'🏆':EJ.sc>=6?'🎉':'💪'}</div><h2>${all?'SEMPURNA, HERO!':EJ.sc>=6?'HEBAT!':'CUBA LAGI, HERO!'}</h2>
+    el.innerHTML=top+`<div class="ejcard ejdone">${ejHero('cheer')}<h2>${all?'SEMPURNA, HERO!':EJ.sc>=6?'HEBAT!':'CUBA LAGI, HERO!'}</h2>
      <div class="ejstars">${Array.from({length:EJ_N},(_,i)=>`<i class="${i<EJ.sc?'on':''}">★</i>`).join('')}</div>${EJ.won?`<span class="ktwon">+${KT_PT} HERO POINTS</span>`:''}<p class="ejmsg">${EJ.sc} / ${EJ_N} betul</p>
-     ${EJ.miss.length?`<p class="ejmsg">Latih lagi: ${EJ.miss.map(w=>`<b>${esc(w[1])} ${esc(w[0])}</b>`).join(' · ')}</p>`:''}
-     ${EJ.bn&&ktOut('tp').includes(EJ.bn)?`<button class="ejgo ejtp" data-ejx="tp">${ktIc('topeng')}TOPENG KATA +${KT_PT} LAGI</button>`:''}<div class="ejrow"><button class="ejgo" data-ejx="again">🔁 MAIN LAGI</button><button class="ejgo2" data-ejx="close">SELESAI</button></div></div>`;return}
+     ${EJ.miss.length?`<p class="ejmsg">Latih lagi: ${EJ.miss.map(w=>`<b class="ejms">${ejPh(w,EJ.lg)}${esc(w[0])}</b>`).join('')}</p>`:''}
+     ${EJ.bn&&ktOut('tp').includes(EJ.bn)?`<button class="ejgo ejtp" data-ejx="tp">${ktIc('topeng')}TOPENG KATA +${KT_PT} LAGI</button>`:''}<div class="ejrow"><button class="ejgo" data-ejx="again">MAIN LAGI</button><button class="ejgo2" data-ejx="close">SELESAI</button></div></div>`;return}
   const w=EJ.q[EJ.i],L=[...w[0]];let bi=0;
   const slots=L.map((c,i)=>{if(!EJ.blank.includes(i))return c===' '?'<span class="ejsp"></span>':`<span class="ejl">${esc(c)}</span>`;const k=bi++,f=EJ.fill[k];
     const cls=EJ.res==null?'':EJ.res?'ok':'no';return`<button class="ejbox ${f!=null?'full':''} ${cls}" data-ejx="un|${k}" ${EJ.res!=null?'disabled':''}>${f!=null?esc(EJ.ch[f]):''}</button>`}).join('');
   const full=EJ.fill.every(x=>x!=null);
-  el.innerHTML=top+`<div class="ejcard"><div class="ejemo">${w[1]}</div><p class="ejmean">= ${esc(w[2])}</p>
-   <button class="ejsay" data-ejx="say">🔊 Dengar</button><div class="ejword">${slots}</div>
+  el.innerHTML=top+`<div class="ejcard">${ejPh(w,EJ.lg)}<p class="ejmean">= ${esc(w[1])}</p>
+   <button class="ejsay" data-ejx="say">${ktIc('dengar')}Dengar</button><div class="ejword">${slots}</div>
    ${EJ.res==null?`<div class="ejch">${EJ.ch.map((c,i)=>`<button class="ejk" data-ejx="pk|${i}" ${EJ.used[i]?'disabled':''}>${esc(c)}</button>`).join('')}</div>
     <button class="ejgo" data-ejx="chk" ${full?'':'disabled'}>✓ SEMAK</button>`
    :`<div class="ejfb ${EJ.res?'ok':'no'}">${ejHero(EJ.res?'cheer':'point')}<div><b>${EJ.res?['BETUL!','POWER!','HEBAT, HERO!'][EJ.i%3]:'Hampir!'}</b><span>${EJ.res?'':'Ejaan betul: '}<em>${esc(w[0])}</em></span></div></div>
