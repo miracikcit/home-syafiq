@@ -82,7 +82,7 @@ function ktSend(q,w){if(KTX.v==='wait')return;const id=newId(),Z=blQW();Z.q.push
 function ktWait(){const q=ktCur(),w=KTX.w,id=KTX.id;KTX.v='wait';KTX.lt=0;ktDraw(1);clearInterval(KTX.tm);
   KTX.tm=setInterval(()=>{if(KTX.v!=='wait'||KTX.id!==id||!ktEl()){clearInterval(KTX.tm);return}const r=blA()[id];if(r){clearInterval(KTX.tm);ktGot(q,w,r);return}
     if(Date.now()-KTX.t0>18e4){clearInterval(KTX.tm);KTX.v='err';ktDraw(1);return}   /* 3 minit: berhenti; tekan perkataan sama = sambung tunggu */
-    if(!KTX.lt&&Date.now()-KTX.t0>60e3){KTX.lt=1;ktDraw()}try{HS.pullNow&&HS.pullNow()}catch(_){}},2500)}
+    if(!KTX.lt&&Date.now()-KTX.t0>60e3){KTX.lt=1;ktDraw()}try{HS.pullNow&&HS.pullNow()}catch(_){}},6000)}   /* 6 s: Google sekat IP rumah (429) bila terlalu kerap */
 function ktGot(q,w,r){const P=ktW(),A=P.a[q.k];if(r.err||!r.m){if(A)delete A.w[w];ktSave();KTX.v='err';return ktDraw(1)}
   const c={m:r.m,c:r.c||'',m2:r.m2||'',x:(r.x||[]).slice(0,2),d:r.d||''};P.c[q.k+'|'+w]=c;const ks=Object.keys(P.c);ks.slice(0,-150).forEach(k=>delete P.c[k]);ktSave();ktShow(Object.assign({w},c),w)}
 function ktAct(s){const[a,x]=s.split('|'),q=ktCur();KTX.err='';if(a!=='say')try{speechSynthesis.cancel()}catch(_){}
