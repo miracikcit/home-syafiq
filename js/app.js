@@ -1195,6 +1195,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(window.cjClick&&cjClick(b,d))return;
   if(typeof drClick==='function'&&drClick(b,d))return;
   if(typeof ejClick==='function'&&ejClick(b,d))return;
+  if(typeof ktClick==='function'&&ktClick(b,d))return;
   if(typeof hbClick==='function'&&hbClick(b,d))return;
   if(window.blpClick&&blpClick(b,d))return;
   if(typeof bxClick==='function'&&bxClick(b,d))return;

@@ -63,6 +63,7 @@ function apEvents(){const K=apK(),ev=[],q=K.qz||{};
   Object.keys(K.kc||{}).forEach(id=>{const c=CH[id];if(!c)return;(K.kc[id]||[]).forEach((t,i)=>ev.push({id:'apkc'+id+i,t,v:AP_PT.lv[c.p]||2,n:c.n+' +1'}))});
   if(typeof hbEvents==='function')hbEvents().forEach(e=>ev.push(e));
   if(typeof bxEvents==='function')bxEvents().forEach(e=>ev.push(e));   /* Misi Buku (buku.js), kongsi had A+ */   /* Hero Baca (hb.js): kongsi had A+ seminggu, keputusan Mira 3 Dis 2026 */
+  if(typeof ktEvents==='function')ktEvents().forEach(e=>ev.push(e));   /* extra lepas latihan (kata.js), luar had */
   return ev.sort((a,b)=>a.t-b.t)}
 const apWcap=()=>+apCfg().wcap||40;
 function apName(k){const s=AP_SUR.find(x=>x.k===k);if(s)return s.n;if(k[0]==='f')return'Sifir '+k.slice(1);if(k.startsWith('c:')){const[,id,i]=k.split(':'),c=(apD().ch||[]).find(x=>x.id===id);return c?c.n+': '+((apItems(c)[+i]||{}).q||''):'Cabaran'}return k}
@@ -417,7 +418,7 @@ function apWorld(k){const me=apMe(),Sm=apSum(),W=AP_HQ.find(x=>x[0]===k);if(!W){
   const baca=me?`<button class="apworld" data-ap="baca|1" style="background:#FFD9E8"><span class="apic dremo">📖</span><b>Hero Baca</b><small>Baca buku cerita kuat-kuat</small>${apBar(0,'#E8443A')}</button>`:'';
   const soon=t=>`<div class="card aphqsoon"><b>Akan datang</b><p class="note">${t}</p></div>`;
   const lgE=typeof ejLgOf==='function'&&ejLgOf(TODAY)===(k==='english'?'en':'ms'),lgD=typeof drLg==='function'&&drLg(TODAY)===(k==='english'?'en':'bm'),esok=(e,n)=>`<div class="apworld" style="background:#E9E4D2;opacity:.75"><span class="apic dremo">${e}</span><b>${n}</b><small>Esok dalam ${k==='english'?'English':'BM'}</small></div>`;
-  if(k==='english'||k==='bm')return wrap((lgE?eja:esok('🔤','Eja Hero'))+baca+(lgD?dr:esok('📔','Diari Hero')+(me?`<button class="apworld drtile" data-dr="otak" style="background:#CFE9FF"><span class="apic dremo">🧠</span><b>Misi Otak</b><small>Semak buku atau latihan</small>${apBar(0,'#E8443A')}</button>`:'')))+soon(k==='english'?'Latihan tatabahasa dan perkataan baru ikut tema.':'Tatabahasa (imbuhan, kata nama) dan bina ayat.');
+  if(k==='english'||k==='bm')return wrap((lgE?eja:esok('🔤','Eja Hero'))+(k==='bm'?ktTile(me):'')+baca+(lgD?dr:esok('📔','Diari Hero')+(me?`<button class="apworld drtile" data-dr="otak" style="background:#CFE9FF"><span class="apic dremo">🧠</span><b>Misi Otak</b><small>Semak buku atau latihan</small>${apBar(0,'#E8443A')}</button>`:'')))+soon(k==='english'?'Latihan tatabahasa dan perkataan baru ikut tema.':'Tatabahasa (imbuhan, kata nama) dan bina ayat.');
   if(k==='sifir')return wrap(sifir);
   if(k==='matematik')return wrap(quiz+(me?`<button class="apworld drtile" data-dr="otak" style="background:#CFE9FF"><span class="apic dremo">🧠</span><b>Misi Otak</b><small>Semak buku atau latihan</small>${apBar(0,'#E8443A')}</button>`:''))+soon('Wang, masa dan jam, ukuran, pecahan.');
   if(k==='islam'){const sn=(ic,n,t)=>`<div class="apworld apsn">${ic}<b>${n}</b><small>${t}</small><span class="apsnt">Akan datang</span></div>`,em=e=>`<span class="cjs" aria-hidden="true"><i>${e}</i></span>`;

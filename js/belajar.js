@@ -45,7 +45,7 @@ function blQW(){const P=wdoc('p-maliq-aiq',{});P.q=P.q||[];return P}
 function blHW(){const P=wdoc('p-maliq-help',{});P.h=P.h||[];return P}
 const blKeys=()=>Object.keys(WL()).filter(k=>k.startsWith('p-maliq-key-')&&WL()[k]&&WL()[k].pg).map(k=>Object.assign({id:k.slice(12)},WL()[k])).sort((a,b)=>String(a.n).localeCompare(String(b.n)));
 const blNat=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
-function blAiToday(){const d=cjToday();return(((WL()['p-maliq-aiq']||{}).q)||[]).filter(r=>iso(new Date(r.t))===d).length}
+function blAiToday(){const d=cjToday();return(((WL()['p-maliq-aiq']||{}).q)||[]).filter(r=>r.k!=='kata'&&iso(new Date(r.t))===d).length}   /* kata = butang Tak faham, had sendiri (kata.js) */
 const blAiLim=()=>{const C=cjD();return C&&C.ailim!=null?+C.ailim:20};
 
 /* ---------- Matematik: baca soalan, kira, terangkan (0 token) ---------- */

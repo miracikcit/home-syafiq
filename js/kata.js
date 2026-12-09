@@ -1,0 +1,166 @@
+/* ===== TAK FAHAM + TOPENG KATA (9 Dis 2026, Mira; lakaran https://claude.ai/artifact/4HJqtMV2huLrAndjNABtcz) =====
+ * Butang TAK FAHAM dalam Misi Buku (skrin tulis + soalan): pilih soalan → tekan perkataan / tulis → maksud ikut soalan, TANPA jawapan.
+ *  1) Kamus Hero (kamus.js): terus keluar, tiada had, 0 token. 2) AI Haiku effort low di Mac mini (cuti_push.py k:'kata'): 2 kali setiap soalan sehari
+ *     (kali ke-2 notis "Cuba dulu", ke-3 Panggil Mama), KT_LIM sehari, dikira asing dari had Diari / Misi Otak. Jawapan disimpan, dibuka semula percuma.
+ *  Jawapan bocor: ayat yang ada kunci soalan dibuang (ktSafe di sini untuk kamus, cuti_push.py untuk AI). Kunci TAK dihantar kepada AI.
+ * Topeng Kata: imbuhan = topeng, kata dasar = wajah. Topeng dikira ktImb (kod), bukan AI. 0 token.
+ * Extra points: selepas setiap latihan (blok lt) tawaran satu pusingan Topeng Kata dan satu pusingan Eja Hero, +2 setiap satu, terus masuk, luar had A+ (nc).
+ * Data well/p-maliq-kata (tablet tulis): log:[{t,w,s:'k' kamus|'a' AI|'c' simpanan|'m' terus panggil Mama,b,ms,no,sj,h}], c:{soalan|perkataan:{m,c,m2,x,d}}, a:{soalan:{d,w:{perkataan:id}}},
+ *   g:{perkataan:{ok:[tarikh],no:tarikh}}, r:{'tarikh|blok':{tp:masa,ej:masa}} (JANGAN buang r lama: mata dikira dari sini), p:{tarikh:[betul,jumlah,pusingan]} */
+const KT_LIM=20,KT_Q=2,KT_PT=2,KT_N=5;
+const KTX={v:null,k:'',i:-1,only:0,pick:[],tx:'',a:null,w:'',more:0,err:'',id:'',t0:0,tm:0},KTG={el:null};
+const KT_SJ={sn:'Sains',bm:'Bahasa Melayu',bi:'English',mt:'Matematik',pi:'Pendidikan Islam',jw:'Jawi'};
+const ktNorm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9À-ɏ' -]+/g,' ').replace(/\s+/g,' ').trim();
+const ktD=()=>WL()['p-maliq-kata']||{};
+function ktW(){const P=wdoc('p-maliq-kata',{});P.log=P.log||[];['c','a','g','r','p'].forEach(k=>P[k]=P[k]||{});return P}
+const ktSave=()=>wsave('p-maliq-kata');
+/* gambar sebenar, bukan emoji (Mira 9 Dis): ktPh = foto perkataan (kamus sahaja), ktIc = foto kecil pada butang */
+const ktPh=(g,c)=>g?`<img class="ktph ${c||''}" src="img/kt/${g}.webp" alt="" onerror="this.remove()">`:'',ktIc=k=>`<img class="ktic" src="img/kt/b-${k}.webp" alt="" onerror="this.remove()">`;
+/* topeng: huruf pertama k, p, s, t menyorok */
+function ktImb(b){const c=b[0];if(/^n[gy]/.test(b)||/[lmnrwy]/.test(c))return['me',b,''];if(/[bfv]/.test(c))return['mem',b,''];if(/[cdjz]/.test(c))return['men',b,''];
+  const h={p:'mem',t:'men',s:'meny',k:'meng'}[c];return h?[h,b.slice(1),c]:['meng',b,'']}
+const KT_L=[],KT_M={};
+[KM_V,KM_W].forEach((T,vb)=>T.trim().split('\n').forEach(l=>{const p=l.split('|'),al=p[0].split(','),o={w:al[0],g:al[0].replace(/[^a-z0-9]+/g,'-'),m:p[1],c:p[2],m2:p[3],vb:!vb,d:p[4]||''};KT_L.push(o);al.forEach(a=>KT_M[a]=o)}));
+function ktFind(w){w=ktNorm(w);if(!w)return null;if(KT_M[w])return KT_M[w];const b=w.replace(/(lah|nya|kah)$/,'');return b!==w&&b.length>2&&KT_M[b]||null}
+
+/* ---------- soalan dalam halaman ---------- */
+const ktClean=t=>String(t||'').replace(/\((gambar|rajah|picture)[^)]*\)/gi,' ').replace(/\s+/g,' ').trim();
+function ktQs(){const{bid,ms,pg}=bxCur();return((pg&&pg.q)||[]).map((q,i)=>{const a=ktClean(q.ar),t=ktClean(q.q);let full=!a||ktNorm(t).startsWith(ktNorm(a).slice(0,25))?t:ktNorm(a).includes(ktNorm(t))?a:a+' '+t;
+  const key=q.a&&(q.ok||q.fx)?q.a:typeof bxKeyAns==='function'?bxKeyAns(bid,pg,q.no):'';
+  return{i,no:q.no||String(i+1),t:full||a||'Soalan '+(q.no||i+1),o:Array.isArray(q.o)?q.o.map(String):[],A:String(key||''),k:bxKey(bid,ms)+'|'+i,bid,ms,sj:(pg&&pg.sj)||bxBook(bid).sj||''}})}
+const ktCur=()=>ktQs()[KTX.i]||null;
+const ktWords=q=>(q.t+(q.o.length?' ¶ '+q.o.map(o=>o.replace(/^[A-D][.)]?\s+/,'')).join(' ¶ '):'')).split(/\s+/);
+/* kunci soalan dalam ayat penerangan? perkataan yang ditanya sendiri tak dikira */
+function ktKeys(A,w){w=' '+ktNorm(w)+' ';return String(A||'').split(/[;,/\n]|\bdan\b|:/).map(x=>ktNorm(x.replace(/^\s*[A-D][.)]?\s+(?=\S)/,''))).filter(x=>(/^\d+$/.test(x)||x.length>2)&&!w.includes(' '+x+' '))}
+const ktLeak=(t,K)=>{t=' '+ktNorm(t)+' ';return K.some(k=>t.includes(' '+k+' '))};
+function ktSafe(o,q,w){const K=ktKeys(q.A,w),ok=t=>t&&!ktLeak(t,K)?t:'',m=ok(o.m),c=ok(o.c),m2=ok(o.m2);if(!m&&!m2)return null;const im=o.d?ktImb(o.d):null,tp=im&&ktNorm(w).startsWith(im[0]+im[1])?ok(`${im[0]} + ${o.d}`):'';return{w,tp,g:c?o.g||'':'',m:m||m2,c,m2:m?m2:''}}
+
+/* ---------- panel Tak faham ---------- */
+const ktBtn=only=>`<button class="bxbtn ktask" data-bx="kt|${only==null?'':only}">${ktIc('tanya')}TAK FAHAM</button>`;
+const ktEl=()=>document.getElementById('ktv');
+function ktPanel(id,act){let el=document.getElementById(id);if(el)return el;el=document.createElement('div');el.id=id;el.className='blv bxv ktv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',id==='ktv'?'Tak faham':'Topeng Kata');document.body.appendChild(el);
+  el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-kt]');if(b&&!b.disabled)act(b.dataset.kt)});return el}
+function ktOpen(only){if(!bxMe())return;const L=ktQs();if(!L.length)return;KTX.i=only!=null&&only!==''?+only:L.length===1?0:-1;Object.assign(KTX,{k:BX.k,pick:[],tx:'',err:'',v:KTX.i<0?'no':'ask'});
+  const el=ktPanel('ktv',ktAct);if(!el.dataset.on){el.dataset.on=1;el.addEventListener('input',e=>{e.stopPropagation();if(e.target.id==='kt-tx'){KTX.tx=e.target.value.slice(0,150);if(KTX.pick.length){KTX.pick=[];el.querySelectorAll('.ktw[aria-pressed=true]').forEach(b=>b.setAttribute('aria-pressed','false'))}}});
+    el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.id==='kt-tx'){e.preventDefault();ktAct('go')}})}ktDraw(1)}
+function ktClose(){clearInterval(KTX.tm);try{speechSynthesis.cancel()}catch(_){}const el=ktEl();if(el)el.remove();KTX.v=null}
+const ktB=(c,a,t)=>`<button class="ktb ${c}" data-kt="${a}">${t}</button>`,ktSayB=(m,t)=>`<div class="bxhero ktsay">${blHero(m)}<div class="bxbub">${t}</div></div>`;
+const ktRe=q=>`<div class="ktre">${esc(q.t)}</div>`;
+function ktDraw(up){const el=ktEl();if(!el)return;const q=ktCur(),v=KTX.v,A=KTX.a,asked=q?Object.keys(ktAsk(q).w):[];
+  const top=`<div class="bxtop kttop"><button class="bxx" data-kt="close" aria-label="Tutup">✕</button><span class="bxtl">${q?'Soalan '+esc(q.no):'Tak faham'}</span></div>`;let h='';
+  if(v==='no')h=`<p class="kth">Soalan nombor berapa?</p><div class="ktno">${ktQs().map(x=>`<button data-kt="n|${x.i}">${esc(x.no)}</button>`).join('')}</div>`+ktSayB('wave','Bagus kau tanya! Hero pun bertanya.');
+  else if(v==='ask'){const W=ktWords(q);h=`<p class="kth">Tekan perkataan yang kau tak faham</p><div class="ktws">${W.map((w,i)=>w==='¶'?'<i class="ktbr"></i>':/[a-zÀ-ɏ]{2}/i.test(w)?`<button class="ktw" data-kt="w|${i}" aria-pressed="${KTX.pick.includes(i)}">${esc(w)}</button>`:`<span class="ktx">${esc(w)}</span>`).join('')}</div>
+    <textarea id="kt-tx" rows="2" maxlength="150" autocomplete="off" aria-label="Apa yang kau tak faham" placeholder="Atau tulis di sini. Nak cakap? Tekan mikrofon pada papan kekunci">${esc(KTX.tx)}</textarea>${KTX.err?`<p class="kterr" role="alert">${esc(KTX.err)}</p>`:''}${ktB('y','go','APA MAKSUDNYA?')}`}
+  else if(v==='wait'){const late=Date.now()-KTX.t0>60e3;h=`<div class="ktbig">${blHero('think')}<b>Tunggu kejap, Maliq!</b><b>Cikgu Hero sedang fikir…</b></div><div class="ktload" role="progressbar" aria-label="Menunggu jawapan"><i style="animation-delay:-${((Date.now()-KTX.t0)/1000).toFixed(1)}s"></i></div><p class="kth">Sementara tunggu, baca soalan ni kuat-kuat:</p>${ktRe(q)}${late?`<p class="kth">Lambat sikit hari ni.</p>${ktB('o','mama',ktIc('mama')+'PANGGIL MAMA')}`:''}`}
+  else if(v==='note')h=`<p class="kth">Kejap, hero! Cuba dulu.</p>`+ktSayB('point',`Kau dah tanya <b>${asked.map(esc).join(', ')}</b>. Baca soalan ni sekali lagi. Mungkin kau dah boleh!`)+ktRe(q)+ktB('g','close',ktIc('faham')+'AKU CUBA DULU')+ktB('b','yes',`Masih tak faham. Tanya lagi (tinggal ${KT_Q-asked.length})`);
+  else if(v==='stop')h=`<p class="kth">Kau dah tanya ${KT_Q} kali untuk soalan ni</p>`+ktSayB('wave','Tak apa! Soalan ni memang mencabar. Jom minta Mama tengok sekali.')+ktB('o','mama',ktIc('mama')+'PANGGIL MAMA')+ktB('g','close',ktIc('faham')+'AKU CUBA DULU');
+  else if(v==='lim')h=`<p class="kth">Cikgu Hero dah penat hari ni</p>`+ktSayB('wave','Kau dah banyak bertanya. Bagus! Perkataan dalam Kamus Hero masih boleh tekan. Yang ni, tanya Mama ya.')+ktB('o','mama',ktIc('mama')+'PANGGIL MAMA')+ktB('b','re','Pilih perkataan lain');
+  else if(v==='nope')h=`<p class="kth">Jawapan tu kau yang cari, hero!</p>`+ktSayB('talk','Cikgu tolong kau faham soalan. Perkataan mana yang susah?')+ktB('y','re','PILIH PERKATAAN');
+  else if(v==='err')h=`<p class="kth">Cikgu Hero tak dapat jawab sekarang</p>`+ktSayB('talk','Tak kira sebagai tanya. Panggil Mama, atau cuba perkataan lain.')+ktB('o','mama',ktIc('mama')+'PANGGIL MAMA')+ktB('b','re','Pilih perkataan lain');
+  else if(v==='ans'){const m=KTX.more;h=`<div class="ktmean"><b class="ktword">${esc(A.w)}</b>${A.tp?`<span class="kttp">Topeng ${esc(A.tp)}</span>`:''}${ktPh(A.g)}<p>${esc(m&&A.m2?A.m2:A.m)}</p></div>`+ktSayB('talk',m||!A.c?'Sekarang baca soalan sekali lagi, perlahan-lahan.':'<b>Contoh:</b> '+esc(A.c))+ktB('b','say',ktIc('dengar')+'DENGAR')+`<div class="kt2">${ktB('g','ok',ktIc('faham')+'DAH FAHAM!')}${m||!A.m2?ktB('o','mama',ktIc('mama')+'PANGGIL MAMA'):ktB('o','more',ktIc('fikir')+'TERANGKAN LAGI')}</div>`}
+  else if(v==='ok')h=`<div class="ktbig">${blHero('cheer')}<b>Hebat! Sekarang cuba jawab sendiri.</b></div>`+ktB('o','close',ktIc('tulis')+'SAMBUNG BUAT');
+  else if(v==='sent')h=`<div class="ktbig">${blHero('wave')}<b>Mama dan Papa dah diberitahu.</b><b>Buat soalan lain dulu!</b></div>`+ktB('o','close',ktIc('tulis')+'SAMBUNG BUAT');
+  el.innerHTML=`<div class="bxwrap">${top}${h}</div>`;if(up)el.scrollTop=0}
+/* pertanyaan AI untuk satu soalan, kosong semula setiap hari */
+function ktAsk(q){const a=(ktD().a||{})[q.k];return a&&a.d===cjToday()?a:{d:cjToday(),w:{}}}
+const ktToday=()=>(((WL()['p-maliq-aiq']||{}).q)||[]).filter(r=>r.k==='kata'&&iso(new Date(r.t))===cjToday()).length;
+function ktLog(q,w,s){const P=ktW();P.log.push({t:Date.now(),w,s,b:q.bid,ms:q.ms,no:q.no,sj:q.sj});P.log=P.log.slice(-400)}
+function ktShow(a,w){KTX.a=a;KTX.w=w;KTX.more=0;KTX.v='ans';ktDraw(1)}
+/* frasa dalam kamus yang mengandungi perkataan ditekan, contoh tekan "menaik" dalam "tertib menaik" */
+function ktPhrase(q){const W=ktWords(q),p=KTX.pick;if(p.length!==1)return null;for(const n of[4,3,2])for(let s=Math.max(0,p[0]-n+1);s<=p[0];s++){const f=ktNorm(W.slice(s,s+n).join(' '));if(s+n<=W.length&&f.split(' ').length===n&&KT_M[f])return KT_M[f]}return null}
+function ktGo(q){const raw=KTX.tx.trim(),typed=!KTX.pick.length;let w=ktNorm(raw);
+  if(typed&&/jawap|jawab/.test(w)&&!/maksud/.test(w)||typed&&/\banswer\b/.test(w)){KTX.v='nope';return ktDraw(1)}
+  if(typed)w=w.replace(/^(apa|ape|what|aku|saya|cikgu)\b/,' ').replace(/\b(apa|maksud|maksudnya|erti|itu|tu|ni|tak|tidak|faham|paham|perkataan|aku|saya|cikgu|means?)\b/g,' ').replace(/\s+/g,' ').trim()||w;
+  if(!w||w.length<2){KTX.err='Tekan satu perkataan dulu.';return ktDraw()}w=w.slice(0,60);
+  const f=ktPhrase(q),o=f||ktFind(w),s=o&&ktSafe(o,q,f&&f.w.split(' ').length>1?f.w:w);if(s){ktLog(q,o.w,'k');ktSave();return ktShow(s,o.w)}
+  const c=(ktD().c||{})[q.k+'|'+w];if(c){ktLog(q,w,'c');ktSave();return ktShow(Object.assign({w},c),w)}
+  KTX.w=w;const A=ktAsk(q),id=A.w[w];
+  if(id){const r=blA()[id];if(r)return ktGot(q,w,r);const x=(((WL()['p-maliq-aiq']||{}).q)||[]).find(z=>z.id===id);if(x&&Date.now()-x.t<25*6e4){KTX.id=id;KTX.t0=x.t;return ktWait()}return ktSend(q,w)}
+  const n=Object.keys(A.w).length;if(n>=KT_Q)KTX.v='stop';else if(ktToday()>=KT_LIM)KTX.v='lim';else if(n)KTX.v='note';else return ktSend(q,w);ktDraw(1)}
+function ktSend(q,w){if(KTX.v==='wait')return;const id=newId(),Z=blQW();Z.q.push({id,t:Date.now(),k:'kata',sub:KT_SJ[q.sj]||q.sj,q:(q.t+(q.o.length?' Pilihan: '+q.o.join(' | '):'')).slice(0,600),w,key:q.A.slice(0,200)});Z.q=Z.q.slice(-80);wsave('p-maliq-aiq');
+  const P=ktW(),A=ktAsk(q);A.w[w]=id;P.a[q.k]=A;Object.keys(P.a).forEach(k=>{if(P.a[k].d!==cjToday())delete P.a[k]});ktLog(q,w,'a');ktSave();KTX.id=id;KTX.t0=Date.now();ktWait()}
+function ktWait(){const q=ktCur(),w=KTX.w,id=KTX.id;KTX.v='wait';KTX.lt=0;ktDraw(1);clearInterval(KTX.tm);
+  KTX.tm=setInterval(()=>{if(KTX.v!=='wait'||KTX.id!==id||!ktEl()){clearInterval(KTX.tm);return}const r=blA()[id];if(r){clearInterval(KTX.tm);ktGot(q,w,r);return}
+    if(Date.now()-KTX.t0>18e4){clearInterval(KTX.tm);KTX.v='err';ktDraw(1);return}   /* 3 minit: berhenti; tekan perkataan sama = sambung tunggu */
+    if(!KTX.lt&&Date.now()-KTX.t0>60e3){KTX.lt=1;ktDraw()}try{HS.pullNow&&HS.pullNow()}catch(_){}},2500)}
+function ktGot(q,w,r){const P=ktW(),A=P.a[q.k];if(r.err||!r.m){if(A)delete A.w[w];ktSave();KTX.v='err';return ktDraw(1)}
+  const c={m:r.m,c:r.c||'',m2:r.m2||'',x:(r.x||[]).slice(0,2),d:r.d||''};P.c[q.k+'|'+w]=c;const ks=Object.keys(P.c);ks.slice(0,-150).forEach(k=>delete P.c[k]);ktSave();ktShow(Object.assign({w},c),w)}
+function ktAct(s){const[a,x]=s.split('|'),q=ktCur();KTX.err='';if(a!=='say')try{speechSynthesis.cancel()}catch(_){}
+  if(a==='close')return ktClose();
+  if(a==='n'){KTX.i=+x;KTX.pick=[];KTX.tx='';KTX.v='ask';return ktDraw(1)}
+  if(a==='re'){KTX.pick=[];KTX.tx='';KTX.v='ask';return ktDraw(1)}
+  if(!q)return ktClose();
+  if(a==='w'){const i=+x,p=KTX.pick;KTX.pick=p.includes(i)?p.filter(z=>z!==i):p.concat(i).sort((m,n)=>m-n);const W=ktWords(q);KTX.tx=KTX.pick.map(z=>W[z].replace(/[^A-Za-zÀ-ɏ0-9'-]/g,'')).join(' ');return ktDraw()}
+  if(a==='go')return ktGo(q);
+  if(a==='yes')return ktSend(q,KTX.w);
+  if(a==='more'){KTX.more=1;return ktDraw()}
+  if(a==='say'){const A=KTX.a;return blSay(A.w+'. '+(KTX.more&&A.m2?A.m2:A.m+(A.c?' Contoh: '+A.c:'')))}
+  if(a==='ok'){KTX.v='ok';return ktDraw(1)}
+  if(a==='mama'){const P=blHW(),b=bxBook(q.bid),A=KTX.v==='ans'?KTX.a:null,w=KTX.w||KTX.tx;P.h.push({id:newId(),t:Date.now(),d:cjToday(),blk:'Misi Buku',k:'q',msg:((b.n||'Buku')+' m/s '+q.ms+' no. '+q.no+': tak faham "'+w+'"').slice(0,300),ai:A?A.m.slice(0,400):''});P.h=P.h.slice(-40);wsave('p-maliq-help');
+    const K=ktW(),l=K.log.filter(z=>z.w===w).pop();if(l&&Date.now()-l.t<36e5)l.h=1;else{ktLog(q,w,'m');K.log[K.log.length-1].h=1}ktSave();clearInterval(KTX.tm);KTX.v='sent';try{cjSound('nag')}catch(_){}return ktDraw(1)}}
+
+/* ---------- Topeng Kata ---------- */
+const ktShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ktDone=w=>(((ktD().g||{})[w]||{}).ok||[]).length>=3;
+/* perkataan yang Maliq pernah tanya: kamus dulu, kalau tiada guna jawapan AI yang disimpan */
+function ktAsked(){const D=ktD(),C=D.c||{},n={},o=[];(D.log||[]).forEach(l=>n[l.w]=(n[l.w]||0)+1);
+  Object.keys(n).forEach(w=>{if(KT_M[w]){o.push(KT_M[w]);return}const k=Object.keys(C).find(z=>z.split('|').slice(3).join('|')===w);if(k&&w.split(' ').length<4&&C[k].m&&(C[k].x||[]).length===2)o.push({w,m:C[k].m,x:C[k].x,d:C[k].d||'',vb:/^me/.test(w)})});return o}
+function ktRound(){const t=cjToday(),G=ktD().g||{},due=x=>!ktDone(x.w)&&!((G[x.w]||{}).ok||[]).includes(t),bad=x=>(G[x.w]||{}).no?1:0,uniq=L=>L.filter((x,i)=>L.findIndex(y=>y.w===x.w)===i);
+  const A=ktShuf(ktAsked().filter(due)).sort((a,b)=>bad(b)-bad(a)),B=ktShuf(KT_L.filter(x=>x.vb&&x.d&&bad(x)&&due(x))),V=ktShuf(KT_L.filter(x=>x.vb&&x.d&&due(x))),R=ktShuf(KT_L.filter(x=>x.vb&&x.d));
+  return uniq(A.filter(x=>x.vb).slice(0,3).concat(A.filter(x=>!x.vb).slice(0,2)).slice(0,3).concat(B.slice(0,1),V,R)).slice(0,KT_N).map((x,i)=>ktMk(x,i))}
+function ktMk(x,i){const im=x.d&&/^[a-z]{3,}$/.test(x.d)?ktImb(x.d):null,ok=im&&x.w.startsWith(im[0]+im[1]),suf=ok?x.w.slice((im[0]+im[1]).length):'',ty=ok&&/^(kan|i|)$/.test(suf)?['buka','pilih','maksud'][i%3]:'maksud',h=im&&im[2];
+  const ex=ok?`${im[0]} + ${x.d}${suf?' + '+suf:''} = <b>${esc(x.w)}</b>. ${h?`Huruf <b>${h}</b> menyorok!`:'Tiada huruf menyorok.'}`:'';
+  if(ty==='buka'){const r=x.d,P=[im[1]!==r?im[1]:r.slice(1),im[0].slice(-1)+(h?im[1]:r),r.slice(1)+'a','e'+r].filter(z=>z!==r&&z.length>1);return{x,ty,h:'Buka topeng! Apa kata dasarnya?',mk:im[0],r:im[1]+suf,a:r,o:ktShuf([r].concat([...new Set(P)].slice(0,2))),ex}}
+  if(ty==='pilih')return{x,ty,h:`Pilih topeng untuk “${x.d+suf}”`,r:x.d+suf,a:im[0],o:ktShuf([im[0]].concat(ktShuf(['me','mem','men','meng','meny'].filter(z=>z!==im[0])).slice(0,2))),ex};
+  const al=x.x||ktShuf(KT_L.filter(z=>z.w!==x.w&&z.vb===!!x.vb&&z.m!==x.m)).slice(0,2).map(z=>z.m);
+  return{x,ty,h:'Apa maksud perkataan ni?',r:x.w,a:x.m,o:ktShuf([x.m].concat(al)),ex:`<b>${esc(x.w)}</b>: ${esc(x.m)}`}}
+function ktPlay(ref){if(!bxMe()){toast('Topeng Kata dimainkan di tablet Maliq.');return}if(!ref)ref=ktOut('tp')[0]||'';Object.assign(KTG,{L:ktRound(),i:0,r:null,sc:0,ok:0,ref,end:0,won:0});ktPanel('ktg',ktGAct);ktGDraw(1)}
+function ktGClose(){const el=document.getElementById('ktg');if(el)el.remove();render(true)}
+const ktTag=ref=>ref?`<span class="ktxp">+${KT_PT} POINTS</span>`:'';
+function ktGDraw(up){const el=document.getElementById('ktg');if(!el)return;const g=KTG,q=g.L[g.i];let h='';
+  const top=`<div class="bxtop kttop"><button class="bxx" data-kt="close" aria-label="Tutup">✕</button><span class="bxtl">Topeng Kata</span>${g.end?'':ktTag(g.ref)}<span class="ktdots" aria-label="${g.ok} daripada ${KT_N}">${Array.from({length:KT_N},(_,i)=>`<i class="${i<g.ok?'k':i===g.ok?'n':''}"></i>`).join('')}</span></div>`;
+  if(g.end){const ej=g.ref&&ktOut('ej').includes(g.ref);h=bxConf()+`<div class="ktbig">${blHero('cheer')}<b>Semua topeng dah dibuka!</b>${g.won?`<span class="ktwon">+${KT_PT} HERO POINTS</span>`:''}<span>${g.sc} / ${KT_N} betul kali pertama</span></div>`+(ej?ktB('y','ej',`${ktIc('eja')}EJA HERO <em>+${KT_PT} LAGI</em>`):'')+ktB('b','again','Main lagi (latihan)')+ktB('o','close','SELESAI')}
+  else{const good=g.r===q.a;h=`<p class="kth">${esc(q.h)}</p>${q.ty!=='maksud'||g.r!=null?ktPh(q.x.g,'s'):''}<div class="ktgw">${q.mk?`<span class="ktmask">${q.mk}</span>`:q.ty==='pilih'?'<span class="ktmask q">?</span>':''}<span>${esc(q.r)}</span></div>`+
+    (g.r==null?`<div class="kto ${q.ty==='maksud'?'l':''}">${q.o.map((o,i)=>`<button data-kt="p|${i}">${esc(o)}</button>`).join('')}</div>`:ktSayB(good?'cheer':'point',(good?'Betul! ':'Hampir! ')+q.ex)+ktB(good?'g':'o','next',good?'SETERUSNYA ▶':'OKAY, NANTI CUBA LAGI ▶'))}
+  el.innerHTML=`<div class="bxwrap">${top}${h}</div>`;if(up)el.scrollTop=0}
+function ktGAct(s){const[a,x]=s.split('|'),g=KTG,q=g.L[g.i];
+  if(a==='close')return ktGClose();
+  if(a==='again'){const r=g.ref;ktPlay();if(KTG.ref===r)KTG.ref='';return ktGDraw(1)}
+  if(a==='ej'){const r=g.ref;ktGClose();return ejOpen(r)}
+  if(a==='p'&&q&&g.r==null){g.r=q.o[+x];const good=g.r===q.a,P=ktW(),G=P.g[q.x.w]=P.g[q.x.w]||{ok:[]},t=cjToday();
+    if(good){g.ok++;if(!q.rp){g.sc++;if(!G.ok.includes(t))G.ok=G.ok.concat(t).slice(-3);delete G.no}}
+    else{if(!q.rp){G.ok=G.ok.filter(z=>z!==t).slice(0,-1);G.no=t}g.L.push(Object.assign({},q,{rp:1,o:ktShuf(q.o)}))}
+    ktSave();try{cjSound(good?'start':'warn')}catch(_){}return ktGDraw()}
+  if(a==='next'){g.i++;g.r=null;if(g.i>=g.L.length){const P=ktW(),t=cjToday(),d=P.p[t]||[0,0,0];P.p[t]=[d[0]+g.sc,d[1]+KT_N,d[2]+1];Object.keys(P.p).sort().slice(0,-60).forEach(k=>delete P.p[k]);g.end=1;g.won=ktClaim(g.ref,'tp');ktSave()}return ktGDraw(1)}}
+
+/* ---------- extra points lepas latihan ---------- */
+/* latihan hari ni yang dah dihantar dan pusingan k ('tp' / 'ej') belum dituntut */
+function ktOut(k){if(!bxMe()||!S.ready)return[];const d=cjToday(),R=ktD().r||{};let L=[];
+  if(cjOn(d))L=cjDay(d).filter(b=>b.k==='task'&&b.lt&&['wait','ok'].includes(cjSt(d,b.id))).map(b=>d+'|'+b.id);
+  else{const p=bxPlan();if(p.length&&p.every(bxDone))L=[d+'|buku']}
+  return L.filter(r=>!(R[r]||{})[k])}
+function ktClaim(ref,k){if(!ref||!/^\d{4}-\d\d-\d\d\|/.test(ref))return 0;const P=ktW(),r=P.r[ref]=P.r[ref]||{};if(r[k])return 0;r[k]=Date.now();ktSave();try{cjBoom();cjSound('win')}catch(_){}return 1}
+function ktEvents(){const R=ktD().r||{},ev=[];Object.keys(R).forEach(ref=>{if(!/^\d{4}-\d\d-\d\d\|/.test(ref))return;[['tp','Topeng Kata'],['ej','Eja Hero']].forEach(([k,n])=>{const t=+R[ref][k];if(t)ev.push({id:'kt'+k+ref,t,v:KT_PT,n:'Extra lepas latihan · '+n,nc:1})})});return ev}
+function ktTwo(ref){const a=ktOut('tp').includes(ref),b=ktOut('ej').includes(ref);return(a?`<button class="ktpick t" data-ktq="tp|${esc(ref)}">${ktIc('topeng')}<b>TOPENG KATA</b><em>+${KT_PT} POINTS</em></button>`:'')+(b?`<button class="ktpick e" data-ktq="ej|${esc(ref)}">${ktIc('eja')}<b>EJA HERO</b><em>+${KT_PT} POINTS</em></button>`:'')}
+function ktStart(s){const i=s.indexOf('|'),k=s.slice(0,i),ref=s.slice(i+1);if(!ktOut(k).includes(ref)){toast('Extra points ni dah diambil.');return render(true)}if(k==='tp')ktPlay(ref);else ejOpen(ref)}
+/* pop up selepas "Okay ke, Maliq?" */
+function ktOffer(o){const ref=o.d+'|'+o.id,two=ktTwo(ref);if(!two){cjNext();return}const el=document.createElement('div');el.id='cjpop';el.className='cjpop cj-win cjask ktoff';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Nak extra points?');
+  el.innerHTML=`<div class="cjrays" aria-hidden="true"></div><div class="cjbox">${blHero('point','pop')}<span class="cjbig">NAK EXTRA POINTS?</span><span class="cjsub">Pop quiz! Habiskan satu pusingan, terus dapat <b>+${KT_PT} Hero Points</b>.</span><div class="ktpicks">${two}</div><button class="cjno2" data-ktq="">Nanti dulu</button></div>`;
+  document.body.appendChild(el);try{cjSound('start')}catch(_){}let end=0;el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-ktq]');if(!b||end)return;end=1;const s=b.dataset.ktq;el.classList.add('out');setTimeout(()=>{el.remove();if(s)ktStart(s);cjNext()},220)})}
+/* jalur dalam Jadual: extra yang belum diambil hari ni (kekal nampak kalau dia tekan Nanti dulu) */
+function ktBar(){const L=[...new Set(ktOut('tp').concat(ktOut('ej')))];if(!L.length)return'';const n=(ktOut('tp').length+ktOut('ej').length)*KT_PT;return`<div class="ktbar"><span class="ktbh">${ktIc('hadiah')}<span>EXTRA <b>+${n} POINTS</b> menunggu kau!</span></span><div class="ktpicks">${ktTwo(L[0])}</div></div>`}
+function ktTile(me){const p=(ktD().p||{})[cjToday()],out=me&&ktOut('tp').length;return`<button class="apworld ejtile" data-ktt="${me?'play':'pv'}" style="background:#FFD9B8"><span class="apic">${ktIc('topeng')}</span><b>Topeng Kata</b><small>${out?'+'+KT_PT+' points menunggu':p?'Hari ni '+p[0]+' / '+p[1]+' betul':'men-, meng-, mem-, meny-'}</small>${typeof apBar==='function'?apBar(p?100:0,'#E8443A'):''}</button>`}
+function ktClick(b,d){if(d.ktq!=null){if(d.ktq)ktStart(d.ktq);return true}if(d.ktt==='play'){ktPlay();return true}if(d.ktt){toast('Topeng Kata: tengok laporan dalam Kids › Maliq.');return true}return false}
+
+/* ---------- laporan seminggu (Kids › Maliq) ---------- */
+function ktWeek(){const D=ktD(),a=cjAddD(cjToday(),-6),t0=new Date(a+'T00:00').getTime(),L=(D.log||[]).filter(l=>l.t>=t0),W={};
+  L.forEach(l=>{const x=W[l.w]=W[l.w]||{w:l.w,n:0,h:0};x.n++;x.h+=l.h?1:0;x.l=l});
+  const G=D.g||{},rows=Object.values(W).map(x=>Object.assign(x,{st:(((G[x.w]||{}).ok)||[]).length>=3?'a':x.h||x.n>=3||(G[x.w]||{}).no?'c':'b'})).sort((x,y)=>y.n-x.n||x.w.localeCompare(y.w));
+  const P=D.p||{},ds=Object.keys(P).filter(d=>d>=a),R=Object.keys(D.r||{}).filter(r=>r.slice(0,10)>=a),ex=R.reduce((s,r)=>s+(D.r[r].tp?1:0)+(D.r[r].ej?1:0),0)*KT_PT;
+  return{rows,n:L.length,ai:L.filter(l=>l.s==='a').length,h:L.filter(l=>l.h).length,me:rows.filter(r=>KT_M[r.w]?KT_M[r.w].vb:/^me[mnlrw][a-z]{3}/.test(r.w)).length,g:ds.reduce((s,d)=>[s[0]+P[d][0],s[1]+P[d][1],s[2]+P[d][2]],[0,0,0]),gd:ds.length,ex}}
+function ktCard(){if(wkid())return'';const K=ktWeek(),ST={a:'Dah kuasai',b:'Sedang belajar',c:'Masih keliru'};
+  const row=(b,s,n,st)=>`<div class="ktr"><span><b>${b}</b><small>${s}</small></span><span>${n}</span>${st?`<i class="ktst ${st}">${ST[st]}</i>`:''}</div>`;
+  return`<div class="hpth"><details class="card hptrk ktrep" data-dk="ktrep" data-ck="ktrep" ${CJ.dk.ktrep?'open':''}><summary><span>Apa Maliq tak faham</span>${K.rows.length?`<i class="ktn">${K.rows.length}</i>`:''}</summary><div class="ktin">
+   <p class="note">7 hari lepas: ${K.n?`${K.rows.length} perkataan, ${K.n} kali tanya.${K.me?` <b>${K.me}</b> bermula dengan me-, mem-, men-, meng- atau meny-.`:''} ${K.ai} kali tanya AI, ${K.n-K.ai} tanpa token.`:'Maliq belum tekan Tak faham.'}</p>
+   ${K.rows.slice(0,40).map(r=>row(esc(r.w),esc(KT_SJ[r.l.sj]||bxBook(r.l.b).n||'Buku')+' · m/s '+esc(r.l.ms)+' no. '+esc(r.l.no)+(r.h?' · panggil Mama':''),r.n+' kali',r.st)).join('')}
+   ${K.g[2]?row('Topeng Kata',K.gd+' hari main, '+K.g[2]+' pusingan',K.g[0]+' / '+K.g[1]+' betul'):''}${K.ex?row('Extra lepas latihan','Topeng Kata + Eja Hero','+'+K.ex):''}</div></details></div>`}
