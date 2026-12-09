@@ -2489,3 +2489,24 @@ div.hfnow,div.hfcard{cursor:default}
 /* foto Eja Hero (9 Dis 2026) */
 .ktph.ejph{width:min(300px,62vw)}
 .ejms{display:inline-grid;justify-items:center;gap:4px;margin:6px}.ejms .ktph.ejph{width:96px;border-width:3px;border-radius:12px}
+/* 9 Dis 2026 (Mira): latar KOSONG (tiada gambar di belakang soalan), soalan besar, BETUL / SALAH skrin penuh */
+body .blv.bxv,body[data-th="maliq"] .blv.bxv,body .blv.ejv,body[data-th="maliq"] .blv.ejv{background:#0b1636!important}
+.ejv .ejcard{background:none;border:0;box-shadow:none;padding:6px 0 26px;max-width:760px}.ejv .ejtop{max-width:760px}.ejv .ejmean{font-size:34px}
+.ktq{margin:0;font:700 clamp(30px,5.2vw,42px)/1.22 "Fredoka",system-ui,sans-serif;text-align:center;color:#fff;text-wrap:balance}
+.bxv .bxq{font-size:clamp(28px,4.6vw,38px)}.bxv .bxsub.c{font-size:20px}.bxv .bxopt button{font-size:26px;min-height:80px}
+.ktsen{margin:0;background:#fff;color:#13214a;border-radius:20px;padding:18px 22px;font:600 clamp(28px,4.8vw,38px)/1.35 "Fredoka",system-ui,sans-serif;text-align:center;overflow-wrap:anywhere}.ktsen.c{font-weight:700;font-size:clamp(38px,7vw,56px);line-height:1.15}
+#ktg .kto{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}#ktg .kto.l{grid-template-columns:minmax(0,1fr)}#ktg .kto button{background:#ffd23f;color:#2c2100;font-size:clamp(28px,4.4vw,36px)}
+.ktlt{margin:0;font:500 clamp(25px,4vw,32px)/1.4 "Fredoka",system-ui,sans-serif;text-align:center}.ktlt b{color:#ffd23f}
+.ktblk{display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center;align-items:center;font-family:"Fredoka",system-ui,sans-serif}
+.ktblk span{display:grid;justify-items:center;border-radius:16px;padding:8px 18px;color:#10131f}.ktblk b{font-size:clamp(30px,5.4vw,44px);line-height:1.1;color:inherit}.ktblk small{font-size:18px;font-weight:600}
+.ktblk .i{background:#ff9c3f}.ktblk .d{background:#5fe394}.ktblk .w{background:#fff}.ktblk em{font-style:normal;font-weight:700;font-size:34px}
+.ktver{position:fixed;inset:0;z-index:5;overflow-y:auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:16px;padding:max(22px,env(safe-area-inset-top,0px)) 20px max(26px,env(safe-area-inset-bottom,0px));text-align:center;font-family:"Fredoka",system-ui,sans-serif;color:#fff}
+.ktver.ok{background:#0c6b36}.ktver.no{background:#a3182c}.ktver>*{width:100%;max-width:760px;flex:none;box-sizing:border-box}
+.ktvh{display:flex;align-items:center;justify-content:center;gap:18px;animation:cjpopin .45s cubic-bezier(.2,1.6,.4,1) both}.ktvh i{font-style:normal;display:grid;place-items:center;width:clamp(76px,14vw,116px);aspect-ratio:1;border-radius:50%;background:#fff;font-weight:700;font-size:clamp(52px,10vw,82px);line-height:1}.ok .ktvh i{color:#0c6b36}.no .ktvh i{color:#a3182c}
+.ktvh b{font-size:clamp(66px,14vw,124px);line-height:1}
+.ktvb{display:grid;gap:14px}.ktvb p{margin:0;font-size:clamp(25px,3.9vw,32px);line-height:1.35;font-weight:500}.ktvb .ktva{font-size:clamp(28px,4.6vw,38px)}.ktvb .ktva b{background:#fff;color:#a3182c;border-radius:12px;padding:2px 14px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.ktvb .ktvw{font-weight:700;font-size:clamp(52px,10vw,84px);line-height:1.1;letter-spacing:.06em}.ktvb .ktph{width:min(250px,56%)}
+.ktb.w{background:#fff;color:#13214a;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.ktvd{border-radius:20px;padding:14px;text-align:center;color:#fff;font:700 clamp(46px,9vw,76px)/1.05 "Fredoka",system-ui,sans-serif}.ktvd.ok{background:#0c6b36}.ktvd.no{background:#a3182c}
+@media (prefers-reduced-motion:reduce){.ktvh{animation:none}}
+#ktg .kt2 .ktb,.ktver .ktb,#ktv .ktb{display:flex;align-items:center;justify-content:center;text-align:center}
+.bxv .bxbub{font-size:clamp(21px,3.2vw,25px)}.bxv .bxopt button{align-content:center}

@@ -85,7 +85,7 @@ const bxSave=()=>{const id='p-maliq-bkx';if(!db)return wsave(id);db.collection('
 const bxSim=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/[?&]bxsim=1/.test(location.search);
 const bxMe=()=>(wkid()&&wme()==='maliq')||bxSim;
 const bxNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-const bxEmo=(...a)=>{const s=bxNorm(a.join(' '));const m=BX_EMO.find(e=>e[0].test(s));return m?m[1]:''};
+const bxEmo=(...a)=>{const s=bxNorm(a.join(' '));const m=BX_EMO.find(e=>new RegExp('\\b(?:'+e[0].source+')',e[0].flags).test(s));return m?m[1]:''};
 const bxOk=(o,a)=>{const O=bxNorm(o),A=bxNorm(a),O2=O.replace(/^[a-d] /,'');return!!A&&(O===A||O2===A||(A.length===1&&O[0]===A&&/^[a-d] /.test(O)))};
 const bxBlob=id=>'blob/'+encodeURIComponent(id);
 function bxPg(bid,ms){const b=(bkIdx().b||{})[bid];if(!b||!b.pg||!b.pg[ms])return null;return((bkDoc(bid,b.pg[ms].c)||{}).pg||{})[ms]||null}
@@ -220,11 +220,11 @@ function bxDraw(){const el=bxEl();if(!el)return;const{bid,ms,pg}=bxCur();if(!pg)
     h=top(bxProg(qs,q.i))+bxZoom(pg,q,'m/s '+ms)+`<p class="bxq">${bxQt(q)}</p>`;
     if(q.t==='obj'||q.t==='w3'){const O=q.t==='obj'?q.o:bxW3(q),pick=BX.pick,ok=pick>=0&&bxOk(O[pick],q.A);
       h+=`<p class="bxsub c">Tekan apa yang kau tulis dalam buku</p><div class="bxopt">${O.map((o,i)=>{const good=bxOk(o,q.A),c=pick<0?'':good?'good':i===pick?'pick':'';
-        return`<button data-bx="pick|${i}" class="${c}" ${pick>=0?'disabled':''}><span>${bxEmo(o)||'🔘'}</span>${esc(o)}${c==='good'?' ✓':c==='pick'?' ✗':''}</button>`}).join('')}</div>`;
-      if(pick>=0)h+=bxSay(ok?'cheer':'think',ok?'Betul! '+esc(q.ex||''):'Jawapan betul: <b>'+esc(q.A)+'</b>. '+esc(q.ex||''))+`<button class="bxbtn" data-bx="next">Seterusnya ▶</button>`}
+        return`<button data-bx="pick|${i}" class="${c}" ${pick>=0?'disabled':''}>${esc(o)}${c==='good'?' ✓':c==='pick'?' ✗':''}</button>`}).join('')}</div>`;
+      if(pick>=0)h+=ktVd(ok)+bxSay(ok?'cheer':'think',ok?'Betul! '+esc(q.ex||''):'Jawapan betul: <b>'+esc(q.A)+'</b>. '+esc(q.ex||''))+`<button class="bxbtn" data-bx="next">Seterusnya ▶</button>`}
     else if(q.t==='num'){if(!BX.rev)h+=`<p class="bxsub c">Tekan nombor yang kau tulis dalam buku</p>`+bxPad();
       else{const ok=bxNumV(BX.ans)===bxNumV(q.A);h+=`<div class="bxcard"><div class="bxbig"><div class="bxemo">${ok?'✅':'❌'}</div><div><div class="bxsub">Kau jawab: ${esc(BX.ans)}</div><div class="bxans">${esc(q.A)}</div></div></div></div>`+
-        bxSay(ok?'cheer':'think',ok?'Betul!':'Jawapan betul <b>'+esc(q.A)+'</b>. Kita betulkan nanti.')+`<button class="bxbtn" data-bx="next">Seterusnya ▶</button>`}}
+        ktVd(ok)+bxSay(ok?'cheer':'think',ok?'Bagus, kau jawab dengan betul!':'Jawapan betul <b>'+esc(q.A)+'</b>. Kita betulkan nanti.')+`<button class="bxbtn" data-bx="next">Seterusnya ▶</button>`}}
     else if(q.t==='isi'){
       if(!BX.rev)h+=`<div class="bxinp"><input id="bxin" class="txt" value="${esc(BX.ans)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Taip atau tekan 🎤 pada papan kekunci" maxlength="200"></div><button class="bxbtn" data-bx="show">👀 Tunjuk jawapan</button>`;
       else{const e=bxEmo(q.A)||'✅';h+=`<div class="bxcard"><div class="bxbig"><div class="bxemo">${e}</div><div>${BX.ans?`<div class="bxsub">Kau jawab: ${esc(BX.ans)}</div>`:''}<div class="bxans">${esc(q.A)}</div><div class="bxsub">dari kunci buku</div></div></div></div>`+

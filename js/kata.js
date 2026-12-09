@@ -3,10 +3,10 @@
  *  1) Kamus Hero (kamus.js): terus keluar, tiada had, 0 token. 2) AI Haiku effort low di Mac mini (cuti_push.py k:'kata'): 2 kali setiap soalan sehari
  *     (kali ke-2 notis "Cuba dulu", ke-3 Panggil Mama), KT_LIM sehari, dikira asing dari had Diari / Misi Otak. Jawapan disimpan, dibuka semula percuma.
  *  Jawapan bocor: ayat yang ada kunci soalan dibuang (ktSafe di sini untuk kamus, cuti_push.py untuk AI). Kunci TAK dihantar kepada AI.
- * Topeng Kata: imbuhan = topeng, kata dasar = wajah. Topeng dikira ktImb (kod), bukan AI. 0 token.
+ * Topeng Kata v2: pelajaran kata dasar → soalan ayat / kata dasar / ejaan → skrin penuh BETUL / SALAH dengan pecahan perkataan. Dalam soalan sebut "imbuhan", bukan "topeng". Imbuhan dikira ktImb (kod), bukan AI. 0 token.
  * Extra points: selepas setiap latihan (blok lt) tawaran satu pusingan Topeng Kata dan satu pusingan Eja Hero, +2 setiap satu, terus masuk, luar had A+ (nc).
  * Data well/p-maliq-kata (tablet tulis): log:[{t,w,s:'k' kamus|'a' AI|'c' simpanan|'m' terus panggil Mama,b,ms,no,sj,h}], c:{soalan|perkataan:{m,c,m2,x,d}}, a:{soalan:{d,w:{perkataan:id}}},
- *   g:{perkataan:{ok:[tarikh],no:tarikh}}, r:{'tarikh|blok':{tp:masa,ej:masa}} (JANGAN buang r lama: mata dikira dari sini), p:{tarikh:[betul,jumlah,pusingan]} */
+ *   g:{perkataan:{ok:[tarikh],no:tarikh}}, r:{'tarikh|blok':{tp:masa,ej:masa}} (JANGAN buang r lama: mata dikira dari sini), p:{tarikh:[betul,jumlah,pusingan]}, l:[tarikh pelajaran kata dasar dah dibaca] */
 const KT_LIM=20,KT_Q=2,KT_PT=2,KT_N=5;
 const KTX={v:null,k:'',i:-1,only:0,pick:[],tx:'',a:null,w:'',more:0,err:'',id:'',t0:0,tm:0},KTG={el:null};
 const KT_SJ={sn:'Sains',bm:'Bahasa Melayu',bi:'English',mt:'Matematik',pi:'Pendidikan Islam',jw:'Jawi'};
@@ -57,7 +57,7 @@ function ktDraw(up){const el=ktEl();if(!el)return;const q=ktCur(),v=KTX.v,A=KTX.
   else if(v==='lim')h=`<p class="kth">Cikgu Hero dah penat hari ni</p>`+ktSayB('wave','Kau dah banyak bertanya. Bagus! Perkataan dalam Kamus Hero masih boleh tekan. Yang ni, tanya Mama ya.')+ktB('o','mama',ktIc('mama')+'PANGGIL MAMA')+ktB('b','re','Pilih perkataan lain');
   else if(v==='nope')h=`<p class="kth">Jawapan tu kau yang cari, hero!</p>`+ktSayB('talk','Cikgu tolong kau faham soalan. Perkataan mana yang susah?')+ktB('y','re','PILIH PERKATAAN');
   else if(v==='err')h=`<p class="kth">Cikgu Hero tak dapat jawab sekarang</p>`+ktSayB('talk','Tak kira sebagai tanya. Panggil Mama, atau cuba perkataan lain.')+ktB('o','mama',ktIc('mama')+'PANGGIL MAMA')+ktB('b','re','Pilih perkataan lain');
-  else if(v==='ans'){const m=KTX.more;h=`<div class="ktmean"><b class="ktword">${esc(A.w)}</b>${A.tp?`<span class="kttp">Topeng ${esc(A.tp)}</span>`:''}${ktPh(A.g)}<p>${esc(m&&A.m2?A.m2:A.m)}</p></div>`+ktSayB('talk',m||!A.c?'Sekarang baca soalan sekali lagi, perlahan-lahan.':'<b>Contoh:</b> '+esc(A.c))+ktB('b','say',ktIc('dengar')+'DENGAR')+`<div class="kt2">${ktB('g','ok',ktIc('faham')+'DAH FAHAM!')}${m||!A.m2?ktB('o','mama',ktIc('mama')+'PANGGIL MAMA'):ktB('o','more',ktIc('fikir')+'TERANGKAN LAGI')}</div>`}
+  else if(v==='ans'){const m=KTX.more;h=`<div class="ktmean"><b class="ktword">${esc(A.w)}</b>${A.tp?`<span class="kttp">Kata dasar: ${esc(A.tp.split(' + ')[1])}</span>`:''}${ktPh(A.g)}<p>${esc(m&&A.m2?A.m2:A.m)}</p></div>`+ktSayB('talk',m||!A.c?'Sekarang baca soalan sekali lagi, perlahan-lahan.':'<b>Contoh:</b> '+esc(A.c))+ktB('b','say',ktIc('dengar')+'DENGAR')+`<div class="kt2">${ktB('g','ok',ktIc('faham')+'DAH FAHAM!')}${m||!A.m2?ktB('o','mama',ktIc('mama')+'PANGGIL MAMA'):ktB('o','more',ktIc('fikir')+'TERANGKAN LAGI')}</div>`}
   else if(v==='ok')h=`<div class="ktbig">${blHero('cheer')}<b>Hebat! Sekarang cuba jawab sendiri.</b></div>`+ktB('o','close',ktIc('tulis')+'SAMBUNG BUAT');
   else if(v==='sent')h=`<div class="ktbig">${blHero('wave')}<b>Mama dan Papa dah diberitahu.</b><b>Buat soalan lain dulu!</b></div>`+ktB('o','close',ktIc('tulis')+'SAMBUNG BUAT');
   el.innerHTML=`<div class="bxwrap">${top}${h}</div>`;if(up)el.scrollTop=0}
@@ -108,30 +108,50 @@ function ktAsked(){const D=ktD(),C=D.c||{},n={},o=[];(D.log||[]).forEach(l=>n[l.
 function ktRound(){const t=cjToday(),G=ktD().g||{},due=x=>!ktDone(x.w)&&!((G[x.w]||{}).ok||[]).includes(t),bad=x=>(G[x.w]||{}).no?1:0,uniq=L=>L.filter((x,i)=>L.findIndex(y=>y.w===x.w)===i);
   const A=ktShuf(ktAsked().filter(due)).sort((a,b)=>bad(b)-bad(a)),B=ktShuf(KT_L.filter(x=>x.vb&&x.d&&bad(x)&&due(x))),V=ktShuf(KT_L.filter(x=>x.vb&&x.d&&due(x))),R=ktShuf(KT_L.filter(x=>x.vb&&x.d));
   return uniq(A.filter(x=>x.vb).slice(0,3).concat(A.filter(x=>!x.vb).slice(0,2)).slice(0,3).concat(B.slice(0,1),V,R)).slice(0,KT_N).map((x,i)=>ktMk(x,i))}
-function ktMk(x,i){const im=x.d&&/^[a-z]{3,}$/.test(x.d)?ktImb(x.d):null,ok=im&&x.w.startsWith(im[0]+im[1]),suf=ok?x.w.slice((im[0]+im[1]).length):'',ty=ok&&/^(kan|i|)$/.test(suf)?['buka','pilih','maksud'][i%3]:'maksud',h=im&&im[2];
-  const ex=ok?`${im[0]} + ${x.d}${suf?' + '+suf:''} = <b>${esc(x.w)}</b>. ${h?`Huruf <b>${h}</b> menyorok!`:'Tiada huruf menyorok.'}`:'';
-  if(ty==='buka'){const r=x.d,P=[im[1]!==r?im[1]:r.slice(1),im[0].slice(-1)+(h?im[1]:r),r.slice(1)+'a','e'+r].filter(z=>z!==r&&z.length>1);return{x,ty,h:'Buka topeng! Apa kata dasarnya?',mk:im[0],r:im[1]+suf,a:r,o:ktShuf([r].concat([...new Set(P)].slice(0,2))),ex}}
-  if(ty==='pilih')return{x,ty,h:`Pilih topeng untuk “${x.d+suf}”`,r:x.d+suf,a:im[0],o:ktShuf([im[0]].concat(ktShuf(['me','mem','men','meng','meny'].filter(z=>z!==im[0])).slice(0,2))),ex};
+/* pecahan perkataan: {p:imbuhan, d:kata dasar, f:akhiran, h:huruf yang hilang}; null kalau bukan kata me- yang ikut peraturan */
+function ktPec(x){if(!x.d||!/^[a-z]{3,}$/.test(x.d))return null;const im=ktImb(x.d);if(!x.w.startsWith(im[0]+im[1]))return null;const f=x.w.slice((im[0]+im[1]).length);return/^(kan|i|)$/.test(f)?{p:im[0],d:x.d,f,h:im[2]}:null}
+/* soalan v2 (9 Dis, Mira: ayat betul + dia belajar apa): ayat = isi ayat ikut gambar, dasar = cari kata dasar, eja = ejaan betul, maksud = untuk perkataan lain */
+function ktMk(x,i){const c=ktPec(x),ok=c&&x.c&&new RegExp('\\b'+x.w+'\\b','i').test(x.c),ty=ok?['ayat','dasar','eja'][i%3]:'maksud';
+  if(ty==='ayat')return{x,c,ty,h:'Tengok gambar. Perkataan manakah yang sesuai untuk melengkapkan ayat ini?',s:x.c.replace(new RegExp('\\b'+x.w+'\\b','i'),'______'),a:x.w,o:ktShuf([x.w].concat(ktShuf(KT_L.filter(z=>z.vb&&z.d&&z.w!==x.w&&z.d!==x.d)).slice(0,2).map(z=>z.w)))};
+  if(ty==='dasar'){const D=ktShuf([...new Set(KT_L.filter(z=>z.vb&&z.d&&z.d!==x.d&&z.d.length<9).map(z=>z.d))]),al=c.h?[x.d.slice(1),D[0]]:D.slice(0,2);return{x,c,ty,h:`Apakah kata dasar bagi perkataan “${x.w}”?`,w:x.w,a:x.d,o:ktShuf([x.d].concat(al))}}
+  if(ty==='eja'){const A=[c.p+x.d+c.f].concat(ktShuf(['me','mem','men','meng']).map(z=>z+x.d+c.f)).filter(z=>z!==x.w);return{x,c,ty,h:`Kata dasarnya ialah “${x.d}”. Perkataan manakah yang dieja dengan betul?`,w:x.d,a:x.w,o:ktShuf([x.w].concat([...new Set(A)].slice(0,2)))}}
   const al=x.x||ktShuf(KT_L.filter(z=>z.w!==x.w&&z.vb===!!x.vb&&z.m!==x.m)).slice(0,2).map(z=>z.m);
-  return{x,ty,h:'Apa maksud perkataan ni?',r:x.w,a:x.m,o:ktShuf([x.m].concat(al)),ex:`<b>${esc(x.w)}</b>: ${esc(x.m)}`}}
-function ktPlay(ref){if(!bxMe()){toast('Topeng Kata dimainkan di tablet Maliq.');return}if(!ref)ref=ktOut('tp')[0]||'';Object.assign(KTG,{L:ktRound(),i:0,r:null,sc:0,ok:0,ref,end:0,won:0});ktPanel('ktg',ktGAct);ktGDraw(1)}
-function ktGClose(){const el=document.getElementById('ktg');if(el)el.remove();render(true)}
+  return{x,c,ty,h:`Apakah maksud perkataan “${x.w}”?`,w:x.w,a:x.m,o:ktShuf([x.m].concat(al))}}
+/* blok warna: oren = imbuhan, hijau = kata dasar */
+const ktBlk=(c,w)=>`<div class="ktblk"><span class="i"><b>${c.p}</b><small>imbuhan</small></span><em>+</em><span class="d"><b>${c.d}</b><small>kata dasar</small></span>${c.f?`<em>+</em><span class="i"><b>${c.f}</b><small>akhiran</small></span>`:''}<em>=</em><span class="w"><b>${esc(w)}</b><small>perkataan baru</small></span></div>`;
+/* skrin penuh BETUL / SALAH (Topeng Kata + Eja Hero) */
+const ktVer=(ok,body,btn)=>`<div class="ktver ${ok?'ok':'no'}" role="alert"><div class="ktvh"><i aria-hidden="true">${ok?'✓':'✗'}</i><b>${ok?'BETUL!':'SALAH'}</b></div><div class="ktvb">${body}</div>${btn}</div>`;
+const ktVd=ok=>`<div class="ktvd ${ok?'ok':'no'}" role="alert">${ok?'✓ BETUL!':'✗ SALAH'}</div>`;   /* jalur besar dalam Misi Buku */
+/* pelajaran pendek sebelum main: 3 hari pertama keluar sendiri, lepas tu butang "Apa itu kata dasar?" */
+const KT_LES=[
+ ()=>`<p class="ktq">Apa itu kata dasar?</p>${ktPh('membaca','s')}<div class="ktblk"><span class="d"><b>baca</b><small>kata dasar</small></span></div><p class="ktlt"><b>Kata dasar</b> ialah perkataan asal. Belum ditambah apa-apa di depan atau di belakang.</p>`,
+ ()=>`<p class="ktq">Apa itu imbuhan?</p>${ktPh('membaca','s')}${ktBlk({p:'mem',d:'baca',f:''},'membaca')}<p class="ktlt"><b>Imbuhan</b> ditambah pada kata dasar. Contohnya me-, mem-, men-, meng- dan meny-.</p><p class="ktlt"><b>Membaca</b> maksudnya seseorang sedang buat kerja <b>baca</b>.</p>`,
+ ()=>`<p class="ktq">Kadang-kadang satu huruf hilang</p>${ktPh('menyapu','s')}${ktBlk({p:'meny',d:'sapu',f:''},'menyapu')}<p class="ktlt">Huruf <b>s</b> pada <b>sapu</b> hilang. Kita tulis <b>menyapu</b>, bukan <s>menysapu</s>.</p><p class="ktlt">Huruf yang selalu hilang: <b>k, p, s, t</b>.</p>`,
+ ()=>`<p class="ktq">Kenapa kau belajar ni?</p>${ktPh('menolak','s')}${ktBlk({p:'men',d:'tolak',f:''},'menolak')}<p class="ktlt">Bila jumpa perkataan panjang dalam soalan, cari <b>kata dasarnya</b>. Kau kenal <b>tolak</b>, jadi kau faham <b>menolak</b>!</p>`];
+function ktPlay(ref){if(!bxMe()){toast('Topeng Kata dimainkan di tablet Maliq.');return}if(!ref)ref=ktOut('tp')[0]||'';const P=ktW(),t=cjToday();P.l=P.l||[];const les=!P.l.includes(t)&&P.l.length<3;Object.assign(KTG,{L:ktRound(),i:0,r:null,sc:0,ok:0,ref,end:0,won:0,ls:les?0:-1});ktPanel('ktg',ktGAct);ktGDraw(1)}
+function ktGClose(){try{speechSynthesis.cancel()}catch(_){}const el=document.getElementById('ktg');if(el)el.remove();render(true)}
 const ktTag=ref=>ref?`<span class="ktxp">+${KT_PT} POINTS</span>`:'';
 function ktGDraw(up){const el=document.getElementById('ktg');if(!el)return;const g=KTG,q=g.L[g.i];let h='';
   const top=`<div class="bxtop kttop"><button class="bxx" data-kt="close" aria-label="Tutup">✕</button><span class="bxtl">Topeng Kata</span>${g.end?'':ktTag(g.ref)}<span class="ktdots" aria-label="${g.ok} daripada ${KT_N}">${Array.from({length:KT_N},(_,i)=>`<i class="${i<g.ok?'k':i===g.ok?'n':''}"></i>`).join('')}</span></div>`;
-  if(g.end){const ej=g.ref&&ktOut('ej').includes(g.ref);h=bxConf()+`<div class="ktbig">${blHero('cheer')}<b>Semua topeng dah dibuka!</b>${g.won?`<span class="ktwon">+${KT_PT} HERO POINTS</span>`:''}<span>${g.sc} / ${KT_N} betul kali pertama</span></div>`+(ej?ktB('y','ej',`${ktIc('eja')}EJA HERO <em>+${KT_PT} LAGI</em>`):'')+ktB('b','again','Main lagi (latihan)')+ktB('o','close','SELESAI')}
-  else{const good=g.r===q.a;h=`<p class="kth">${esc(q.h)}</p>${q.ty!=='maksud'||g.r!=null?ktPh(q.x.g,'s'):''}<div class="ktgw">${q.mk?`<span class="ktmask">${q.mk}</span>`:q.ty==='pilih'?'<span class="ktmask q">?</span>':''}<span>${esc(q.r)}</span></div>`+
-    (g.r==null?`<div class="kto ${q.ty==='maksud'?'l':''}">${q.o.map((o,i)=>`<button data-kt="p|${i}">${esc(o)}</button>`).join('')}</div>`:ktSayB(good?'cheer':'point',(good?'Betul! ':'Hampir! ')+q.ex)+ktB(good?'g':'o','next',good?'SETERUSNYA ▶':'OKAY, NANTI CUBA LAGI ▶'))}
+  if(g.end){const ej=g.ref&&ktOut('ej').includes(g.ref);h=bxConf()+`<div class="ktbig">${blHero('cheer')}<b>Syabas! Kau dah habis satu pusingan.</b>${g.won?`<span class="ktwon">+${KT_PT} HERO POINTS</span>`:''}<span>${g.sc} / ${KT_N} betul kali pertama</span></div>`+(ej?ktB('y','ej',`${ktIc('eja')}EJA HERO <em>+${KT_PT} LAGI</em>`):'')+ktB('b','again','Main lagi (latihan)')+ktB('o','close','SELESAI')}
+  else if(g.ls>=0){const z=g.ls===KT_LES.length-1;h=KT_LES[g.ls]()+ktB('b','lsay',ktIc('dengar')+'DENGAR')+ktB(z?'g':'o','lnext',z?'AKU DAH FAHAM. MULA! ▶':'SETERUSNYA ▶')}
+  else{h=`<p class="ktq">${esc(q.h)}</p>${ktPh(q.x.g,'s')}${q.s?`<p class="ktsen">${esc(q.s)}</p>`:`<p class="ktsen c">${esc(q.w)}</p>`}${q.ty==='dasar'?'<p class="ktlt"><b>Kata dasar</b> = perkataan asal, sebelum ditambah apa-apa.</p>':''}<div class="kto ${q.ty==='maksud'||q.o.some(o=>o.length>10)?'l':''}">${q.o.map((o,i)=>`<button data-kt="p|${i}">${esc(o)}</button>`).join('')}</div><div class="kt2">${ktB('b','qsay',ktIc('dengar')+'DENGAR')}${q.c?ktB('b','les',ktIc('fikir')+'APA ITU KATA DASAR?'):''}</div>`;
+    if(g.r!=null){const ok=g.r===q.a,x=q.x,c=q.c;h+=ktVer(ok,(ok?'':`<p class="ktva">Jawapan yang betul: <b>${esc(q.a)}</b></p>`)+ktPh(x.g,'s')+(c?ktBlk(c,x.w)+(c.h?`<p>Huruf <b>${c.h}</b> pada <b>${esc(c.d)}</b> hilang bila ditambah <b>${c.p}-</b>.</p>`:''):'')+`<p><b>${esc(x.w)}</b> maksudnya: ${esc(x.m)}</p>`+(x.c?`<p>Contoh: ${esc(x.c)}</p>`:''),ktB('b','xsay',ktIc('dengar')+'DENGAR')+ktB('w','next',ok?'SETERUSNYA ▶':'OKAY, NANTI CUBA LAGI ▶'))}}
   el.innerHTML=`<div class="bxwrap">${top}${h}</div>`;if(up)el.scrollTop=0}
 function ktGAct(s){const[a,x]=s.split('|'),g=KTG,q=g.L[g.i];
   if(a==='close')return ktGClose();
   if(a==='again'){const r=g.ref;ktPlay();if(KTG.ref===r)KTG.ref='';return ktGDraw(1)}
   if(a==='ej'){const r=g.ref;ktGClose();return ejOpen(r)}
+  if(a==='les'){g.ls=0;g.lb=1;return ktGDraw(1)}
+  if(a==='lnext'){g.ls++;if(g.ls>=KT_LES.length){g.ls=-1;const P=ktW(),t=cjToday();P.l=P.l||[];if(!P.l.includes(t)){P.l=P.l.concat(t).slice(-5);ktSave()}}try{speechSynthesis.cancel()}catch(_){}return ktGDraw(1)}
+  if(a==='lsay'){const d=document.createElement('div');d.innerHTML=KT_LES[g.ls]().replace(/<div class="ktblk">.*?<\/div>/g,'').replace(/<\/p>/g,'. ');return blSay(d.textContent)}
+  if(a==='qsay')return blSay(q.h+' '+(q.s?q.s.replace(/_+/,', apa, '):'')+' '+q.o.join(', '));
+  if(a==='xsay')return blSay((g.r===q.a?'Betul! ':'Jawapan yang betul ialah '+q.a+'. ')+(q.c?'Kata dasarnya '+q.c.d+'. ':'')+q.x.w+' maksudnya '+q.x.m+' '+(q.x.c?'Contoh: '+q.x.c:''));
   if(a==='p'&&q&&g.r==null){g.r=q.o[+x];const good=g.r===q.a,P=ktW(),G=P.g[q.x.w]=P.g[q.x.w]||{ok:[]},t=cjToday();
     if(good){g.ok++;if(!q.rp){g.sc++;if(!G.ok.includes(t))G.ok=G.ok.concat(t).slice(-3);delete G.no}}
     else{if(!q.rp){G.ok=G.ok.filter(z=>z!==t).slice(0,-1);G.no=t}g.L.push(Object.assign({},q,{rp:1,o:ktShuf(q.o)}))}
     ktSave();try{cjSound(good?'start':'warn')}catch(_){}return ktGDraw()}
-  if(a==='next'){g.i++;g.r=null;if(g.i>=g.L.length){const P=ktW(),t=cjToday(),d=P.p[t]||[0,0,0];P.p[t]=[d[0]+g.sc,d[1]+KT_N,d[2]+1];Object.keys(P.p).sort().slice(0,-60).forEach(k=>delete P.p[k]);g.end=1;g.won=ktClaim(g.ref,'tp');ktSave()}return ktGDraw(1)}}
+  if(a==='next'){try{speechSynthesis.cancel()}catch(_){}g.i++;g.r=null;if(g.i>=g.L.length){const P=ktW(),t=cjToday(),d=P.p[t]||[0,0,0];P.p[t]=[d[0]+g.sc,d[1]+KT_N,d[2]+1];Object.keys(P.p).sort().slice(0,-60).forEach(k=>delete P.p[k]);g.end=1;g.won=ktClaim(g.ref,'tp');ktSave()}return ktGDraw(1)}}
 
 /* ---------- extra points lepas latihan ---------- */
 /* latihan hari ni yang dah dihantar dan pusingan k ('tp' / 'ej') belum dituntut */

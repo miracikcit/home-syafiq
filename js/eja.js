@@ -62,12 +62,11 @@ function ejDraw(){const el=ejEl();if(!el)return;const top=`<div class="ejtop"><b
   const slots=L.map((c,i)=>{if(!EJ.blank.includes(i))return c===' '?'<span class="ejsp"></span>':`<span class="ejl">${esc(c)}</span>`;const k=bi++,f=EJ.fill[k];
     const cls=EJ.res==null?'':EJ.res?'ok':'no';return`<button class="ejbox ${f!=null?'full':''} ${cls}" data-ejx="un|${k}" ${EJ.res!=null?'disabled':''}>${f!=null?esc(EJ.ch[f]):''}</button>`}).join('');
   const full=EJ.fill.every(x=>x!=null);
-  el.innerHTML=top+`<div class="ejcard">${ejPh(w,EJ.lg)}<p class="ejmean">= ${esc(w[1])}</p>
+  el.innerHTML=top+`<div class="ejcard"><p class="ktq">Pilih huruf yang betul untuk melengkapkan ejaan</p>${ejPh(w,EJ.lg)}<p class="ejmean">= ${esc(w[1])}</p>
    <button class="ejsay" data-ejx="say">${ktIc('dengar')}Dengar</button><div class="ejword">${slots}</div>
    ${EJ.res==null?`<div class="ejch">${EJ.ch.map((c,i)=>`<button class="ejk" data-ejx="pk|${i}" ${EJ.used[i]?'disabled':''}>${esc(c)}</button>`).join('')}</div>
     <button class="ejgo" data-ejx="chk" ${full?'':'disabled'}>✓ SEMAK</button>`
-   :`<div class="ejfb ${EJ.res?'ok':'no'}">${ejHero(EJ.res?'cheer':'point')}<div><b>${EJ.res?['BETUL!','POWER!','HEBAT, HERO!'][EJ.i%3]:'Hampir!'}</b><span>${EJ.res?'':'Ejaan betul: '}<em>${esc(w[0])}</em></span></div></div>
-    <button class="ejgo" data-ejx="next">${EJ.i+1>=EJ_N?'TENGOK MARKAH ▶':'SETERUSNYA ▶'}</button>`}</div>`}
+   :''}</div>${EJ.res==null?'':ktVer(EJ.res,ejPh(w,EJ.lg)+(EJ.res?'':'<p class="ktva">Ejaan yang betul:</p>')+`<p class="ktvw">${esc(w[0])}</p><p>${EJ.lg==='en'?'Dalam Bahasa Melayu':'Dalam English'}: <b>${esc(w[1])}</b></p>`,`<button class="ktb b" data-ejx="say">${ktIc('dengar')}DENGAR</button><button class="ktb w" data-ejx="next">${EJ.i+1>=EJ_N?'TENGOK MARKAH ▶':'SETERUSNYA ▶'}</button>`)}`}
 function ejAct(a){const[k,x]=a.split('|');
   if(k==='close')return ejClose();
   if(k==='say')return ejSay();
