@@ -8,6 +8,7 @@ const KIDS=['maliq','musa'];
 /* senarai perkara yang tunggu tindakan ibu bapa: [bilangan, label] */
 function kidsItems(id){if(wkid()||!S.ready)return[];const out=[],add=(n,l,g)=>{if(n>0)out.push([n,l,g])};   /* [bilangan, label, kad sasaran] */
   if(id==='maliq'){
+    if(typeof rsPend==='function'&&wme()==='mira')add(rsPend().length,'resepi tunggu lulus','rskid');
     if(typeof cjPend==='function')add(cjPend().length,'misi cuti tunggu sahkan','cjpar');
     if(typeof cjFbNew==='function')add(cjFbNew().length,'kata Maliq (tak okay)','cjpar');
     const D=hpDoc()||{},ack=D.hlp||{};add((((WL()['p-maliq-help']||{}).h)||[]).filter(h=>!ack[h.id]&&Date.now()-h.t<3*864e5).length,'minta tolong','cjhelp');
@@ -30,7 +31,7 @@ function vKids(){if(!S.ready)return wait();const id=KIDS.includes(S.kid)?S.kid:'
     const op=!!(typeof CJ!=='undefined'&&CJ.dk.hptr);
     h+=(typeof blHelpCard==='function'?blHelpCard():'')+(typeof apParentMini==='function'?apParentMini():'')+
       `<div class="hpth">${hpWellCard().replace('data-person="maliq"','data-kidv="hp"')}<details class="card hptrk" data-dk="hptr" data-ck="hptr" ${op?'open':''}><summary><span>Tracker Hero Points</span>${(()=>{const M=hpModel();return M&&M.pend.length?`<i class="kidsn">${M.pend.length}</i>`:''})()}</summary><div class="hptrin">${hpParent()}</div></details>${typeof hpMinusBig==='function'?hpMinusBig(hpModel()):''}</div>`+
-      (typeof cjList==='function'?'<div class="hpth">'+cjList()+'</div>':'')+(typeof cjParent==='function'?cjParent():'')+(typeof bkCard==='function'?bkCard():'')+(typeof ktCard==='function'?ktCard():'')+
+      (typeof cjList==='function'?'<div class="hpth">'+cjList()+'</div>':'')+(typeof cjParent==='function'?cjParent():'')+(typeof bkCard==='function'?bkCard():'')+(typeof rsPend==='function'?`<div class="card" data-ck="rskid"><h2>Resepi Maliq</h2><p class="note">${rsPend().length?rsPend().length+' resepi menunggu kelulusan.':'✓ Semua resepi dah disemak.'}</p><button class="btn" data-kidgo="maliq|resepi">Buka resepi ›</button></div>`:'')+(typeof ktCard==='function'?ktCard():'')+
       kidsAp()+(typeof hbCard==='function'?'<div class="hpth">'+hbCard()+'</div>':'')+(typeof drCard==='function'?'<div class="hpth">'+drCard()+'</div>':'')}
   else h+=`<div class="hpth">${hpMusa()}</div>`+(typeof apMusa==='function'?apMusa():'');
   h+=`<div data-ck="kidwal">${kDadWallet(id)}</div>`+chToday(id,'Tugas '+pname(id)+' hari ni');

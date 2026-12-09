@@ -2510,3 +2510,12 @@ body .blv.bxv,body[data-th="maliq"] .blv.bxv,body .blv.ejv,body[data-th="maliq"]
 @media (prefers-reduced-motion:reduce){.ktvh{animation:none}}
 #ktg .kt2 .ktb,.ktver .ktb,#ktv .ktb{display:flex;align-items:center;justify-content:center;text-align:center}
 .bxv .bxbub{font-size:clamp(21px,3.2vw,25px)}.bxv .bxopt button{align-content:center}
+/* Resepi breakfast Maliq (10 Dis 2026) */
+.rsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.rsi{display:flex;flex-direction:column;gap:4px;text-align:left;padding:8px;border:2.5px solid #1B1B1F;border-radius:16px;background:#fff;color:#1B1B1F;box-shadow:3px 3px 0 #1B1B1F;min-width:0}
+.rsi b{font-size:16px;line-height:1.2}.rsi small{font-size:12px;color:#4B4B55!important}.rsi b{color:#1B1B1F!important}
+.rsph{display:block;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#FFE3A8}.rsph img{width:100%;height:100%;object-fit:cover;display:block}
+.rsph.big{width:min(420px,100%);margin:8px auto}
+.rsf{font-size:20px;line-height:1.45}.rsf h3{margin:16px 0 4px;font-size:20px}.rsf ul,.rsf ol{margin:0;padding-left:26px}.rsf li{margin:6px 0}
+.rsmeta{margin:0;opacity:.7;font-size:16px}.rsmama,.rsself{border:2.5px solid #1B1B1F;border-radius:14px;padding:10px 14px;color:#1B1B1F}.rsmama{background:#FFD23F}.rsself{background:#BFF0CF;font-weight:700}
+.rsbig{width:100%;min-height:64px;font-size:22px;margin-top:16px}.rsact{display:flex;gap:10px;margin-top:16px}.rsact .btn{flex:1;min-height:52px}
