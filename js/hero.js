@@ -19,7 +19,8 @@ const HP_CP=[
 const HP_LV={L:{s:2,min:1,max:3,d:'1–3 · rutin bawah 5 minit'},M:{s:5,min:4,max:7,d:'4–7 · 15–30 minit, perlu usaha'},H:{s:10,min:8,max:15,d:'8–15 · lebih 30 min / seminggu sekali'}};
 const HP_LVM={L:{s:2,d:'salah kecil, lupa'},M:{s:5,d:'melawan, tak dengar kata'},H:{s:10,d:'tipu, bergaduh, kasar'}};
 const HP_LN={L:'Low',M:'Mid',H:'High'};
-const HP_FOOD={burger:'Burger',pizza:'Pizza',froyo:'Frozen yogurt',boba:'Tealive'};
+const HP_FOOD={burger:'Burger',pizza:'Pizza',froyo:'Frozen yogurt',boba:'Tealive',ayam:'Ayam goreng',aiskrim:'Ais krim',donut:'Donut'};   /* 10 Dis 2026 (Mira): Pasport Hero, sticker Codex img/hq/stk-<k>.webp */
+const HP_STK={f:'fireworks',b:'bintang',g:'phone','Perisai Gangsa':'gangsa','Perisai Perak':'perak','Perisai Emas':'emas'};
 const HP_FREQ=[[7,'Setiap hari'],[5,'Hari sekolah (5×)'],[4,'4× seminggu'],[3,'3× seminggu'],[2,'2× seminggu'],[1,'Sekali seminggu']];
 
 /* ---------- data ---------- */
@@ -103,7 +104,8 @@ const HP_FSVG={
   froyo:`<g ${HPSK}><path d="M30 62 H90 L82 108 H38 Z" fill="url(#hp-stripe)"/><path d="M26 56 H94 V64 H26 Z" fill="#E8443A"/><path d="M34 56 Q30 44 44 42 Q40 30 56 30 Q54 18 62 14 Q66 22 74 28 Q88 30 82 42 Q94 44 88 56 Z" fill="#FFFFFF"/><path d="M40 48 Q60 54 80 46 M48 38 Q62 42 72 36" fill="none" stroke-width="2.5"/><g stroke-width="2"><rect x="44" y="40" width="7" height="3" rx="1.5" fill="#3FB56B" transform="rotate(-20 47 41)"/><rect x="70" y="44" width="7" height="3" rx="1.5" fill="#2F6BD8" transform="rotate(25 73 45)"/><rect x="58" y="24" width="7" height="3" rx="1.5" fill="#FFD23F" transform="rotate(10 61 25)"/><circle cx="76" cy="34" r="4" fill="#E8443A"/></g></g>`,
   boba:`<g ${HPSK}><path d="M70 6 L62 40" stroke-width="9"/><path d="M70 6 L62 40" stroke-width="4" stroke="#E8443A"/><path d="M32 40 Q60 22 88 40 Z" fill="#E6F0FF"/><path d="M28 40 H92 V48 H28 Z" fill="#FFFFFF"/><path d="M32 48 H88 L80 110 H40 Z" fill="#C89B6D"/><path d="M33 49 H87 L86 62 H34 Z" fill="#E8D2B4" stroke="none"/><path d="M33 62 H87" fill="none" stroke-width="2"/><g fill="#1B1B1F" stroke="none"><circle cx="48" cy="100" r="5"/><circle cx="60" cy="102" r="5"/><circle cx="72" cy="100" r="5"/><circle cx="54" cy="92" r="5"/><circle cx="66" cy="92" r="5"/></g><path d="M40 54 L42 82" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/></g>`};
 function hpBurst(cx,cy,r1,r2,n){const p=[];for(let i=0;i<n*2;i++){const a=Math.PI*i/n-Math.PI/2,r=i%2?r2:r1;p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1))}return p.join(' ')}
-const hpFood=(k,cls)=>`<svg class="${cls||''}" viewBox="0 0 120 120" aria-hidden="true"><polygon points="${hpBurst(60,60,58,44,14)}" fill="#FFD23F" stroke="#1B1B1F" stroke-width="3"/>${HP_FSVG[k]||HP_FSVG.burger}</svg>`;
+const hpFood=(k,cls)=>`<img class="hpstk ${cls||''}" src="img/hq/stk-${HP_FOOD[k]?k:'burger'}.webp" alt="">`;
+const hpFoodOld=(k,cls)=>`<svg class="${cls||''}" viewBox="0 0 120 120" aria-hidden="true"><polygon points="${hpBurst(60,60,58,44,14)}" fill="#FFD23F" stroke="#1B1B1F" stroke-width="3"/>${HP_FSVG[k]||HP_FSVG.burger}</svg>`;
 const hpCpOn=(c,pos)=>pos>=c.at&&(!c.mq||typeof cjMqKhatam!=='function'||cjMqKhatam());
 const hpIcon=c=>c.img?`<img class="hpcpi" src="${c.img}" alt="">`:c.k==='b'?`<svg viewBox="-20 -20 40 40" aria-hidden="true"><use href="#hp-star" fill="#FFD23F" stroke="#1B1B1F" stroke-width="2.5"/></svg>`:c.k==='t'?`<svg viewBox="-32 -34 64 70" aria-hidden="true"><use href="#hp-shield" fill="${c.f}" stroke="#1B1B1F" stroke-width="4"/></svg>`:`<svg viewBox="-20 -24 40 48" aria-hidden="true"><rect x="-12" y="-20" width="24" height="40" rx="5" fill="#1B1B1F"/><rect x="-9" y="-15" width="18" height="30" rx="2" fill="#2F6BD8"/><use href="#hp-bolt" transform="scale(.7)" fill="#FFD23F"/></svg>`;
 
@@ -190,12 +192,20 @@ function hpRow(M,m,me,cls){const l=hpWeekTk(M,m.id),f=+m.f||1,can=me&&hpCanTick(
   last=l[l.length-1],undo=me&&last&&hpState(M,last)==='wait'&&iso(new Date(last.t))===TODAY;
   const sub=cls==='cjx'?`+${m.p} setiap kali`+(wait?' · tunggu Mama / Papa':''):cls==='redeem'?'misi tebus · dapat balik sebahagian':(f>=5?(tdy.length?'siap hari ni · ':'sehari sekali · '):'')+l.length+' / '+f+' minggu ni'+(wait?' · '+wait+' tunggu Mama / Papa':'')+(!m.v?' · terus masuk':'');
   return`<div class="hpm ${cls||''} ${full?'full':''} ${wait?'wait':''}"><button class="hpmb" ${can?`data-hp="tick|${m.id}"`:'disabled'}>${me&&typeof cjStk==='function'?cjStk(cjIk({n:m.n}),'sm'):''}<span class="hpck">${full?'✓':wait?'…':''}</span><span class="hpnm">${esc(m.n)}<small>${sub}</small></span><span class="hppv">+${m.p}</span></button>${undo?`<button class="hpundo" data-hp="undo|${last.id}" aria-label="Batal tick ${esc(m.n)}">↶</button>`:''}</div>`}
-function hpRewards(M,me){const pos=M.pos,D=M.D;
+/* 10 Dis 2026 (Mira): Pasport Hero. Kad kecil = treat mingguan, kad besar = ganjaran besar. Capai = sticker keluar, CLAIM = cop CLAIMED. */
+function hpPsCard(o){const st=o.gv?'<span class="psst ok">✓ DAPAT</span>':o.cl?'<span class="psst">Tunggu Mama / Papa</span>':'';
+  return`<div class="ps ${o.sz} ${o.on?'on':'off'} ${o.cl||o.gv?'cl':''}"><div class="psimg"><img src="img/hq/stk-${o.img}.webp" alt=""></div><div class="psnm">${esc(o.n)}<small>${esc(o.r)}</small></div>${o.act||''}${st}${o.cl||o.gv?'<div class="pscop" aria-label="Claimed">CLAIMED</div>':''}</div>`}
+function hpRewards(M,me){const pos=M.pos,D=M.D,G=D.given||{};
+  const wks=[...new Set([...Object.keys(M.wk),M.cw])].filter(w=>M.started&&w<=M.cw).sort().reverse();
+  const small=wks.map(w=>{const tg=M.tgt(w),p=M.wk[w]||0,on=p>=tg,k='w'+w,f=M.H.food[w]||'burger',cl=M.H.cl[k],gv=G[k];if(!on&&w!==M.cw&&!cl&&!gv)return'';
+    const act=!on?`<span class="psleft">lagi ${tg-p}</span>`:cl||gv?'':me?`<button class="psbtn" data-hp="claim|${k}">CLAIM</button>`:'<span class="psleft">Belum claim</span>';
+    return hpPsCard({sz:'sm',on,cl,gv,img:f,n:HP_FOOD[f],r:'Minggu '+dm(new Date(w+'T00:00')),act})}).join('');
   const K=typeof cjCamp==='function'?cjCamp():null,kp=K&&typeof cjCampPts==='function'?Math.max(0,cjCampPts()):0,ktg=K?+K.tg||550:550;
-  const camp=K?`<div class="hpcp ${kp>=ktg?'on':''}"><img class="hpcpi" src="img/hq/kem-askar.webp" alt=""><span class="hpnm">Kem Askar · pangkat Kapten<small>${esc(fmtD(K.d))} · ${kp} / ${ktg} mata camp</small></span>${kp>=ktg?'<span class="hpgot">✓ KAPTEN!</span>':`<span class="hpleft">lagi ${ktg-kp}</span>`}</div>`:'';
-  return`<div class="card hprw"><h2>Ganjaran</h2>`+camp+HP_CP.map((c,i)=>{const on=hpCpOn(c,pos),k='c'+i,cl=M.H.cl[k],gv=(D.given||{})[k];
-    const act=!on?(pos>=c.at?'<span class="hpleft">Khatam Muqaddam dulu</span>':HP_CP.find(x=>pos<x.at)===c?`<span class="hpleft">lagi ${c.at-pos}</span>`:''):gv?'<span class="hpgot">✓ Dah dapat</span>':cl?'<span class="hpleft">Tunggu Mama / Papa</span>':me?`<button class="hpclaim sm" data-hp="claim|${k}">CLAIM</button>`:'<span class="hpleft">Belum claim</span>';
-    return`<div class="hpcp ${on?'on':''} ${c.k==='g'?'g':''}">${hpIcon(c)}<span class="hpnm">${esc(c.n)}<small>${esc(c.r)}</small></span>${act}</div>`}).join('')+`</div>`}
+  const camp=K?hpPsCard({sz:'lg',on:kp>=ktg,img:'askar',n:'Kem Askar · Kapten',r:fmtD(K.d)+' · '+kp+' / '+ktg+' mata camp',act:kp>=ktg?'<span class="psst ok">✓ KAPTEN!</span>':`<span class="psleft">lagi ${ktg-kp}</span>`}):'';
+  const big=HP_CP.map((c,i)=>{const on=hpCpOn(c,pos),k='c'+i,cl=M.H.cl[k],gv=G[k];
+    const act=!on?(pos>=c.at?'<span class="psleft">Khatam Muqaddam dulu</span>':`<span class="psleft">lagi ${c.at-pos}</span>`):cl||gv?'':me?`<button class="psbtn" data-hp="claim|${k}">CLAIM</button>`:'<span class="psleft">Belum claim</span>';
+    return hpPsCard({sz:c.k==='b'?'md':'lg',on,cl,gv,img:HP_STK[c.n]||HP_STK[c.k]||'bintang',n:c.n,r:c.r,act})}).join('');
+  return`<div class="card hprw pspt"><h2>Pasport Hero</h2><p class="pssub">Hadiah mingguan</p><div class="psgs">${small}</div><p class="pssub">Hadiah besar</p><div class="psgb">${camp}${big}</div></div>`}
 function hpFeed(M){const ev=M.ev.filter(e=>e.v).sort((a,b)=>b.at-a.at).slice(0,8);if(!ev.length)return'';
   return`<div class="card"><h2>Rekod</h2><div class="hpfeed">${ev.map(e=>`<div><b class="${e.v>0?'p':'m'}">${e.v>0?'+':''}${e.v}</b><span>${esc(e.n)}</span><small>${hpWhoTxt(e.w)?hpWhoTxt(e.w)+' · ':''}${dm(new Date(e.at))}</small></div>`).join('')}</div></div>`}
 /* 29 Nov 2026: kad ringkas Hero Points Maliq di paling atas tab Wellness (keputusan Mira). Tekan untuk buka tab Maliq. */

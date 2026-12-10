@@ -2561,3 +2561,41 @@ body .blv.bxv,body[data-th="maliq"] .blv.bxv,body .blv.ejv,body[data-th="maliq"]
 .cjmore-g{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 .cjmore-b .cjs{width:40px;height:40px;flex:none}
 .rsc .chips .pill{min-height:44px;font-size:15px}
+/* 10 Dis 2026: Pasport Hero (hero.js hpRewards) */
+.hpstk{width:100%;max-width:64px;height:auto;display:block;margin:auto}
+.pspt{background:#C9A46A;border:4px solid #1B1B1F}
+.pspt h2,body[data-th="maliq"] #app .pspt h2{font-family:Bangers,'Baloo 2',sans-serif;font-size:30px;letter-spacing:1px;color:#1B1B1F}
+.pssub{margin:10px 0 6px;font-weight:800;color:#3B2A10}
+.psgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.psgb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ps{position:relative;background:#F6E7C8;border:3px dashed #7A5A2B;border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:#1B1B1F;overflow:hidden}
+.ps.lg{grid-column:1/-1;flex-direction:row;text-align:left;gap:12px;padding:12px;border-style:solid;border-color:#1B1B1F;box-shadow:4px 4px 0 #1B1B1F}
+.ps.lg.on{background:linear-gradient(135deg,#FFF3C4,#FFD9A0)}
+.psimg img{display:block;width:64px;height:64px;object-fit:contain}
+.ps.md .psimg img{width:84px;height:84px}
+.ps.lg .psimg img{width:120px;height:120px}
+.ps.on .psimg{animation:psin .5s ease-out both}
+.ps.off .psimg img{filter:grayscale(1) brightness(1.1);opacity:.35}
+.psnm{font-weight:800;font-size:13px;line-height:1.15}
+.ps.lg .psnm{flex:1;font-size:18px}
+.psnm small{display:block;font-weight:600;font-size:11px;color:#5B4520}
+.ps.lg .psnm small{font-size:13px}
+.psbtn{border:3px solid #1B1B1F;background:#FFD23F;border-radius:12px;padding:6px 14px;font-weight:800;font-size:15px;min-height:44px;color:#1B1B1F;cursor:pointer}
+.psleft{font-size:12px;font-weight:700;color:#6B4E22}
+.psst{font-size:11px;font-weight:800;color:#6B4E22}.psst.ok{color:#1E7A3A}
+.pscop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-14deg);border:4px solid #D23B2E;color:#D23B2E;font-family:Bangers,sans-serif;font-size:24px;letter-spacing:2px;padding:0 8px;border-radius:8px;background:rgba(246,231,200,.8);animation:pscop .45s ease-out both;pointer-events:none}
+.ps.lg .pscop{font-size:30px;left:70px;top:50%}
+@keyframes pscop{0%{transform:translate(-50%,-50%) scale(2.2) rotate(-30deg);opacity:0}70%{transform:translate(-50%,-50%) scale(.9) rotate(-12deg);opacity:1}100%{transform:translate(-50%,-50%) rotate(-14deg)}}
+@keyframes psin{0%{transform:scale(.4) rotate(-20deg)}70%{transform:scale(1.1) rotate(6deg)}100%{transform:none}}
+.hpf .hpstk{max-width:56px}
+@media (max-width:420px){.psgs{grid-template-columns:repeat(2,minmax(0,1fr))}.ps.lg .psimg img{width:88px;height:88px}}
+body #app .card.pspt{background:#C9A46A!important;border:4px solid #1B1B1F!important;color:#1B1B1F!important}
+body #app .pspt .ps{background:#F6E7C8!important;border:3px dashed #7A5A2B!important;color:#1B1B1F!important}
+body #app .pspt .ps.lg{border:3px solid #1B1B1F!important}
+body #app .pspt .ps.lg.on{background:linear-gradient(135deg,#FFF3C4,#FFD9A0)!important}
+body #app .pspt .ps.on.md,body #app .pspt .ps.on.sm{background:#FFF3C4!important}
+body #app .pspt .psnm{color:#1B1B1F!important}body #app .pspt .psnm small{color:#5B4520!important}
+body #app .pspt .pssub{color:#3B2A10!important}
+.ps.sm .pscop{top:auto;bottom:6px;font-size:18px}
+body[data-th="maliq"] #app .pspt h2{color:#1B1B1F!important;text-shadow:none!important;font-size:30px}
+.ps.sm .pscop{top:32%;bottom:auto;font-size:16px;padding:0 5px}
