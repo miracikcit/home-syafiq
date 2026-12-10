@@ -1,4 +1,4 @@
-/* ===== RESEPI BREAKFAST MALIQ (10 Dis 2026, Mira) =====
+/* ===== RESEPI MALIQ (sarapan, nasi & lauk, snek) (10 Dis 2026, Mira) =====
  * Tab Resepi Maliq (tablet + profil). SETIAP resepi tersorok daripada Maliq sampai Mama tekan LULUS.
  * Kelulusan: well/bk-resepi-maliq {s:{id:'ok'|'no'}} (awalan bk- = tablet anak baca sahaja, tak boleh tulis).
  * Maliq: well/p-maliq-resepi {made:{id:[tarikh]}}. Resepi baru = tambah baris dalam RS_L (menunggu sendiri), foto img/rs/<id>.webp.
@@ -34,8 +34,36 @@ const RS_L=[
  {id:'pancake',n:'Pancake Mini',m:15,mama:'Api panas: Mama hidupkan api dan berdiri sebelah.',s:1,b:['Tepung pancake segera 1 cawan','Telur 1 biji','Susu 1/2 cawan','Mentega sikit'],
   c:['Masukkan tepung, telur dan susu dalam mangkuk.','Kacau sampai tak berketul.','Api kecil. Letak mentega, sudu adunan jadi bulat kecil.','Timbul buih, balikkan. Tunggu bawah pun perang.','Tutup api. Angkat ke pinggan.']},
  {id:'rotikeju',n:'Roti Keju Panggang',m:10,mama:'Api panas: Mama hidupkan api dan berdiri sebelah.',s:1,b:['Roti 2 keping','Keju 1 keping','Mentega 1 sudu'],
-  c:['Sapu mentega di luar roti.','Letak keju di tengah, tutup jadi sandwich.','Letak dalam kuali. Api kecil.','Bawah perang, balikkan. Tunggu sampai keju cair.','Tutup api. Angkat, tunggu suam.']}];
+  c:['Sapu mentega di luar roti.','Letak keju di tengah, tutup jadi sandwich.','Letak dalam kuali. Api kecil.','Bawah perang, balikkan. Tunggu sampai keju cair.','Tutup api. Angkat, tunggu suam.']},
+ {id:'tanak',n:'Tanak Nasi',k:'nasi',nw:1,m:30,mama:'Mama tuang air dan tengok plug periuk nasi.',b:['Beras 2 cawan','Air ikut garisan periuk','Periuk nasi'],
+  c:['Sukat 2 cawan beras ke dalam periuk.','Basuh beras 2 kali, tuang air basuhan.','Mama isi air ikut garisan.','Lap luar periuk, letak dalam periuk nasi.','Tutup, tekan masak. Tunggu sampai periuk habis masak.']},
+ {id:'nasikepal',n:'Nasi Kepal',k:'nasi',nw:1,m:15,mama:'',b:['Nasi suam 1 mangkuk','Isi tuna masak 2 sudu','Garam sikit','Plastik bersih'],
+  c:['Letak nasi suam dalam mangkuk, tabur garam.','Letak plastik atas tapak tangan, isi nasi.','Letak tuna di tengah.','Bungkus dan kepal jadi bulat.','Buka plastik, susun atas pinggan.']},
+ {id:'nasigoreng',n:'Nasi Goreng Telur',k:'nasi',nw:1,m:20,mama:'Api panas: Mama hidupkan api dan berdiri sebelah.',s:1,b:['Nasi semalam dari peti ais 1 mangkuk','Telur 1 biji','Sayur campur beku sikit','Kicap 1 sudu','Minyak 1 sudu'],
+  c:['Pecahkan telur dalam mangkuk, pukul.','Api kecil. Letak minyak, masak telur sampai keras.','Masukkan sayur, kacau.','Masukkan nasi dan kicap.','Kacau sampai sayur lembut dan nasi betul panas. Tutup api.']},
+ {id:'nasilemak',n:'Nasi Lemak Periuk',k:'nasi',nw:1,m:35,mama:'Mama tuang santan dan tengok periuk nasi.',b:['Beras 2 cawan','Santan 1 kotak kecil','Air','Halia 2 hiris','Daun pandan','Garam 1 sudu kecil'],
+  c:['Basuh beras dalam periuk.','Mama tuang santan dan air ikut garisan.','Masukkan halia, daun pandan dan garam.','Kacau perlahan-lahan.','Mama tekan masak. Tunggu sampai periuk habis masak.']},
+ {id:'sup',n:'Sup Sayur',k:'nasi',nw:1,m:25,mama:'Api panas: Mama hidupkan api dan berdiri sebelah.',s:1,b:['Lobak merah dan kentang (Mama potong)','Kobis sikit','Kiub pati ayam 1/2','Air 3 cawan'],
+  c:['Basuh sayur.','Koyak kobis kecil-kecil.','Mama masak air sampai menggelegak.','Mama masukkan lobak, kentang dan kiub.','Masukkan kobis, tunggu sayur lembut. Tutup api.']},
+ {id:'kubis',n:'Kubis Goreng Telur',k:'nasi',nw:1,m:15,mama:'Api panas: Mama hidupkan api dan berdiri sebelah.',s:1,b:['Kobis 1 mangkuk','Telur 1 biji','Bawang putih (Mama cincang)','Minyak 1 sudu','Garam sikit'],
+  c:['Koyak kobis dan basuh.','Api kecil. Letak minyak dan bawang putih.','Masukkan kobis, kacau.','Pecahkan telur, kacau sampai masak.','Tabur garam, kacau. Tutup api.']},
+ {id:'tauhu',n:'Tauhu Kicap',k:'nasi',nw:1,m:10,mama:'Mama kukus atau panaskan tauhu.',b:['Tauhu lembut 1 bekas','Kicap 2 sudu','Daun bawang','Gunting kanak-kanak'],
+  c:['Buka bekas tauhu, toskan air.','Terbalikkan tauhu atas mangkuk tahan panas.','Mama kukus tauhu sampai panas.','Bila Mama kata boleh, tuang kicap.','Gunting daun bawang, tabur atas.']},
+ {id:'ayam',n:'Ayam Air Fryer',k:'nasi',nw:1,m:35,mama:'Air fryer panas: Mama masukkan, balikkan, keluarkan dan semak ayam dah masak.',b:['Ayam drumstick 4 ketul','Serbuk kunyit 1 sudu kecil','Garam 1 sudu kecil','Minyak 1 sudu'],
+  c:['Letak ayam dalam mangkuk besar.','Tabur kunyit dan garam, tuang minyak.','Gaul guna sudu. Lepas tu basuh tangan dengan sabun.','Mama masukkan ayam dalam air fryer, 180°C, 25 minit.','Mama balikkan separuh masa. Isi dekat tulang tak boleh pink.']},
+ {id:'mee',n:'Mee Goreng Sayur',k:'snek',nw:1,m:20,mama:'Api panas: Mama hidupkan api dan berdiri sebelah.',s:1,b:['Mee kuning 1 mangkuk','Telur 1 biji','Sawi','Sos tiram 1 sudu','Minyak 1 sudu'],
+  c:['Koyak sawi dan basuh.','Api kecil. Letak minyak, masak telur sampai keras.','Masukkan sawi, kacau.','Masukkan mee dan sos tiram.','Kacau sampai panas. Tutup api.']},
+ {id:'kentang',n:'Kentang Lenyek',k:'snek',nw:1,m:20,mama:'Mama rebus kentang dan toskan.',b:['Kentang rebus 2 biji (sudah suam)','Mentega 1 sudu','Susu 3 sudu','Garam sikit'],
+  c:['Kupas kulit kentang suam.','Lenyek kentang guna garfu.','Masukkan mentega.','Masukkan susu dan garam.','Gaul sampai lembut.']},
+ {id:'jeli',n:'Jeli Buah',k:'snek',nw:1,m:20,mama:'Air panas: Mama masak dan tuang jeli. Tunggu sejuk.',b:['Serbuk jeli 1 paket','Gula ikut paket','Air ikut paket','Strawberi dan anggur','Cawan kecil'],
+  c:['Basuh buah.','Mama belah anggur. Susun buah dalam cawan.','Mama masak serbuk jeli, gula dan air.','Mama tuang jeli panas dalam cawan.','Bila dah sejuk, simpan dalam peti ais.']},
+ {id:'limau',n:'Air Limau Ais',k:'snek',nw:1,m:10,mama:'Mama potong limau.',b:['Limau kasturi 6 biji','Gula 2 sudu','Air suam 1/2 cawan','Air sejuk dan ais'],
+  c:['Basuh limau.','Perah limau dalam jag, buang biji.','Masukkan gula dan air suam, kacau.','Tambah air sejuk dan ais.','Tuang dalam gelas.']}];
 const RSX={f:'all',open:''};
+/* jenis: k 'nasi' / 'snek', tiada = sarapan. nw = gambar budak lelaki (basuh-b / kemas-b) */
+const RS_F=[['all','Semua'],['pagi','Sarapan'],['nasi','Nasi & Lauk'],['snek','Snek & Minuman'],['stove','Atas dapur'],['self','Buat sendiri'],['new','Belum cuba']];
+const rsHit=x=>RSX.f==='all'||(RSX.f==='pagi'?!x.k:RSX.f==='stove'?!!x.s:RSX.f==='self'?!x.mama:RSX.f==='new'?!rsMade(x.id).length:x.k===RSX.f);
+const rsChips=()=>`<div class="chips">${RS_F.map(f=>`<button class="pill" data-rs="f|${f[0]}" aria-pressed="${RSX.f===f[0]}">${f[1]}</button>`).join('')}</div>`;
 const rsOk=()=>(WL()['bk-resepi-maliq']||{}).s||{};
 const rsMade=id=>(((WL()['p-maliq-resepi']||{}).made)||{})[id]||[];
 const rsBoss=()=>!wkid()&&wme()==='mira';
@@ -48,20 +76,20 @@ function rsFull(r){const kid=wkid(),st=rsOk()[r.id]||'',n=rsMade(r.id).length;
   return`<div class="card rsf"><button class="back" data-rs="open|">‹ Semua resepi</button><div class="rsph big">${rsImg(r)}</div><h2>${esc(r.n)}</h2>
    <p class="rsmeta">${r.m} minit</p>${r.mama?`<p class="rsmama"><b>Panggil Mama / Papa.</b> ${esc(r.mama)}</p>`:`<p class="rsself">Kau boleh buat sendiri!</p>`}
    <h3>Bahan</h3><ul>${r.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-   <h3>Cara buat</h3><ol class="rsst">${rsStep('basuh','Basuh tangan.')}${r.c.map((x,i)=>rsStep(r.id+'-'+(i+1),x)).join('')}${rsStep('kemas',r.s?'Pastikan api dah tutup. Kemas meja.':'Kemas meja lepas siap.')}</ol>
+   <h3>Cara buat</h3><ol class="rsst">${rsStep(r.nw?'basuh-b':'basuh','Basuh tangan.')}${r.c.map((x,i)=>rsStep(r.id+'-'+(i+1),x)).join('')}${rsStep(r.nw?'kemas-b':'kemas',r.s?'Pastikan api dah tutup. Kemas meja.':'Kemas meja lepas siap.')}</ol>
    ${kid?`<button class="btn rsbig" data-rs="made|${r.id}">${rsMade(r.id).includes(iso(new Date()))?'✓ HARI NI DAH BUAT':'AKU DAH BUAT!'}</button>`:''}
    ${rsBoss()?`<div class="rsact">${st!=='ok'?`<button class="btn" data-rs="ok|${r.id}">✓ Luluskan</button>`:''}${st!=='no'?`<button class="btn ghost" data-rs="no|${r.id}">${st==='ok'?'Sorok daripada Maliq':'Tolak'}</button>`:''}</div>`:''}
    ${!kid&&n?`<p class="note">Maliq dah buat ${n} kali.</p>`:''}</div>`}
 function rsView(id){if(id!=='maliq'||!S.ready)return'';const O=rsOk(),kid=wkid(),r=RS_L.find(x=>x.id===RSX.open);
   if(r&&(!kid||O[r.id]==='ok'))return rsFull(r);
   const yes=RS_L.filter(x=>O[x.id]==='ok');let h='';
-  if(!kid){const P=rsPend(),no=RS_L.filter(x=>O[x.id]==='no');
-    h+=`<div class="card rsc" data-ck="rspend"><h2>Menunggu kelulusan (${P.length})</h2>${P.length?`<p class="note">${rsBoss()?'Tekan resepi, baca, kemudian Luluskan atau Tolak. Maliq belum nampak yang ni.':'Tunggu Mira luluskan.'}</p><div class="rsg">${P.map(x=>rsTile(x)).join('')}</div>`:'<p class="note">✓ Semua resepi dah disemak.</p>'}</div>`;
-    h+=`<div class="card rsc" data-ck="rsok"><h2>Maliq nampak (${yes.length})</h2>${yes.length?`<div class="rsg">${yes.map(x=>rsTile(x)).join('')}</div>`:'<p class="note">Belum ada.</p>'}</div>`;
+  if(!kid){const P=rsPend().filter(rsHit),no=RS_L.filter(x=>O[x.id]==='no'&&rsHit(x)),ok=yes.filter(rsHit);
+    h+=`<div class="card rsc" data-ck="rspend"><h2>Menunggu kelulusan (${rsPend().length})</h2>${rsChips()}${P.length?`<p class="note">${rsBoss()?'Tekan resepi, baca, kemudian Luluskan atau Tolak. Maliq belum nampak yang ni.':'Tunggu Mira luluskan.'}</p><div class="rsg">${P.map(x=>rsTile(x)).join('')}</div>`:'<p class="note">✓ Tiada yang menunggu di sini.</p>'}</div>`;
+    h+=`<div class="card rsc" data-ck="rsok"><h2>Maliq nampak (${ok.length})</h2>${ok.length?`<div class="rsg">${ok.map(x=>rsTile(x)).join('')}</div>`:'<p class="note">Belum ada.</p>'}</div>`;
     if(no.length)h+=`<div class="card rsc" data-ck="rsno"><h2>Ditolak (${no.length})</h2><div class="rsg">${no.map(x=>rsTile(x)).join('')}</div></div>`;
     return h}
-  const F=[['all','Semua'],['self','Buat sendiri'],['stove','Atas dapur'],['new','Belum cuba']],L=yes.filter(x=>RSX.f==='self'?!x.mama:RSX.f==='stove'?!!x.s:RSX.f==='new'?!rsMade(x.id).length:true);
-  return`<div class="card rsc" data-ck="rslist"><h2>Resepi Breakfast</h2>${yes.length?`<div class="chips">${F.map(f=>`<button class="pill" data-rs="f|${f[0]}" aria-pressed="${RSX.f===f[0]}">${f[1]}</button>`).join('')}</div>`+(L.length?`<div class="rsg">${L.map(x=>rsTile(x)).join('')}</div>`:'<p class="note">Tiada resepi di sini.</p>'):'<p class="note">Mama tengah pilih resepi. Datang tengok lagi nanti!</p>'}</div>`}
+  const L=yes.filter(rsHit);
+  return`<div class="card rsc" data-ck="rslist"><h2>Resepi Chef Maliq</h2>${yes.length?rsChips()+(L.length?`<div class="rsg">${L.map(x=>rsTile(x)).join('')}</div>`:'<p class="note">Tiada resepi di sini.</p>'):'<p class="note">Mama tengah pilih resepi. Datang tengok lagi nanti!</p>'}</div>`}
 function rsClick(b,d){if(d.rs==null)return false;const[k,x]=d.rs.split('|');
   if(k==='open'){RSX.open=x;window.scrollTo(0,0)}
   else if(k==='f')RSX.f=x;
