@@ -144,7 +144,7 @@ function vHome(){const{y,m}=S.cal,first=new Date(y,m,1).getDay(),dim=new Date(y,
   for(let d=1;d<=dim;d++){const k=y+'-'+pad(m+1)+'-'+pad(d),ev=(by[k]||[]).sort((a,b)=>(a.time||'')<(b.time||'')?-1:1);
     cells+=`<button class="day ${k===TODAY?'today':''} ${k===S.sel?'sel':''}" data-day="${k}" aria-label="${d} ${MFULL[m]}${ev.length?', '+ev.length+' acara':''}"><span class="n">${d}</span>${ev.slice(0,2).map(e=>`<span class="ev ${e.tent?'tent':''}" style="--evc:${evCol(e.type||'lain')}">${esc(e.title)}</span>`).join('')}${ev.length>2?`<span class="more">+${ev.length-2}</span>`:''}</button>`}
   if(wkid())return pvSwitch()+famCard()+menuHomeCard()+kTiles(wme())+kidToday(wme());
-  let h=pvSwitch()+(S.evf?evForm():'')+famCard()+(S.ready?upcomingCard():'')+inboxCard()+menuHomeCard()+(S.ready?checkAllCard():'')+taxAlert()+`<div class="card"><div class="head"><h2>${MFULL[m]} ${y}</h2><div style="display:flex;gap:8px"><button class="round" data-cal="-1" aria-label="Bulan sebelum">‹</button><button class="round" data-cal="1" aria-label="Bulan depan">›</button></div></div><div class="cal">${cells}</div>${calLegend()}</div>`;
+  let h=pvSwitch()+(S.evf?evForm():'')+famCard()+(S.ready?upcomingCard()+evPop():'')+inboxCard()+menuHomeCard()+(S.ready?checkAllCard():'')+taxAlert()+`<div class="card"><div class="head"><h2>${MFULL[m]} ${y}</h2><div style="display:flex;gap:8px"><button class="round" data-cal="-1" aria-label="Bulan sebelum">‹</button><button class="round" data-cal="1" aria-label="Bulan depan">›</button></div></div><div class="cal">${cells}</div>${calLegend()}</div>`;
   const list=Object.entries(S.events).filter(([,e])=>S.sel?e.date===S.sel:e.date>=TODAY).sort((a,b)=>a[1].date===b[1].date?((a[1].time||'')<(b[1].time||'')?-1:1):a[1].date<b[1].date?-1:1);
   h+=`<div class="card"><div class="head"><h2>${S.sel?dLab(S.sel):'Semua plan akan datang'}</h2><div class="hr">${S.sel?`<button class="lk" data-day="">Tengok semua</button>`:''}<button class="sedit" data-evnew="">+ Plan</button></div></div>`+
    (!S.ready?`<p class="note">${esc(S.msg)}</p>`:list.length?list.map(([id,e])=>evRow(id,e)).join(''):`<p class="note">${S.sel?'Tiada plan pada hari ni.':'Belum ada plan akan datang.'}</p>`)+
@@ -781,11 +781,19 @@ const dLab=s=>{const d=new Date(s+'T00:00'),n=Math.round((d-T0())/864e5);return(
 const inDays=s=>Math.round((new Date(s+'T00:00')-T0())/864e5);
 const whoPills=e=>whoOf(e).map(id=>PC[id]?`<span class="who2 ${PC[id]}">${esc(pname(id))}</span>`:'').join('');
 function evRow(id,e,opt){const t=ETM[e.type]||ETM.lain,n=inDays(e.date);
-  return`<div class="row evr"><button class="evb" data-evedit="${id}"><span class="evdot" style="background:${evCol(e.type||'lain')}">${t[2]}</span><span class="nm">${esc(e.title)}<small>${dLab(e.date)}${e.time?' · '+fmtT(e.time):''}${e.note?' · '+esc(e.note):''}</small><span class="whos">${whoPills(e)}</span></span></button>${n>=0&&n<=31?`<span class="cd ${n<=1?'now':''}">${n===0?'Hari ni':n===1?'Esok':n+' hari'}</span>`:''}${e.tent?`<button class="amt tentp" data-tent="${id}" aria-label="Confirm ${esc(e.title)}">Confirm</button>`:''}</div>`}
+  return`<div class="row evr"><button class="evb" ${opt&&opt.pop?`data-evpop="${id}"`:`data-evedit="${id}"`}><span class="evdot" style="background:${evCol(e.type||'lain')}">${t[2]}</span><span class="nm">${esc(e.title)}<small>${dLab(e.date)}${e.time?' · '+fmtT(e.time):''}${e.note?' · '+esc(e.note):''}</small><span class="whos">${whoPills(e)}</span></span></button>${n>=0&&n<=31?`<span class="cd ${n<=1?'now':''}">${n===0?'Hari ni':n===1?'Esok':n+' hari'}</span>`:''}${e.tent?`<button class="amt tentp" data-tent="${id}" aria-label="Confirm ${esc(e.title)}">Confirm</button>`:''}</div>`}
 function billsDue(days){const B=BILLS();if(!B)return[];const o=[],t=T0();
   (B.items||[]).forEach(it=>{if(!it.due||!it.a)return;for(const k of[0,1]){const d=new Date(t.getFullYear(),t.getMonth()+k,Math.min(it.due,28));const ds=iso(d),n=inDays(ds),ym=d.getFullYear()+'-'+pad(d.getMonth()+1);if(n>=0&&n<=days&&!(it.paid&&it.paid[ym])){o.push({date:ds,it});break}}});return o}
+/* 10 Dis 2026: tekan acara dalam kad 2 minggu = pop-out butiran penuh + gambar asal Telegram (e.img, dimuat bila dibuka sahaja; tiada token) */
+function evPop(){const id=S.evpop,e=id&&S.events[id];if(!e)return'';const t=ETM[e.type]||ETM.lain;
+  return`<div class="evpov"><button class="evpbg" data-evpop="" aria-label="Tutup"></button><div class="evpbox" role="dialog" aria-label="${esc(e.title)}">
+   <div class="head"><h2>${t[2]} ${esc(e.title)}</h2><button class="sedit" data-evpop="">Tutup</button></div>
+   <p class="evpd">${dLab(e.date)}${e.time?' · '+fmtT(e.time):''}${e.tent?' · <b>belum confirm</b>':''}</p><div class="whos">${whoPills(e)}</div>
+   ${e.note?`<p class="evpn">${esc(e.note)}</p>`:''}
+   ${e.img?`<a href="${esc(bUrl(e.img))}" target="_blank" rel="noopener"><img class="evpi" loading="lazy" src="${esc(bUrl(e.img))}" alt="Gambar asal dari Telegram"></a><p class="note">Gambar asal dari Telegram. Tekan untuk besarkan.</p>`:''}
+   <div class="acts">${e.tent?`<button class="btn ghost" data-tent="${id}">Confirm</button>`:''}<button class="btn" data-evedit="${id}">Ubah / buang</button></div></div></div>`}
 function upcomingCard(){const end=isoAdd(14),items=[];                 // 29 Nov 2026: acara sahaja (tiada bill / birthday)
-  Object.entries(S.events).forEach(([id,e])=>{if(e.date>=TODAY&&e.date<=end)items.push({d:e.date,t:e.time||'',h:evRow(id,e)})});
+  Object.entries(S.events).forEach(([id,e])=>{if(e.date>=TODAY&&e.date<=end)items.push({d:e.date,t:e.time||'',h:evRow(id,e,{pop:1})})});
   items.sort((a,b)=>a.d===b.d?(a.t<b.t?-1:1):a.d<b.d?-1:1);
   return`<div class="card upc" data-ck="upc"><div class="head"><h2>2 minggu akan datang</h2><button class="sedit" data-evnew="">+ Plan</button></div>`+(items.length?items.map(x=>x.h).join(''):`<p class="note">Tiada acara dalam 2 minggu ni.</p>`)+`</div>`}
 function checkAllCard(){const its0=((L('checklist')||{}).items||[]),nOpen=its0.filter(it=>!it.done).length;
@@ -821,7 +829,8 @@ function calLegend(){const used=new Set(Object.values(S.events).map(e=>e.type||'
    (ed?`<div class="evc">${ET.map(t=>`<label class="evcl"><input type="color" data-evc="${t[0]}" value="${evCol(t[0])}"> ${t[2]} ${t[1]}</label>`).join('')}<button class="lk" data-evcreset="1">Warna asal</button></div>`:'')}
 function calClick(b,d){
   if('evnew' in d){const w=d.evnew;S.evf={title:'',date:S.sel||TODAY,time:'',type:'',who:w?[w]:[],note:'',tent:true};window.scrollTo(0,0);return render(true),true}
-  if(d.evedit){const e=S.events[d.evedit];if(e){S.evf=Object.assign({id:d.evedit,who:[]},JSON.parse(JSON.stringify(e)))}window.scrollTo(0,0);return render(true),true}
+  if('evpop' in d){S.evpop=d.evpop||null;return render(true),true}
+  if(d.evedit){S.evpop=null;const e=S.events[d.evedit];if(e){S.evf=Object.assign({id:d.evedit,who:[]},JSON.parse(JSON.stringify(e)))}window.scrollTo(0,0);return render(true),true}
   if(d.evcancel){S.evf=null;return render(true),true}
   if(d.efwho){const w=S.evf.who=S.evf.who||[],i=w.indexOf(d.efwho);if(i>=0)w.splice(i,1);else w.push(d.efwho);return render(true),true}
   if(d.evsave){const f=S.evf,t=String(f.title||'').trim();if(!t){toast('Isi nama plan dulu.');return true}if(!f.date){toast('Pilih tarikh dulu.');return true}

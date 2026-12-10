@@ -2599,3 +2599,12 @@ body #app .pspt .pssub{color:#3B2A10!important}
 .ps.sm .pscop{top:auto;bottom:6px;font-size:18px}
 body[data-th="maliq"] #app .pspt h2{color:#1B1B1F!important;text-shadow:none!important;font-size:30px}
 .ps.sm .pscop{top:32%;bottom:auto;font-size:16px;padding:0 5px}
+
+/* pop-out acara (10 Dis 2026) */
+.evpov{position:fixed;inset:0;z-index:90;background:rgba(40,30,30,.35);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
+.evpbox{background:var(--card,#fff);border-radius:24px;padding:18px;width:100%;max-width:520px;max-height:78vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.evpbox .head h2{text-transform:none;letter-spacing:0;font-size:18px}
+.evpd{margin:6px 0;font-weight:600}.evpn{white-space:pre-wrap;line-height:1.5;margin:10px 0}
+.evpi{width:100%;border-radius:14px;margin-top:8px;display:block}
+.evpbox .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.evpbg{position:absolute;inset:0;border:0;background:transparent}.evpbox{position:relative}
