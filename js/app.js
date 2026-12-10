@@ -148,7 +148,7 @@ function vHome(){const{y,m}=S.cal,first=new Date(y,m,1).getDay(),dim=new Date(y,
   const list=Object.entries(S.events).filter(([,e])=>S.sel?e.date===S.sel:e.date>=TODAY).sort((a,b)=>a[1].date===b[1].date?((a[1].time||'')<(b[1].time||'')?-1:1):a[1].date<b[1].date?-1:1);
   h+=`<div class="card"><div class="head"><h2>${S.sel?dLab(S.sel):'Semua plan akan datang'}</h2><div class="hr">${S.sel?`<button class="lk" data-day="">Tengok semua</button>`:''}<button class="sedit" data-evnew="">+ Plan</button></div></div>`+
    (!S.ready?`<p class="note">${esc(S.msg)}</p>`:list.length?list.map(([id,e])=>evRow(id,e)).join(''):`<p class="note">${S.sel?'Tiada plan pada hari ni.':'Belum ada plan akan datang.'}</p>`)+
-   `<p class="note" style="margin-top:6px">Tekan plan untuk ubah jenis, warna atau orang. Tekan pill untuk tukar Tentative ↔ Confirm.</p></div>`+datesCard();
+   `<p class="note" style="margin-top:6px">Garis putus = belum confirm; tekan Confirm bila dah pasti. Tekan acara untuk ubah tarikh atau buang.</p></div>`+datesCard();
   return h}
 
 function vCheck(){if(!S.ready)return wait();const d=L('checklist')||{items:[]},its=d.items||[],dn=its.filter(i=>i.done).length;
@@ -781,7 +781,7 @@ const dLab=s=>{const d=new Date(s+'T00:00'),n=Math.round((d-T0())/864e5);return(
 const inDays=s=>Math.round((new Date(s+'T00:00')-T0())/864e5);
 const whoPills=e=>whoOf(e).map(id=>PC[id]?`<span class="who2 ${PC[id]}">${esc(pname(id))}</span>`:'').join('');
 function evRow(id,e,opt){const t=ETM[e.type]||ETM.lain,n=inDays(e.date);
-  return`<div class="row evr"><button class="evb" data-evedit="${id}"><span class="evdot" style="background:${evCol(e.type||'lain')}">${t[2]}</span><span class="nm">${esc(e.title)}<small>${dLab(e.date)}${e.time?' · '+fmtT(e.time):''}${e.note?' · '+esc(e.note):''}</small><span class="whos">${whoPills(e)}</span></span></button>${n>=0&&n<=31?`<span class="cd ${n<=1?'now':''}">${n===0?'Hari ni':n===1?'Esok':n+' hari'}</span>`:''}<button class="amt ${e.tent?'tentp':'okp'}" data-tent="${id}" aria-label="Tukar status ${esc(e.title)}">${e.tent?'Tentative':'Confirm'}</button></div>`}
+  return`<div class="row evr"><button class="evb" data-evedit="${id}"><span class="evdot" style="background:${evCol(e.type||'lain')}">${t[2]}</span><span class="nm">${esc(e.title)}<small>${dLab(e.date)}${e.time?' · '+fmtT(e.time):''}${e.note?' · '+esc(e.note):''}</small><span class="whos">${whoPills(e)}</span></span></button>${n>=0&&n<=31?`<span class="cd ${n<=1?'now':''}">${n===0?'Hari ni':n===1?'Esok':n+' hari'}</span>`:''}${e.tent?`<button class="amt tentp" data-tent="${id}" aria-label="Confirm ${esc(e.title)}">Confirm</button>`:''}</div>`}
 function billsDue(days){const B=BILLS();if(!B)return[];const o=[],t=T0();
   (B.items||[]).forEach(it=>{if(!it.due||!it.a)return;for(const k of[0,1]){const d=new Date(t.getFullYear(),t.getMonth()+k,Math.min(it.due,28));const ds=iso(d),n=inDays(ds),ym=d.getFullYear()+'-'+pad(d.getMonth()+1);if(n>=0&&n<=days&&!(it.paid&&it.paid[ym])){o.push({date:ds,it});break}}});return o}
 function upcomingCard(){const end=isoAdd(14),items=[];                 // 29 Nov 2026: acara sahaja (tiada bill / birthday)
