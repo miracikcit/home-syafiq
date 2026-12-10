@@ -177,8 +177,10 @@ const KT=[['ring','Points'],['aplus','A+'],['buku','Buku Latihan'],['resepi','Re
 const PTMAP={wallet:'belanja',butiran:'info',umur:'info',baca:'aplus'},ptab=t=>PTMAP[t]||t;
 /* 30 Nov 2026 (Mira): setiap kad di tab yang berkaitan. Points = Hero Points + wellness; Jadual = sekolah, tugas, acara, checklist; Belanja = duit (komitmen dalam kad Aktiviti & komitmen); Info = biodata, umur, tahun ni & depan */
 /* 6 Dis 2026 (Mira): Points = SEMUA misi (Camp Askar paling atas); Home tablet kekal asal; Baca masuk A+ */
-const ptsTop=id=>id==='maliq'&&typeof cjCampCard==='function'?cjCampCard(wkid())+cjMqCard(wkid()):'';
-const KTV={ring:id=>ptsTop(id)+hpKid(id)+wellWeek(id),aplus:id=>apView(id)+(wkid()?'':hbView(id)),buku:id=>typeof bkTab==='function'?bkTab(id):'',resepi:id=>typeof rsView==='function'?rsView(id):'',baca:id=>hbView(id),sekolah:id=>vKSek(id)+chToday(id)+personEvCard(id)+ckCard(id),belanja:id=>finDashKid(id)+vKWallet(id)+vKExp(id),aktiviti:id=>kAkt(id),info:id=>heroCard(id)+kBut(id)+kUmur(id)+kRingMs(id)+kInfo(id)};
+/* 10 Dis 2026 (Mira): tab Maliq disusun semula. Points = Camp + Hero Points sahaja; Jadual Cuti pindah ke tab Jadual; Misi Buku + Muqaddam pindah ke Markas Hero (A+). Menu: Home, Jadual, Points, A+ ... */
+const ptsTop=id=>id==='maliq'&&typeof cjCampCard==='function'?cjCampCard(wkid()):'';
+const KORD=id=>id==='maliq'?['sekolah','ring']:[],kOrd=(L,id,f)=>{const o=KORD(id);return o.length?o.map(k=>L.find(t=>f(t)===k)).filter(Boolean).concat(L.filter(t=>!o.includes(f(t)))):L};
+const KTV={ring:id=>ptsTop(id)+hpKid(id)+wellWeek(id),aplus:id=>apView(id)+(wkid()?'':hbView(id)),buku:id=>typeof bkTab==='function'?bkTab(id):'',resepi:id=>typeof rsView==='function'?rsView(id):'',baca:id=>hbView(id),sekolah:id=>(id==='maliq'&&wkid()&&window.cjKid?cjKid():'')+vKSek(id)+chToday(id)+personEvCard(id)+ckCard(id),belanja:id=>finDashKid(id)+vKWallet(id)+vKExp(id),aktiviti:id=>kAkt(id),info:id=>heroCard(id)+kBut(id)+kUmur(id)+kRingMs(id)+kInfo(id)};
 /* tablet anak: menu bawah = Home + 5 tab yang sama (S.main kp / kj / kb / ka / ki), tick wellness dalam Points */
 const KMAIN=[['kp','Points','<path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6L12 16.4 6.6 19.3l1.3-6L3.3 9.2l6.1-.6z"/>','ring'],
   ['kap','A+','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12.5h6M12 9.5v6"/>','aplus'],
@@ -190,7 +192,7 @@ const KMAIN=[['kp','Points','<path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6L12 16.4 
   ['ka','Aktiviti','<path d="M3 12h4l3-7 4 14 3-7h4"/>','aktiviti'],
   ['ki','Info','<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/>','info']];   /* 30 Nov 2026: A+ selepas Points */
 const KTMAIN=t=>(KMAIN.find(x=>x[0]===t)||[])[3];
-function vKidMain(){const id=wme(),k=KTMAIN(S.main);if(!S.ready)return wait();if(k==='ring')return id==='maliq'?(typeof cjCampCard==='function'?cjCampCard(true):'')+(window.cjKid?cjKid():'')+hpKid(id,(typeof bxKid==='function'?bxKid():'')+(typeof cjMqCard==='function'?cjMqCard(true):''))+kWellBig(id):ptsTop(id)+(window.cjKid?cjKid():'')+(typeof bxKid==='function'?bxKid():'')+hpKid(id)+kWellBig(id);   /* 6 Dis 2026 (Mira): Camp › Jadual › Misi Phone › Misi minggu › Misi Buku › Muqaddam › Hilang Points */return KTV[k](id)}
+function vKidMain(){const id=wme(),k=KTMAIN(S.main);if(!S.ready)return wait();if(k==='ring')return id==='maliq'?(typeof cjCampCard==='function'?cjCampCard(true):'')+hpKid(id)+kWellBig(id):ptsTop(id)+(window.cjKid?cjKid():'')+(typeof bxKid==='function'?bxKid():'')+hpKid(id)+kWellBig(id);   /* 6 Dis 2026 (Mira): Camp › Jadual › Misi Phone › Misi minggu › Misi Buku › Muqaddam › Hilang Points */return KTV[k](id)}
 const HARI=['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'];
 /* Panduan umum ikut umur (umur yang dicapai dalam tahun tu). Boleh diubah dalam app. */
 const MST=[[0,'Lahir · mula jadual imunisasi bayi di klinik (ikut buku rekod kesihatan)'],[1,'Suntikan MMR dan dos susulan ikut jadual klinik'],[4,'Boleh mula tadika'],[5,'Prasekolah (umur 5 hingga 6)'],
@@ -383,7 +385,7 @@ function vPerson(){const id=S.person;if(id==='profile')return vProfile();const P
   if(!S.ready)return back+wait();
   if(P[2]==='adult')return back+vAdult(id);
   S.ptab=ptab(S.ptab);if(!KTV[S.ptab]||['baca','buku','resepi'].includes(S.ptab)&&id!=='maliq')S.ptab='ring';
-  return back+`<div class="menu glass kmenu">${KT.filter(t=>!['baca','buku','resepi'].includes(t[0])||id==='maliq').map(t=>`<button class="mi" data-ptab="${t[0]}" aria-pressed="${S.ptab===t[0]}">${t[1]}</button>`).join('')}</div>`+KTV[S.ptab](id)}
+  return back+`<div class="menu glass kmenu">${kOrd(KT,id,t=>t[0]).filter(t=>!['baca','buku','resepi'].includes(t[0])||id==='maliq').map(t=>`<button class="mi" data-ptab="${t[0]}" aria-pressed="${S.ptab===t[0]}">${t[1]}</button>`).join('')}</div>`+KTV[S.ptab](id)}
 
 /* Uploads (gambar profil dan salinan IC) and downloads */
 const fileIn=document.createElement('input');fileIn.type='file';fileIn.hidden=true;document.body.appendChild(fileIn);
@@ -1128,7 +1130,7 @@ function render(force){const ae=document.activeElement;
   try{fhTick();tfTick()}catch(_){}
   if(!wkid()&&S.ready){try{hpSync();if(typeof cjSync==='function')cjSync()}catch(_){}}
   const kb=typeof kidsBadge==='function'?kidsBadge():0;   /* 30 Nov 2026: lencana tab Kids */
-  const TB=wkid()?[MAIN[0]].concat(KMAIN.filter(t=>t[0]!=='kbc'&&(!['kbk','kr'].includes(t[0])||wme()==='maliq'))):MAIN;if(wkid()&&!TB.some(t=>t[0]===S.main)&&!(S.main==='kbc'&&wme()==='maliq'))S.main='home';$('#tabs').classList.toggle('t6',TB.length>5);$('#tabs').innerHTML=TB.map(t=>`<button type="button" data-main="${t[0]}" ${(TB.some(x=>x[0]===S.main)?S.main:'lagi')===t[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}${t[0]==='kids'&&kb?`<i class="tabn" aria-label="${kb} perlu perhatian">${kb}</i>`:''}</button>`).join('');
+  const TB=wkid()?[MAIN[0]].concat(kOrd(KMAIN,wme(),t=>t[3]).filter(t=>t[0]!=='kbc'&&(!['kbk','kr'].includes(t[0])||wme()==='maliq'))):MAIN;if(wkid()&&!TB.some(t=>t[0]===S.main)&&!(S.main==='kbc'&&wme()==='maliq'))S.main='home';$('#tabs').classList.toggle('t6',TB.length>5);$('#tabs').innerHTML=TB.map(t=>`<button type="button" data-main="${t[0]}" ${(TB.some(x=>x[0]===S.main)?S.main:'lagi')===t[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}${t[0]==='kids'&&kb?`<i class="tabn" aria-label="${kb} perlu perhatian">${kb}</i>`:''}</button>`).join('');
   if(S.main==='finance')ftFix();if(S.fp!=='b')S.tw=S.fp;
   const F=fTabs().find(t=>t[0]===S.ft)||fTabs()[0],T=S.main==='home'&&S.person?['Keluarga',S.person==='profile'?'Butiran keluarga':pname(S.person)]:{home:[DAYS[now.getDay()]+', '+now.getDate()+' '+MFULL[now.getMonth()],'Home Syafiq'],finance:['Finance · '+(S.fp==='b'?'Bersama':PN[S.fp]),F[2]],check:['Sama-sama settle','Checklist'],goals:['Simpan sama-sama','Goals'],well:['Sihat sama-sama','Wellness'],menu:['Apa masak hari ni?','Menu'],kids:['Maliq & Musa','Kids'],lagi:['Semua yang lain','Lagi'],tetapan:['Telegram, kod anak, Apple Pay','Bot & tetapan'],kp:['Maliq','Hero Points'],kr:['Maliq','Resepi'],kbc:['Buku cerita & sebutan','Baca'],kj:['Sekolah & beg esok','Jadual'],kb:['Duit belanja aku','Belanja'],ka:['Setiap minggu','Aktiviti'],ki:['Tentang aku','Info'],chores:['Tugas rumah bergilir','Chores'],parenting:['Doa dan tips','Parenting'],trips:['Bucket list keluarga','Trips']}[S.main]||['','Home Syafiq'];
   $('#hd-sub').textContent=T[0];$('#hd-title').textContent=T[1];

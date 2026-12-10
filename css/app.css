@@ -2523,3 +2523,41 @@ body .blv.bxv,body[data-th="maliq"] .blv.bxv,body .blv.ejv,body[data-th="maliq"]
 .rsst li{counter-increment:rs;position:relative;margin:0!important;background:#fff;color:#1B1B1F;border:2.5px solid #1B1B1F;border-radius:16px;padding:8px}
 .rsst li::before{content:counter(rs);position:absolute;left:4px;top:4px;z-index:1;width:44px;height:44px;border-radius:50%;background:#E8443A;color:#fff;border:2.5px solid #1B1B1F;display:grid;place-items:center;font-weight:700;font-size:24px}
 .rsst p{margin:8px 4px 2px;color:#1B1B1F;font-size:20px;line-height:1.35}.rsst li:not(:has(.rsph)) p{padding-left:44px;min-height:40px}
+/* Markas Hero: 2 kad misi besar (Misi Buku + Muqaddam) + grid 4 lajur di tablet (10 Dis 2026, Mira) */
+.apmws{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}
+.apmw{position:relative;display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;border-radius:22px;border:2px solid #ffd23f;background:linear-gradient(135deg,rgba(255,210,63,.18),rgba(255,154,60,.08));color:#e8efff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.apmw.mq{border-color:#3be0a8;background:linear-gradient(135deg,rgba(59,224,168,.18),rgba(63,216,255,.06))}
+.apmw:active{transform:scale(.98)}
+.apmwi{flex:0 0 auto;width:clamp(78px,15vw,104px);aspect-ratio:1;border-radius:24%;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.apmwi img{width:100%;height:100%;object-fit:cover;display:block}
+.apmwt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.apmwt small{font-family:var(--display,'Fredoka'),system-ui,sans-serif;font-weight:700;letter-spacing:.06em;font-size:14px;color:#ffd23f}
+.apmw.mq .apmwt small{color:#3be0a8}
+.apmwt b{font-family:var(--display,'Fredoka'),system-ui,sans-serif;font-size:clamp(18px,2.8vw,22px);line-height:1.15}
+.apmwt em{font-style:normal;color:#9fb0d8;font-size:14px}
+.apmwt .aphqp{width:100%;max-width:none;margin-top:4px}
+.apmw .aphqd{top:-9px;right:-6px}
+@media (min-width:600px){.aphqg.c4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Jadual: siap awal = pilih misi lain (10 Dis 2026, Mira) */
+.cjmore{margin-top:12px;padding:12px;border-radius:18px;background:rgba(63,216,255,.1);border:2px dashed #3fd8ff}
+.cjmore-t{margin:0 0 10px;font-size:17px;color:#e8efff}.cjmore-t b{color:#ffd23f}
+.cjmore-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cjmore-b{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;border:2px solid #3fd8ff;background:#0e1c47;color:#e8efff;font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+.cjmore-b span{flex:1}.cjmore-b b{color:#ffd23f}
+.cjmore-b.on{opacity:.55;border-color:#3be0a8}.cjmore-b.on b{color:#3be0a8}
+/* gambar petak dalam dunia Markas Hero (10 Dis 2026) */
+.apworld .apth{display:block;width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;margin:0 0 6px;box-shadow:0 0 0 1.5px rgba(255,255,255,.25)}
+.apworld .apth img{width:100%;height:100%;object-fit:cover;display:block}
+.apworld .apth.no{display:none}
+.apworld .apth:not(.no)+.apic,.apworld .apth:not(.no)+.cjs{display:none}
+.apsn .apth{filter:saturate(.75)}
+/* Points: misi minggu cuti jadi petak kecil (10 Dis 2026, Mira) */
+.cjwkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.cjwkt{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(63,216,255,.08);border:1.5px solid rgba(63,216,255,.35)}
+.cjwkt b{flex:1;font-size:14px;line-height:1.2}.cjwkt span{font-weight:800;color:#3be0a8;font-size:16px}
+.cjwkt.z{opacity:.6}.cjwkt.z span{color:#9fb0d8}
+.cjwkz summary{cursor:pointer;font-weight:700;padding:8px 0;color:#9fb0d8}
+.cjbig2 .cjok,.cjbig2 .cjwait,.cjbig2 .cjno{color:#1B1B1F}
+.cjmore-g{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.cjmore-b .cjs{width:40px;height:40px;flex:none}
+.rsc .chips .pill{min-height:44px;font-size:15px}

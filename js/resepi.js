@@ -58,10 +58,44 @@ const RS_L=[
  {id:'jeli',n:'Jeli Buah',k:'snek',nw:1,m:20,mama:'Air panas: Mama masak dan tuang jeli. Tunggu sejuk.',b:['Serbuk jeli 1 paket','Gula ikut paket','Air ikut paket','Strawberi dan anggur','Cawan kecil'],
   c:['Basuh buah.','Mama belah anggur. Susun buah dalam cawan.','Mama masak serbuk jeli, gula dan air.','Mama tuang jeli panas dalam cawan.','Bila dah sejuk, simpan dalam peti ais.']},
  {id:'limau',n:'Air Limau Ais',k:'snek',nw:1,m:10,mama:'Mama potong limau.',b:['Limau kasturi 6 biji','Gula 2 sudu','Air suam 1/2 cawan','Air sejuk dan ais'],
-  c:['Basuh limau.','Perah limau dalam jag, buang biji.','Masukkan gula dan air suam, kacau.','Tambah air sejuk dan ais.','Tuang dalam gelas.']}];
+  c:['Basuh limau.','Perah limau dalam jag, buang biji.','Masukkan gula dan air suam, kacau.','Tambah air sejuk dan ais.','Tuang dalam gelas.']},
+ {id:'pisangcoklat',n:'Pisang Coklat Beku',k:'manis',nw:1,m:20,mama:'Mama cairkan coklat sebab panas.',b:['Pisang 2 biji','Coklat masak 1 cawan','Muruku coklat warna-warni','Batang aiskrim'],
+  c:['Kupas pisang, potong dua guna pisau mentega.','Cucuk batang aiskrim dalam pisang.','Mama cairkan coklat. Biar suam.','Salut pisang dengan coklat, tabur muruku.','Susun dalam bekas, simpan dalam peti ais.']},
+ {id:'pudingjagung',n:'Puding Jagung',k:'manis',nw:1,m:30,mama:'Api panas: Mama hidupkan api dan berdiri sebelah.',s:1,b:['Tepung jagung 3 sudu','Susu 2 cawan','Gula 2 sudu','Jagung krim 1 tin'],
+  c:['Kacau tepung jagung dengan susu sejuk dalam periuk.','Masukkan gula dan jagung krim.','Api kecil. Kacau tanpa henti.','Bila pekat dan meletup-letup, tutup api.','Mama tuang dalam cawan. Sejukkan.']},
+ {id:'bebola',n:'Bebola Biskut Coklat',k:'manis',nw:1,m:20,mama:'',b:['Biskut Marie 15 keping','Susu pekat 3 sudu','Serbuk koko 1 sudu','Kelapa kering','Beg plastik bersih'],
+  c:['Masukkan biskut dalam beg, ketuk sampai hancur.','Tuang biskut dalam mangkuk, masukkan koko.','Tuang susu pekat, gaul.','Bulatkan kecil-kecil guna tangan.','Golek dalam kelapa kering.']},
+ {id:'kekmug',n:'Kek Coklat Mug',k:'manis',nw:1,m:10,mama:'Mug panas: Mama tekan microwave dan keluarkan.',b:['Tepung naik sendiri 4 sudu','Gula 2 sudu','Serbuk koko 1 sudu','Susu 3 sudu','Minyak 2 sudu','Mug tahan microwave'],
+  c:['Masukkan tepung, gula dan koko dalam mug.','Tambah susu dan minyak.','Kacau sampai tak berketul.','Mama microwave 1 minit lebih, sampai tengah masak.','Tunggu suam baru makan.']},
+ {id:'kekcawan',n:'Kek Keju Cawan',k:'manis',nw:1,m:20,mama:'Mama cairkan mentega.',b:['Biskut Marie 6 keping','Mentega cair 1 sudu (Mama cairkan)','Keju krim 4 sudu','Susu pekat 2 sudu','Strawberi'],
+  c:['Hancurkan biskut dalam beg plastik.','Gaul biskut dengan mentega, tekan dalam cawan.','Kacau keju krim dengan susu pekat.','Sudu keju atas biskut.','Letak strawberi, sejukkan dalam peti ais.']},
+ {id:'aiskrimyogurt',n:'Aiskrim Yogurt Buah',k:'manis',nw:1,m:15,mama:'Mama potong buah.',b:['Yogurt 1 cawan','Madu 1 sudu','Strawberi dan mangga (Mama potong)','Acuan aiskrim'],
+  c:['Basuh strawberi.','Kacau yogurt dengan madu.','Masukkan buah, gaul.','Sudu ke dalam acuan, pasang batang.','Beku semalaman dalam peti sejuk beku.']},
+ {id:'saladbuah',n:'Salad Buah',k:'manis',nw:1,m:15,mama:'Mama potong buah keras dan belah anggur.',b:['Epal, tembikai, pisang','Anggur (Mama belah)','Yogurt 3 sudu','Mangkuk besar'],
+  c:['Basuh semua buah.','Potong pisang guna pisau mentega.','Masukkan semua buah dalam mangkuk.','Tambah yogurt.','Gaul perlahan-lahan.']},
+ {id:'gulungsosej',n:'Roti Gulung Sosej',nw:1,m:15,mama:'Kuali panas: Mama panaskan sosej dan roti.',b:['Roti 3 keping','Sosej 3 batang','Sos 1 sudu','Mentega sikit'],
+  c:['Tekan roti sampai nipis.','Mama masak sosej sampai masak ke tengah.','Sapu sos atas roti, letak sosej suam.','Gulung ketat-ketat, sapu mentega di luar.','Mama bakar sampai perang, potong pendek.']},
+ {id:'tunasandwich',n:'Sandwich Tuna',nw:1,m:10,mama:'Mama buka tin tuna sebab tepi tajam.',b:['Tuna 1 tin kecil','Mayonis 2 sudu','Roti 4 keping','Salad'],
+  c:['Basuh daun salad.','Mama tuang tuna. Toskan guna penapis.','Gaul tuna dengan mayonis.','Letak salad dan tuna atas roti.','Tutup dengan roti, potong dua guna pisau mentega.']},
+ {id:'buburoat',n:'Bubur Oat Pisang',nw:1,m:10,mama:'Api panas: Mama hidupkan api dan berdiri sebelah.',s:1,b:['Oat 6 sudu','Susu 1 cawan','Pisang 1 biji','Madu 1 sudu'],
+  c:['Masukkan oat dan susu dalam periuk kecil.','Api kecil. Kacau perlahan-lahan.','Kacau sampai pekat. Tutup api.','Mama tuang dalam mangkuk.','Letak pisang dan madu.']},
+ {id:'telurkukus',n:'Telur Kukus',k:'nasi',nw:1,m:20,mama:'Air kukus panas: Mama letak dan angkat mangkuk.',b:['Telur 2 biji','Air 1/2 cawan','Garam sikit','Daun bawang','Gunting kanak-kanak'],
+  c:['Pecahkan telur dalam mangkuk tahan panas.','Tambah air dan garam, pukul.','Gunting daun bawang, tabur atas.','Mama kukus 12 minit sampai tengah keras.','Mama angkat. Tunggu suam.']},
+ {id:'sosejkicap',n:'Sosej Masak Kicap',k:'nasi',nw:1,m:20,mama:'Api panas: Mama hidupkan api dan berdiri sebelah.',s:1,b:['Sosej 5 batang','Bawang besar (Mama hiris)','Kicap 2 sudu','Sos 1 sudu','Minyak 1 sudu'],
+  c:['Potong sosej guna pisau mentega.','Api kecil. Letak minyak dan bawang.','Masukkan sosej, kacau sampai perang.','Masukkan kicap dan sos.','Kacau sampai sosej masak ke tengah. Tutup api.']},
+ {id:'timunlobak',n:'Salad Timun Lobak',k:'nasi',nw:1,m:15,mama:'Mama hiris timun dan lobak.',b:['Timun 1 batang','Lobak merah 1/2','Limau kasturi 2 biji','Gula 1 sudu kecil','Garam sikit'],
+  c:['Basuh timun, lobak dan limau.','Masukkan timun dan lobak hiris dalam mangkuk.','Perah limau, buang biji.','Tabur gula dan garam.','Gaul sampai rata.']},
+ {id:'bihunsup',n:'Bihun Sup',k:'nasi',nw:1,m:30,mama:'Air menggelegak: Mama masak kuah dan tuang.',b:['Bihun 1 keping','Kiub pati ayam 1/2','Sawi','Bebola ikan 6 biji','Air 3 cawan'],
+  c:['Rendam bihun dalam air suam.','Koyak sawi dan basuh.','Mama belah bebola ikan, masak sampai timbul.','Mama celur sawi dan bihun.','Susun dalam mangkuk, Mama tuang kuah.']},
+ {id:'miloais',n:'Milo Ais',k:'snek',nw:1,m:5,mama:'Mama tuang air panas.',b:['Milo 3 sudu','Susu pekat 1 sudu','Air panas sikit','Air sejuk dan ais'],
+  c:['Masukkan Milo dalam gelas.','Mama tuang air panas dan kacau. Biar suam.','Tambah susu pekat, kacau.','Tambah air sejuk.','Masukkan ais.']},
+ {id:'satebuah',n:'Sate Buah',k:'snek',nw:1,m:15,mama:'Mama potong buah dan belah anggur.',b:['Tembikai, mangga, anggur belah','Lidi aiskrim atau straw kertas','Coklat sapu sikit','Pinggan'],
+  c:['Basuh buah.','Susun buah potong dalam mangkuk ikut warna.','Cucuk buah pada straw perlahan-lahan.','Susun atas pinggan.','Picit coklat sikit atasnya.']},
+ {id:'quesadilla',n:'Tortilla Keju',k:'snek',nw:1,m:15,mama:'Api panas: Mama hidupkan api dan berdiri sebelah.',s:1,b:['Roti tortilla 2 keping','Keju parut 1/2 cawan','Jagung rebus 2 sudu','Mentega sikit'],
+  c:['Letak keju atas satu tortilla.','Tabur jagung, tutup dengan tortilla kedua.','Api kecil. Letak mentega dan tortilla dalam kuali.','Bawah perang, balikkan. Tunggu keju cair.','Tutup api. Mama potong empat.']}];
 const RSX={f:'all',open:''};
-/* jenis: k 'nasi' / 'snek', tiada = sarapan. nw = gambar budak lelaki (basuh-b / kemas-b) */
-const RS_F=[['all','Semua'],['pagi','Sarapan'],['nasi','Nasi & Lauk'],['snek','Snek & Minuman'],['stove','Atas dapur'],['self','Buat sendiri'],['new','Belum cuba']];
+/* jenis: k 'nasi' / 'manis' / 'snek', tiada = sarapan. nw = gambar budak lelaki (basuh-b / kemas-b) */
+const RS_F=[['all','Semua'],['pagi','Sarapan'],['nasi','Nasi & Lauk'],['manis','Dessert'],['snek','Snek & Minuman'],['stove','Atas dapur'],['self','Buat sendiri'],['new','Belum cuba']];
 const rsHit=x=>RSX.f==='all'||(RSX.f==='pagi'?!x.k:RSX.f==='stove'?!!x.s:RSX.f==='self'?!x.mama:RSX.f==='new'?!rsMade(x.id).length:x.k===RSX.f);
 const rsChips=()=>`<div class="chips">${RS_F.map(f=>`<button class="pill" data-rs="f|${f[0]}" aria-pressed="${RSX.f===f[0]}">${f[1]}</button>`).join('')}</div>`;
 const rsOk=()=>(WL()['bk-resepi-maliq']||{}).s||{};

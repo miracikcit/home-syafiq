@@ -169,9 +169,9 @@ function blSbClick(a,x){const s=BLS.sb;s.err='';
     blSubmitOtak(`Semak buku ${bkn} m/s ${s.pg}: ${ok}/${n}${n-ok?', '+(n-ok)+' dibetulkan':''}`);return 'close'}}
 
 /* hantar DAH SIAP Misi Otak hari ni (kalau ada dan belum dihantar) */
-function blSubmitOtak(note){const d=cjToday(),L=cjDay(d),b=L.find(z=>z.k==='task'&&(z.bl||/otak/i.test(z.n)));
+function blSubmitOtak(note){const d=cjToday(),L=cjDay(d),b=L.find(z=>z.k==='task'&&(z.ra?z.ra.k==='otak':(z.bl||/otak/i.test(z.n))));
   if(b&&['','no'].includes(cjSt(d,b.id))&&cjMin(b.t)<=cjNowMin())cjFin(d,b.id,b.n,b.p,note)
-  else toast('Disimpan: '+note)}
+  else{toast('Disimpan: '+note);if(typeof cjExtra==='function')cjExtra('otak',note)}}
 function blSoundOk(){try{cjSound('win')}catch(_){}}
 
 /* ---------- Latihan dalam app ---------- */

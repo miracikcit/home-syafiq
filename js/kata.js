@@ -151,7 +151,7 @@ function ktGAct(s){const[a,x]=s.split('|'),g=KTG,q=g.L[g.i];
     if(good){g.ok++;if(!q.rp){g.sc++;if(!G.ok.includes(t))G.ok=G.ok.concat(t).slice(-3);delete G.no}}
     else{if(!q.rp){G.ok=G.ok.filter(z=>z!==t).slice(0,-1);G.no=t}g.L.push(Object.assign({},q,{rp:1,o:ktShuf(q.o)}))}
     ktSave();try{cjSound(good?'start':'warn')}catch(_){}return ktGDraw()}
-  if(a==='next'){try{speechSynthesis.cancel()}catch(_){}g.i++;g.r=null;if(g.i>=g.L.length){const P=ktW(),t=cjToday(),d=P.p[t]||[0,0,0];P.p[t]=[d[0]+g.sc,d[1]+KT_N,d[2]+1];Object.keys(P.p).sort().slice(0,-60).forEach(k=>delete P.p[k]);g.end=1;g.won=ktClaim(g.ref,'tp');ktSave()}return ktGDraw(1)}}
+  if(a==='next'){try{speechSynthesis.cancel()}catch(_){}g.i++;g.r=null;if(g.i>=g.L.length){const P=ktW(),t=cjToday(),d=P.p[t]||[0,0,0];P.p[t]=[d[0]+g.sc,d[1]+KT_N,d[2]+1];Object.keys(P.p).sort().slice(0,-60).forEach(k=>delete P.p[k]);g.end=1;g.won=ktClaim(g.ref,'tp');ktSave();if(!g.ref&&typeof cjAuto==='function')cjAuto('topeng','Topeng Kata '+g.sc+'/'+KT_N)}return ktGDraw(1)}}
 
 /* ---------- extra points lepas latihan ---------- */
 /* latihan hari ni yang dah dihantar dan pusingan k ('tp' / 'ej') belum dituntut */
@@ -169,7 +169,7 @@ function ktOffer(o){const ref=o.d+'|'+o.id,two=ktTwo(ref);if(!two){cjNext();retu
   document.body.appendChild(el);try{cjSound('start')}catch(_){}let end=0;el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-ktq]');if(!b||end)return;end=1;const s=b.dataset.ktq;el.classList.add('out');setTimeout(()=>{el.remove();if(s)ktStart(s);cjNext()},220)})}
 /* jalur dalam Jadual: extra yang belum diambil hari ni (kekal nampak kalau dia tekan Nanti dulu) */
 function ktBar(){const L=[...new Set(ktOut('tp').concat(ktOut('ej')))];if(!L.length)return'';const n=(ktOut('tp').length+ktOut('ej').length)*KT_PT;return`<div class="ktbar"><span class="ktbh">${ktIc('hadiah')}<span>EXTRA <b>+${n} POINTS</b> menunggu kau!</span></span><div class="ktpicks">${ktTwo(L[0])}</div></div>`}
-function ktTile(me){const p=(ktD().p||{})[cjToday()],out=me&&ktOut('tp').length;return`<button class="apworld ejtile" data-ktt="${me?'play':'pv'}" style="background:#FFD9B8"><span class="apic">${ktIc('topeng')}</span><b>Topeng Kata</b><small>${out?'+'+KT_PT+' points menunggu':p?'Hari ni '+p[0]+' / '+p[1]+' betul':'men-, meng-, mem-, meny-'}</small>${typeof apBar==='function'?apBar(p?100:0,'#E8443A'):''}</button>`}
+function ktTile(me){const p=(ktD().p||{})[cjToday()],out=me&&ktOut('tp').length;return`<button class="apworld ejtile" data-ktt="${me?'play':'pv'}" style="background:#FFD9B8">${typeof apTh==='function'?apTh('topeng'):''}<span class="apic">${ktIc('topeng')}</span><b>Topeng Kata</b><small>${out?'+'+KT_PT+' points menunggu':p?'Hari ni '+p[0]+' / '+p[1]+' betul':'men-, meng-, mem-, meny-'}</small>${typeof apBar==='function'?apBar(p?100:0,'#E8443A'):''}</button>`}
 function ktClick(b,d){if(d.ktq!=null){if(d.ktq)ktStart(d.ktq);return true}if(d.ktt==='play'){ktPlay();return true}if(d.ktt){toast('Topeng Kata: tengok laporan dalam Kids › Maliq.');return true}return false}
 
 /* ---------- laporan seminggu (Kids › Maliq) ---------- */

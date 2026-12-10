@@ -199,8 +199,8 @@ function drCard(){const e=drDoc(),ds=Object.keys(e).filter(d=>e[d]&&(e[d].tx||e[
    <p class="note">Video hanya ada nama pertama dan nombor episod, tiada tarikh. Semakan ejaan Cikgu Hero: ${blTok('lo','sekali setiap diari')}</p></div>`}
 /* jubin dalam A+ (aplus.js apHome) */
 function drTiles(me){const e=drDoc(),t=e[drToday()]||{},n=Object.values(e).filter(x=>x.rec).length,lg=DR_T[drLg(drToday())].nm;
-  return`<button class="apworld drtile" data-dr="${me?'open':'pv'}" style="background:#BFEFD0"><span class="apic dremo">📔</span><b>Diari Hero</b><small>${me?(t.rec?'Hari ni dah siap ✓':t.tx?'Sambung tulis':'Hari ni: '+lg):n+' episod · baca diari'}</small>${apBar(t.rec?100:t.ck?66:t.tx?33:0,'#E8443A')}</button>`+
-   (me?`<button class="apworld drtile" data-dr="otak" style="background:#CFE9FF"><span class="apic dremo">🧠</span><b>Misi Otak</b><small>Semak buku atau latihan</small>${apBar(0,'#E8443A')}</button>`:'')}
+  return`<button class="apworld drtile" data-dr="${me?'open':'pv'}" style="background:#BFEFD0">${typeof apTh==='function'?apTh('diari'):''}<span class="apic dremo">📔</span><b>Diari Hero</b><small>${me?(t.rec?'Hari ni dah siap ✓':t.tx?'Sambung tulis':'Hari ni: '+lg):n+' episod · baca diari'}</small>${apBar(t.rec?100:t.ck?66:t.tx?33:0,'#E8443A')}</button>`+
+   (me?`<button class="apworld drtile" data-dr="otak" style="background:#CFE9FF">${typeof apTh==='function'?apTh('otak'):''}<span class="apic dremo">🧠</span><b>Misi Otak</b><small>Semak buku atau latihan</small>${apBar(0,'#E8443A')}</button>`:'')}
 function drClick(b,d){if(!d.dr)return false;const[a,x,y]=d.dr.split('|');
   if(a==='open'){drOpen(x);return true}
   if(a==='otak'){if(typeof blOpen==='function')blOpen('home');return true}

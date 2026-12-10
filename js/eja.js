@@ -42,7 +42,7 @@ function ejSetup(){const w=EJ.q[EJ.i][0],r=ejRnd(Date.now()+EJ.i),L=[...w],nb=L.
   while(ext.length<(nb===1?2:nb===2?1:2)){const c=az[Math.floor(r()*26)];if(!miss.includes(c)&&!ext.includes(c))ext.push(c)}
   EJ.blank=idx;EJ.fill=idx.map(()=>null);EJ.ch=ejShuf(miss.concat(ext),r);EJ.used=EJ.ch.map(()=>false);EJ.res=null}
 function ejTile(me){const t=(ejD().d||{})[ejToday()],lg=ejLgOf(ejToday());
-  return`<button class="apworld ejtile" data-ej="${me?'open':'pv'}" style="background:#FFE3A8"><span class="apic">${ktIc('eja')}</span><b>Eja Hero</b><small>${t?'Hari ni '+t.sc+' / '+t.n+' betul':'Hari ni: '+EJ_LG[lg].nm}</small>${typeof apBar==='function'?apBar(t?100:0,'#E8443A'):''}</button>`}
+  return`<button class="apworld ejtile" data-ej="${me?'open':'pv'}" style="background:#FFE3A8">${typeof apTh==='function'?apTh('eja'):''}<span class="apic">${ktIc('eja')}</span><b>Eja Hero</b><small>${t?'Hari ni '+t.sc+' / '+t.n+' betul':'Hari ni: '+EJ_LG[lg].nm}</small>${typeof apBar==='function'?apBar(t?100:0,'#E8443A'):''}</button>`}
 const ejEl=()=>document.getElementById('ejv');
 function ejOpen(bn){if(!ejMe()){toast('Eja Hero dimainkan di tablet Maliq.');return}
   EJ.bn=typeof bn==='string'?bn:'';EJ.won=0;EJ.t=ejToday();EJ.lg=ejLgOf(EJ.t);EJ.q=ejPick(EJ.lg);EJ.i=0;EJ.sc=0;EJ.miss=[];ejSetup();
