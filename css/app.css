@@ -2519,3 +2519,7 @@ body .blv.bxv,body[data-th="maliq"] .blv.bxv,body .blv.ejv,body[data-th="maliq"]
 .rsf{font-size:20px;line-height:1.45}.rsf h3{margin:16px 0 4px;font-size:20px}.rsf ul,.rsf ol{margin:0;padding-left:26px}.rsf li{margin:6px 0}
 .rsmeta{margin:0;opacity:.7;font-size:16px}.rsmama,.rsself{border:2.5px solid #1B1B1F;border-radius:14px;padding:10px 14px;color:#1B1B1F}.rsmama{background:#FFD23F}.rsself{background:#BFF0CF;font-weight:700}
 .rsbig{width:100%;min-height:64px;font-size:22px;margin-top:16px}.rsact{display:flex;gap:10px;margin-top:16px}.rsact .btn{flex:1;min-height:52px}
+.rsst{list-style:none;counter-reset:rs;padding:0!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.rsst li{counter-increment:rs;position:relative;margin:0!important;background:#fff;color:#1B1B1F;border:2.5px solid #1B1B1F;border-radius:16px;padding:8px}
+.rsst li::before{content:counter(rs);position:absolute;left:4px;top:4px;z-index:1;width:44px;height:44px;border-radius:50%;background:#E8443A;color:#fff;border:2.5px solid #1B1B1F;display:grid;place-items:center;font-weight:700;font-size:24px}
+.rsst p{margin:8px 4px 2px;color:#1B1B1F;font-size:20px;line-height:1.35}.rsst li:not(:has(.rsph)) p{padding-left:44px;min-height:40px}
