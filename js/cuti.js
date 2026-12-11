@@ -174,10 +174,10 @@ function cjBonus(D,d){const C=D.cj;if(cjFullDay(d))cjAdd(D,'cj:'+d+':full',+C.fu
 function cjSug(d,b){const s=cjSub(d,b.id),p=+b.p||0;if(!b.lt)return{v:p,ot:0};const st=cjGoT(d,b.id)||new Date(d+'T'+b.t+':00').getTime(),el=((s?s.t:Date.now())-st)/6e4,m=+(b.m0||b.m)||30;
   if(s&&s.bx){const[n,t]=s.bx;if(n>=t&&el<=m)return{v:p,ot:1};return{v:n?Math.max(1,Math.min(p-1,Math.round(p*n/t))):0,ot:0}}   /* Misi Buku: markah ikut muka surat siap */
   if(el<=m)return{v:p,ot:1};if(el<=2*m+15)return{v:Math.max(1,Math.round(p*.6)),ot:0};return{v:Math.max(1,Math.round(p*.2)),ot:0}}
-function cjDecide(d,id,ok,c,vo,xt){const D=hpDoc();if(!D||!D.cj)return 0;const b=cjFind(d,id)||cjSub(d,id)||{n:'Blok',p:0};
+function cjDecide(d,id,ok,c,vo,xt,lie){const D=hpDoc();if(!D||!D.cj)return 0;const b=cjFind(d,id)||cjSub(d,id)||{n:'Blok',p:0};
   D.cjd=D.cjd||{};const dd=D.cjd[d]=D.cjd[d]||{};let v=0;
   if(ok){const sg=b.lt?cjSug(d,b):{v:+b.p||0,ot:0},pv=vo!=null?+vo:sg.v;dd[id]={s:'ok',t:Date.now(),w:hpWho(),v:0,ot:sg.ot&&pv>=(+b.p||0)?1:0};xt=Math.max(0,Math.min(20,+xt||0));v=cjAdd(D,'cj:'+d+':'+id,pv+xt,'Cuti · '+b.n+(xt?' · ⭐ extra +'+xt:''),d);dd[id].v=v;if(xt&&v>pv)dd[id].x=v-pv;cjBonus(D,d)}
-  else dd[id]={s:'no',t:Date.now(),w:hpWho(),c:c||''};
+  else{dd[id]={s:'no',t:Date.now(),w:hpWho(),c:c||''};if(lie)dd[id].lie=1}
   return v}
 function cjUndo(d,id){const D=hpDoc();if(!D)return;const dd=(D.cjd||{})[d]||{};delete dd[id];
   D.log=(D.log||[]).filter(e=>e.ref!=='cj:'+d+':'+id);
@@ -360,21 +360,52 @@ const CJ_XT=[1,2,3,5,10],cjPKey=p=>p.d+'|'+p.id+'|'+p.t;
 function cjOkTick(){if(wkid()||!S.ready||document.hidden||!['mira','syafiq'].includes(wme())||(typeof pvOn==='function'&&pvOn()))return;const el=document.getElementById('cjokp');
   if(el){if(cjSt(el.dataset.d,el.dataset.id)!=='wait'){el.remove();cjOkTick()}return}
   if(!hpDoc()||!cjD()||CJ.ed||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;const L=cjPend().filter(p=>!CJ.nt[cjPKey(p)]);if(L.length)cjOkPop(L[L.length-1],L.length)}
-function cjOkPop(p,n){const b=cjFind(p.d,p.id)||p,key=p.d+'|'+p.id,max=+b.p||0,sg=b.lt?cjSug(p.d,b):null;let base=CJ.vo[key]!=null?CJ.vo[key]:sg?sg.v:max,xt=CJ.xt[key]||0,rej=false;
+function cjOkPop(p,n){const b=cjFind(p.d,p.id)||p,key=p.d+'|'+p.id,max=+b.p||0,sg=b.lt?cjSug(p.d,b):null;let base=CJ.vo[key]!=null?CJ.vo[key]:sg?sg.v:max,xt=CJ.xt[key]||0;
   const el=document.createElement('div');el.id='cjokp';el.className='cjokp';el.dataset.d=p.d;el.dataset.id=p.id;el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Sahkan kerja Maliq');
   const draw=()=>{el.innerHTML=`<div class="cjokb"><small>MALIQ DAH SIAP${n>1?' · '+n+' tunggu':''}</small><h2>${esc(b.n)}</h2><p>${p.d===cjToday()?'':esc(fmtD(p.d))+' · '}${cjWhen(p.t)}${cjMiTx(p)}${p.bx?' · '+p.bx[0]+' / '+p.bx[1]+' muka surat':''}${sg?(sg.ot?' · on time ⚡':' · lewat / tak habis'):''}</p>${p.nt?`<p class="cjnt">"${esc(p.nt)}"</p>`:''}
-   ${rej?`<b class="cjokl">Kenapa kena buat lagi?</b><div class="cjokr">${CJ_NO.map((r,i)=>`<button data-o="no|${i}">${esc(r)}</button>`).join('')}</div><button class="cjokn" data-o="back">‹ Kembali</button>`:
-   `${sg?`<b class="cjokl">Markah</b><div class="cjokx">${[...new Set([max,Math.max(1,Math.round(max*.6)),Math.max(1,Math.round(max*.2)),sg.v])].sort((a,c)=>c-a).map(v=>`<button data-o="v|${v}" aria-pressed="${v===base}">${v}</button>`).join('')}</div>`:''}
+   ${sg?`<b class="cjokl">Markah</b><div class="cjokx">${[...new Set([max,Math.max(1,Math.round(max*.6)),Math.max(1,Math.round(max*.2)),sg.v])].sort((a,c)=>c-a).map(v=>`<button data-o="v|${v}" aria-pressed="${v===base}">${v}</button>`).join('')}</div>`:''}
    <b class="cjokl">⭐ Kerja bagus? Tambah extra</b><div class="cjokx">${CJ_XT.map(v=>`<button data-o="x|${v}" aria-pressed="${v===xt}">+${v}</button>`).join('')}</div>
-   <button class="cjoky" data-o="ok">✓ SAHKAN +${base+xt}${xt?`<small>${base} + ${xt} extra</small>`:''}</button><div class="cjokf"><button class="cjokn" data-o="rej">↺ Buat lagi</button><button class="cjokn" data-o="later">Nanti</button></div>`}</div>`};
+   <button class="cjoky" data-o="ok">✓ SAHKAN +${base+xt}${xt?`<small>${base} + ${xt} extra</small>`:''}</button><div class="cjokf"><button class="cjokn" data-o="rej">✕ Tak buat</button><button class="cjokn" data-o="later">Nanti</button></div></div>`};
   draw();document.body.appendChild(el);
   el.addEventListener('click',e=>{e.stopPropagation();const t=e.target.closest('[data-o]');if(!t)return;const[a,v]=t.dataset.o.split('|');
-    if(a==='x'){xt=xt===+v?0:+v;return draw()}if(a==='v'){base=+v;return draw()}if(a==='rej'||a==='back'){rej=a==='rej';return draw()}
+    if(a==='x'){xt=xt===+v?0:+v;return draw()}if(a==='v'){base=+v;return draw()}
     if(a==='later')cjPend().forEach(q=>{CJ.nt[cjPKey(q)]=1});
-    else if(cjSt(p.d,p.id)==='wait'){if(a==='ok')toast('Disahkan +'+cjDecide(p.d,p.id,true,'',base,xt)+'. Maliq nampak di tablet.');else{cjDecide(p.d,p.id,false,CJ_NO[+v]||'');toast('Maliq diminta buat lagi.')}
+    else if(cjSt(p.d,p.id)==='wait'){if(a==='ok')toast('Disahkan +'+cjDecide(p.d,p.id,true,'',base,xt)+'. Maliq nampak di tablet.');else if(a==='rej'){cjDecide(p.d,p.id,false,'Tak buat',null,null,true);toast('Maliq ditanda tak buat.')}
       delete CJ.vo[key];delete CJ.xt[key];hpSaveD()}
     el.remove();render(true);setTimeout(cjOkTick,350)})}
-setInterval(cjOkTick,3000);
+const cjLieSeen=new Set();
+function cjLieTick(){
+  if(!cjMe()||!S.ready||document.hidden||document.getElementById('cjlie'))return;
+  for(const [d,dd] of Object.entries(cjDec())){
+    for(const [id,r] of Object.entries(dd)){
+      if(r.s!=='no'||r.lie!==1)continue;
+      const key='homesyafiq:lie:'+cjPKey({d,id,t:r.t});
+      if(cjLieSeen.has(key))continue;
+      try{if(localStorage.getItem(key))continue}catch(_){}
+      const n=(cjSub(d,id)||{}).n||(cjFind(d,id)||{}).n||'Kerja jadual';
+      cjLiePop(key,n);
+      return;
+    }
+  }
+}
+function cjLiePop(key,n){
+  const el=document.createElement('dialog'),img=cjImg('nangis');
+  el.id='cjlie';el.className='cjlie';el.setAttribute('aria-labelledby','cjlie-title');
+  el.innerHTML=`<div class="cjliebox"><h2 id="cjlie-title">MENIPU BERDOSA MALIQ</h2>
+    <p>Buat lagi, kena tolak markah.</p><strong>${esc(n)}</strong>
+    <div class="cjliepic" aria-hidden="true">${img?`<img src="${esc(img)}" alt="">`:'😭'}</div>
+    <button type="button" autofocus>Okay, saya faham</button></div>`;
+  el.addEventListener('cancel',e=>e.preventDefault());
+  el.querySelector('button').addEventListener('click',e=>{
+    e.stopPropagation();
+    cjLieSeen.add(key);
+    try{localStorage.setItem(key,'1')}catch(_){}
+    el.close();el.remove();
+  });
+  document.body.appendChild(el);
+  el.showModal();
+}
+setInterval(()=>{cjOkTick();cjLieTick()},3000);
 function cjHome(){if(wkid()||!S.ready)return'';cjSync();const p=cjPend();if(!p.length)return'';
   return`<div class="card cjh" data-ck="cjhome"><div class="head"><h2>Maliq tunggu sahkan</h2>${p.length>1?`<button class="sedit" data-cj="okall">✓ Semua (${p.length})</button>`:''}</div>${cjPendRows(p)}</div>`}
 /* 9 Dis 2026 (Mira): Senarai kerja & markah = dua tab, MAIN CARDS (blok jadual) dan PILL CARDS. Baris padat: bulat (siap HARI NI, terus disahkan) + ikon + nama + pensel. Draf = CJ.lse.
@@ -628,7 +659,7 @@ function cjTick(){if(!cjMe()||!S.ready)return;const C=cjD();if(!C)return;const d
   const wins=[];
   Object.keys(dec).filter(x=>x>=cjAddD(d,-7)).forEach(x=>Object.keys(dec[x]).forEach(id=>{const r=dec[x][id],k='a'+x+'|'+id+'|'+r.t;if(seen[k])return;seen[k]=1;ch=true;if(first)return;
     const n=(cjSub(x,id)||{}).n||(cjFind(x,id)||{}).n||'';
-    if(r.s==='ok')wins.push({v:+r.v||0,n,x:+r.x||0,w:r.w});else if(r.s!=='x')cjPopShow({ty:'no',c:r.c,w:r.w,n})}));
+    if(r.s==='ok')wins.push({v:+r.v||0,n,x:+r.x||0,w:r.w});else if(r.s!=='x'&&!(r.s==='no'&&r.lie===1))cjPopShow({ty:'no',c:r.c,w:r.w,n})}));
   {const rk=cjRk(Math.max(0,cjCampPts()));if(seen.rk==null||first){seen.rk=rk;ch=true}else if(rk>seen.rk){ch=true;seen.rk=rk;setTimeout(()=>cjPopShow({ty:'full',v:0,big:'NAIK PANGKAT: '+CJ_RK[rk][0].toUpperCase()+'!',sub:rk===4?'Kapten Maliq! Misi Camp Askar berjaya!':'Teruskan, askar! Kapten makin dekat.'}),50)}}
   if(wins.length)cjPopShow({ty:'win',x:wins.reduce((a,w)=>a+w.x,0),w:(wins.find(w=>w.x)||{}).w,v:wins.reduce((a,w)=>a+w.v,0),n:wins.map(w=>w.n).join(' · ')});   /* "Sahkan semua" = satu animasi */
   const D=hpDoc();((D&&D.log)||[]).forEach(e=>{if(e.k!=='cj'||!/(:full$|^cj:wk:)/.test(e.ref||''))return;const k='b'+e.ref;if(seen[k])return;seen[k]=1;ch=true;if(first||!e.v)return;
