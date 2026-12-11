@@ -2674,3 +2674,77 @@ body .blv.bxv.ktpop{background:rgba(3,10,30,.82)!important;display:grid;place-it
 .ktigo{display:grid;gap:8px;margin-top:8px}
 .ktigo button{min-height:52px;padding:10px 14px;border-radius:14px;border:2px solid #ffd23f;background:#fffaf0;color:#1b2550;font:700 16px/1.3 "Fredoka",system-ui,sans-serif;text-align:left;cursor:pointer}
 .ktigo button:active{transform:scale(.98)}
+
+/* ===== Kids › Maliq versi kemas (11 Dis 2026, Mira lulus lakaran GCThq7Nz8GaoLHCRse2hP2) =====
+   Satu kulit krim; biru gelap Hero hanya pada .kmtop. Baris .kmr tinggi 44 px. Kad lama di dalam .kmnest / .kmdet dibuang bingkainya. */
+.kmtop{background:linear-gradient(160deg,#16264d,#22386e);color:#fff;border-radius:20px;padding:12px 12px 10px;margin:0 0 8px}
+.kmwho{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.kmwho .kidsav{width:36px;height:36px;background:#ffc94d;color:#16264d;font-size:15px}
+.kmwho b{font:600 16px "Jost",system-ui,sans-serif;letter-spacing:.06em}
+.kmwho>span:last-child{margin-left:auto;font-size:12px;opacity:.8}
+.kmst{display:grid;gap:6px}
+.kmst>*{background:rgba(255,255,255,.1);border:0;border-radius:10px;padding:7px 3px;text-align:center;color:#fff;min-width:0;font:inherit;min-height:44px}
+.kmst b{display:block;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kmst small{display:block;font-size:10.5px;opacity:.85}
+.kmst .low b{color:#ffb3a8}
+.kmtabs{display:grid;grid-template-columns:1.25fr 1.1fr 1fr 1fr .85fr;background:#fffaf5;border:1px solid #eadfd7;border-radius:14px;overflow:hidden;margin:0 0 10px;position:sticky;top:0;z-index:5}
+.kmtabs button{font:600 12.5px "Jost",system-ui,sans-serif;color:#7d6e70;background:none;border:0;border-bottom:3px solid transparent;min-height:44px;padding:0 2px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.kmtabs button[aria-selected="true"]{color:#8e3b52;border-bottom-color:#8e3b52}
+.kmn{flex:none;background:#d8433b;color:#fff;border-radius:9px;font:600 11px/1.5 "Jost",system-ui,sans-serif;padding:0 6px;font-style:normal;min-width:18px;text-align:center}
+.card.km{background:#fffaf5!important;border:1px solid #eadfd7!important;border-radius:14px!important;padding:0!important;overflow:hidden;box-shadow:none!important;color:#2a2022}
+.kmh{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;font:600 11.5px "Jost",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8e3b52}
+.kmlk{margin-left:auto;letter-spacing:0;text-transform:none;font:600 12.5px "Jost",system-ui,sans-serif;color:#1f7a55;background:none;border:0;min-height:36px;padding:0 4px;cursor:pointer}
+.kmr{display:flex;align-items:center;gap:9px;min-height:44px;padding:6px 12px;border:0;border-top:1px solid #eadfd7;background:none;width:100%;text-align:left;font:inherit;color:inherit;box-sizing:border-box}
+button.kmr{cursor:pointer}button.kmr:active{background:#f4eee8}
+.kmt{flex:1;min-width:0}.kmt b{display:block;font-weight:600;font-size:14px}.kmt small{display:block;color:#7d6e70;font-size:12px}
+.kmic{width:28px;height:28px;border-radius:8px;flex:none;background:#f0e6de;display:grid;place-items:center;font:700 11px "Jost",system-ui,sans-serif;color:#8e3b52}
+.kmch{flex:none;color:#7d6e70;font-size:18px}
+.kmcnt{flex:none;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+.kmbar{display:block;height:8px;border-radius:4px;background:#f0e6de;overflow:hidden;margin-top:4px}.kmbar i{display:block;height:100%;background:#ffc94d}
+.kmmore{display:block;width:100%;min-height:44px;border:0;border-top:1px solid #eadfd7;background:none;font:600 13.5px "Jost",system-ui,sans-serif;color:#8e3b52;cursor:pointer}
+.kmnote{padding:4px 12px 12px;margin:0}
+.kmsub{margin:0;padding:6px 12px 4px;font-size:11.5px;color:#7d6e70;border-top:1px solid #eadfd7;background:#f4eee8}
+.kmdet{padding:6px 10px 10px;border-top:1px solid #eadfd7;background:#fbf6f1}
+.kmtg{flex:none;font:600 11px "Jost",system-ui,sans-serif;border-radius:8px;padding:3px 8px;background:#f0e6de;color:#7d6e70}.kmtg.on{background:#d9efe3;color:#1f7a55}
+/* kad lama dalam kad baru: buang bingkai, kecilkan */
+:is(.kmnest,.kmdet) .card{background:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:4px 2px!important;border-radius:0!important}
+.kmnest>.card,.kmnest>div>.card,.kmnest>.kmfb{border-top:1px solid #eadfd7!important;padding:6px 12px!important}
+.kmnest .card>.head h2{font-size:14px!important;margin:0}
+.kmfb{padding:4px 12px}
+/* Tunggu sahkan: satu baris, ★ ✕ ✓ */
+.kmsah .cjp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-height:44px;padding:6px 12px;border-top:1px solid #eadfd7;margin:0;background:none;border-radius:0;box-shadow:none}
+.kmsah .cjp-m{flex:1;min-width:0}.kmsah .cjp-m b{font-size:14px}
+.kmsah .cjp-m small,.kmsah .cjvo{display:block;font-size:12px;color:#7d6e70}
+.kmsah .cjp-a{display:flex;gap:6px;flex:none}
+.kmsah .cjp-a .mini{min-width:40px;height:40px;border-radius:10px;font-weight:700;padding:0 8px}
+.kmsah .cjxsb[aria-pressed="true"]{background:#fdeccb;border-color:#e3b95c}
+.kmsah .cjxt{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
+.kmsah .cjxt button{min-height:36px;min-width:40px}
+.kmsah .cjnt{display:block;font-size:12.5px}
+/* jadual: baris padat */
+.kmjd .cjlist.par{padding:0 6px}
+.kmjd .cjbh{padding:4px 12px 10px;margin:0;font-size:13px}
+/* Laporan */
+.kmlap{display:flex;flex-direction:column;gap:10px}
+.kmseg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#f0e6de;border-radius:12px;padding:4px}
+.kmseg button{min-height:40px;border:0;border-radius:9px;background:none;font:600 12.5px "Jost",system-ui,sans-serif;color:#7d6e70;cursor:pointer;padding:0 2px}
+.kmseg button[aria-selected="true"]{background:#fffaf5;color:#8e3b52}
+.kmrng{margin:-4px 0 0;font-size:12px;color:#7d6e70;text-align:center}
+.kmk4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.kmk4 div{background:#fffaf5;border:1px solid #eadfd7;border-radius:12px;padding:8px 2px;text-align:center;min-width:0}
+.kmk4 b{display:block;font-size:20px;color:#8e3b52;font-variant-numeric:tabular-nums}.kmk4 small{font-size:10.5px;color:#7d6e70;display:block}
+.kmtag{flex:none;font:600 11px "Jost",system-ui,sans-serif;font-style:normal;border-radius:8px;padding:3px 7px;background:#f0e6de;color:#7d6e70}
+.kmtag.c{background:#fbdcd8;color:#a52a22}.kmtag.b{background:#fdeccb;color:#8a5a00}.kmtag.a{background:#d9efe3;color:#1f7a55}
+.kmks{display:flex;flex-wrap:wrap;gap:6px;padding:2px 12px 10px}.kmks .kmtag{font-size:12px;padding:5px 9px}
+.kmwl{margin:0;padding:6px 12px 10px;font-size:13px;line-height:1.5;color:#2a2022}
+/* Points / Urus */
+.kmmb .card{margin:0}
+.kmls .cjls{margin:0 0 10px}
+.kmpush{padding:6px 12px;border-top:1px solid #eadfd7}.kmpush .note{margin:0}
+.kmkey .cjdet{border-top:1px solid #eadfd7;padding:6px 12px;margin:0}.kmkey summary{min-height:32px;display:flex;align-items:center}
+#app>.card.km,#app>.kmmb,#app>.kmls,#app>.kmlap{margin-bottom:10px}
+/* kad details lama (Senarai kerja, Tracker) dalam kulit krim: tajuk biasa, tiada glow */
+:is(.kmls,.kmnest,.kmdet) .hptrk>summary{min-height:44px;padding:6px 12px}
+:is(.kmls,.kmnest,.kmdet) .hptrk>summary span{font:600 14px "Jost",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#2a2022!important;text-shadow:none!important}
+:is(.kmls,.kmnest,.kmdet) .hptrk>summary::after{color:#7d6e70;font-size:16px}
+.kmls .card.cjls{background:#fffaf5!important;border:1px solid #eadfd7!important;border-radius:14px!important;box-shadow:none!important}

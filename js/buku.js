@@ -2,7 +2,7 @@
    ("BUKU <nama> 1-96", kemudian gambar / PDF; caption JAWAPAN untuk halaman jawapan), muka surat tertinggal / kabur, dan
    semakan soalan "tak pasti". Mac mini (buku_read.py) tulis well/bk-maliq (indeks), well/bk-maliq-<buku>-<n> (soalan) dan
    well/bk-maliq-<buku>-key. Ibu bapa hanya ubah: skip (bukan halaman soalan), buang amaran, betulkan jawapan (fx:1). 0 token di sini. */
-const BKU={open:'',rv:''};
+const BKU={open:'',rv:'',mo:''};
 const bkIdx=()=>WL()['bk-maliq']||{};
 const bkBooks=()=>Object.entries(bkIdx().b||{}).map(([id,b])=>Object.assign({id},b)).sort((a,b)=>String(a.n).localeCompare(String(b.n)));
 function bkStat(b){const pg=b.pg||{},ns=Object.keys(pg).map(Number).sort((x,y)=>x-y),sk=b.skip||{},last=Math.max(b.last||0,ns.length?ns[ns.length-1]:0),miss=[];
@@ -30,18 +30,27 @@ function bkQwRow(b,ms){const pg=bxPg(b.id,ms),w=(pg&&pg.qw)||{},m=w.m||[],t=w.t|
     `<small>${m.length?'Kalau betul tertinggal, snap semula muka surat ni dan hantar dengan caption <b>BUKU '+esc(b.n||'')+'</b>. ':''}${t.length?'Lukis / warna patut buat dalam buku sahaja. ':''}Kalau semua okay, tekan Okay.</small>`+
     (P.img?`<details class="bkpg"><summary>Tengok halaman</summary><img src="blob/${encodeURIComponent(P.img)}" alt="Muka surat ${esc(ms)}" loading="lazy"></details>`:'')+
     `<div class="cjrow wrap">${t.length?`<button class="mini" data-bk="qwbk|${esc(b.id)}|${esc(ms)}">Jadikan buku sahaja</button>`:''}<button class="mini" data-bk="plok|${esc(id)}">Okay</button></div></div>`}
+/* 11 Dis (Kids kemas, Mira "okay boleh"): baris dikumpul ikut buku, satu baris 44 px setiap buku; tekan buku = butiran (BKU.mo) */
+const BK_SUM={key:['kunci belum ada'],miss:['tiada'],bad:['kabur'],un:['soalan tak pasti'],pel:['pelik'],qw:['semak nombor']};
 function bkMama(){if(wkid())return'';const L=bkMamaItems();if(!L.length)return'';
   const row=(ic,t,sub,btn)=>`<div class="bkal bkmi"><b>${ic} ${t}</b>${sub?`<small>${sub}</small>`:''}${btn?`<div class="cjrow wrap">${btn}</div>`:''}</div>`;
-  let h=`<div class="card bkmama" data-ck="bkmama"><div class="head"><h2>📋 Mama perlu semak (${L.length})</h2></div><p class="note">Buku latihan Maliq. Siap semak, baris hilang sendiri.</p>`;
-  L.forEach(it=>{const b=it.b,n=esc(b.n||'Buku');
-    if(it.k==='exp')h+=row('⏳','Scan semua buku sebelum 1 Jan 2027','Kunci AI untuk baca buku tamat 1 Jan. Hantar semua buku latihan yang belum dihantar ke group Telegram sekarang.',`<button class="mini" data-bk="plok|exp2027">Semua buku dah dihantar</button>`);
-    else if(it.k==='key')h+=row('🔑',n+': kunci jawapan belum ada','Hantar PDF atau gambar halaman Jawapan ke group Telegram, tanpa tulis apa-apa. Buku ni terkunci untuk Maliq sampai kunci masuk.','');
-    else if(it.k==='miss')h+=row('📷',n+': tiada muka surat '+esc(bkRange(it.s.miss)),'Snap dan hantar dengan caption <b>BUKU '+n+'</b>.',`<button class="mini" data-bk="skip|${esc(b.id)}">Bukan halaman soalan</button>`);
-    else if(it.k==='bad')h+=row('🌫️',n+': '+(it.x.ms?'m/s '+esc(it.x.ms):'satu gambar')+', '+esc(it.x.why),'Snap semula, hantar dengan caption <b>BUKU '+n+'</b>.',`<button class="mini" data-bk="unbad|${esc(b.id)}|${esc(it.x.id)}">Abaikan</button>`);
-    else if(it.k==='un')h+=row('❓',n+': '+it.s.un+' soalan tak pasti','Jawapan belum disahkan dengan kunci. Betulkan, atau tanda buku sahaja.',`<button class="mini" data-bk="rv|${esc(b.id)}">${BKU.rv===b.id?'Tutup':'Semak'}</button>`)+(BKU.rv===b.id?bkReview(b):'');
-    else if(it.k==='pel')h+=bkPelRow(b,it.p);
-    else if(it.k==='qw')h+=bkQwRow(b,it.ms)});
+  const det=it=>{const b=it.b,n=esc(b.n||'Buku');
+    if(it.k==='exp')return row('⏳','Scan semua buku sebelum 1 Jan 2027','Kunci AI untuk baca buku tamat 1 Jan. Hantar semua buku latihan yang belum dihantar ke group Telegram sekarang.',`<button class="mini" data-bk="plok|exp2027">Semua buku dah dihantar</button>`);
+    if(it.k==='key')return row('🔑',n+': kunci jawapan belum ada','Hantar PDF atau gambar halaman Jawapan ke group Telegram, tanpa tulis apa-apa. Buku ni terkunci untuk Maliq sampai kunci masuk.','');
+    if(it.k==='miss')return row('📷',n+': tiada muka surat '+esc(bkRange(it.s.miss)),'Snap dan hantar dengan caption <b>BUKU '+n+'</b>.',`<button class="mini" data-bk="skip|${esc(b.id)}">Bukan halaman soalan</button>`);
+    if(it.k==='bad')return row('🌫️',n+': '+(it.x.ms?'m/s '+esc(it.x.ms):'satu gambar')+', '+esc(it.x.why),'Snap semula, hantar dengan caption <b>BUKU '+n+'</b>.',`<button class="mini" data-bk="unbad|${esc(b.id)}|${esc(it.x.id)}">Abaikan</button>`);
+    if(it.k==='un')return row('❓',n+': '+it.s.un+' soalan tak pasti','Jawapan belum disahkan dengan kunci. Betulkan, atau tanda buku sahaja.',`<button class="mini" data-bk="rv|${esc(b.id)}">${BKU.rv===b.id?'Tutup':'Semak'}</button>`)+(BKU.rv===b.id?bkReview(b):'');
+    if(it.k==='pel')return bkPelRow(b,it.p);
+    if(it.k==='qw')return bkQwRow(b,it.ms);return''};
+  const G={},ord=[];L.forEach(it=>{const k=it.k==='exp'?'':it.b.id;if(!G[k]){G[k]=[];ord.push(k)}G[k].push(it)});
+  let h=`<div class="card bkmama km" data-ck="bkmama"><div class="kmh">Buku perlu semak (${L.length})</div>`;
+  ord.forEach(k=>{const I=G[k];if(!k){h+=I.map(det).join('');return}
+    const b=I[0].b,op=BKU.mo===k,c={};I.forEach(it=>{const v=it.k==='miss'?it.s.miss.length:it.k==='un'?it.s.un:1;c[it.k]=(c[it.k]||0)+v});
+    const sum=Object.keys(BK_SUM).filter(x=>c[x]).map(x=>x==='key'?BK_SUM.key[0]:c[x]+' '+BK_SUM[x][0]).join(' · ');
+    h+=`<button class="kmr" data-bk="mo|${esc(k)}" aria-expanded="${op}"><span class="kmic">${esc(bkAbbr(b))}</span><span class="kmt"><b>${esc(b.n||'Buku')}</b><small>${esc(sum)}</small></span><i class="kmn">${I.length}</i><span class="kmch" aria-hidden="true">${op?'⌄':'›'}</span></button>`+(op?`<div class="kmdet">${I.map(det).join('')}</div>`:'')});
   return h+`</div>`}
+/* singkatan subjek untuk petak ikon (EN, SN, MT, BM ...) */
+const bkAbbr=b=>{const n=String(b.n||'').toLowerCase(),sj=(/sains|science/.test(n)?'sn':/english|inggeris/.test(n)?'bi':/matemat|math/.test(n)?'mt':/melayu/.test(n)?'bm':/islam/.test(n)?'pi':/jawi/.test(n)?'jw':b.sj||'');return({sn:'SN',bi:'EN',mt:'MT',bm:'BM',pi:'PI',jw:'JW'})[sj]||String(b.n||'B').slice(0,2).toUpperCase()};
 /* Maliq: butang "Soalan ni pelik" (i = -1 muka surat). Lapor sahaja, soalan tetap perlu dijawab (tak boleh jadi jalan pintas) */
 const bxPelId=i=>BX.k+'|'+i;
 function bxPelB(i){if(!bxMe())return'';const id=bxPelId(i),w=i<0?'Muka surat':'Soalan';return(bxD().pl||[]).some(p=>p&&p.id===id)?`<p class="bxsub c bxpeld">✓ Mama akan semak ${w.toLowerCase()} ni</p>`:`<button class="bxpel" data-bx="pel|${i}">🤔 ${w} ni pelik</button>`}
@@ -90,6 +99,7 @@ function bkRecount(bid,ms){const I=bkIdx(),b=(I.b||{})[bid];if(!b||!b.pg[ms])ret
 function bkClick(el,d){if(d.bk==null)return false;const[a,x,y,z]=d.bk.split('|'),R=()=>(render(true),true);if(wkid())return true;const I=bkIdx(),b=(I.b||{})[x];
   if(a==='open'){BKU.open=BKU.open===x?'':x;BKU.rv='';return R()}
   if(a==='rv'){BKU.rv=BKU.rv===x?'':x;return R()}
+  if(a==='mo'){BKU.mo=BKU.mo===x?'':x;BKU.rv='';return R()}
   if(a==='plok'){const D=hpDoc();if(D){D.bxpl=D.bxpl||{};D.bxpl[d.bk.slice(5)]=Date.now();hpSaveD();toast('Ditanda okay.')}return R()}
   if(!b)return R();
   if(a==='qwbk'){const P=b.pg[y],D=P&&bkDoc(x,P.c),pg=D&&D.pg&&D.pg[y],t=(pg&&pg.qw&&pg.qw.t)||[];if(!pg)return R();
@@ -369,7 +379,7 @@ function ukAct(s){const[a,x]=s.split('|'),v=UK.V[UK.L[UK.i]];
 /* ---------- topik lemah (laporan Kids › Maliq; cuti_push.py weak_topics MESTI sama, push Ahad 9 malam) ---------- */
 function bxTopic(t){t=String(t||'');const u=t.match(/Unit\s*\d+\s+([A-Za-z][^-–()]*)/);if(u)return u[1].trim().slice(0,40);
   const P=t.split(/\s[-–]\s/).map(x=>x.replace(/\([^)]*\)?/g,'').trim()).filter(x=>x&&!/^unit/i.test(x));return(P.length?P[P.length-1]:t.trim()).slice(0,40)||'Latihan'}
-function bxWeak(t0){const D=bxD(),n={},add=(bid,ms,c)=>{const pg=bxPg(bid,ms),k=((pg&&pg.sj)||bxBook(bid).sj||'')+'\u0001'+bxTopic(pg&&pg.t);n[k]=(n[k]||0)+c};
-  Object.entries(D.r||{}).forEach(([k,r])=>{if(!r||(r.done||0)<t0)return;const[bid,ms]=k.split('|'),bad=Object.values(r.a||{}).filter(a=>a&&a.m===0).length;if(bad)add(bid,ms,bad)});
-  Object.entries(D.uk||{}).forEach(([i,u])=>{if(u&&u.m===0&&(u.t||0)>=t0){const[bid,ms]=i.split('|');add(bid,ms,1)}});
+function bxWeak(t0,t1){t1=t1||Infinity;const D=bxD(),n={},add=(bid,ms,c)=>{const pg=bxPg(bid,ms),k=((pg&&pg.sj)||bxBook(bid).sj||'')+'\u0001'+bxTopic(pg&&pg.t);n[k]=(n[k]||0)+c};
+  Object.entries(D.r||{}).forEach(([k,r])=>{if(!r||(r.done||0)<t0||r.done>=t1)return;const[bid,ms]=k.split('|'),bad=Object.values(r.a||{}).filter(a=>a&&a.m===0).length;if(bad)add(bid,ms,bad)});
+  Object.entries(D.uk||{}).forEach(([i,u])=>{if(u&&u.m===0&&(u.t||0)>=t0&&u.t<t1){const[bid,ms]=i.split('|');add(bid,ms,1)}});
   return Object.entries(n).filter(([,c])=>c>=2).map(([k,c])=>{const[sj,tt]=k.split('\u0001');return{sj,tt,c}}).sort((a,b)=>b.c-a.c)}

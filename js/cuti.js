@@ -16,7 +16,7 @@ const CJK='maliq',CJ_VAPID='BLmDBHVHZjBUCr7-KvCPbfaXfHWCI5TFHdW689MyFyZUmdSE5BZE
 const CJ_TY={task:'Kerja',play:'Main',screen:'Skrin',rest:'Rehat'};
 const CJ_MO={a:'😀',b:'🙂',c:'😩'};
 const CJ_NO=['Belum siap lagi','Kurang kemas, buat semula','Mama nak tengok dulu'];
-const CJ={vo:{},xt:{},nt:{},xo:false,rej:null,ed:null,edt:'wd',push:'',dk:{}};
+const CJ={vo:{},xt:{},xs:{},nt:{},xo:false,rej:null,ed:null,edt:'wd',push:'',dk:{}};
 /* <details> buka / tutup kekal bila app render semula (toggle tak bubble, jadi guna capture) */
 document.addEventListener('toggle',e=>{const t=e.target,k=t&&t.dataset&&t.dataset.dk;if(!k)return;const was=!!CJ.dk[k];CJ.dk[k]=t.open;if(t.open&&!was&&k==='rep')render(true)},true);
 /* langkah kecil lalai ikut nama blok (penambahbaikan 2) */
@@ -352,8 +352,8 @@ function cjPendRows(list){return list.map(p=>{const key=p.d+'|'+p.id,b=cjFind(p.
   const sg=b.lt?cjSug(p.d,b):null,vo=CJ.vo[key]!=null?CJ.vo[key]:sg?sg.v:null;
   const sel=sg?`<label class="cjvo">⏱ ${p.bx?p.bx[0]+' / '+p.bx[1]+' muka surat · ':''}${sg.ot?'On time ⚡':p.bx&&p.bx[0]<p.bx[1]?'Tak habis':'Lewat'} · markah <select class="txt sel" id="cjvo-${esc(p.d+p.id)}" data-cjvo="${esc(key)}">${(p.bx?Array.from({length:(+b.p||0)+1},(_,i)=>(+b.p||0)-i):[...new Set([+b.p||0,Math.max(1,Math.round((+b.p||0)*.6)),Math.max(1,Math.round((+b.p||0)*.2))])]).map(v=>`<option ${v===vo?'selected':''}>${v}</option>`).join('')}</select></label>`:'';
   return`<div class="cjp"><div class="cjp-m"><b>${esc(b.n)}</b> <span class="cjpts">+${(vo!=null?vo:+b.p||0)+(CJ.xt[key]||0)}</span>${sel}<small>${p.d===cjToday()?'':esc(dm(new Date(p.d+'T12:00')))+' · '}${cjWhen(p.t)}${p.mo?' '+CJ_MO[p.mo]:''}${cjMiTx(p)}${x&&x.s==='no'?' · hantar semula':''}</small>${p.nt?`<span class="cjnt">"${esc(p.nt)}"</span>`:''}</div>
-   <div class="cjp-a"><button class="mini hpyes" data-cj="ok|${p.d}|${p.id}">✓ Sahkan</button><button class="mini" data-cj="rej|${p.d}|${p.id}" aria-label="Minta buat lagi">✕</button></div>
-   <div class="cjxt"><span>⭐ Extra</span>${CJ_XT.map(n=>`<button data-cj="xt|${p.d}|${p.id}|${n}" aria-pressed="${CJ.xt[key]===n}">+${n}</button>`).join('')}</div>
+   <div class="cjp-a"><button class="mini cjxsb" data-cj="xst|${p.d}|${p.id}" aria-pressed="${!!(CJ.xs[key]||CJ.xt[key])}" aria-label="Extra untuk ${esc(b.n)}">★${CJ.xt[key]?'+'+CJ.xt[key]:''}</button><button class="mini" data-cj="rej|${p.d}|${p.id}" aria-label="Minta buat lagi">✕</button><button class="mini hpyes" data-cj="ok|${p.d}|${p.id}" aria-label="Sahkan ${esc(b.n)}">✓</button></div>
+   ${CJ.xs[key]||CJ.xt[key]?`<div class="cjxt"><span>⭐ Extra</span>${CJ_XT.map(n=>`<button data-cj="xt|${p.d}|${p.id}|${n}" aria-pressed="${CJ.xt[key]===n}">+${n}</button>`).join('')}</div>`:''}
    ${CJ.rej===key?`<div class="cjrej">${CJ_NO.map((r,i)=>`<button class="pill" data-cj="no|${p.d}|${p.id}|${i}">${esc(r)}</button>`).join('')}</div>`:''}</div>`}).join('')}
 /* 8 Dis 2026 (Mira): Maliq tekan siap = pop up di phone ibu bapa (app terbuka, atau selepas tekan notifikasi). Terbaru dulu, extra satu tekan. NANTI = tutup sampai app dibuka semula / ada yang baru */
 const CJ_XT=[1,2,3,5,10],cjPKey=p=>p.d+'|'+p.id+'|'+p.t;
@@ -568,6 +568,7 @@ function cjClick(b,d){if(d.cj==null)return false;const[a,x,y,z]=d.cj.split('|'),
   if(a==='okall'){const p=cjPend();let t=0;p.forEach(q=>{const k=q.d+'|'+q.id;t+=cjDecide(q.d,q.id,true,'',CJ.vo[k],CJ.xt[k]);delete CJ.vo[k];delete CJ.xt[k]});hpSaveD();toast(p.length+' misi disahkan, +'+t+' mata.');return R()}
   if(a==='fbok'){D.cjfb=Math.max(+D.cjfb||0,+x||0);hpSaveD();return R()}
   if(a==='xt'){const k=x+'|'+y;CJ.xt[k]=CJ.xt[k]===+z?0:+z;return R()}
+  if(a==='xst'){const k=x+'|'+y;CJ.xs[k]=!CJ.xs[k];return R()}   /* Kids kemas (11 Dis): Extra +1..+10 di belakang butang ★ */
   if(a==='rej'){CJ.rej=CJ.rej===x+'|'+y?null:x+'|'+y;return R()}
   if(a==='no'){delete CJ.vo[x+'|'+y];delete CJ.xt[x+'|'+y];cjDecide(x,y,false,CJ_NO[+z]||'');hpSaveD();CJ.rej=null;toast('Maliq diminta buat lagi.');return R()}
   if(cjParAct(D,a,x,y))return R();

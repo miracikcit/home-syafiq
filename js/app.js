@@ -1266,7 +1266,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='
 document.addEventListener('focusout',()=>setTimeout(()=>{if(dirty)render()},0));
 
 try{const a=localStorage.getItem('main'),f=localStorage.getItem('ft');if(MAIN.some(x=>x[0]===a))S.main=a;if(FTP.concat(FTB).some(x=>x[0]===f))S.ft=f;const fp=localStorage.getItem('fp');if(FP.some(x=>x[0]===fp))S.fp=fp}catch(_){}
-try{if(/[?&]kids=1/.test(location.search)){S.main='kids';history.replaceState(null,'',location.pathname)}const k=localStorage.getItem('kid');if(['maliq','musa'].includes(k))S.kid=k}catch(_){}   /* tab Kids (kids.js) */
+try{if(/[?&]kids=1/.test(location.search)){S.main='kids';history.replaceState(null,'',location.pathname)}const k=localStorage.getItem('kid');if(['maliq','musa'].includes(k))S.kid=k;const km=localStorage.getItem('kmt');if(km)S.kmt=km}catch(_){}   /* tab Kids (kids.js) */
 render(true);
 (async()=>{await HS.ready();db=await (window.claude&&window.claude.use?window.claude.use('db'):null);
   if(!db){S.msg='Data tak dapat dibuka. Tutup dan buka semula app.';return render(true)}
