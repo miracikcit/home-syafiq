@@ -296,8 +296,8 @@ function apGameEnd(){const g=AP.g;g.end=1;g.t1=Date.now();if(!apMe())return;cons
   if(b.b==null||g.ok>b.b||(g.ok===b.b&&Math.round(secs)<(b.bt||999))){b.b=g.ok;b.bt=Math.round(secs)}
   if(g.ok===10&&secs<=40&&!b.ko){b.w=b.w||[];b.w.push(Date.now());if(b.w.length>=3){b.ko=Date.now();g.ko=1;setTimeout(()=>hpPop('KALAH!!!'),200)}else setTimeout(()=>hpPop('SEMPURNA!'),200)}
   if(b.ko&&!g.ko&&g.ok>=8&&apDue().some(d=>d.k==='f'+g.n)){(P.rv['f'+g.n]=P.rv['f'+g.n]||[]).push(TODAY);g.rv=1}
-  apSaveK();cjAutoSf(g.ok)}
-function apQuizEnd(){const q=AP.q;q.end=1;q.t1=Date.now();const sc=q.ans.filter((a,i)=>a===q.qs[i].c).length,secs=Math.round((q.t1-q.t0)/1000);if(apMe())setTimeout(()=>cjAuto('sifir','Pop Quiz '+sc+'/'+q.qs.length),900);
+  apSaveK();if(typeof ktXEnd==='function'&&ktXEnd('sf'))g.won=1;cjAutoSf(g.ok)}
+function apQuizEnd(){const q=AP.q;q.end=1;q.t1=Date.now();if(typeof ktXEnd==='function')ktXEnd('pq');const sc=q.ans.filter((a,i)=>a===q.qs[i].c).length,secs=Math.round((q.t1-q.t0)/1000);if(apMe())setTimeout(()=>cjAuto('sifir','Pop Quiz '+sc+'/'+q.qs.length),900);
   if(q.mode!=='daily'||apMyQz())return;const Qb=apQStats().best;
   if(apMe()){const P=apKW();P.qz[TODAY]=[sc,secs,Date.now()];apSaveK();q.pts=AP_PT.q(sc);q.rec=!Qb||sc>Qb[0]||(sc===Qb[0]&&secs<Qb[1]);hpPop(sc>=20?'20/20!!!':sc+'/20')}
   else if(!wkid()){const A=apDW();if(!A)return;const w=wme();A.qz[w]=A.qz[w]||{};A.qz[w][TODAY]=[sc,secs];hpSaveD()}}

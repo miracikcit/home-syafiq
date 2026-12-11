@@ -2472,7 +2472,7 @@ div.hfnow,div.hfcard{cursor:default}
 .kto button{min-height:92px;border:0;border-radius:20px;background:#fff;color:#13214a;padding:10px 14px;font:700 clamp(24px,4vw,32px)/1.2 "Fredoka",system-ui,sans-serif;cursor:pointer;overflow-wrap:anywhere}
 .ktpicks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;width:100%}
 .ktpick{display:grid;justify-items:center;gap:6px;min-height:150px;border:3px solid #1B1B1F;border-radius:20px;box-shadow:0 6px 0 #1B1B1F;padding:12px;color:#1B1B1F;font-family:"Fredoka",system-ui,sans-serif;cursor:pointer}
-.ktpick.t{background:#ffb877}.ktpick.e{background:#ffe3a8}.ktpick .ktic{width:84px;height:84px;margin:0}.ktpick b{font-size:23px;line-height:1.1}
+.ktpick.t{background:#ffb877}.ktpick.e{background:#ffe3a8}.ktpick.s{background:#cfe0ff}.ktpick.q{background:#ffd0c8}.ktpick .ktic{width:84px;height:84px;margin:0}.ktpick b{font-size:23px;line-height:1.1}
 .ktpick em{font-style:normal;font-weight:700;font-size:21px;background:#e8443a;color:#fff;border-radius:12px;padding:4px 12px}.ktpick:active{transform:translateY(4px);box-shadow:none}
 .ktoff .cjbox{width:min(560px,100%)}
 .ktbar{background:#3a2306;border:3px solid #ffd23f;border-radius:24px;padding:16px;margin:12px 0;display:grid;gap:12px;color:#fff}.ktbh{display:flex;align-items:center;gap:10px;font:600 23px "Fredoka",system-ui,sans-serif}.ktbh b{color:#ffd23f}.ktbar .ktpick{min-height:120px}

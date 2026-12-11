@@ -4,7 +4,7 @@
  *     (kali ke-2 dan ke-3 notis "Cuba dulu", lepas tu Panggil Mama), KT_LIM sehari, dikira asing dari had Diari / Misi Otak. Jawapan disimpan, dibuka semula percuma.
  *  Jawapan bocor: ayat yang ada kunci soalan dibuang (ktSafe di sini untuk kamus, cuti_push.py untuk AI). Kunci TAK dihantar kepada AI.
  * Topeng Kata v2: pelajaran kata dasar → soalan ayat / kata dasar / ejaan → skrin penuh BETUL / SALAH dengan pecahan perkataan. Dalam soalan sebut "imbuhan", bukan "topeng". Imbuhan dikira ktImb (kod), bukan AI. 0 token.
- * Extra points: selepas setiap latihan (blok lt) tawaran satu pusingan Topeng Kata dan satu pusingan Eja Hero, +2 setiap satu, terus masuk, luar had A+ (nc).
+ * Extra points: selepas setiap latihan (blok lt) tawaran 2 game berpusing (Topeng Kata / Eja Hero / Raksasa Sifir / Pop Quiz, ktPair), +2 setiap satu, terus masuk, luar had A+ (nc).
  * Data well/p-maliq-kata (tablet tulis): log:[{t,w,s:'k' kamus|'a' AI|'c' simpanan|'m' terus panggil Mama,b,ms,no,sj,h}], c:{soalan|perkataan:{m,c,m2,x,d}}, a:{soalan:{d,w:{perkataan:id}}},
  *   g:{perkataan:{ok:[tarikh],no:tarikh}}, r:{'tarikh|blok':{tp:masa,ej:masa}} (JANGAN buang r lama: mata dikira dari sini), p:{tarikh:[betul,jumlah,pusingan]}, l:[tarikh pelajaran kata dasar dah dibaca] */
 const KT_LIM=20,KT_Q=3,KT_PT=2,KT_N=5;
@@ -180,21 +180,31 @@ function ktGAct(s){const[a,x]=s.split('|'),g=KTG,q=g.L[g.i];
   if(a==='next'){try{speechSynthesis.cancel()}catch(_){}g.i++;g.r=null;if(g.i>=g.L.length){const P=ktW(),t=cjToday(),d=P.p[t]||[0,0,0];P.p[t]=[d[0]+g.sc,d[1]+KT_N,d[2]+1];Object.keys(P.p).sort().slice(0,-60).forEach(k=>delete P.p[k]);g.end=1;g.won=ktClaim(g.ref,'tp');ktSave();if(!g.ref&&typeof cjAuto==='function')cjAuto('topeng','Topeng Kata '+g.sc+'/'+KT_N)}return ktGDraw(1)}}
 
 /* ---------- extra points lepas latihan ---------- */
-/* latihan hari ni yang dah dihantar dan pusingan k ('tp' / 'ej') belum dituntut */
+/* 11 Dis 2026 (Mira "asyik sama"): extra berpusing antara game Markas Hero. Setiap latihan (ref) dapat 2 game ikut hash ref, jadi lain-lain setiap kali. */
+const KT_XG=[['tp','Topeng Kata','t',()=>ktIc('topeng')],['ej','Eja Hero','e',()=>ktIc('eja')],['sf','Raksasa Sifir','s',()=>'<img class="ktic" src="img/hq/t-sifir.webp" alt="">'],['pq','Pop Quiz','q',()=>'<img class="ktic" src="img/hq/t-quiz.webp" alt="">']];
+function ktPair(ref){let h=7;for(const c of String(ref))h=(h*31+c.charCodeAt(0))>>>0;const n=KT_XG.length,a=h%n,b=(a+1+(h>>>4)%(n-1))%n;return[KT_XG[a],KT_XG[b]]}
+let ktXr=null;   /* extra Raksasa / Pop Quiz yang sedang dimain: {k,ref}; dituntut di apGameEnd / apQuizEnd */
+function ktXEnd(k){if(!ktXr||ktXr.k!==k)return 0;const r=ktXr.ref;ktXr=null;return ktClaim(r,k)}
+/* latihan hari ni yang dah dihantar dan pusingan k belum dituntut (hanya game dalam pasangan latihan tu) */
 function ktOut(k){if(!bxMe()||!S.ready)return[];const d=cjToday(),R=ktD().r||{};let L=[];
   if(cjOn(d))L=cjDay(d).filter(b=>b.k==='task'&&b.lt&&['wait','ok'].includes(cjSt(d,b.id))).map(b=>d+'|'+b.id);
   else{const p=bxPlan();if(p.length&&p.every(bxDone))L=[d+'|buku']}
-  return L.filter(r=>!(R[r]||{})[k])}
+  return L.filter(r=>!(R[r]||{})[k]&&ktPair(r).some(g=>g[0]===k))}
 function ktClaim(ref,k){if(!ref||!/^\d{4}-\d\d-\d\d\|/.test(ref))return 0;const P=ktW(),r=P.r[ref]=P.r[ref]||{};if(r[k])return 0;r[k]=Date.now();ktSave();try{cjBoom();cjSound('win')}catch(_){}return 1}
-function ktEvents(){const R=ktD().r||{},ev=[];Object.keys(R).forEach(ref=>{if(!/^\d{4}-\d\d-\d\d\|/.test(ref))return;[['tp','Topeng Kata'],['ej','Eja Hero']].forEach(([k,n])=>{const t=+R[ref][k];if(t)ev.push({id:'kt'+k+ref,t,v:KT_PT,n:'Extra lepas latihan · '+n,nc:1})})});return ev}
-function ktTwo(ref){const a=ktOut('tp').includes(ref),b=ktOut('ej').includes(ref);return(a?`<button class="ktpick t" data-ktq="tp|${esc(ref)}">${ktIc('topeng')}<b>TOPENG KATA</b><em>+${KT_PT} POINTS</em></button>`:'')+(b?`<button class="ktpick e" data-ktq="ej|${esc(ref)}">${ktIc('eja')}<b>EJA HERO</b><em>+${KT_PT} POINTS</em></button>`:'')}
-function ktStart(s){const i=s.indexOf('|'),k=s.slice(0,i),ref=s.slice(i+1);if(!ktOut(k).includes(ref)){toast('Extra points ni dah diambil.');return render(true)}if(k==='tp')ktPlay(ref);else ejOpen(ref)}
+function ktEvents(){const R=ktD().r||{},ev=[];Object.keys(R).forEach(ref=>{if(!/^\d{4}-\d\d-\d\d\|/.test(ref))return;KT_XG.forEach(([k,n])=>{const t=+R[ref][k];if(t)ev.push({id:'kt'+k+ref,t,v:KT_PT,n:'Extra lepas latihan · '+n,nc:1})})});return ev}
+function ktTwo(ref){return ktPair(ref).filter(g=>ktOut(g[0]).includes(ref)).map(([k,n,c,ic])=>`<button class="ktpick ${c}" data-ktq="${k}|${esc(ref)}">${ic()}<b>${n.toUpperCase()}</b><em>+${KT_PT} POINTS</em></button>`).join('')}
+function ktStart(s){const i=s.indexOf('|'),k=s.slice(0,i),ref=s.slice(i+1);if(!ktOut(k).includes(ref)){toast('Extra points ni dah diambil.');return render(true)}
+  if(k==='tp')return ktPlay(ref);if(k==='ej')return ejOpen(ref);
+  ktXr={k,ref};S.main='kap';S.person=null;AP.sh=null;AP.g=null;AP.kq=null;AP.sel=null;
+  if(k==='sf'){AP.v='sifir';toast('Lawan mana-mana raksasa satu pusingan, dapat +'+KT_PT+'!')}
+  else{const cf=apCfg();AP.q={mode:'latih',qs:apQGen(String(Math.random()),+cf.ql||2,cf.ops),i:0,ans:[],cur:'',t0:Date.now()};AP.anim=-1;AP.v='quiz'}
+  window.scrollTo(0,0);render(true)}
 /* pop up selepas "Okay ke, Maliq?" */
 function ktOffer(o){const ref=o.d+'|'+o.id,two=ktTwo(ref);if(!two){cjNext();return}const el=document.createElement('div');el.id='cjpop';el.className='cjpop cj-win cjask ktoff';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Nak extra points?');
   el.innerHTML=`<div class="cjrays" aria-hidden="true"></div><div class="cjbox">${blHero('point','pop')}<span class="cjbig">NAK EXTRA POINTS?</span><span class="cjsub">Pop quiz! Habiskan satu pusingan, terus dapat <b>+${KT_PT} Hero Points</b>.</span><div class="ktpicks">${two}</div><button class="cjno2" data-ktq="">Nanti dulu</button></div>`;
   document.body.appendChild(el);try{cjSound('start')}catch(_){}let end=0;el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-ktq]');if(!b||end)return;end=1;const s=b.dataset.ktq;el.classList.add('out');setTimeout(()=>{el.remove();if(s)ktStart(s);cjNext()},220)})}
 /* jalur dalam Jadual: extra yang belum diambil hari ni (kekal nampak kalau dia tekan Nanti dulu) */
-function ktBar(){const L=[...new Set(ktOut('tp').concat(ktOut('ej')))];if(!L.length)return'';const n=(ktOut('tp').length+ktOut('ej').length)*KT_PT;return`<div class="ktbar"><span class="ktbh">${ktIc('hadiah')}<span>EXTRA <b>+${n} POINTS</b> menunggu kau!</span></span><div class="ktpicks">${ktTwo(L[0])}</div></div>`}
+function ktBar(){const A=KT_XG.map(g=>ktOut(g[0])),L=[...new Set([].concat(...A))];if(!L.length)return'';const n=A.reduce((t,x)=>t+x.length,0)*KT_PT;return`<div class="ktbar"><span class="ktbh">${ktIc('hadiah')}<span>EXTRA <b>+${n} POINTS</b> menunggu kau!</span></span><div class="ktpicks">${ktTwo(L[0])}</div></div>`}
 function ktTile(me){const p=(ktD().p||{})[cjToday()],out=me&&ktOut('tp').length;return`<button class="apworld ejtile" data-ktt="${me?'play':'pv'}" style="background:#FFD9B8">${typeof apTh==='function'?apTh('topeng'):''}<span class="apic">${ktIc('topeng')}</span><b>Topeng Kata</b><small>${out?'+'+KT_PT+' points menunggu':p?'Hari ni '+p[0]+' / '+p[1]+' betul':'men-, meng-, mem-, meny-'}</small>${typeof apBar==='function'?apBar(p?100:0,'#E8443A'):''}</button>`}
 function ktClick(b,d){if(d.ktq!=null){if(d.ktq)ktStart(d.ktq);return true}if(d.ktt==='play'){ktPlay();return true}if(d.ktt){toast('Topeng Kata: tengok laporan dalam Kids › Maliq.');return true}return false}
 
@@ -210,7 +220,7 @@ function ktCard(){if(wkid())return'';const K=ktWeek(),ST={a:'Dah kuasai',b:'Seda
    <p class="note">7 hari lepas: ${K.n?`${K.rows.length} perkataan, ${K.n} kali tanya.${K.me?` <b>${K.me}</b> bermula dengan me-, mem-, men-, meng- atau meny-.`:''} ${K.ai} kali tanya AI, ${K.n-K.ai} tanpa token.`:'Maliq belum tekan Tak faham.'}</p>
    ${K.rows.slice(0,40).map(r=>row(esc(r.w),esc(KT_SJ[r.l.sj]||bxBook(r.l.b).n||'Buku')+' · m/s '+esc(r.l.ms)+' no. '+esc(r.l.no)+(r.h?' · panggil Mama':''),r.n+' kali',r.st)).join('')}
    ${K.wk.length?`<p class="note"><b>Topik lemah</b> (salah 2 kali atau lebih, termasuk ulang kaji)</p>`+K.wk.slice(0,6).map(w=>row(esc(w.tt),esc(KT_SJ[w.sj]||'Buku'),w.c+' salah','')).join(''):''}
-   ${K.g[2]?row('Topeng Kata',K.gd+' hari main, '+K.g[2]+' pusingan',K.g[0]+' / '+K.g[1]+' betul'):''}${K.ex?row('Extra lepas latihan','Topeng Kata + Eja Hero','+'+K.ex):''}</div></details></div>`}
+   ${K.g[2]?row('Topeng Kata',K.gd+' hari main, '+K.g[2]+' pusingan',K.g[0]+' / '+K.g[1]+' betul'):''}${K.ex?row('Extra lepas latihan','Topeng Kata, Eja Hero, Raksasa Sifir, Pop Quiz','+'+K.ex):''}</div></details></div>`}
 
 /* ---------- Cikgu Hero ingat semalam (11 Dis 2026, Mira pelan F, 0 token) ----------
  * Perkataan yang Maliq tanya Tak faham dalam 3 hari lepas (bukan hari ni) keluar dalam kad Misi Buku: "Semalam kau tanya X. Masih ingat?" + 3 pilihan maksud
