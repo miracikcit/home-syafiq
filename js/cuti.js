@@ -869,3 +869,18 @@ function cjParAct(D,a,d,id){const C=D.cj;if(!C)return false;const L=d&&/^\d{4}-/
     Object.keys(C.od||{}).forEach(k=>{if(k>d)cjOp(C.od[k],M.o,0)});hpSaveD();toast(n?'Disimpan untuk setiap hari.':'Jadual asal dah lain. Ubah melalui ✎ Ubah jadual.');return true}
   if(a==='mvu'){const M=CJ.ms;CJ.ms=null;if(M){Object.assign(C,M.old);hpSaveD();toast('Jadual balik asal.')}return true}
   return false}
+
+/* 12 Dis 2026 (Mira): Home tablet Maliq. Tarikh penting = khas Maliq (mula sekolah + acara Maliq / sekolah / kem akan datang).
+   Checklist = tugas WAJIB hari ni dari jadual (cjNeed: mengaji, buku latihan, pil wajib ...), tekan = tab Jadual. */
+const MQ_SEK='2027-01-04',MQ_TH='Tahun 4';   /* poster Cuti sekolah 2027 Kumpulan B: 1-3 Jan cuti akhir 2026 */
+function mqDates(){const t=cjToday(),dd=d=>Math.round((new Date(d+'T00:00')-new Date(t+'T00:00'))/864e5),o=[];
+  if(t<=MQ_SEK)o.push({ic:'🎒',n:'Mula sekolah '+MQ_TH,d:dd(MQ_SEK)});
+  const rx=/\b(maliq|kem|camp|askar|soldier|sekolah)\b/i;
+  Object.values(S.events||{}).filter(e=>e&&e.date>=t&&(((e.who||[]).includes('maliq'))||e.type==='sekolah'&&!(e.who||[]).length||rx.test(e.title||''))).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)
+   .forEach(e=>{const tt=ETM[e.type]||ETM.lain;o.push({ic:tt[2],n:String(e.title||'').replace(/\s*Maliq\b/i,''),d:dd(e.date)})});
+  const sk=o[0]&&o[0].ic==='🎒'&&o[0].n.startsWith('Mula sekolah')?o.shift():null;o.sort((a,b)=>a.d-b.d);const L=(sk?[sk]:[]).concat(o.slice(0,sk?2:3));   // mula sekolah sentiasa di atas
+  return`<div class="sbox sdates mqd"><span class="lab">Tarikh penting</span>${L.length?L.map(x=>`<span class="dt"><span aria-hidden="true">${x.ic}</span><span>${esc(x.n)} · <b class="mqdd">${x.d===0?'hari ni!':x.d===1?'esok!':x.d+' hari'}</b></span></span>`).join(''):'<small>Tiada acara akan datang</small>'}</div>`}
+function mqCk(){const d=cjToday(),N=(typeof cjDay==='function'?cjDay(d):[]).filter(b=>b.k==='task'&&!/^solat/i.test(b.n||'')).map(b=>({id:b.id,n:String(b.rn||b.n||'').replace(/^Latihan \d+\s*·\s*/,'')})),   // blok tugas (mengaji, latihan, buku ...), tanpa solat & pil kecil
+  st=x=>cjSt(d,x.id),dn=N.filter(x=>['ok','wait'].includes(st(x))).length,left=N.filter(x=>!['ok','wait'].includes(st(x)));
+  return`<button class="sbox mqck" data-main="kj" aria-label="Buka jadual hari ni"><span class="mqck-h"><b class="ckn">Wajib hari ni</b>${N.length?`<span class="mqck-n">${dn} / ${N.length}</span>`:''}</span>`+
+   (N.length?(left.length?`<span class="mqck-l">${left.slice(0,4).map(x=>`<span>☐ ${esc(String(x.n||'').replace(/^Bonus · /,''))}</span>`).join('')}${left.length>4?`<small>+${left.length-4} lagi</small>`:''}</span>`:'<small>Semua siap! Hebat Maliq 🎉</small>'):'<small>Tiada tugas wajib hari ni</small>')+`</button>`}

@@ -2794,3 +2794,13 @@ button.kmr{cursor:pointer}button.kmr:active{background:#f4eee8}
 .hphb-r{font-size:16px!important;color:#CFE9FF!important}
 .kidbig[data-km="home"] #app .moodc{top:-24px}
 .kidbig[data-km="home"] #app .sdates .dt,.kidbig[data-km="home"] #app .sdates .dt span{white-space:normal;overflow:visible;text-overflow:clip}
+
+/* 12 Dis 2026: Home tablet Maliq, Tarikh penting khas + Wajib hari ni */
+.mqck{flex-direction:column;align-items:stretch;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.mqck-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mqck-n{font:700 18px Fredoka,system-ui,sans-serif;color:#FFB547;white-space:nowrap}
+.mqck-l{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.kidbig[data-km="home"] #app .mqck-l{font-size:19px;gap:6px}
+.kidbig[data-km="home"] #app .mqck-n{font-size:24px}
+.mqdd{font-size:inherit!important;font-weight:700!important;color:#FFB547;white-space:nowrap}
+.kidbig[data-km="home"] #app .frames{align-content:center;row-gap:16px}
