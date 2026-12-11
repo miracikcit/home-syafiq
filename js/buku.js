@@ -86,6 +86,11 @@ const bxSim=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/[?&]bxsim=1/.
 const bxMe=()=>(wkid()&&wme()==='maliq')||bxSim;
 const bxNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const bxEmo=(...a)=>{const s=bxNorm(a.join(' '));const m=BX_EMO.find(e=>new RegExp('\\b(?:'+e[0].source+')',e[0].flags).test(s));return m?m[1]:''};
+/* jawapan ayat (isi): Maliq MESTI jawab dulu; semak sendiri ikut perkataan kunci (11 Dis, Mira: tiada lagi tanda sendiri ✓) */
+const BX_STOP=new Set('dan yang di ke dari ialah iaitu adalah ini itu untuk dengan pada akan atau juga the a an is are of to in and or it'.split(' '));
+function bxWd(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(w=>w&&!BX_STOP.has(w))}
+function bxNear(a,b){if(a===b)return true;if(a.length>=4&&b.length>=4&&(a.startsWith(b.slice(0,4))&&Math.abs(a.length-b.length)<=2))return true;if(Math.abs(a.length-b.length)>1||a.length<4)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
+function bxIsiOk(u,A){if(bxOk(u,A))return true;const K=[...new Set(bxWd(A))],U=bxWd(u);if(!K.length||!U.length)return false;const hit=K.filter(k=>U.some(w=>bxNear(w,k))).length;return hit/K.length>=(K.length<=2?1:.6)}
 const bxOk=(o,a)=>{const O=bxNorm(o),A=bxNorm(a),O2=O.replace(/^[a-d] /,'');return!!A&&(O===A||O2===A||(A.length===1&&O[0]===A&&/^[a-d] /.test(O)))};
 const bxBlob=id=>'blob/'+encodeURIComponent(id);
 function bxPg(bid,ms){const b=(bkIdx().b||{})[bid];if(!b||!b.pg||!b.pg[ms])return null;return((bkDoc(bid,b.pg[ms].c)||{}).pg||{})[ms]||null}
@@ -181,7 +186,7 @@ function bxOpen(bid,ms,sid,x){if(!bxMe()){toast('Misi Buku dibuat di tablet Mali
   const same=!!sid&&!!bxEl()&&BX.bk===bid;BX.sid=sid||'';BX.x=x?1:0;BX.bk=bid;BX.k=bxKey(bid,ms);const r=bxR(BX.k);BX.i=0;BX.ans='';BX.pick=-1;BX.rev=0;BX.fix=[];BX.fi=0;
   let el=bxEl();if(!el){el=document.createElement('div');el.id='bxv';el.className='blv bxv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);
     el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(b&&b.dataset.ktq){ktStart(b.dataset.ktq);return}if(b&&b.dataset.bx&&!b.disabled)bxAct(b.dataset.bx)});
-    el.addEventListener('input',e=>{e.stopPropagation();if(e.target.id==='bxin')BX.ans=e.target.value.slice(0,200)});
+    el.addEventListener('input',e=>{e.stopPropagation();if(e.target.id==='bxin'){BX.ans=e.target.value.slice(0,200);const sb=el.querySelector('[data-bx="show"]');if(sb)sb.disabled=BX.ans.trim().length<2}});
     el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.id==='bxin'){e.preventDefault();bxAct('show')}})}
   if(r&&r.done){bxGo('done');return}
   if(r&&r.a){const qs=bxQs(pg,bid),n=qs.findIndex(q=>!r.a[q.i]);BX.i=n<0?qs.length:n;bxGo(n<0?'fixs':'q');return}
@@ -226,9 +231,9 @@ function bxDraw(){const el=bxEl();if(!el)return;const{bid,ms,pg}=bxCur();if(!pg)
       else{const ok=bxNumV(BX.ans)===bxNumV(q.A);h+=`<div class="bxcard"><div class="bxbig"><div class="bxemo">${ok?'✅':'❌'}</div><div><div class="bxsub">Kau jawab: ${esc(BX.ans)}</div><div class="bxans">${esc(q.A)}</div></div></div></div>`+
         ktVd(ok)+bxSay(ok?'cheer':'think',ok?'Bagus, kau jawab dengan betul!':'Jawapan betul <b>'+esc(q.A)+'</b>. Kita betulkan nanti.')+`<button class="bxbtn" data-bx="next">Seterusnya ▶</button>`}}
     else if(q.t==='isi'){
-      if(!BX.rev)h+=`<div class="bxinp"><input id="bxin" class="txt" value="${esc(BX.ans)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Taip atau tekan 🎤 pada papan kekunci" maxlength="200"></div><button class="bxbtn" data-bx="show">👀 Tunjuk jawapan</button>`;
-      else{const e=bxEmo(q.A)||'✅';h+=`<div class="bxcard"><div class="bxbig"><div class="bxemo">${e}</div><div>${BX.ans?`<div class="bxsub">Kau jawab: ${esc(BX.ans)}</div>`:''}<div class="bxans">${esc(q.A)}</div><div class="bxsub">dari kunci buku</div></div></div></div>`+
-        (q.ex?bxSay('talk',esc(q.ex)):'')+`<p class="bxsub c">Tanda ✓ atau ✗ dalam buku kau, lepas tu tekan:</p><div class="bxrow"><button class="bxbtn g" data-bx="mark|1">✓ Aku betul</button><button class="bxbtn r" data-bx="mark|0">✗ Aku salah</button></div>`}}
+      if(!BX.rev)h+=`<div class="bxinp"><input id="bxin" class="txt" value="${esc(BX.ans)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Taip atau tekan 🎤 pada papan kekunci" maxlength="200"></div><p class="bxsub c">Jawab dulu, baru boleh tengok jawapan</p><button class="bxbtn" data-bx="show" ${String(BX.ans||'').trim().length<2?'disabled':''}>👀 Semak jawapan aku</button>`;
+      else{const ok=bxIsiOk(BX.ans,q.A);h+=`<div class="bxcard"><div class="bxbig"><div class="bxemo">${ok?'✅':'❌'}</div><div><div class="bxsub">Kau jawab: ${esc(BX.ans)}</div><div class="bxans">${esc(q.A)}</div><div class="bxsub">dari kunci buku</div></div></div></div>`+
+        ktVd(ok)+bxSay(ok?'cheer':'think',ok?'Betul! '+esc(q.ex||''):'Jawapan kau tak sama dengan kunci buku. Tanda ✗ dalam buku, kita betulkan nanti. '+esc(q.ex||''))+`<button class="bxbtn" data-bx="next">Seterusnya ▶</button>`}}
     else{h+=`<div class="bxcard"><div class="bxans y">📖 Kunci belum ada untuk soalan ni</div><div class="bxsub">Tunjuk pada Mama atau Papa kalau tak pasti.</div></div>`+
       `<div class="bxrow"><button class="bxbtn g" data-bx="mark|1">✓ Dah buat</button><button class="bxbtn r" data-bx="mark|0">✗ Tak pasti</button></div>`}}
   if(v==='q'&&qs[BX.i]&&BX.pick<0&&!BX.rev)h+=ktBtn(qs[BX.i].i);
@@ -258,7 +263,7 @@ function bxAct(s){const[a,x]=s.split('|'),{pg,bid}=bxCur(),qs=bxQs(pg,bid),q=qs[
   if(a==='more'){bxMore(BX.sid);return}
   if(a==='go'&&/^(page|write)$/.test(x)){bxGo(x);return}
   if(a==='written'){BX.i=bxNextI(qs);bxGo(BX.i>=qs.length?'fixs':'q');return}
-  if(a==='show'){const i=document.getElementById('bxin');if(i)BX.ans=i.value.slice(0,200);BX.rev=1;bxDraw();return}
+  if(a==='show'&&q&&!BX.rev){const i=document.getElementById('bxin');if(i)BX.ans=i.value.slice(0,200);if(BX.ans.trim().length<2)return;BX.rev=1;bxMark(q.i,bxIsiOk(BX.ans,q.A)?1:0,BX.ans);bxDraw();return}
   if(a==='key'&&q&&!BX.rev){if(x==='del')BX.ans=BX.ans.slice(0,-1);else if(x==='ok'){if(!BX.ans)return;BX.rev=1;bxMark(q.i,bxNumV(BX.ans)===bxNumV(q.A)?1:0,BX.ans)}else if(BX.ans.length<7)BX.ans+=x;bxDraw();return}
   if(a==='pick'&&q&&BX.pick<0){const O=q.t==='obj'?q.o:bxW3(q);BX.pick=+x;bxMark(q.i,bxOk(O[+x],q.A)?1:0,O[+x]);bxDraw();return}
   if(a==='mark'&&q){bxMark(q.i,+x,BX.ans);BX.i=bxNextI(qs);BX.ans='';BX.pick=-1;BX.rev=0;bxGo(BX.i>=qs.length?'fixs':'q');return}

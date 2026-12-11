@@ -25,11 +25,18 @@ function ktFind(w){w=ktNorm(w);if(!w)return null;if(KT_M[w])return KT_M[w];const
 
 /* ---------- soalan dalam halaman ---------- */
 const ktClean=t=>String(t||'').replace(/\((gambar|rajah|picture)[^)]*\)/gi,' ').replace(/\s+/g,' ').trim();
-function ktQs(){const{bid,ms,pg}=bxCur();return((pg&&pg.q)||[]).map((q,i)=>{const a=ktClean(q.ar),t=ktClean(q.q);let full=!a||ktNorm(t).startsWith(ktNorm(a).slice(0,25))?t:ktNorm(a).includes(ktNorm(t))?a:a+' '+t;
+function ktQs(){const{bid,ms,pg}=bxCur(),Q=(pg&&pg.q)||[];
+  /* 11 Dis (Mira): soalan padankan / lukis berkongsi ayat arahan sama. Gambar soalan (teks "(Gambar: ...)") + pilihan dalam buku (pg.tx, OCR Apple percuma di Mac mini) jadikan setiap soalan berbeza */
+  const base=q=>ktNorm(ktClean(q.q)),same=Q.length>1&&Q.every(x=>base(x)===base(Q[0])),T=Array.isArray(pg&&pg.tx)?pg.tx.map(String):[];
+  return Q.map((q,i)=>{const a=ktClean(q.ar),t=ktClean(q.q);let full=!a||ktNorm(t).startsWith(ktNorm(a).slice(0,25))?t:ktNorm(a).includes(ktNorm(t))?a:a+' '+t;
   const key=q.a&&(q.ok||q.fx)?q.a:typeof bxKeyAns==='function'?bxKeyAns(bid,pg,q.no):'';
-  return{i,no:q.no||String(i+1),t:full||a||'Soalan '+(q.no||i+1),o:Array.isArray(q.o)?q.o.map(String):[],A:String(key||''),k:bxKey(bid,ms)+'|'+i,bid,ms,sj:(pg&&pg.sj)||bxBook(bid).sj||''}})}
+  const gm=String(q.q||'').match(/\((?:gambar|rajah|picture)\s*:?\s*([^)]*)\)/i),g=gm?gm[1].replace(/[.\s]+$/,'').trim():'';
+  const o=Array.isArray(q.o)?q.o.map(String):[],ft=ktNorm(full),bx=!o.length&&(q.k==='buku'||same)?T.filter(l=>{const n=ktNorm(l);return n.length>2&&!ft.includes(n)}).slice(0,8):[];
+  return{i,no:q.no||String(i+1),t:full||a||'Soalan '+(q.no||i+1),g,bx,o,A:String(key||''),k:bxKey(bid,ms)+'|'+i,bid,ms,sj:(pg&&pg.sj)||bxBook(bid).sj||''}})}
 const ktCur=()=>ktQs()[KTX.i]||null;
-const ktWords=q=>(q.t+(q.o.length?' ¶ '+q.o.map(o=>o.replace(/^[A-D][.)]?\s+/,'')).join(' ¶ '):'')).split(/\s+/);
+const ktWords=q=>(q.t+(q.g?' ¶ §g '+q.g:'')+(q.o.length?' ¶ '+q.o.map(o=>o.replace(/^[A-D][.)]?\s+/,'')).join(' ¶ '):q.bx.length?' ¶ §p '+q.bx.join(' ¶ '):'')).split(/\s+/);
+const KT_LB={'§g':'Gambar soalan ni','§p':'Pilihan dalam buku'};
+const ktCtx=q=>(q.t+(q.g?' Gambar: '+q.g+'.':'')+(q.o.length?' Pilihan: '+q.o.join(' | '):q.bx.length?' Pilihan dalam buku: '+q.bx.join(' | '):'')).slice(0,600);
 /* kunci soalan dalam ayat penerangan? perkataan yang ditanya sendiri tak dikira */
 function ktKeys(A,w){w=' '+ktNorm(w)+' ';return String(A||'').split(/[;,/\n]|\bdan\b|:/).map(x=>ktNorm(x.replace(/^\s*[A-D][.)]?\s+(?=\S)/,''))).filter(x=>(/^\d+$/.test(x)||x.length>2)&&!w.includes(' '+x+' '))}
 const ktLeak=(t,K)=>{t=' '+ktNorm(t)+' ';return K.some(k=>t.includes(' '+k+' '))};
@@ -45,11 +52,11 @@ function ktOpen(only){if(!bxMe())return;const L=ktQs();if(!L.length)return;KTX.i
     el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.id==='kt-tx'){e.preventDefault();ktAct('go')}})}ktDraw(1)}
 function ktClose(){clearInterval(KTX.tm);try{speechSynthesis.cancel()}catch(_){}const el=ktEl();if(el)el.remove();KTX.v=null}
 const ktB=(c,a,t)=>`<button class="ktb ${c}" data-kt="${a}">${t}</button>`,ktSayB=(m,t)=>`<div class="bxhero ktsay">${blHero(m)}<div class="bxbub">${t}</div></div>`;
-const ktRe=q=>`<div class="ktre">${esc(q.t)}</div>`;
+const ktRe=q=>`<div class="ktre">${esc(q.t)}${q.g?`<br><small>Gambar: ${esc(q.g)}</small>`:''}</div>`;
 function ktDraw(up){const el=ktEl();if(!el)return;const q=ktCur(),v=KTX.v,A=KTX.a,asked=q?Object.keys(ktAsk(q).w):[];
   const top=`<div class="bxtop kttop"><button class="bxx" data-kt="close" aria-label="Tutup">✕</button><span class="bxtl">${q?'Soalan '+esc(q.no):'Tak faham'}</span></div>`;let h='';
   if(v==='no')h=`<p class="kth">Soalan nombor berapa?</p><div class="ktno">${ktQs().map(x=>`<button data-kt="n|${x.i}">${esc(x.no)}</button>`).join('')}</div>`+ktSayB('wave','Bagus kau tanya! Hero pun bertanya.');
-  else if(v==='ask'){const W=ktWords(q);h=`<p class="kth">Tekan perkataan yang kau tak faham</p><div class="ktws">${W.map((w,i)=>w==='¶'?'<i class="ktbr"></i>':/[a-zÀ-ɏ]{2}/i.test(w)?`<button class="ktw" data-kt="w|${i}" aria-pressed="${KTX.pick.includes(i)}">${esc(w)}</button>`:`<span class="ktx">${esc(w)}</span>`).join('')}</div>
+  else if(v==='ask'){const W=ktWords(q);h=`<p class="kth">Tekan perkataan yang kau tak faham</p><div class="ktws">${W.map((w,i)=>w==='¶'?'<i class="ktbr"></i>':KT_LB[w]?`<i class="ktlb">${KT_LB[w]}</i>`:/[a-zÀ-ɏ]{2}/i.test(w)?`<button class="ktw" data-kt="w|${i}" aria-pressed="${KTX.pick.includes(i)}">${esc(w)}</button>`:`<span class="ktx">${esc(w)}</span>`).join('')}</div>
     <textarea id="kt-tx" rows="2" maxlength="150" autocomplete="off" aria-label="Apa yang kau tak faham" placeholder="Atau tulis di sini. Nak cakap? Tekan mikrofon pada papan kekunci">${esc(KTX.tx)}</textarea>${KTX.err?`<p class="kterr" role="alert">${esc(KTX.err)}</p>`:''}${ktB('y','go','APA MAKSUDNYA?')}`}
   else if(v==='wait'){const late=Date.now()-KTX.t0>60e3;h=`<div class="ktbig">${blHero('think')}<b>Tunggu kejap, Maliq!</b><b>Cikgu Hero sedang fikir…</b></div><div class="ktload" role="progressbar" aria-label="Menunggu jawapan"><i style="animation-delay:-${((Date.now()-KTX.t0)/1000).toFixed(1)}s"></i></div><p class="kth">Sementara tunggu, baca soalan ni kuat-kuat:</p>${ktRe(q)}${late?`<p class="kth">Lambat sikit hari ni.</p>${ktB('o','mama',ktIc('mama')+'PANGGIL MAMA')}`:''}`}
   else if(v==='note')h=`<p class="kth">Kejap, hero! Cuba dulu.</p>`+ktSayB('point',`Kau dah tanya <b>${asked.map(esc).join(', ')}</b>. Baca soalan ni sekali lagi. Mungkin kau dah boleh!`)+ktRe(q)+ktB('g','close',ktIc('faham')+'AKU CUBA DULU')+ktB('b','yes',`Masih tak faham. Tanya lagi (tinggal ${KT_Q-asked.length})`);
@@ -67,7 +74,7 @@ const ktToday=()=>(((WL()['p-maliq-aiq']||{}).q)||[]).filter(r=>r.k==='kata'&&is
 function ktLog(q,w,s){const P=ktW();P.log.push({t:Date.now(),w,s,b:q.bid,ms:q.ms,no:q.no,sj:q.sj});P.log=P.log.slice(-400)}
 function ktShow(a,w){KTX.a=a;KTX.w=w;KTX.more=0;KTX.v='ans';ktDraw(1)}
 /* frasa dalam kamus yang mengandungi perkataan ditekan, contoh tekan "menaik" dalam "tertib menaik" */
-function ktPhrase(q){const W=ktWords(q),p=KTX.pick;if(p.length!==1)return null;for(const n of[4,3,2])for(let s=Math.max(0,p[0]-n+1);s<=p[0];s++){const f=ktNorm(W.slice(s,s+n).join(' '));if(s+n<=W.length&&f.split(' ').length===n&&KT_M[f])return KT_M[f]}return null}
+function ktPhrase(q){const W=ktWords(q),p=KTX.pick;if(p.length!==1)return null;for(const n of[4,3,2])for(let s=Math.max(0,p[0]-n+1);s<=p[0];s++){const f=ktNorm(W.slice(s,s+n).join(' '));if(s+n<=W.length&&!W.slice(s,s+n).some(x=>/^[¶§]/.test(x))&&f.split(' ').length===n&&KT_M[f])return KT_M[f]}return null}
 function ktGo(q){const raw=KTX.tx.trim(),typed=!KTX.pick.length;let w=ktNorm(raw);
   if(typed&&/jawap|jawab/.test(w)&&!/maksud/.test(w)||typed&&/\banswer\b/.test(w)){KTX.v='nope';return ktDraw(1)}
   if(typed)w=w.replace(/^(apa|ape|what|aku|saya|cikgu)\b/,' ').replace(/\b(apa|maksud|maksudnya|erti|itu|tu|ni|tak|tidak|faham|paham|perkataan|aku|saya|cikgu|means?)\b/g,' ').replace(/\s+/g,' ').trim()||w;
@@ -77,7 +84,7 @@ function ktGo(q){const raw=KTX.tx.trim(),typed=!KTX.pick.length;let w=ktNorm(raw
   KTX.w=w;const A=ktAsk(q),id=A.w[w];
   if(id){const r=blA()[id];if(r)return ktGot(q,w,r);const x=(((WL()['p-maliq-aiq']||{}).q)||[]).find(z=>z.id===id);if(x&&Date.now()-x.t<25*6e4){KTX.id=id;KTX.t0=x.t;return ktWait()}return ktSend(q,w)}
   const n=Object.keys(A.w).length;if(n>=KT_Q)KTX.v='stop';else if(ktToday()>=KT_LIM)KTX.v='lim';else if(n)KTX.v='note';else return ktSend(q,w);ktDraw(1)}
-function ktSend(q,w){if(KTX.v==='wait')return;const id=newId(),Z=blQW();Z.q.push({id,t:Date.now(),k:'kata',sub:KT_SJ[q.sj]||q.sj,q:(q.t+(q.o.length?' Pilihan: '+q.o.join(' | '):'')).slice(0,600),w,key:q.A.slice(0,200)});Z.q=Z.q.slice(-80);wsave('p-maliq-aiq');
+function ktSend(q,w){if(KTX.v==='wait')return;const id=newId(),Z=blQW();Z.q.push({id,t:Date.now(),k:'kata',sub:KT_SJ[q.sj]||q.sj,q:ktCtx(q),w,key:q.A.slice(0,200)});Z.q=Z.q.slice(-80);wsave('p-maliq-aiq');
   const P=ktW(),A=ktAsk(q);A.w[w]=id;P.a[q.k]=A;Object.keys(P.a).forEach(k=>{if(P.a[k].d!==cjToday())delete P.a[k]});ktLog(q,w,'a');ktSave();KTX.id=id;KTX.t0=Date.now();ktWait()}
 function ktWait(){const q=ktCur(),w=KTX.w,id=KTX.id;KTX.v='wait';KTX.lt=0;ktDraw(1);clearInterval(KTX.tm);
   KTX.tm=setInterval(()=>{if(KTX.v!=='wait'||KTX.id!==id||!ktEl()){clearInterval(KTX.tm);return}const r=blA()[id];if(r){clearInterval(KTX.tm);ktGot(q,w,r);return}
