@@ -2766,3 +2766,31 @@ button.kmr{cursor:pointer}button.kmr:active{background:#f4eee8}
 .fxbox,.fxbox h2,.fxbox .note,.fxt span{color:#2b2328!important}
 .fxrow{display:flex;justify-content:flex-end;margin:-4px 0 10px}
 .pcut.pstk{object-fit:contain;object-position:50% 100%}
+
+/* 12 Dis 2026 (Mira): Home tablet Maliq, tulisan kad keluarga lebih besar + kotak Hero Points */
+.kidbig[data-km="home"] #app .famg{gap:14px}
+.kidbig[data-km="home"] #app .frn{font-size:16px;letter-spacing:.12em;font-weight:600}
+.kidbig[data-km="home"] #app .fr.kid .age{font-size:17px;padding:3px 10px 4px}
+.kidbig[data-km="home"] #app .moodc{padding:4px 14px 4px 5px}
+.kidbig[data-km="home"] #app .moodc .girl{width:34px;height:34px}
+.kidbig[data-km="home"] #app .moodc small{font-size:11px}
+.kidbig[data-km="home"] #app .moodc b{font-size:19px}
+.kidbig[data-km="home"] #app .sbox{padding:16px 18px;gap:6px;border-radius:22px}
+.kidbig[data-km="home"] #app .sbox small{font-size:16px;white-space:normal}
+.kidbig[data-km="home"] #app .sbox b{font-size:30px}
+.kidbig[data-km="home"] #app .sdates .lab{font-size:14px}
+.kidbig[data-km="home"] #app .sdates .dt{font-size:21px;line-height:1.25}
+.kidbig[data-km="home"] #app .ckb .ckn{font-size:24px}
+.kidbig[data-km="home"] #app .ckb .sedit{font-size:19px;min-height:52px;padding:0 20px}
+.kidbig[data-km="home"] #app .fambtn{padding:12px 18px 12px 12px}
+.kidbig[data-km="home"] #app .fambtn .fbi{width:48px;height:48px}
+.kidbig[data-km="home"] #app .fambtn .fbt{font-size:16px}
+.kidbig[data-km="home"] #app .fambtn .fbt small{font-size:17px}
+.hphb{align-items:stretch;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.hphb-t{font:700 15px Fredoka,system-ui,sans-serif;letter-spacing:.04em;color:#FFB547}
+.hphb-n{display:flex;align-items:baseline;gap:6px}
+.hphb-n b{font:700 36px/1 Fredoka,system-ui,sans-serif!important;color:#fff}
+.hphb .hpbar{height:22px}
+.hphb-r{font-size:16px!important;color:#CFE9FF!important}
+.kidbig[data-km="home"] #app .moodc{top:-24px}
+.kidbig[data-km="home"] #app .sdates .dt,.kidbig[data-km="home"] #app .sdates .dt span{white-space:normal;overflow:visible;text-overflow:clip}
