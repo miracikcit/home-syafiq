@@ -2629,3 +2629,35 @@ body[data-th="maliq"] #app .pspt h2{color:#1B1B1F!important;text-shadow:none!imp
 .bxpel{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;margin-top:4px;padding:10px 14px;border-radius:14px;border:2px dashed rgba(255,255,255,.45);color:inherit;opacity:.85;text-align:center;font-weight:600;font-size:16px;font-family:"Fredoka",system-ui,sans-serif}
 .bxpel:active{opacity:.6}
 .bxpeld{opacity:.75;font-size:15px}
+/* Tak faham pop out sembang (11 Dis 2026, pelan B): Cikgu Hero kiri, sembang kanan */
+body .blv.bxv.ktpop{background:rgba(3,10,30,.82)!important;display:grid;place-items:center;padding:14px;box-sizing:border-box}
+.ktpbox{box-sizing:border-box;width:min(1120px,100%);height:min(900px,calc(100dvh - 28px));display:grid;grid-template-columns:minmax(140px,24%) minmax(0,1fr);gap:16px;background:#0b1636;border:3px solid #3fe0ff;border-radius:30px;padding:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:cjpopin .35s cubic-bezier(.2,1.4,.4,1) both}
+.ktpl{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding-bottom:10px}
+.ktpl .blhero{width:100%!important;height:auto!important;max-height:70%;object-fit:contain}.ktpl b{font:700 22px "Fredoka",system-ui,sans-serif;color:#ffd23f}
+.ktpr{display:flex;flex-direction:column;min-height:0;gap:10px}
+.ktpr .kttop{justify-content:space-between}
+.ktchat{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 4px 8px;scroll-behavior:smooth}
+.ktbb{max-width:92%;box-sizing:border-box;border-radius:22px;padding:14px 18px;font:500 clamp(21px,3vw,26px)/1.35 "Fredoka",system-ui,sans-serif;display:block;flex:none}
+.ktbb p{margin:0}.ktbb>*+*{margin-top:10px}.ktbb>.kt2{display:grid}.ktbb.cg{align-self:flex-start;background:#fff;color:#13214a;border-top-left-radius:6px}
+.ktbb.me{align-self:flex-end;background:#ff8a1f;color:#2b1300;border-top-right-radius:6px;font-weight:600}
+.ktbb .kth{color:inherit;text-align:left;font-size:clamp(23px,3.4vw,28px)}
+.ktbb .ktre{padding:0;background:none}.ktqn{font:700 17px "Fredoka",system-ui,sans-serif;color:#b65500;letter-spacing:.3px;text-transform:uppercase}
+.ktbb .ktmean{background:#13214a;color:#e8efff}.ktbb .ktc{font-size:.9em;opacity:.95}
+.ktbb .ktb.b{background:#e3e9ff;color:#13214a;box-shadow:0 5px 0 #a9b6e6}
+.ktbb .ktno button{background:#13214a;color:#fff}
+.ktfoot{display:grid;gap:10px;border-top:2px solid #22356f;padding-top:10px}
+.ktfoot .ktws{max-height:28dvh;overflow-y:auto;padding:2px}
+.ktfoot .ktw{min-height:54px;font-size:clamp(21px,3vw,26px)}
+.ktcmp{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:10px;align-items:stretch}
+.ktcmp #kt-tx{min-height:70px;font-size:24px}
+.ktmic{border:0;border-radius:18px;background:#3fe0ff;color:#06263a;font-size:34px;cursor:pointer;box-shadow:0 5px 0 #1d8aa3}.ktmic[aria-pressed=true]{background:#ff5470;color:#fff;box-shadow:0 5px 0 #a82238;animation:ktpulse 1s infinite}
+@keyframes ktpulse{50%{transform:scale(1.06)}}
+.ktmh{margin:0;min-height:0;color:#9fe9ff;font-size:19px;text-align:center}.ktmh:empty{display:none}
+.ktwt{display:flex;align-items:center;gap:14px}.ktwt b{font-size:clamp(23px,3.4vw,28px)}
+.ktspin{flex:none;width:40px;height:40px;border-radius:50%;border:6px solid #dfe6ff;border-top-color:#ff8a1f;animation:ktsp 1s linear infinite}
+@keyframes ktsp{to{transform:rotate(360deg)}}
+.ktpct{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.ktpct b{font:700 26px "Fredoka",system-ui,sans-serif;color:#13214a;min-width:64px;text-align:right}
+.ktpct .ktload{background:#dfe6ff}.ktpct .ktload i{animation:none;width:5%;transition:width .5s linear;background:#ff8a1f}
+@media (max-width:720px){.ktpbox{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:calc(100dvh - 28px)}.ktpl{flex-direction:row;justify-content:flex-start;padding:0}.ktpl .blhero{width:76px!important}}
+@media (prefers-reduced-motion:reduce){.ktspin,.ktmic[aria-pressed=true],.ktpbox{animation:none}}
+.ktbb .ktre small{color:#5a6790}
