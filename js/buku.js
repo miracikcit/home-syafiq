@@ -14,7 +14,7 @@ function bkStat(b){const pg=b.pg||{},ns=Object.keys(pg).map(Number).sort((x,y)=>
 const bkPlAck=()=>((hpDoc()||{}).bxpl)||{};
 const bkPlOpen=()=>{const A=bkPlAck();return(bxD().pl||[]).filter(p=>p&&p.id&&!A[p.id])};
 function bkMamaItems(){if(!S.ready)return[];const out=[];
-  const A=bkPlAck();bkBooks().forEach(b=>{const s=bkStat(b);if(!b.kg)out.push({k:'key',b});if(s.miss.length)out.push({k:'miss',b,s});s.bad.forEach(x=>out.push({k:'bad',b,x}));if(b.kg&&s.un)out.push({k:'un',b,s});
+  const A=bkPlAck(),td=cjToday();if(td>='2026-12-15'&&td<'2027-01-01'&&!A.exp2027)out.push({k:'exp',b:{}});bkBooks().forEach(b=>{const s=bkStat(b);if(!b.kg)out.push({k:'key',b});if(s.miss.length)out.push({k:'miss',b,s});s.bad.forEach(x=>out.push({k:'bad',b,x}));if(b.kg&&s.un)out.push({k:'un',b,s});
     Object.keys(b.pg||{}).filter(ms=>b.pg[ms].qw&&!A['qw|'+b.id+'|'+ms]&&!(b.skip||{})[ms]).sort((x,y)=>x-y).forEach(ms=>out.push({k:'qw',b,ms}))});
   bkPlOpen().forEach(p=>out.push({k:'pel',b:Object.assign({id:p.b},bxBook(p.b)),p}));return out}
 const bkAttn=()=>wkid()?0:bkMamaItems().length;
@@ -34,7 +34,8 @@ function bkMama(){if(wkid())return'';const L=bkMamaItems();if(!L.length)return''
   const row=(ic,t,sub,btn)=>`<div class="bkal bkmi"><b>${ic} ${t}</b>${sub?`<small>${sub}</small>`:''}${btn?`<div class="cjrow wrap">${btn}</div>`:''}</div>`;
   let h=`<div class="card bkmama" data-ck="bkmama"><div class="head"><h2>📋 Mama perlu semak (${L.length})</h2></div><p class="note">Buku latihan Maliq. Siap semak, baris hilang sendiri.</p>`;
   L.forEach(it=>{const b=it.b,n=esc(b.n||'Buku');
-    if(it.k==='key')h+=row('🔑',n+': kunci jawapan belum ada','Hantar PDF atau gambar halaman Jawapan ke group Telegram, tanpa tulis apa-apa. Buku ni terkunci untuk Maliq sampai kunci masuk.','');
+    if(it.k==='exp')h+=row('⏳','Scan semua buku sebelum 1 Jan 2027','Kunci AI untuk baca buku tamat 1 Jan. Hantar semua buku latihan yang belum dihantar ke group Telegram sekarang.',`<button class="mini" data-bk="plok|exp2027">Semua buku dah dihantar</button>`);
+    else if(it.k==='key')h+=row('🔑',n+': kunci jawapan belum ada','Hantar PDF atau gambar halaman Jawapan ke group Telegram, tanpa tulis apa-apa. Buku ni terkunci untuk Maliq sampai kunci masuk.','');
     else if(it.k==='miss')h+=row('📷',n+': tiada muka surat '+esc(bkRange(it.s.miss)),'Snap dan hantar dengan caption <b>BUKU '+n+'</b>.',`<button class="mini" data-bk="skip|${esc(b.id)}">Bukan halaman soalan</button>`);
     else if(it.k==='bad')h+=row('🌫️',n+': '+(it.x.ms?'m/s '+esc(it.x.ms):'satu gambar')+', '+esc(it.x.why),'Snap semula, hantar dengan caption <b>BUKU '+n+'</b>.',`<button class="mini" data-bk="unbad|${esc(b.id)}|${esc(it.x.id)}">Abaikan</button>`);
     else if(it.k==='un')h+=row('❓',n+': '+it.s.un+' soalan tak pasti','Jawapan belum disahkan dengan kunci. Betulkan, atau tanda buku sahaja.',`<button class="mini" data-bk="rv|${esc(b.id)}">${BKU.rv===b.id?'Tutup':'Semak'}</button>`)+(BKU.rv===b.id?bkReview(b):'');
@@ -209,7 +210,8 @@ function bxEvents(){const R=bxD().r||{},ev=[],dn={};Object.keys(R).filter(k=>R[k
 /* ---------- kad jadual di Home tablet (dan ringkasan ibu bapa) ---------- */
 function bxWeek(){const R=bxD().r||{},days={};Object.values(R).forEach(r=>{if(r&&r.done)days[iso(new Date(r.done))]=1});const d=new Date(),dw=(d.getDay()+6)%7,mon=new Date(d);mon.setDate(d.getDate()-dw);
   return['Isn','Sel','Rab','Kha','Jum'].map((n,i)=>{const x=new Date(mon);x.setDate(mon.getDate()+i);const k=iso(x),t=k===TODAY;return`<div class="${t?'t':''}">${n}<i>${days[k]?(t?'🔥':'⭐'):x>d?'':'·'}</i></div>`}).join('')}
-function bxKid(){if(!bxMe()||!S.ready)return'';const plan=bxPlan(),cb=bxCb();if(!plan.length)return'';const rdy=!cb||bxReady(cb),xs=cb?bxBlks().filter(b=>bxXok(b.id)).pop():null;const b0=bxBook(plan[0].b);let nowI=-1;
+function bxKid(){if(!bxMe()||!S.ready)return'';const plan=bxPlan(),cb=bxCb();setTimeout(ukSync,0);const uk=ukDue(),ig=typeof ktIg==='function'?ktIg():'',ukB=uk.length?`<button type="button" class="bxbtn g" data-bx="uk">🔁 Ulang kaji: ${uk.length} soalan</button>`:'';
+  if(!plan.length)return ig||ukB?`<div class="card bxk" data-ck="bxkid"><div class="bxtt">Misi Buku</div>${ig}${ukB}</div>`:'';const rdy=!cb||bxReady(cb),xs=cb?bxBlks().filter(b=>bxXok(b.id)).pop():null;const b0=bxBook(plan[0].b);let nowI=-1;
   const rows=plan.map((p,i)=>{const pg=bxPg(p.b,p.ms),r=bxR(bxKey(p.b,p.ms)),done=r&&r.done;if(!done&&nowI<0)nowI=i;const s=bxSc(bxKey(p.b,p.ms));
     const st=done?'done':nowI===i&&rdy?'now':'lock';
     return`<button type="button" class="bxmis ${st}" data-i="${i+1}" data-bx="${cb?'ses|'+esc(cb.id):'go|'+esc(p.b)+'|'+esc(p.ms)}" ${st==='lock'?'aria-disabled="true"':''}>${pg&&pg.img?`<img class="bxth" src="${bxBlob(bxPI(pg).img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<span class="bxth">📘</span>'}
@@ -217,7 +219,7 @@ function bxKid(){if(!bxMe()||!S.ready)return'';const plan=bxPlan(),cb=bxCb();if(
   const nd=plan.filter(p=>(bxR(bxKey(p.b,p.ms))||{}).done).length;
   return`<div class="card bxk" data-ck="bxkid"><div class="bxhead">${bkCv(b0)?`<img class="bxcov" src="${bxBlob(bkCv(b0))}" alt="" onerror="this.style.visibility='hidden'">`:'<span class="bxcov">📚</span>'}
     <div><div class="bxtt">Misi Buku Hari Ni</div><div class="bxsub">${cb?'Sesi '+cjTm(cb.t)+' · ':''}${nd} / ${plan.length} ${cb?'muka surat ':''}siap</div><div class="bxstars">${plan.map((_,i)=>`<span class="${i<nd?'on':''}">⭐</span>`).join('')}</div></div></div>
-    <div class="bxpath">${rows}</div><div class="bxweek">${bxWeek()}</div>
+    ${ig}<div class="bxpath">${rows}</div>${ukB}<div class="bxweek">${bxWeek()}</div>
     ${xs?`<button type="button" class="bxbtn g" data-bx="more|${esc(xs.id)}">➕ Sambung lagi (+${BX_XP} setiap muka surat)</button>`:''}${cb&&nowI>=0?(rdy?`<button type="button" class="bxbtn" data-bx="ses|${esc(cb.id)}">▶ ${nd?'Sambung':'Mula'} muka surat ${esc(plan[nowI].ms)}</button>`:`<div class="bxall">${bxOpenSt(cb)&&cjMin(cb.t)>cjNowMin()?'🔒 Mula '+cjTm(cb.t):'Sambung esok'}</div>`):nowI>=0?`<button type="button" class="bxbtn" data-bx="go|${esc(plan[nowI].b)}|${esc(plan[nowI].ms)}">▶ Mula misi ${nowI+1}</button>`:`<div class="bxall">🏆 Semua misi hari ni siap!</div>`}</div>`}
 function bxParent(){const B=bxBlks();if(B.length)return`<div class="bxpar"><b>Misi Buku Maliq hari ni</b>${B.map(b=>{const q=bxSub(cjToday(),b.id),s=bxSes(b.id),x=bxXs(b.id);return`<span>${cjTm(b.t)} · ${q?q[0]+' / '+q[1]+' muka surat siap · m/s '+esc(s.L.map(p=>p.ms).join(', '))+(x?' · tambahan '+x:''):cjSub(cjToday(),b.id)?'dah dihantar':'belum'}</span>`}).join('')}</div>`;
   const plan=bxPlan();if(!plan.length)return'';return`<div class="bxpar"><b>Misi Buku Maliq hari ni</b>${plan.map((p,i)=>{const r=bxR(bxKey(p.b,p.ms)),s=bxSc(bxKey(p.b,p.ms));
@@ -260,7 +262,7 @@ function bxDraw(){const el=bxEl();if(!el)return;const{bid,ms,pg}=bxCur();if(!pg)
   const top=(extra)=>`<div class="bxtop"><button class="bxx" data-bx="close" aria-label="Tutup">✕</button><span class="bxtl">${bxPgEmo(bid,pg)} ${esc(T)}</span>${extra||''}</div>`;
   const sb=BX.sid?bxBlk(BX.sid):null,pi=(BX.sid?bxSesL(BX.sid):bxPlan()).findIndex(p=>bxKey(p.b,p.ms)===BX.k),mis=BX.x?'➕ Tambahan':sb?`${pi+1} / ${bxSesL(BX.sid).length}`:pi>=0?`Misi ${pi+1}${BX_T[pi]?' · '+BX_T[pi]:''}`:'';
   if(v==='book'){const cv=bkCv(b);h=top(`<span class="bxms">${esc(mis)}</span>`)+`<div class="bxbook">${cv?`<img src="${bxBlob(cv)}" alt="" onerror="this.style.visibility='hidden'">`:'<span class="bxbkemo">📚</span>'}<div class="bxbkt"><small>Ambil buku</small>${esc(b.n||'Buku latihan')}</div></div>`+
-    bxSay('point','Pergi ambil buku ni dengan <b>pensel</b>. Dah ada dalam tangan? Tekan butang oren!')+`<button class="bxbtn" data-bx="go|page">✋ Dah ambil buku</button>`}
+    (typeof ktIg==='function'?ktIg():'')+bxSay('point','Pergi ambil buku ni dengan <b>pensel</b>. Dah ada dalam tangan? Tekan butang oren!')+`<button class="bxbtn" data-bx="go|page">✋ Dah ambil buku</button>`}
   else if(v==='page'){h=top(BX.sid?`<span class="bxms">${esc(mis)}</span>`:'')+`<div class="bxmsrow"><div class="bxmsbig"><b>${esc(ms)}</b><small>muka surat</small></div><div class="bxmst">Buka muka surat ${esc(ms)}<small>${pg.msb?'Cari nombor dalam bulatan kuning':'Nombor ada di tepi halaman'}</small></div></div>`+bxMsPage(pg,ms)+
     `<button class="bxbtn" data-bx="go|write">📖 Dah buka</button>`}
   else if(v==='write'){const all=(pg.q||[]),ap=bxApp(pg,bid),nb=all.filter((q,i)=>!ap.has(i)).length;
@@ -290,7 +292,7 @@ function bxDraw(){const el=bxEl();if(!el)return;const{bid,ms,pg}=bxCur();if(!pg)
       (nx&&!bxOpenSt(sb)?bxSay('talk','Sesi ni dah dihantar. Bakinya sambung nanti.')+`<button class="bxbtn" data-bx="close">🗺 Balik ke jadual</button>`
       :nx?bxSay('cheer',lf?`Tinggal ${lf} minit. Jom muka surat <b>${esc(nx.ms)}</b>!`:'Bagus!')+`<button class="bxbtn" data-bx="nextpg">Muka surat ${esc(nx.ms)} ▶</button>`
       :more?bxSay('cheer',`Kau siap awal! Nak sambung lagi? <b>+${BX_XP} mata</b> setiap muka surat.`)+`<button class="bxbtn g" data-bx="more">➕ Sambung lagi</button><button class="bxbtn" data-bx="close">🏁 Cukup, balik ke jadual</button>`
-      :bxSay('cheer','JOB WELL DONE! Dah dihantar pada Mama / Papa.')+`<button class="bxbtn" data-bx="close">🗺 Balik ke jadual</button>`)}
+      :bxSay('cheer','JOB WELL DONE! Dah dihantar pada Mama / Papa.')+(ukDue().length?`<button class="bxbtn g" data-bx="uk">🔁 Ulang kaji ${ukDue().length} soalan</button>`:'')+`<button class="bxbtn" data-bx="close">🗺 Balik ke jadual</button>`)}
   else if(v==='done'){const s=bxSc(BX.k),all=s.n&&s.sc===s.n,plan=bxPlan(),ni=plan.findIndex(p=>!(bxR(bxKey(p.b,p.ms))||{}).done);
     h=bxConf()+top()+`<div class="bxcard bxscore"><div class="bxsub">Misi siap!</div><div class="bxn">${s.sc} / ${s.n}</div><div class="bxres">${qs.map(q=>{const m=((r.a||{})[q.i]||{}).m;return`<div class="${m===1?'k':'s'}">${esc(q.no||'')} ${m===1?'✓':'✗'}</div>`}).join('')}</div>
       <div class="bxjar"><span>🏆</span><div><b>⭐ Hero Points masuk!</b><div class="bxsub">Siap sehelai +${BX_PT.sh}${all?' · Semua betul +'+BX_PT.all:''}</div></div></div></div>`+
@@ -311,11 +313,63 @@ function bxAct(s){const[a,x]=s.split('|'),{pg,bid}=bxCur(),qs=bxQs(pg,bid),q=qs[
   if(a==='key'&&q&&!BX.rev){if(x==='del')BX.ans=BX.ans.slice(0,-1);else if(x==='ok'){if(!BX.ans)return;BX.rev=1;bxMark(q.i,bxNumV(BX.ans)===bxNumV(q.A)?1:0,BX.ans)}else if(BX.ans.length<7)BX.ans+=x;bxDraw();return}
   if(a==='pick'&&q&&BX.pick<0){const O=q.t==='obj'?q.o:bxW3(q);BX.pick=+x;bxMark(q.i,bxOk(O[+x],q.A)?1:0,O[+x]);bxDraw();return}
   if(a==='pel'){bxPel(+x);bxDraw();return}
+  if(a==='ig'){if(typeof ktIgPick==='function')ktIgPick(+x);return}
+  if(a==='uk'){bxClose();ukOpen();return}
   if(a==='zm'){BX.zm=BX.zm?0:1;bxDraw();return}
   if(a==='mark'&&q){bxMark(q.i,+x,BX.ans);BX.i=bxNextI(qs);BX.ans='';BX.pick=-1;BX.rev=0;bxGo(BX.i>=qs.length?'fixs':'q');return}
   if(a==='next'){BX.zm=0;BX.i=bxNextI(qs);BX.ans='';BX.pick=-1;BX.rev=0;bxGo(BX.i>=qs.length?'fixs':'q');return}
   if(a==='fixed'){const W=bxW(),r=W.r[BX.k];if(r){r.fx=r.fx||{};r.fx[BX.fix[BX.fi]]=Date.now();bxSave()}BX.fi++;if(BX.fi>=BX.fix.length){bxFinish();bxGo('done')}else bxDraw();return}}
 function bxClick(b,d){if(d.bx==null)return false;const[a,x,y]=d.bx.split('|');
+  if(a==='uk'){ukOpen();return true}if(a==='ig'){if(typeof ktIgPick==='function')ktIgPick(+x);return true}
   if(a==='ses'||a==='more'){if(b.getAttribute('aria-disabled')==='true'){const z=bxBlk(x);toast(z&&!bxReady(z)?'🔒 Belum masa Misi Buku.':'🔒 Siapkan muka surat sebelum ni dulu!');return true}if(a==='more')bxMore(x);else bxStart(x);return true}
   if(a==='go'){if(b.getAttribute('aria-disabled')==='true'){toast('🔒 Siapkan misi sebelum ni dulu!');return true}bxOpen(x,y);return true}
   return true}
+
+/* ---------- Ulang kaji soalan salah (11 Dis 2026, Mira pelan F) ----------
+ * Tablet salin soalan yang salah ke p-maliq-bkx.wq (dengan jawapan kunci, ukSync). Mac mini cuti_push.py uk_run buat SATU soalan serupa
+ * (nombor / perkataan lain; API sekali setiap soalan) ke well/bk-maliq-uk {v:{id:{q,t,o,A,ex}}} ({err:1} = gagal, tak keluar).
+ * Keluar UK_D hari selepas salah, maksimum UK_N sehari di kad Misi Buku. Salah lagi = keluar semula UK_D hari kemudian, sampai UK_TRY kali cuba.
+ * Jawapan p-maliq-bkx.uk[id]={t,d,m,n}. Tiada mata (belum diputuskan Mira). */
+const UK_N=5,UK_D=3,UK_TRY=3,UK={L:[],V:{},W:{},i:0,ans:'',pick:-1,rev:0,ok:0};
+const ukV=()=>((WL()['bk-maliq-uk']||{}).v)||{};
+function ukSync(){if(!bxMe()||!S.ready)return;const D=bxD(),R=D.r||{},have=new Set((D.wq||[]).map(w=>w&&w.id)),add=[];
+  Object.keys(R).forEach(k=>{const r=R[k];if(!r||!r.done)return;const[bid,ms]=k.split('|'),pg=bxPg(bid,ms);if(!pg)return;
+    bxQs(pg,bid).forEach(q=>{const a=(r.a||{})[q.i],id=k+'|'+q.i;if(a&&a.m===0&&!have.has(id))add.push({id,t:r.done,q:ktClean(q.q).slice(0,500),ty:q.t,o:q.t==='obj'?q.o:q.t==='w3'?bxW3(q):null,A:String(q.A||'').slice(0,200),sj:pg.sj||bxBook(bid).sj||'',tt:bxTopic(pg.t)})})});
+  if(!add.length)return;const W=bxW();W.wq=(W.wq||[]).concat(add).slice(-150);bxSave()}
+function ukDue(){const D=bxD(),V=ukV(),U=D.uk||{},td=cjToday(),dn=Object.values(U).filter(u=>u&&u.d===td).length,due=t=>iso(new Date(t+UK_D*864e5))<=td;
+  return(D.wq||[]).filter(w=>{if(!w)return false;const v=V[w.id],u=U[w.id];if(!v||v.err||!v.q)return false;return!u?due(w.t):u.m===0&&(u.n||0)<UK_TRY&&u.d!==td&&due(u.t)}).slice(0,Math.max(0,UK_N-dn))}
+const ukEl=()=>document.getElementById('ukv');
+function ukOpen(){if(!bxMe()){toast('Ulang kaji dibuat di tablet Maliq.');return}const dl=ukDue(),V=ukV();UK.L=dl.map(w=>w.id);UK.V={};UK.W={};dl.forEach(w=>{UK.V[w.id]=V[w.id];UK.W[w.id]=w});if(!UK.L.length){toast('Tiada ulang kaji hari ni.');return render(true)}Object.assign(UK,{i:0,ans:'',pick:-1,rev:0,ok:0});
+  let el=ukEl();if(!el){el=document.createElement('div');el.id='ukv';el.className='blv bxv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);
+    el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(b&&b.dataset.uk&&!b.disabled)ukAct(b.dataset.uk)});
+    el.addEventListener('input',e=>{e.stopPropagation();if(e.target.id==='ukin'){UK.ans=e.target.value.slice(0,200);const sb=el.querySelector('[data-uk="show"]');if(sb)sb.disabled=!UK.ans.trim()}});
+    el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.id==='ukin'){e.preventDefault();ukAct('show')}})}
+  ukDraw()}
+function ukClose(){const el=ukEl();if(el)el.remove();render(true)}
+function ukPad(){return`<div class="bxscr">${esc(UK.ans)||'_'}</div><div class="bxpad">${['1','2','3','4','5','6','7','8','9','0','⌫'].map(k=>`<button data-uk="key|${k==='⌫'?'del':k}">${k}</button>`).join('')}<button class="go" data-uk="key|ok" ${UK.ans?'':'disabled'}>✓ Hantar</button></div>`}
+function ukDraw(){const el=ukEl();if(!el)return;const id=UK.L[UK.i],v=id&&UK.V[id],w=id&&UK.W[id],n=UK.L.length;
+  let h=`<div class="bxtop"><button class="bxx" data-uk="close" aria-label="Tutup">✕</button><span class="bxtl">🔁 Ulang kaji</span><span class="bxms">${Math.min(UK.i+1,n)} / ${n}</span></div>`;
+  if(!v){const all=UK.ok===n;h=(all?bxConf():'')+h+`<div class="bxcard bxscore"><div class="bxsub">Ulang kaji siap!</div><div class="bxn">${UK.ok} / ${n}</div><div class="bxsub">betul</div></div>`+
+    bxSay('cheer',all?'Hebat! Soalan yang kau salah hari tu, sekarang kau dah boleh jawab!':'Bagus sebab cuba! Yang salah akan keluar lagi '+UK_D+' hari lagi.')+`<button class="bxbtn" data-uk="close">🗺 Balik ke jadual</button>`}
+  else{h+=(w?`<p class="bxsub c">${esc(KT_SJ[w.sj]||'')}${w.tt?' · '+esc(w.tt):''}</p>`:'')+(UK.i?'':bxSay('talk','Ingat soalan yang kau salah hari tu? Ni soalan yang <b>hampir sama</b>. Jawab terus dalam tablet, tak perlu buku.'))+`<p class="bxq">${esc(v.q)}</p>`;
+    if(v.t==='obj'){const P=UK.pick,ok=P>=0&&bxOk(v.o[P],v.A);h+=`<div class="bxopt">${v.o.map((o,i)=>{const g=bxOk(o,v.A),c=P<0?'':g?'good':i===P?'pick':'';return`<button data-uk="pick|${i}" class="${c}" ${P>=0?'disabled':''}>${esc(o)}${c==='good'?' ✓':c==='pick'?' ✗':''}</button>`}).join('')}</div>`;if(P>=0)h+=ukRes(v,ok)}
+    else if(v.t==='num'){if(!UK.rev)h+=ukPad();else{const ok=bxNumV(UK.ans)===bxNumV(v.A);h+=`<div class="bxcard"><div class="bxbig"><div class="bxemo">${ok?'✅':'❌'}</div><div><div class="bxsub">Kau jawab: ${esc(UK.ans)}</div><div class="bxans">${esc(v.A)}</div></div></div></div>`+ukRes(v,ok)}}
+    else{if(!UK.rev)h+=`<div class="bxinp"><input id="ukin" class="txt" value="${esc(UK.ans)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Taip atau tekan 🎤 pada papan kekunci" maxlength="200"></div><button class="bxbtn" data-uk="show" ${UK.ans.trim()?'':'disabled'}>👀 Semak jawapan aku</button>`;
+      else{const ok=bxIsiOk(UK.ans,v.A);h+=`<div class="bxcard"><div class="bxbig"><div class="bxemo">${ok?'✅':'❌'}</div><div><div class="bxsub">Kau jawab: ${esc(UK.ans)}</div><div class="bxans">${esc(v.A)}</div></div></div></div>`+ukRes(v,ok)}}}
+  el.innerHTML=`<div class="bxwrap">${h}</div>`;const i=document.getElementById('ukin');if(i)setTimeout(()=>{try{i.focus()}catch(_){}},60)}
+function ukRes(v,ok){return ktVd(ok)+bxSay(ok?'cheer':'think',(ok?'Betul! ':'Jawapan betul: <b>'+esc(v.A)+'</b>. ')+esc(v.ex||''))+`<button class="bxbtn" data-uk="next">${UK.i+1<UK.L.length?'Seterusnya ▶':'Siap ▶'}</button>`}
+function ukMark(ok){const id=UK.L[UK.i],W=bxW();W.uk=W.uk||{};const u=W.uk[id]||{};W.uk[id]={t:Date.now(),d:cjToday(),m:ok?1:0,n:(u.n||0)+1};if(ok)UK.ok++;bxSave()}
+function ukAct(s){const[a,x]=s.split('|'),v=UK.V[UK.L[UK.i]];
+  if(a==='close'){ukClose();return}
+  if(a==='next'){UK.i++;UK.ans='';UK.pick=-1;UK.rev=0;ukDraw();const el=ukEl();if(el)el.scrollTop=0;return}
+  if(!v||UK.rev)return;
+  if(a==='pick'){UK.pick=+x;UK.rev=1;ukMark(bxOk(v.o[+x],v.A));ukDraw();return}
+  if(a==='key'){if(x==='del')UK.ans=UK.ans.slice(0,-1);else if(x==='ok'){if(!UK.ans)return;UK.rev=1;ukMark(bxNumV(UK.ans)===bxNumV(v.A))}else if(UK.ans.length<7)UK.ans+=x;ukDraw();return}
+  if(a==='show'){const i=document.getElementById('ukin');if(i)UK.ans=i.value.slice(0,200);if(!UK.ans.trim())return;UK.rev=1;ukMark(bxIsiOk(UK.ans,v.A));ukDraw();return}}
+/* ---------- topik lemah (laporan Kids › Maliq; cuti_push.py weak_topics MESTI sama, push Ahad 9 malam) ---------- */
+function bxTopic(t){t=String(t||'');const u=t.match(/Unit\s*\d+\s+([A-Za-z][^-–()]*)/);if(u)return u[1].trim().slice(0,40);
+  const P=t.split(/\s[-–]\s/).map(x=>x.replace(/\([^)]*\)?/g,'').trim()).filter(x=>x&&!/^unit/i.test(x));return(P.length?P[P.length-1]:t.trim()).slice(0,40)||'Latihan'}
+function bxWeak(t0){const D=bxD(),n={},add=(bid,ms,c)=>{const pg=bxPg(bid,ms),k=((pg&&pg.sj)||bxBook(bid).sj||'')+'\u0001'+bxTopic(pg&&pg.t);n[k]=(n[k]||0)+c};
+  Object.entries(D.r||{}).forEach(([k,r])=>{if(!r||(r.done||0)<t0)return;const[bid,ms]=k.split('|'),bad=Object.values(r.a||{}).filter(a=>a&&a.m===0).length;if(bad)add(bid,ms,bad)});
+  Object.entries(D.uk||{}).forEach(([i,u])=>{if(u&&u.m===0&&(u.t||0)>=t0){const[bid,ms]=i.split('|');add(bid,ms,1)}});
+  return Object.entries(n).filter(([,c])=>c>=2).map(([k,c])=>{const[sj,tt]=k.split('\u0001');return{sj,tt,c}}).sort((a,b)=>b.c-a.c)}

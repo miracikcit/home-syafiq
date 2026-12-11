@@ -203,10 +203,29 @@ function ktWeek(){const D=ktD(),a=cjAddD(cjToday(),-6),t0=new Date(a+'T00:00').g
   L.forEach(l=>{const x=W[l.w]=W[l.w]||{w:l.w,n:0,h:0};x.n++;x.h+=l.h?1:0;x.l=l});
   const G=D.g||{},rows=Object.values(W).map(x=>Object.assign(x,{st:(((G[x.w]||{}).ok)||[]).length>=3?'a':x.h||x.n>=3||(G[x.w]||{}).no?'c':'b'})).sort((x,y)=>y.n-x.n||x.w.localeCompare(y.w));
   const P=D.p||{},ds=Object.keys(P).filter(d=>d>=a),R=Object.keys(D.r||{}).filter(r=>r.slice(0,10)>=a),ex=R.reduce((s,r)=>s+(D.r[r].tp?1:0)+(D.r[r].ej?1:0),0)*KT_PT;
-  return{rows,n:L.length,ai:L.filter(l=>l.s==='a').length,h:L.filter(l=>l.h).length,me:rows.filter(r=>KT_M[r.w]?KT_M[r.w].vb:/^me[mnlrw][a-z]{3}/.test(r.w)).length,g:ds.reduce((s,d)=>[s[0]+P[d][0],s[1]+P[d][1],s[2]+P[d][2]],[0,0,0]),gd:ds.length,ex}}
+  return{rows,n:L.length,ai:L.filter(l=>l.s==='a').length,h:L.filter(l=>l.h).length,me:rows.filter(r=>KT_M[r.w]?KT_M[r.w].vb:/^me[mnlrw][a-z]{3}/.test(r.w)).length,g:ds.reduce((s,d)=>[s[0]+P[d][0],s[1]+P[d][1],s[2]+P[d][2]],[0,0,0]),gd:ds.length,ex,wk:typeof bxWeak==='function'?bxWeak(t0):[]}}
 function ktCard(){if(wkid())return'';const K=ktWeek(),ST={a:'Dah kuasai',b:'Sedang belajar',c:'Masih keliru'};
   const row=(b,s,n,st)=>`<div class="ktr"><span><b>${b}</b><small>${s}</small></span><span>${n}</span>${st?`<i class="ktst ${st}">${ST[st]}</i>`:''}</div>`;
   return`<div class="hpth"><details class="card hptrk ktrep" data-dk="ktrep" data-ck="ktrep" ${CJ.dk.ktrep?'open':''}><summary><span>Apa Maliq tak faham</span>${K.rows.length?`<i class="ktn">${K.rows.length}</i>`:''}</summary><div class="ktin">
    <p class="note">7 hari lepas: ${K.n?`${K.rows.length} perkataan, ${K.n} kali tanya.${K.me?` <b>${K.me}</b> bermula dengan me-, mem-, men-, meng- atau meny-.`:''} ${K.ai} kali tanya AI, ${K.n-K.ai} tanpa token.`:'Maliq belum tekan Tak faham.'}</p>
    ${K.rows.slice(0,40).map(r=>row(esc(r.w),esc(KT_SJ[r.l.sj]||bxBook(r.l.b).n||'Buku')+' · m/s '+esc(r.l.ms)+' no. '+esc(r.l.no)+(r.h?' · panggil Mama':''),r.n+' kali',r.st)).join('')}
+   ${K.wk.length?`<p class="note"><b>Topik lemah</b> (salah 2 kali atau lebih, termasuk ulang kaji)</p>`+K.wk.slice(0,6).map(w=>row(esc(w.tt),esc(KT_SJ[w.sj]||'Buku'),w.c+' salah','')).join(''):''}
    ${K.g[2]?row('Topeng Kata',K.gd+' hari main, '+K.g[2]+' pusingan',K.g[0]+' / '+K.g[1]+' betul'):''}${K.ex?row('Extra lepas latihan','Topeng Kata + Eja Hero','+'+K.ex):''}</div></details></div>`}
+
+/* ---------- Cikgu Hero ingat semalam (11 Dis 2026, Mira pelan F, 0 token) ----------
+ * Perkataan yang Maliq tanya Tak faham dalam 3 hari lepas (bukan hari ni) keluar dalam kad Misi Buku: "Semalam kau tanya X. Masih ingat?" + 3 pilihan maksud
+ * (maksud sebenar dari jawapan tersimpan / Kamus Hero, maksud salah dari AI x atau kamus). Setiap perkataan sekali, 2 sehari. Rekod p-maliq-kata.ig[perkataan]=tarikh;
+ * betul = g[w].ok (sama dengan Topeng Kata: 3 kali = Dah kuasai dalam laporan), salah = g[w].no + tunjuk maksud. */
+const KIG={w:'',ok:0,m:''};
+function ktIgM(w){const c=ktD().c||{},k=Object.keys(c).filter(k=>k.endsWith('|'+w)).pop(),o=k?c[k]:ktFind(w);return o&&o.m?{m:o.m,x:(o.x||[]).filter(Boolean).slice(0,2)}:null}
+function ktIgList(){const D=ktD(),td=cjToday(),t0=new Date(cjAddD(td,-3)+'T00:00').getTime(),t1=new Date(td+'T00:00').getTime(),IG=D.ig||{},seen={},out=[];
+  (D.log||[]).slice().reverse().forEach(l=>{if(!l||!l.w||l.t<t0||l.t>=t1||seen[l.w]||IG[l.w])return;seen[l.w]=1;const M=ktIgM(l.w);if(M)out.push(Object.assign({w:l.w,y:iso(new Date(l.t))===cjAddD(td,-1)},M))});
+  return out.slice(0,Math.max(0,2-Object.values(IG).filter(d=>d===td).length))}
+function ktIgOpts(it){const o=[it.m].concat(it.x);for(let j=0;o.length<3&&j<KT_L.length;j++){const z=KT_L[(it.w.length*7+j*13)%KT_L.length];if(z&&z.m&&!o.includes(z.m))o.push(z.m)}const r=it.w.length%3;return o.slice(r).concat(o.slice(0,r))}
+function ktIg(){if(!bxMe())return'';let h='';
+  if(KIG.w)h=`<div class="ktig ${KIG.ok?'ok':'no'}">${bxSay(KIG.ok?'cheer':'think',KIG.ok?'Hebat, kau masih ingat <b>'+esc(KIG.w)+'</b>!':'<b>'+esc(KIG.w)+'</b> maksudnya: '+esc(KIG.m))}</div>`;
+  const it=ktIgList()[0];if(!it)return h;
+  return h+`<div class="ktig">${bxSay('think',`${it.y?'Semalam':'Hari tu'} kau tanya <b>${esc(it.w)}</b>. Masih ingat maksudnya?`)}<div class="ktigo">${ktIgOpts(it).map((o,i)=>`<button type="button" data-bx="ig|${i}">${esc(o)}</button>`).join('')}</div></div>`}
+function ktIgPick(i){const it=ktIgList()[0];if(!it)return render(true);const ok=ktIgOpts(it)[i]===it.m,td=cjToday(),P=ktW();P.ig=P.ig||{};P.ig[it.w]=td;
+  const ks=Object.keys(P.ig);ks.slice(0,-300).forEach(k=>delete P.ig[k]);const G=P.g[it.w]=P.g[it.w]||{ok:[]};G.ok=G.ok||[];if(ok){if(!G.ok.includes(td))G.ok.push(td)}else G.no=td;
+  ktSave();Object.assign(KIG,{w:it.w,ok:ok?1:0,m:it.m});try{cjSound(ok?'win':'no')}catch(_){}if(typeof bxEl==='function'&&bxEl())bxDraw();render(true)}
