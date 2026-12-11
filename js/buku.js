@@ -203,7 +203,7 @@ function bxTitle(pg){const t=String(pg&&pg.t||''),lp=t.match(/lembaran\s*pbd\s*\
 function bxPgEmo(bid,pg){return bxEmo(pg&&pg.t,(pg&&pg.q||[]).map(q=>q.a||'').join(' '))||BX_SJ[(pg&&pg.sj)||bxBook(bid).sj]||'📘'}
 
 /* ---------- mata ---------- */
-function bxEvents(){const R=bxD().r||{},ev=[],dn={};Object.keys(R).filter(k=>R[k]&&R[k].done).sort((a,b)=>R[a].done-R[b].done).forEach(k=>{const r=R[k],[bid,ms]=k.split('|'),nm='Buku: siap m/s '+ms,d=iso(new Date(r.done));
+function bxEvents(){const R=bxD().r||{},ev=[],dn={};Object.entries(bxD().us||{}).forEach(([d,t])=>{if(t)ev.push({id:'bxu'+d,t,v:UK_P,n:'Buku: ulang kaji siap',nc:1})});Object.keys(R).filter(k=>R[k]&&R[k].done).sort((a,b)=>R[a].done-R[b].done).forEach(k=>{const r=R[k],[bid,ms]=k.split('|'),nm='Buku: siap m/s '+ms,d=iso(new Date(r.done));
   if(r.x)ev.push({id:'bxx'+k,t:r.done+2,v:BX_XP,n:'Buku: sambung lagi m/s '+ms,nc:1});dn[d]=(dn[d]||0)+1;if(dn[d]>BX_N)return;
   ev.push({id:'bx'+k,t:r.done,v:BX_PT.sh,n:nm});if(r.n&&r.sc===r.n)ev.push({id:'bxa'+k,t:r.done+1,v:BX_PT.all,n:'Buku: semua betul m/s '+ms})});return ev}
 
@@ -329,8 +329,8 @@ function bxClick(b,d){if(d.bx==null)return false;const[a,x,y]=d.bx.split('|');
  * Tablet salin soalan yang salah ke p-maliq-bkx.wq (dengan jawapan kunci, ukSync). Mac mini cuti_push.py uk_run buat SATU soalan serupa
  * (nombor / perkataan lain; API sekali setiap soalan) ke well/bk-maliq-uk {v:{id:{q,t,o,A,ex}}} ({err:1} = gagal, tak keluar).
  * Keluar UK_D hari selepas salah, maksimum UK_N sehari di kad Misi Buku. Salah lagi = keluar semula UK_D hari kemudian, sampai UK_TRY kali cuba.
- * Jawapan p-maliq-bkx.uk[id]={t,d,m,n}. Tiada mata (belum diputuskan Mira). */
-const UK_N=5,UK_D=3,UK_TRY=3,UK={L:[],V:{},W:{},i:0,ans:'',pick:-1,rev:0,ok:0};
+ * Jawapan p-maliq-bkx.uk[id]={t,d,m,n}. Mata (Mira 11 Dis): +UK_P setiap set = habis semua ulang kaji hari tu, sekali sehari, terus masuk (nc, luar had A+); p-maliq-bkx.us[tarikh]=masa. */
+const UK_N=5,UK_D=3,UK_TRY=3,UK_P=5,UK={L:[],V:{},W:{},i:0,ans:'',pick:-1,rev:0,ok:0};
 const ukV=()=>((WL()['bk-maliq-uk']||{}).v)||{};
 function ukSync(){if(!bxMe()||!S.ready)return;const D=bxD(),R=D.r||{},have=new Set((D.wq||[]).map(w=>w&&w.id)),add=[];
   Object.keys(R).forEach(k=>{const r=R[k];if(!r||!r.done)return;const[bid,ms]=k.split('|'),pg=bxPg(bid,ms);if(!pg)return;
@@ -339,7 +339,7 @@ function ukSync(){if(!bxMe()||!S.ready)return;const D=bxD(),R=D.r||{},have=new S
 function ukDue(){const D=bxD(),V=ukV(),U=D.uk||{},td=cjToday(),dn=Object.values(U).filter(u=>u&&u.d===td).length,due=t=>iso(new Date(t+UK_D*864e5))<=td;
   return(D.wq||[]).filter(w=>{if(!w)return false;const v=V[w.id],u=U[w.id];if(!v||v.err||!v.q)return false;return!u?due(w.t):u.m===0&&(u.n||0)<UK_TRY&&u.d!==td&&due(u.t)}).slice(0,Math.max(0,UK_N-dn))}
 const ukEl=()=>document.getElementById('ukv');
-function ukOpen(){if(!bxMe()){toast('Ulang kaji dibuat di tablet Maliq.');return}const dl=ukDue(),V=ukV();UK.L=dl.map(w=>w.id);UK.V={};UK.W={};dl.forEach(w=>{UK.V[w.id]=V[w.id];UK.W[w.id]=w});if(!UK.L.length){toast('Tiada ulang kaji hari ni.');return render(true)}Object.assign(UK,{i:0,ans:'',pick:-1,rev:0,ok:0});
+function ukOpen(){if(!bxMe()){toast('Ulang kaji dibuat di tablet Maliq.');return}const dl=ukDue(),V=ukV();UK.L=dl.map(w=>w.id);UK.V={};UK.W={};UK.pt=0;dl.forEach(w=>{UK.V[w.id]=V[w.id];UK.W[w.id]=w});if(!UK.L.length){toast('Tiada ulang kaji hari ni.');return render(true)}Object.assign(UK,{i:0,ans:'',pick:-1,rev:0,ok:0});
   let el=ukEl();if(!el){el=document.createElement('div');el.id='ukv';el.className='blv bxv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);
     el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(b&&b.dataset.uk&&!b.disabled)ukAct(b.dataset.uk)});
     el.addEventListener('input',e=>{e.stopPropagation();if(e.target.id==='ukin'){UK.ans=e.target.value.slice(0,200);const sb=el.querySelector('[data-uk="show"]');if(sb)sb.disabled=!UK.ans.trim()}});
@@ -349,7 +349,7 @@ function ukClose(){const el=ukEl();if(el)el.remove();render(true)}
 function ukPad(){return`<div class="bxscr">${esc(UK.ans)||'_'}</div><div class="bxpad">${['1','2','3','4','5','6','7','8','9','0','⌫'].map(k=>`<button data-uk="key|${k==='⌫'?'del':k}">${k}</button>`).join('')}<button class="go" data-uk="key|ok" ${UK.ans?'':'disabled'}>✓ Hantar</button></div>`}
 function ukDraw(){const el=ukEl();if(!el)return;const id=UK.L[UK.i],v=id&&UK.V[id],w=id&&UK.W[id],n=UK.L.length;
   let h=`<div class="bxtop"><button class="bxx" data-uk="close" aria-label="Tutup">✕</button><span class="bxtl">🔁 Ulang kaji</span><span class="bxms">${Math.min(UK.i+1,n)} / ${n}</span></div>`;
-  if(!v){const all=UK.ok===n;h=(all?bxConf():'')+h+`<div class="bxcard bxscore"><div class="bxsub">Ulang kaji siap!</div><div class="bxn">${UK.ok} / ${n}</div><div class="bxsub">betul</div></div>`+
+  if(!v){const all=UK.ok===n;h=(all?bxConf():'')+h+`<div class="bxcard bxscore"><div class="bxsub">Ulang kaji siap!</div><div class="bxn">${UK.ok} / ${n}</div><div class="bxsub">betul</div>${UK.pt?`<div class="bxjar"><span>🏆</span><div><b>⭐ +${UK_P} Hero Points masuk!</b><div class="bxsub">Ulang kaji hari ni siap</div></div></div>`:''}</div>`+
     bxSay('cheer',all?'Hebat! Soalan yang kau salah hari tu, sekarang kau dah boleh jawab!':'Bagus sebab cuba! Yang salah akan keluar lagi '+UK_D+' hari lagi.')+`<button class="bxbtn" data-uk="close">🗺 Balik ke jadual</button>`}
   else{h+=(w?`<p class="bxsub c">${esc(KT_SJ[w.sj]||'')}${w.tt?' · '+esc(w.tt):''}</p>`:'')+(UK.i?'':bxSay('talk','Ingat soalan yang kau salah hari tu? Ni soalan yang <b>hampir sama</b>. Jawab terus dalam tablet, tak perlu buku.'))+`<p class="bxq">${esc(v.q)}</p>`;
     if(v.t==='obj'){const P=UK.pick,ok=P>=0&&bxOk(v.o[P],v.A);h+=`<div class="bxopt">${v.o.map((o,i)=>{const g=bxOk(o,v.A),c=P<0?'':g?'good':i===P?'pick':'';return`<button data-uk="pick|${i}" class="${c}" ${P>=0?'disabled':''}>${esc(o)}${c==='good'?' ✓':c==='pick'?' ✗':''}</button>`}).join('')}</div>`;if(P>=0)h+=ukRes(v,ok)}
@@ -361,7 +361,7 @@ function ukRes(v,ok){return ktVd(ok)+bxSay(ok?'cheer':'think',(ok?'Betul! ':'Jaw
 function ukMark(ok){const id=UK.L[UK.i],W=bxW();W.uk=W.uk||{};const u=W.uk[id]||{};W.uk[id]={t:Date.now(),d:cjToday(),m:ok?1:0,n:(u.n||0)+1};if(ok)UK.ok++;bxSave()}
 function ukAct(s){const[a,x]=s.split('|'),v=UK.V[UK.L[UK.i]];
   if(a==='close'){ukClose();return}
-  if(a==='next'){UK.i++;UK.ans='';UK.pick=-1;UK.rev=0;ukDraw();const el=ukEl();if(el)el.scrollTop=0;return}
+  if(a==='next'){UK.i++;UK.ans='';UK.pick=-1;UK.rev=0;if(UK.i>=UK.L.length){const td=cjToday(),W=bxW();W.us=W.us||{};if(!W.us[td]&&!ukDue().length){W.us[td]=Date.now();UK.pt=1;bxSave()}}ukDraw();const el=ukEl();if(el)el.scrollTop=0;return}
   if(!v||UK.rev)return;
   if(a==='pick'){UK.pick=+x;UK.rev=1;ukMark(bxOk(v.o[+x],v.A));ukDraw();return}
   if(a==='key'){if(x==='del')UK.ans=UK.ans.slice(0,-1);else if(x==='ok'){if(!UK.ans)return;UK.rev=1;ukMark(bxNumV(UK.ans)===bxNumV(v.A))}else if(UK.ans.length<7)UK.ans+=x;ukDraw();return}
