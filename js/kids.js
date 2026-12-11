@@ -15,7 +15,7 @@ function kidsItems(id){if(wkid()||!S.ready)return[];const out=[],add=(n,l,g)=>{i
     const M=typeof hpModel==='function'?hpModel():null;if(M){add(M.pend.length,'tick Hero Points','hptr');add(Object.keys(M.H.cl).filter(k=>!(D.given||{})[k]).length,'claim hadiah','hptr')}
     if(typeof apPend==='function')add(apPend().length,'uji A+','apmini');
     const wh=(WL()['p-maliq-cj']||{}).wh||{};add(Object.keys(wh).filter(d=>!(D.whg||{})[d]).length,'hadiah roda','cjpar');
-    if(typeof bkAttn==='function')add(bkAttn(),'buku latihan','bklat');}
+    if(typeof bkAttn==='function')add(bkAttn(),'Mama perlu semak (buku)','bkmama');}
   const P=WL()['p-'+id];if(P&&P.wal){const w=kwW(id),seen=(w.seen||{})[wme()]||0;add(Object.values(w.log).filter(l=>(l.at||0)>seen).length,'belanja baru','kidwal');if(w.daily>0&&kwBal(w)<w.daily*3)add(1,'baki duit belanja rendah','kidwal')}
   return out}
 const kidsAttn=id=>kidsItems(id).reduce((a,x)=>a+x[0],0);
@@ -29,7 +29,7 @@ function vKids(){if(!S.ready)return wait();const id=KIDS.includes(S.kid)?S.kid:'
   h+=it.length?`<div class="card kidsatt"><h2>Perlu perhatian</h2><div class="kidschips">${it.map(x=>`<button data-kgo="${x[2]||''}"><b>${x[0]}</b> ${esc(x[1])} ›</button>`).join('')}</div></div>`:`<div class="card kidsatt ok"><p>✓ Tiada apa yang perlu perhatian untuk ${esc(pname(id))} sekarang.</p></div>`;
   if(id==='maliq'){
     const op=!!(typeof CJ!=='undefined'&&CJ.dk.hptr);
-    h+=(typeof blHelpCard==='function'?blHelpCard():'')+(typeof apParentMini==='function'?apParentMini():'')+
+    h+=(typeof bkMama==='function'?bkMama():'')+(typeof blHelpCard==='function'?blHelpCard():'')+(typeof apParentMini==='function'?apParentMini():'')+
       `<div class="hpth">${hpWellCard().replace('data-person="maliq"','data-kidv="hp"')}<details class="card hptrk" data-dk="hptr" data-ck="hptr" ${op?'open':''}><summary><span>Tracker Hero Points</span>${(()=>{const M=hpModel();return M&&M.pend.length?`<i class="kidsn">${M.pend.length}</i>`:''})()}</summary><div class="hptrin">${hpParent()}</div></details>${typeof hpMinusBig==='function'?hpMinusBig(hpModel()):''}</div>`+
       (typeof cjList==='function'?'<div class="hpth">'+cjList()+'</div>':'')+(typeof cjParent==='function'?cjParent():'')+(typeof bkCard==='function'?bkCard():'')+(typeof rsPend==='function'?`<div class="card" data-ck="rskid"><h2>Resepi Maliq</h2><p class="note">${rsPend().length?rsPend().length+' resepi menunggu kelulusan.':'✓ Semua resepi dah disemak.'}</p><button class="btn" data-kidgo="maliq|resepi">Buka resepi ›</button></div>`:'')+(typeof ktCard==='function'?ktCard():'')+
       kidsAp()+(typeof hbCard==='function'?'<div class="hpth">'+hbCard()+'</div>':'')+(typeof drCard==='function'?'<div class="hpth">'+drCard()+'</div>':'')}

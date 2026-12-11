@@ -2621,3 +2621,11 @@ body[data-th="maliq"] #app .pspt h2{color:#1B1B1F!important;text-shadow:none!imp
 .cjliebox button{width:100%;min-height:62px;border:0;border-radius:16px;background:#265e99;color:#fff;font:inherit;font-size:21px;font-weight:800}
 @keyframes cjliewobble{0%,65%,100%{transform:rotate(0)}73%,89%{transform:rotate(-3deg)}81%,96%{transform:rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){.cjliepic{animation:none}}
+/* Mama perlu semak + butang Soalan ni pelik (11 Dis 2026) */
+.bkmama{display:flex;flex-direction:column;gap:8px}
+.bkmama .bkmi{width:100%;box-sizing:border-box}
+.bkmama .bkmi p{margin:2px 0;font-size:14px}
+.bkmama .bkmi .txt{width:100%;box-sizing:border-box}
+.bxpel{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;margin-top:4px;padding:10px 14px;border-radius:14px;border:2px dashed rgba(255,255,255,.45);color:inherit;opacity:.85;text-align:center;font-weight:600;font-size:16px;font-family:"Fredoka",system-ui,sans-serif}
+.bxpel:active{opacity:.6}
+.bxpeld{opacity:.75;font-size:15px}

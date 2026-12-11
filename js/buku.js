@@ -8,7 +8,36 @@ const bkBooks=()=>Object.entries(bkIdx().b||{}).map(([id,b])=>Object.assign({id}
 function bkStat(b){const pg=b.pg||{},ns=Object.keys(pg).map(Number).sort((x,y)=>x-y),sk=b.skip||{},last=Math.max(b.last||0,ns.length?ns[ns.length-1]:0),miss=[];
   if(ns.length)for(let i=ns[0];i<=last;i++)if(!pg[i]&&!sk[i])miss.push(i);
   return{np:ns.length,nq:ns.reduce((a,n)=>a+(pg[n].nq||0),0),un:ns.reduce((a,n)=>a+(pg[n].ns||0),0),miss,bad:b.bad||[],last}}
-const bkAttn=()=>bkBooks().reduce((a,b)=>{const s=bkStat(b);return a+(b.kg?s.un:1)+s.bad.length+(s.miss.length?1:0)},0);
+/* ---------- Mama perlu semak (11 Dis 2026, Mira pelan E): SATU senarai untuk semua kerja Mama buku latihan ----------
+ * buku tanpa kunci, muka surat tertinggal / kabur, soalan tak pasti, soalan yang Maliq lapor pelik (p-maliq-bkx.pl, tablet tulis).
+ * Mama tanda okay = pts-maliq.bxpl[id] (macam hlp). Kad hilang sendiri bila kosong. cuti_push.py mm_count() MESTI kira sama (push 9 malam). */
+const bkPlAck=()=>((hpDoc()||{}).bxpl)||{};
+const bkPlOpen=()=>{const A=bkPlAck();return(bxD().pl||[]).filter(p=>p&&p.id&&!A[p.id])};
+function bkMamaItems(){if(!S.ready)return[];const out=[];
+  bkBooks().forEach(b=>{const s=bkStat(b);if(!b.kg)out.push({k:'key',b});if(s.miss.length)out.push({k:'miss',b,s});s.bad.forEach(x=>out.push({k:'bad',b,x}));if(b.kg&&s.un)out.push({k:'un',b,s})});
+  bkPlOpen().forEach(p=>out.push({k:'pel',b:Object.assign({id:p.b},bxBook(p.b)),p}));return out}
+const bkAttn=()=>wkid()?0:bkMamaItems().length;
+function bkPelRow(b,p){const pg=bxPg(p.b,p.ms),q=p.i>=0&&pg&&(pg.q||[])[p.i],key=q?(q.a&&(q.ok||q.fx)?q.a:bxKeyAns(p.b,pg,q.no)):'',k=[p.b,p.ms,p.i].join('|'),iid='bkp-'+p.b+'-'+p.ms+'-'+p.i;
+  return`<div class="bkal bkmi"><b>🤔 Maliq kata ${q?'soalan':'muka surat'} ni pelik: ${esc(b.n||'Buku')} m/s ${esc(p.ms)}${q?' no. '+esc(q.no||p.no||''):''}</b>`+
+    (q?`<p>${esc(q.q)}</p>${q.o&&q.o.length?`<small>${q.o.map(esc).join(' · ')}</small>`:''}<small>Jawapan dalam app: <b>${esc(key||'tiada, buku sahaja')}</b></small>`:'')+
+    (pg&&pg.img?`<details class="bkpg"><summary>Tengok halaman</summary><img src="blob/${encodeURIComponent(pg.img)}" alt="Muka surat ${esc(p.ms)}" loading="lazy"></details>`:'')+
+    (q&&q.k!=='buku'?`<label for="${iid}">Jawapan betul (ikut kunci buku)</label><input class="txt" id="${iid}" value="${esc(key||'')}" maxlength="300">`:'')+
+    `<div class="cjrow wrap">${q&&q.k!=='buku'?`<button class="mini hpyes" data-bk="fix|${esc(k)}|pl">✓ Simpan jawapan</button><button class="mini" data-bk="tobook|${esc(k)}|pl">Buku sahaja</button>`:''}<button class="mini" data-bk="plok|${esc(p.id)}">Okay, tak perlu ubah</button></div></div>`}
+function bkMama(){if(wkid())return'';const L=bkMamaItems();if(!L.length)return'';
+  const row=(ic,t,sub,btn)=>`<div class="bkal bkmi"><b>${ic} ${t}</b>${sub?`<small>${sub}</small>`:''}${btn?`<div class="cjrow wrap">${btn}</div>`:''}</div>`;
+  let h=`<div class="card bkmama" data-ck="bkmama"><div class="head"><h2>📋 Mama perlu semak (${L.length})</h2></div><p class="note">Buku latihan Maliq. Siap semak, baris hilang sendiri.</p>`;
+  L.forEach(it=>{const b=it.b,n=esc(b.n||'Buku');
+    if(it.k==='key')h+=row('🔑',n+': kunci jawapan belum ada','Hantar PDF atau gambar halaman Jawapan ke group Telegram, tanpa tulis apa-apa. Buku ni terkunci untuk Maliq sampai kunci masuk.','');
+    else if(it.k==='miss')h+=row('📷',n+': tiada muka surat '+esc(bkRange(it.s.miss)),'Snap dan hantar dengan caption <b>BUKU '+n+'</b>.',`<button class="mini" data-bk="skip|${esc(b.id)}">Bukan halaman soalan</button>`);
+    else if(it.k==='bad')h+=row('🌫️',n+': '+(it.x.ms?'m/s '+esc(it.x.ms):'satu gambar')+', '+esc(it.x.why),'Snap semula, hantar dengan caption <b>BUKU '+n+'</b>.',`<button class="mini" data-bk="unbad|${esc(b.id)}|${esc(it.x.id)}">Abaikan</button>`);
+    else if(it.k==='un')h+=row('❓',n+': '+it.s.un+' soalan tak pasti','Jawapan belum disahkan dengan kunci. Betulkan, atau tanda buku sahaja.',`<button class="mini" data-bk="rv|${esc(b.id)}">${BKU.rv===b.id?'Tutup':'Semak'}</button>`)+(BKU.rv===b.id?bkReview(b):'');
+    else if(it.k==='pel')h+=bkPelRow(b,it.p)});
+  return h+`</div>`}
+/* Maliq: butang "Soalan ni pelik" (i = -1 muka surat). Lapor sahaja, soalan tetap perlu dijawab (tak boleh jadi jalan pintas) */
+const bxPelId=i=>BX.k+'|'+i;
+function bxPelB(i){if(!bxMe())return'';const id=bxPelId(i),w=i<0?'Muka surat':'Soalan';return(bxD().pl||[]).some(p=>p&&p.id===id)?`<p class="bxsub c bxpeld">✓ Mama akan semak ${w.toLowerCase()} ni</p>`:`<button class="bxpel" data-bx="pel|${i}">🤔 ${w} ni pelik</button>`}
+function bxPel(i){const id=bxPelId(i),W=bxW();W.pl=(W.pl||[]).filter(p=>p&&p.id!==id);const[b,ms]=BX.k.split('|'),pg=bxPg(b,ms),q=i>=0&&pg&&(pg.q||[])[i];
+  W.pl.push({id,t:Date.now(),b,ms,i,no:q?String(q.no||''):''});W.pl=W.pl.slice(-60);bxSave();toast('Terima kasih! Mama akan semak.')}
 /* bulat kos sahaja, tiada tulisan (Mira 2 Dis): purata token setiap fail yang dibaca */
 const bkDot=b=>b.np&&typeof wtok==='function'?wtok(BL_TIER(Math.round((b.tok||0)/b.np))):'';
 const bkRange=a=>{const o=[];let s=null,p=null;a.forEach(n=>{if(s===null){s=p=n}else if(n===p+1)p=n;else{o.push(s===p?s:s+'–'+p);s=p=n}});if(s!==null)o.push(s===p?s:s+'–'+p);return o.join(', ')};
@@ -21,11 +50,7 @@ function bkCard(){if(wkid())return'';const B=bkBooks(),I=bkIdx(),pend=I.pend||0;
       (b.kg?`<span class="bkst ok">✓ Kunci diterima${nk?' · '+nk+' jawapan':''}</span>`:`<span class="bkst no">⚠ Kunci jawapan belum ada</span>`)+
       `<small>${b.kg&&!s.np?'Hantar kulit buku, kemudian semua halaman, ke Telegram':b.kg?'Maliq: '+P.d+' / '+P.t+' helai siap'+(P.n?' · markah '+Math.round(P.sc*100/P.n)+'%':''):'🔒 Belum dibuka untuk Maliq'}</small></span>${bkDot(b)}${!b.kg?'<i class="bkup">Upload kunci</i>':warn?`<i class="bkn">${warn}</i>`:'<span class="bkok">✓</span>'}</button>`;
     if(op){
-      if(s.miss.length)h+=`<div class="bkal"><b>Tiada muka surat ${esc(bkRange(s.miss))}</b><small>Snap dan hantar ke Telegram dengan caption <b>BUKU ${esc(b.n)}</b>. Kalau memang bukan halaman soalan:</small><button class="mini" data-bk="skip|${esc(b.id)}">Bukan halaman soalan</button></div>`;
-      s.bad.forEach(x=>{h+=`<div class="bkal"><b>${x.ms?'Muka surat '+esc(x.ms):'Satu gambar'}: ${esc(x.why)}</b><small>Snap semula dan hantar dengan caption <b>BUKU ${esc(b.n)}</b>.</small><button class="mini" data-bk="unbad|${esc(b.id)}|${esc(x.id)}">Abaikan</button></div>`});
-      if(!b.kg)h+=`<div class="bkal"><b>Upload kunci jawapan buku ni</b><small>Hantar PDF atau gambar halaman <b>Jawapan</b> buku ${esc(b.n)} ke group Telegram, tanpa tulis apa-apa. Bila Mac mini habis baca, bot balas dalam group dan status jadi ✓. Buku ni terkunci untuk Maliq sampai kunci masuk.</small></div>`;
-      if(b.kg)h+=s.un?`<button class="btn bkrvb" data-bk="rv|${esc(b.id)}">${BKU.rv===b.id?'Tutup semakan':'Semak '+s.un+' soalan tak pasti'}</button>`:`<p class="note">✓ Tiada soalan tak pasti.</p>`;
-      if(BKU.rv===b.id&&s.un)h+=bkReview(b);
+      if(warn||!b.kg)h+=`<p class="note">📋 Perkara untuk disemak ada dalam kad <b>Mama perlu semak</b> di atas.</p>`;
       h+=`<p class="note">Muka surat dibaca: ${esc(bkRange(Object.keys(b.pg||{}).map(Number).sort((x,y)=>x-y)))||'tiada'}</p>`}
     h+=`</div>`});
   return h+`</div>`}
@@ -56,13 +81,14 @@ function bkRecount(bid,ms){const I=bkIdx(),b=(I.b||{})[bid];if(!b||!b.pg[ms])ret
 function bkClick(el,d){if(d.bk==null)return false;const[a,x,y,z]=d.bk.split('|'),R=()=>(render(true),true);if(wkid())return true;const I=bkIdx(),b=(I.b||{})[x];
   if(a==='open'){BKU.open=BKU.open===x?'':x;BKU.rv='';return R()}
   if(a==='rv'){BKU.rv=BKU.rv===x?'':x;return R()}
+  if(a==='plok'){const D=hpDoc();if(D){D.bxpl=D.bxpl||{};D.bxpl[d.bk.slice(5)]=Date.now();hpSaveD();toast('Ditanda okay.')}return R()}
   if(!b)return R();
   if(a==='skip'){b.skip=b.skip||{};bkStat(Object.assign({id:x},b)).miss.forEach(n=>b.skip[n]=1);wsave('bk-maliq');toast('Ditanda bukan halaman soalan.');return R()}
   if(a==='unbad'){b.bad=(b.bad||[]).filter(q=>q.id!==y);wsave('bk-maliq');return R()}
   if(a==='fix'||a==='tobook'){const P=b.pg[y],D=P&&bkDoc(x,P.c),q=D&&D.pg&&D.pg[y]&&D.pg[y].q[+z];if(!q)return R();
-    if(a==='fix'){const v=(document.getElementById('bkf-'+x+'-'+y+'-'+z)||{}).value;if(!v||!v.trim()){toast('Isi jawapan dulu.');return true}q.a=v.trim().slice(0,300);q.ok=1;q.fx=1;delete q.nt;delete q.ws;delete q.wv}
+    if(a==='fix'){const v=(document.getElementById((d.bk.split('|')[4]==='pl'?'bkp-':'bkf-')+x+'-'+y+'-'+z)||{}).value;if(!v||!v.trim()){toast('Isi jawapan dulu.');return true}q.a=v.trim().slice(0,300);q.ok=1;q.fx=1;delete q.nt;delete q.ws;delete q.wv}
     else{q.k='buku';delete q.a;delete q.ex;delete q.v;delete q.ok;delete q.nt}
-    wsave('bk-maliq-'+x+'-'+P.c);bkRecount(x,y);toast(a==='fix'?'Disimpan.':'Ditanda buku sahaja.');return R()}
+    wsave('bk-maliq-'+x+'-'+P.c);bkRecount(x,y);const pid=[x,y,z].join('|'),H=hpDoc();if(H&&bkPlOpen().some(p=>p.id===pid)){H.bxpl=H.bxpl||{};H.bxpl[pid]=Date.now();hpSaveD()}toast(a==='fix'?'Disimpan.':'Ditanda buku sahaja.');return R()}
   return R()}
 
 /* ---------- MISI BUKU Maliq (fasa 2, 3 Dis 2026; lakaran v2 https://claude.ai/artifact/AVrNWuUsnjGy6Q3h2XobAF, Maliq ADHD = banyak visual) ----------
@@ -146,11 +172,14 @@ function bxCut(b){const d=cjToday(),q=bxSub(d,b.id);if(!cjFin(d,b.id,b.n,b.p,'',
   cjPopShow({ty:'cut',b,q,nx:nx?'sesi '+cjTm(nx.t):'esok'});render(true)}
 function bxPlan(){const cb=bxCb();if(cb)return bxSesL(cb.id);const t=TODAY,P=bxD(),d=((P.d||{})[t]||[]).filter(p=>bxBook(p.b).kg);if(d.length)return d;const q=bxQueue().slice(0,BX_N);
   if(q.length&&wkid()&&wme()==='maliq'){const W=bxW();W.d[t]=q;Object.keys(W.d).sort().slice(0,-30).forEach(k=>delete W.d[k]);bxSave()}return q}
-/* jenis cara jawab: obj = butang pilihan; num = papan nombor; w3 = 3 butang (kunci + 2 salah q.ws); isi = cakap / taip + tanda sendiri; self = kunci sahaja. k 'buku' (lukis / warna) = buku sahaja, tiada markah */
+/* jenis cara jawab: obj = butang pilihan; num = papan nombor; w3 = 3 butang (kunci + 2 salah q.ws); isi = cakap / taip, app semak ikut kunci.
+   k 'buku' (lukis / warna) DAN soalan tanpa kunci = buku sahaja, tiada markah (tak masuk bxQs) */
 const bxNum=s=>/^-?\d{1,7}([.,]\d{1,3})?$/.test(String(s||'').replace(/\s+/g,'').replace(/^rm/i,''));
 const bxNumV=s=>String(s||'').replace(/\s+/g,'').replace(/^rm/i,'').replace(',','.');
 function bxQs(pg,bid){bid=bid||String(BX.k||'').split('|')[0];return(pg&&pg.q||[]).map((q,i)=>Object.assign({},q,{i})).filter(q=>q.k!=='buku').map(q=>{const A=q.a&&(q.ok||q.fx)?q.a:bxKeyAns(bid,pg,q.no);
-  const t=!A?'self':q.k==='obj'&&q.o&&q.o.length?'obj':q.k!=='ayat'&&bxNum(A)?'num':q.k==='isi'&&Array.isArray(q.ws)&&q.ws.length===2?'w3':q.k==='ayat'||q.k==='isi'?'isi':'self';return Object.assign(q,{t,A})})}
+  const t=!A?'self':q.k==='obj'&&q.o&&q.o.length?'obj':q.k!=='ayat'&&bxNum(A)?'num':q.k==='isi'&&Array.isArray(q.ws)&&q.ws.length===2?'w3':'isi';return Object.assign(q,{t,A})}).filter(q=>q.t!=='self')}
+/* 11 Dis 2026 (Mira, pelan A): soalan tanpa kunci = buat dalam buku sahaja, tiada markah (tiada lagi ✓ Dah buat / ✗ Tak pasti) */
+const bxApp=(pg,bid)=>new Set(bxQs(pg,bid).map(q=>q.i));
 function bxW3(q){const o=[q.A,...q.ws],k=(q.i*7+3)%3;return o.slice(k).concat(o.slice(0,k))}
 const bxR=k=>(bxD().r||{})[k]||null;
 function bxSc(k){const r=bxR(k);if(!r||!r.a)return{sc:0,n:0};const a=Object.values(r.a);return{sc:a.filter(x=>x.m===1).length,n:a.length}}
@@ -218,9 +247,9 @@ function bxDraw(){const el=bxEl();if(!el)return;const{bid,ms,pg}=bxCur();if(!pg)
     bxSay('point','Pergi ambil buku ni dengan <b>pensel</b>. Dah ada dalam tangan? Tekan butang oren!')+`<button class="bxbtn" data-bx="go|page">✋ Dah ambil buku</button>`}
   else if(v==='page'){h=top(BX.sid?`<span class="bxms">${esc(mis)}</span>`:'')+`<div class="bxmsrow"><div class="bxmsbig"><b>${esc(ms)}</b><small>muka surat</small></div><div class="bxmst">Buka muka surat ${esc(ms)}<small>${pg.msb?'Cari nombor dalam bulatan kuning':'Nombor ada di tepi halaman'}</small></div></div>`+bxMsPage(pg,ms)+
     `<button class="bxbtn" data-bx="go|write">📖 Dah buka</button>`}
-  else if(v==='write'){const all=(pg.q||[]),nb=all.filter(q=>q.k==='buku').length;
-    h=top(`<span class="bxms">m/s ${esc(ms)}</span>`)+`<div class="bxtt c">Buat soalan ni dalam buku</div><div class="bxqno">${all.map(q=>`<span class="${q.k==='buku'?'pen':''}">${esc(q.no||'•')}</span>`).join('')}</div>`+
-      (nb?`<p class="bxsub c">✏️ Kotak berbintik = lukis / warna, buat dalam buku sahaja</p>`:'')+bxSay('point',`Tulis semua jawapan dengan pensel. Siap semua? Tekan butang oren!`)+ktBtn()+`<button class="bxbtn" data-bx="written">✏️ Dah siap tulis</button>`}
+  else if(v==='write'){const all=(pg.q||[]),ap=bxApp(pg,bid),nb=all.filter((q,i)=>!ap.has(i)).length;
+    h=top(`<span class="bxms">m/s ${esc(ms)}</span>`)+`<div class="bxtt c">Buat soalan ni dalam buku</div><div class="bxqno">${all.map((q,i)=>`<span class="${ap.has(i)?'':'pen'}">${esc(q.no||'•')}</span>`).join('')}</div>`+
+      (nb?`<p class="bxsub c">✏️ Kotak berbintik = buat dalam buku sahaja, tiada markah</p>`:'')+bxSay('point',`Tulis semua jawapan dengan pensel. Siap semua? Tekan butang oren!`)+ktBtn()+`<button class="bxbtn" data-bx="written">✏️ Dah siap tulis</button>`+bxPelB(-1)}
   else if(v==='q'){const q=qs[BX.i];if(!q){bxGo('fixs');return}
     h=top(bxProg(qs,q.i))+bxZoom(pg,q,'m/s '+ms)+`<p class="bxq">${bxQt(q)}</p>`;
     if(q.t==='obj'||q.t==='w3'){const O=q.t==='obj'?q.o:bxW3(q),pick=BX.pick,ok=pick>=0&&bxOk(O[pick],q.A);
@@ -234,9 +263,8 @@ function bxDraw(){const el=bxEl();if(!el)return;const{bid,ms,pg}=bxCur();if(!pg)
       if(!BX.rev)h+=`<div class="bxinp"><input id="bxin" class="txt" value="${esc(BX.ans)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Taip atau tekan 🎤 pada papan kekunci" maxlength="200"></div><p class="bxsub c">Jawab dulu, baru boleh tengok jawapan</p><button class="bxbtn" data-bx="show" ${String(BX.ans||'').trim().length<2?'disabled':''}>👀 Semak jawapan aku</button>`;
       else{const ok=bxIsiOk(BX.ans,q.A);h+=`<div class="bxcard"><div class="bxbig"><div class="bxemo">${ok?'✅':'❌'}</div><div><div class="bxsub">Kau jawab: ${esc(BX.ans)}</div><div class="bxans">${esc(q.A)}</div><div class="bxsub">dari kunci buku</div></div></div></div>`+
         ktVd(ok)+bxSay(ok?'cheer':'think',ok?'Betul! '+esc(q.ex||''):'Jawapan kau tak sama dengan kunci buku. Tanda ✗ dalam buku, kita betulkan nanti. '+esc(q.ex||''))+`<button class="bxbtn" data-bx="next">Seterusnya ▶</button>`}}
-    else{h+=`<div class="bxcard"><div class="bxans y">📖 Kunci belum ada untuk soalan ni</div><div class="bxsub">Tunjuk pada Mama atau Papa kalau tak pasti.</div></div>`+
-      `<div class="bxrow"><button class="bxbtn g" data-bx="mark|1">✓ Dah buat</button><button class="bxbtn r" data-bx="mark|0">✗ Tak pasti</button></div>`}}
-  if(v==='q'&&qs[BX.i]&&BX.pick<0&&!BX.rev)h+=ktBtn(qs[BX.i].i);
+  }
+  if(v==='q'&&qs[BX.i]&&BX.pick<0&&!BX.rev)h+=ktBtn(qs[BX.i].i)+bxPelB(qs[BX.i].i);
   if(v==='fix'){const q=qs.find(x=>x.i===BX.fix[BX.fi]);if(!q){bxFinish();bxGo('done');return}
     h=top(bxProg(qs,-1))+`<div class="bxtt c">Jom betulkan! ${BX.fi+1} / ${BX.fix.length}</div>`+bxZoom(pg,q,'m/s '+ms)+
       `<p class="bxq">${bxQt(q)}</p>`+(q.A?`<div class="bxcard"><div class="bxans">${bxEmo(q.A)?bxEmo(q.A)+' ':''}${esc(q.A)}</div></div>`:'')+
@@ -266,6 +294,7 @@ function bxAct(s){const[a,x]=s.split('|'),{pg,bid}=bxCur(),qs=bxQs(pg,bid),q=qs[
   if(a==='show'&&q&&!BX.rev){const i=document.getElementById('bxin');if(i)BX.ans=i.value.slice(0,200);if(BX.ans.trim().length<2)return;BX.rev=1;bxMark(q.i,bxIsiOk(BX.ans,q.A)?1:0,BX.ans);bxDraw();return}
   if(a==='key'&&q&&!BX.rev){if(x==='del')BX.ans=BX.ans.slice(0,-1);else if(x==='ok'){if(!BX.ans)return;BX.rev=1;bxMark(q.i,bxNumV(BX.ans)===bxNumV(q.A)?1:0,BX.ans)}else if(BX.ans.length<7)BX.ans+=x;bxDraw();return}
   if(a==='pick'&&q&&BX.pick<0){const O=q.t==='obj'?q.o:bxW3(q);BX.pick=+x;bxMark(q.i,bxOk(O[+x],q.A)?1:0,O[+x]);bxDraw();return}
+  if(a==='pel'){bxPel(+x);bxDraw();return}
   if(a==='mark'&&q){bxMark(q.i,+x,BX.ans);BX.i=bxNextI(qs);BX.ans='';BX.pick=-1;BX.rev=0;bxGo(BX.i>=qs.length?'fixs':'q');return}
   if(a==='next'){BX.i=bxNextI(qs);BX.ans='';BX.pick=-1;BX.rev=0;bxGo(BX.i>=qs.length?'fixs':'q');return}
   if(a==='fixed'){const W=bxW(),r=W.r[BX.k];if(r){r.fx=r.fx||{};r.fx[BX.fix[BX.fi]]=Date.now();bxSave()}BX.fi++;if(BX.fi>=BX.fix.length){bxFinish();bxGo('done')}else bxDraw();return}}
