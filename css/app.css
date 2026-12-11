@@ -2750,8 +2750,8 @@ button.kmr{cursor:pointer}button.kmr:active{background:#f4eee8}
 .kmls .card.cjls{background:#fffaf5!important;border:1px solid #eadfd7!important;border-radius:14px!important;box-shadow:none!important}
 
 /* 12 Dis 2026: Cuti Sekolah 2027 (rupa poster: kepala biru tua, tab bulan berwarna) */
-.wbox.csh{background:linear-gradient(rgba(59,155,224,.26),rgba(59,155,224,.26)),var(--glass2)}
-.wbox.cph::after{content:'';position:absolute; top:3px; right:3px; width:7px; height:7px; border-radius:50%; background:#D8343C; box-shadow:0 0 0 1.5px var(--glass2)}
+.day.csh{background:rgba(59,155,224,.22)} .day{position:relative}
+.day.cph::after{content:'';position:absolute; top:3px; right:3px; width:7px; height:7px; border-radius:50%; background:#D8343C; box-shadow:0 0 0 1.5px var(--glass2)}
 .cslg{background:rgba(59,155,224,.55)!important; border-radius:2px!important} .cplg{background:#D8343C}
 .csnote{font-size:11.5px; margin:2px 0 4px; line-height:1.7} .cstag{display:inline-block; font-size:9.5px; font-weight:700; letter-spacing:.04em; padding:1px 7px; border-radius:9px; color:#fff}
 .cstag.s{background:#3B9BE0} .cstag.h{background:#D8343C}

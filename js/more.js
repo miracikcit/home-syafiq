@@ -120,13 +120,12 @@ function wMonth(){const open=!!W.open.wcal;
   const y=W.y,m=W.m,first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),tm=new Date();if(W.sel>dim)W.sel=dim;
   let cells='<div></div>'.repeat(first);
   for(let d=1;d<=dim;d++){const td=y===tm.getFullYear()&&m===tm.getMonth()&&d===tm.getDate();
-    const cs=csDay(y,m,d);
-    cells+=`<button class="wbox ${td?'today':''} ${d===W.sel?'sel':''} ${cs.s?'csh':''} ${cs.h?'cph':''}" data-wday="${d}" aria-label="${d} ${MFULL[m]}${cs.s?', '+cs.s:''}${cs.h?', '+cs.h:''}">${WPID.map(p=>wBeads(p,aStr(p,y,m,d),'span')).join('')}<span class="wn">${d}</span></button>`}
+    cells+=`<button class="wbox ${td?'today':''} ${d===W.sel?'sel':''}" data-wday="${d}" aria-label="${d} ${MFULL[m]}">${WPID.map(p=>wBeads(p,aStr(p,y,m,d),'span')).join('')}<span class="wn">${d}</span></button>`}
   return`<div class="card wmon" data-ck="wmon"><div class="head"><h2>Kalendar bulan</h2><button class="sedit dd on" data-wopen="wcal" aria-expanded="true">Tutup ▴</button></div>
    <div class="wmnav"><button class="round" data-wnav="-1" aria-label="Bulan sebelum">‹</button><b>${MFULL[m]} ${y}</b><button class="round" data-wnav="1" aria-label="Bulan depan">›</button></div>
    <div class="wcal7">${wHead()}</div><div class="wcal7">${cells}</div>
-   <div class="wleg">${WPID.map(p=>`<span><i style="background:${WCOL[p][3]}"></i>${esc(pname(p))}</span>`).join('')}<span>baris = orang · lajur:</span>${WA.map((a,i)=>`<span>${WAI[i]}${a}</span>`).join('')}${y===2027?'<span><i class="cslg"></i>cuti sekolah</span><span><i class="cplg"></i>cuti umum</span>':''}</div>
-   <div class="wdet"><b>${W.sel} ${MFULL[m]}</b>${(()=>{const c=csDay(y,m,W.sel);return c.s||c.h?`<div class="csnote">${c.s?`<span class="cstag s">Cuti sekolah</span> ${esc(c.s)}`:''}${c.h?` <span class="cstag h">Cuti umum</span> ${esc(c.h)}`:''}</div>`:''})()}${WPID.map(p=>{const s=aStr(p,y,m,W.sel),q=(aGet(p,y,m).q||{})[W.sel];return`<div class="who3"><span class="wmini">${wBeads(p,s,'i')}</span><b>${esc(pname(p))}</b><span>${s?[...s].sort().map(c=>+c===3?'Puasa '+(WPT[q||0]||'').toLowerCase():WA[+c]).join(', '):'Belum ada'}</span></div>`}).join('')}</div></div>`}
+   <div class="wleg">${WPID.map(p=>`<span><i style="background:${WCOL[p][3]}"></i>${esc(pname(p))}</span>`).join('')}<span>baris = orang · lajur:</span>${WA.map((a,i)=>`<span>${WAI[i]}${a}</span>`).join('')}</div>
+   <div class="wdet"><b>${W.sel} ${MFULL[m]}</b>${WPID.map(p=>{const s=aStr(p,y,m,W.sel),q=(aGet(p,y,m).q||{})[W.sel];return`<div class="who3"><span class="wmini">${wBeads(p,s,'i')}</span><b>${esc(pname(p))}</b><span>${s?[...s].sort().map(c=>+c===3?'Puasa '+(WPT[q||0]||'').toLowerCase():WA[+c]).join(', '):'Belum ada'}</span></div>`}).join('')}</div></div>`}
 /* 12 Dis 2026 (Mira): Cuti Sekolah 2027 Kumpulan B. Kad bawah Kalendar bulan (rupa ikut poster rasmi) + tanda dalam kalendar bulan (cuti sekolah biru, cuti umum merah). */
 const CS27=[
  ['JANUARI','#D8343C',['1-3 : CUTI SEKOLAH AKHIR 2026','22-24 : CUTI THAIPUSAM (22hb)*']],
@@ -146,7 +145,7 @@ const CS_PUB={'2027-01-22':'Thaipusam','2027-02-06':'Tahun Baharu Cina','2027-02
 function csDay(y,m,d){if(y!==2027)return{};const k=y+'-'+pad(m+1)+'-'+pad(d),r=CS_SCH.find(x=>k>=x[0]&&k<=x[1]);return{s:r?r[2]:'',h:CS_PUB[k]||''}}
 function wCuti(){return`<div class="card cscard" data-ck="wcuti"><div class="head"><h2>Cuti sekolah 2027</h2><span class="tot">Kumpulan B</span></div>`+
   CS27.map(([n,c,L])=>`<div class="row csrow"><span class="csdot" style="background:${c}"></span><span class="nm">${n[0]+n.slice(1).toLowerCase()}<small>${L.map(x=>esc(x.replace(/^\*/,'').replace(/ : /,' · ').replace(/\*$/,''))).join('<br>')}</small></span></div>`).join('')+`<p class="note">Biru dalam kalendar = cuti sekolah · titik merah = cuti umum</p></div>`}
-function vWell(){if(!S.ready)return wait();return(window.hpWellCard&&wkid()?hpWellCard():'')+   /* 30 Nov 2026: kad Hero Points ibu bapa dipindah ke tab Kids */wDash()+wMonth()+wCuti()+(wkid()?'':vPeriod())}
+function vWell(){if(!S.ready)return wait();return(window.hpWellCard&&wkid()?hpWellCard():'')+   /* 30 Nov 2026: kad Hero Points ibu bapa dipindah ke tab Kids */wDash()+wMonth()+(wkid()?'':vPeriod())}
 /* Wellness tab sendiri: semua orang guna kad butang besar (29 Nov 2026, dulu bulat kecil untuk dewasa) */
 function wellWeek(id){if(!S.ready||!WCOL[id])return'';return kWellBig(id)}
 
