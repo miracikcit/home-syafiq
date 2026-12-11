@@ -2661,3 +2661,9 @@ body .blv.bxv.ktpop{background:rgba(3,10,30,.82)!important;display:grid;place-it
 @media (max-width:720px){.ktpbox{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:calc(100dvh - 28px)}.ktpl{flex-direction:row;justify-content:flex-start;padding:0}.ktpl .blhero{width:76px!important}}
 @media (prefers-reduced-motion:reduce){.ktspin,.ktmic[aria-pressed=true],.ktpbox{animation:none}}
 .ktbb .ktre small{color:#5a6790}
+/* versi digital muka surat (11 Dis 2026): gambar soalan dipotong dari buku */
+.bxdig{position:relative;background:#fff;border-radius:18px;padding:14px;display:grid;justify-items:center;gap:10px}
+.bxdig img{display:block;max-width:100%;max-height:46vh;object-fit:contain;border-radius:8px}
+.bxdig.err img{display:none}.bxdig .bxnum{position:absolute;left:10px;top:10px}
+.bxdz{all:unset;cursor:pointer;background:#e3e9ff;color:#13214a;border-radius:12px;padding:8px 16px;font:600 17px "Fredoka",system-ui,sans-serif}
+.ktgi{display:block;max-width:100%;max-height:30vh;object-fit:contain;border-radius:10px;border:1px solid #dfe6ff}

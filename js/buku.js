@@ -14,7 +14,8 @@ function bkStat(b){const pg=b.pg||{},ns=Object.keys(pg).map(Number).sort((x,y)=>
 const bkPlAck=()=>((hpDoc()||{}).bxpl)||{};
 const bkPlOpen=()=>{const A=bkPlAck();return(bxD().pl||[]).filter(p=>p&&p.id&&!A[p.id])};
 function bkMamaItems(){if(!S.ready)return[];const out=[];
-  bkBooks().forEach(b=>{const s=bkStat(b);if(!b.kg)out.push({k:'key',b});if(s.miss.length)out.push({k:'miss',b,s});s.bad.forEach(x=>out.push({k:'bad',b,x}));if(b.kg&&s.un)out.push({k:'un',b,s})});
+  const A=bkPlAck();bkBooks().forEach(b=>{const s=bkStat(b);if(!b.kg)out.push({k:'key',b});if(s.miss.length)out.push({k:'miss',b,s});s.bad.forEach(x=>out.push({k:'bad',b,x}));if(b.kg&&s.un)out.push({k:'un',b,s});
+    Object.keys(b.pg||{}).filter(ms=>b.pg[ms].qw&&!A['qw|'+b.id+'|'+ms]&&!(b.skip||{})[ms]).sort((x,y)=>x-y).forEach(ms=>out.push({k:'qw',b,ms}))});
   bkPlOpen().forEach(p=>out.push({k:'pel',b:Object.assign({id:p.b},bxBook(p.b)),p}));return out}
 const bkAttn=()=>wkid()?0:bkMamaItems().length;
 function bkPelRow(b,p){const pg=bxPg(p.b,p.ms),q=p.i>=0&&pg&&(pg.q||[])[p.i],key=q?(q.a&&(q.ok||q.fx)?q.a:bxKeyAns(p.b,pg,q.no)):'',k=[p.b,p.ms,p.i].join('|'),iid='bkp-'+p.b+'-'+p.ms+'-'+p.i;
@@ -23,6 +24,12 @@ function bkPelRow(b,p){const pg=bxPg(p.b,p.ms),q=p.i>=0&&pg&&(pg.q||[])[p.i],key
     (pg&&pg.img?`<details class="bkpg"><summary>Tengok halaman</summary><img src="blob/${encodeURIComponent(pg.img)}" alt="Muka surat ${esc(p.ms)}" loading="lazy"></details>`:'')+
     (q&&q.k!=='buku'?`<label for="${iid}">Jawapan betul (ikut kunci buku)</label><input class="txt" id="${iid}" value="${esc(key||'')}" maxlength="300">`:'')+
     `<div class="cjrow wrap">${q&&q.k!=='buku'?`<button class="mini hpyes" data-bk="fix|${esc(k)}|pl">✓ Simpan jawapan</button><button class="mini" data-bk="tobook|${esc(k)}|pl">Buku sahaja</button>`:''}<button class="mini" data-bk="plok|${esc(p.id)}">Okay, tak perlu ubah</button></div></div>`}
+/* semakan percuma Mac mini (ms_kemas.q_check): nombor soalan tercetak tiada dalam bank / soalan lukis-warna bukan "buku sahaja" */
+function bkQwRow(b,ms){const pg=bxPg(b.id,ms),w=(pg&&pg.qw)||{},m=w.m||[],t=w.t||[],P=bxPI(pg),id='qw|'+b.id+'|'+ms;
+  return`<div class="bkal bkmi"><b>🔢 ${esc(b.n||'Buku')} m/s ${esc(ms)}: ${[m.length?'mungkin ada soalan tertinggal (no. '+m.map(esc).join(', ')+')':'',t.length?'soalan '+t.map(esc).join(', ')+' nampak macam lukis / warna':''].filter(Boolean).join('; ')}</b>`+
+    `<small>${m.length?'Kalau betul tertinggal, snap semula muka surat ni dan hantar dengan caption <b>BUKU '+esc(b.n||'')+'</b>. ':''}${t.length?'Lukis / warna patut buat dalam buku sahaja. ':''}Kalau semua okay, tekan Okay.</small>`+
+    (P.img?`<details class="bkpg"><summary>Tengok halaman</summary><img src="blob/${encodeURIComponent(P.img)}" alt="Muka surat ${esc(ms)}" loading="lazy"></details>`:'')+
+    `<div class="cjrow wrap">${t.length?`<button class="mini" data-bk="qwbk|${esc(b.id)}|${esc(ms)}">Jadikan buku sahaja</button>`:''}<button class="mini" data-bk="plok|${esc(id)}">Okay</button></div></div>`}
 function bkMama(){if(wkid())return'';const L=bkMamaItems();if(!L.length)return'';
   const row=(ic,t,sub,btn)=>`<div class="bkal bkmi"><b>${ic} ${t}</b>${sub?`<small>${sub}</small>`:''}${btn?`<div class="cjrow wrap">${btn}</div>`:''}</div>`;
   let h=`<div class="card bkmama" data-ck="bkmama"><div class="head"><h2>📋 Mama perlu semak (${L.length})</h2></div><p class="note">Buku latihan Maliq. Siap semak, baris hilang sendiri.</p>`;
@@ -31,7 +38,8 @@ function bkMama(){if(wkid())return'';const L=bkMamaItems();if(!L.length)return''
     else if(it.k==='miss')h+=row('📷',n+': tiada muka surat '+esc(bkRange(it.s.miss)),'Snap dan hantar dengan caption <b>BUKU '+n+'</b>.',`<button class="mini" data-bk="skip|${esc(b.id)}">Bukan halaman soalan</button>`);
     else if(it.k==='bad')h+=row('🌫️',n+': '+(it.x.ms?'m/s '+esc(it.x.ms):'satu gambar')+', '+esc(it.x.why),'Snap semula, hantar dengan caption <b>BUKU '+n+'</b>.',`<button class="mini" data-bk="unbad|${esc(b.id)}|${esc(it.x.id)}">Abaikan</button>`);
     else if(it.k==='un')h+=row('❓',n+': '+it.s.un+' soalan tak pasti','Jawapan belum disahkan dengan kunci. Betulkan, atau tanda buku sahaja.',`<button class="mini" data-bk="rv|${esc(b.id)}">${BKU.rv===b.id?'Tutup':'Semak'}</button>`)+(BKU.rv===b.id?bkReview(b):'');
-    else if(it.k==='pel')h+=bkPelRow(b,it.p)});
+    else if(it.k==='pel')h+=bkPelRow(b,it.p);
+    else if(it.k==='qw')h+=bkQwRow(b,it.ms)});
   return h+`</div>`}
 /* Maliq: butang "Soalan ni pelik" (i = -1 muka surat). Lapor sahaja, soalan tetap perlu dijawab (tak boleh jadi jalan pintas) */
 const bxPelId=i=>BX.k+'|'+i;
@@ -83,6 +91,10 @@ function bkClick(el,d){if(d.bk==null)return false;const[a,x,y,z]=d.bk.split('|')
   if(a==='rv'){BKU.rv=BKU.rv===x?'':x;return R()}
   if(a==='plok'){const D=hpDoc();if(D){D.bxpl=D.bxpl||{};D.bxpl[d.bk.slice(5)]=Date.now();hpSaveD();toast('Ditanda okay.')}return R()}
   if(!b)return R();
+  if(a==='qwbk'){const P=b.pg[y],D=P&&bkDoc(x,P.c),pg=D&&D.pg&&D.pg[y],t=(pg&&pg.qw&&pg.qw.t)||[];if(!pg)return R();
+    pg.q.forEach(q=>{if(t.includes(String(q.no||''))&&q.k!=='buku'){q.k='buku';delete q.a;delete q.ex;delete q.v;delete q.ok;delete q.nt;delete q.ws}});
+    if(pg.qw){delete pg.qw.t;if(!(pg.qw.m||[]).length)delete pg.qw}wsave('bk-maliq-'+x+'-'+P.c);bkRecount(x,y);
+    const H=hpDoc();if(H&&!pg.qw){H.bxpl=H.bxpl||{};H.bxpl['qw|'+x+'|'+y]=Date.now();hpSaveD()}toast('Ditanda buku sahaja.');return R()}
   if(a==='skip'){b.skip=b.skip||{};bkStat(Object.assign({id:x},b)).miss.forEach(n=>b.skip[n]=1);wsave('bk-maliq');toast('Ditanda bukan halaman soalan.');return R()}
   if(a==='unbad'){b.bad=(b.bad||[]).filter(q=>q.id!==y);wsave('bk-maliq');return R()}
   if(a==='fix'||a==='tobook'){const P=b.pg[y],D=P&&bkDoc(x,P.c),q=D&&D.pg&&D.pg[y]&&D.pg[y].q[+z];if(!q)return R();
@@ -103,7 +115,7 @@ const BX_EMO=[[/bau|hidu|smell/,'👃'],[/lihat|penglihatan|sight|mata|eye/,'�
   [/tinggi|tall/,'🌳'],[/rendah|short|low/,'🌱'],[/bertambah|increas|banyak/,'📈'],[/berkurang|decreas|sikit/,'📉'],[/matahari|siang|sun/,'☀️'],[/bulan|malam|moon/,'🌙'],[/bintang|star/,'⭐'],
   [/awan|cloud/,'☁️'],[/hujan|rain/,'🌧️'],[/air|water/,'💧'],[/ketam|crab/,'🦀'],[/ikan|fish/,'🐟'],[/kucing|cat/,'🐱'],[/ayam|chicken/,'🐔'],[/burung|bird/,'🐦'],[/pokok|tree|tumbuh/,'🌳'],
   [/daun|leaf/,'🍃'],[/bunga|flower/,'🌸'],[/kaki|leg/,'🦵'],[/sepit|claw/,'🦀'],[/kulit|skin|keras/,'🛡️'],[/panas|hot/,'🔥'],[/sejuk|cold/,'❄️'],[/makan|food/,'🍽️'],[/^\s*\d+\s*$/,'🔢']];
-const BX={v:null,sid:'',x:0,bk:'',wr:'',k:'',i:0,ans:'',pick:-1,rev:0,fix:[],fi:0};
+const BX={v:null,sid:'',x:0,zm:0,bk:'',wr:'',k:'',i:0,ans:'',pick:-1,rev:0,fix:[],fi:0};
 const bxD=()=>WL()['p-maliq-bkx']||{};
 function bxW(){const P=wdoc('p-maliq-bkx',{});P.d=P.d||{};P.r=P.r||{};P.s=P.s||{};return P}
 /* tulis terus macam cjSaveK: giliran wsave boleh ditindih bila cjSaveK simpan serentak. Objek bxW() lama tak sah selepas ni */
@@ -119,6 +131,8 @@ function bxNear(a,b){if(a===b)return true;if(a.length>=4&&b.length>=4&&(a.starts
 function bxIsiOk(u,A){if(bxOk(u,A))return true;const K=[...new Set(bxWd(A))],U=bxWd(u);if(!K.length||!U.length)return false;const hit=K.filter(k=>U.some(w=>bxNear(w,k))).length;return hit/K.length>=(K.length<=2?1:.6)}
 const bxOk=(o,a)=>{const O=bxNorm(o),A=bxNorm(a),O2=O.replace(/^[a-d] /,'');return!!A&&(O===A||O2===A||(A.length===1&&O[0]===A&&/^[a-d] /.test(O)))};
 const bxBlob=id=>'blob/'+encodeURIComponent(id);
+/* muka surat dikemas Mac mini (ms_kemas.py, 11 Dis 2026): pg.imk + kotak pg.kb ikut gambar dikemas; tiada = gambar asal + q.bx / pg.msb */
+function bxPI(pg){const k=!!(pg&&pg.imk&&pg.kb);return{img:k?pg.imk:pg&&pg.img,msb:k?pg.kb.msb:pg&&pg.msb,ar:k&&+pg.kb.ar||.75,bx:q=>k?((pg.kb.bx||{})[q.i]||null):q&&q.bx}}
 function bxPg(bid,ms){const b=(bkIdx().b||{})[bid];if(!b||!b.pg||!b.pg[ms])return null;return((bkDoc(bid,b.pg[ms].c)||{}).pg||{})[ms]||null}
 const bxKey=(b,ms)=>b+'|'+ms;
 /* kunci buku ikut tajuk unit / lembaran (kunci PBD dikumpul ikut "Unit / Lembaran", bukan muka surat) */
@@ -198,7 +212,7 @@ function bxWeek(){const R=bxD().r||{},days={};Object.values(R).forEach(r=>{if(r&
 function bxKid(){if(!bxMe()||!S.ready)return'';const plan=bxPlan(),cb=bxCb();if(!plan.length)return'';const rdy=!cb||bxReady(cb),xs=cb?bxBlks().filter(b=>bxXok(b.id)).pop():null;const b0=bxBook(plan[0].b);let nowI=-1;
   const rows=plan.map((p,i)=>{const pg=bxPg(p.b,p.ms),r=bxR(bxKey(p.b,p.ms)),done=r&&r.done;if(!done&&nowI<0)nowI=i;const s=bxSc(bxKey(p.b,p.ms));
     const st=done?'done':nowI===i&&rdy?'now':'lock';
-    return`<button type="button" class="bxmis ${st}" data-i="${i+1}" data-bx="${cb?'ses|'+esc(cb.id):'go|'+esc(p.b)+'|'+esc(p.ms)}" ${st==='lock'?'aria-disabled="true"':''}>${pg&&pg.img?`<img class="bxth" src="${bxBlob(pg.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<span class="bxth">📘</span>'}
+    return`<button type="button" class="bxmis ${st}" data-i="${i+1}" data-bx="${cb?'ses|'+esc(cb.id):'go|'+esc(p.b)+'|'+esc(p.ms)}" ${st==='lock'?'aria-disabled="true"':''}>${pg&&pg.img?`<img class="bxth" src="${bxBlob(bxPI(pg).img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<span class="bxth">📘</span>'}
       <span class="bxmt"><b>${esc(pg?bxTitle(pg):'Muka surat '+p.ms)}</b><span class="bxchip">${cb?'📖 m/s '+esc(p.ms):'⏰ '+(BX_T[i]||'')} · ${done?'✓ '+s.sc+'/'+s.n:st==='now'?'SEKARANG':'🔒'}</span></span><span class="bxic">${bxPgEmo(p.b,pg)}</span></button>`}).join('');
   const nd=plan.filter(p=>(bxR(bxKey(p.b,p.ms))||{}).done).length;
   return`<div class="card bxk" data-ck="bxkid"><div class="bxhead">${bkCv(b0)?`<img class="bxcov" src="${bxBlob(bkCv(b0))}" alt="" onerror="this.style.visibility='hidden'">`:'<span class="bxcov">📚</span>'}
@@ -225,20 +239,22 @@ function bxCur(){const[bid,ms]=BX.k.split('|');return{bid,ms,pg:bxPg(bid,ms)}}
 function bxGo(v){BX.v=v;if(v==='fixs'){const{pg}=bxCur(),r=bxR(BX.k)||{};BX.fix=bxQs(pg).filter(q=>((r.a||{})[q.i]||{}).m===0&&!(r.fx||{})[q.i]).map(q=>q.i);BX.fi=0;BX.v=BX.fix.length?'fix':'done';if(BX.v==='done')bxFinish()}bxDraw();const el=bxEl();if(el)el.scrollTop=0;
   if(BX.v==='q'){const i=document.getElementById('bxin');if(i&&!BX.rev)setTimeout(()=>{try{i.focus()}catch(_){}},60)}}
 /* zum gambar halaman (andaian foto 3:4) ke kotak q.bx dalam bingkai 4:3; tiada bx = halaman penuh */
-function bxZoom(pg,q,lbl){if(!pg||!pg.img)return'';const src=bxBlob(pg.img),bx=q&&q.bx,num=q?`<span class="bxnum">${esc(q.no)}</span>`:'';
+function bxZoom(pg,q,lbl){const P=bxPI(pg);if(!P.img)return'';const src=bxBlob(P.img),bx=q&&P.bx(q),num=q?`<span class="bxnum">${esc(q.no)}</span>`:'';
   if(!bx)return`<div class="bxpage"><img src="${src}" alt="Muka surat" onerror="this.parentNode.classList.add('err')">${num}<span class="bxlbl">📖 ${esc(lbl)}</span></div>`;
-  const[x,y,w,h]=bx,pad=.03,s=Math.min(2.6,Math.max(1,.75/(w+pad*2))),r=s*(4/3)/.75,cx=x+w/2,cy=y+h/2,cl=v=>Math.max(0,Math.min(1,v)),
+  const[x,y,w,h]=bx,pad=.03,s=Math.min(2.6,Math.max(1,.75/(w+pad*2))),r=s*(4/3)/P.ar,cx=x+w/2,cy=y+h/2,cl=v=>Math.max(0,Math.min(1,v)),
     px=s>1?cl((cx*s-.5)/(s-1)):0,py=r>1?cl((cy*r-.5)/(r-1)):0,ox=px*(1-s),oy=py*(1-r),
     L=(ox+(x-pad)*s)*100,T=(oy+(y-pad)*r)*100,W=(w+pad*2)*s*100,H=(h+pad*2)*r*100;
   return`<div class="bxzoom" style="background-image:url('${src}');background-size:${s*100}% auto;background-position:${px*100}% ${py*100}%"><span class="bxring" style="left:${L}%;top:${T}%;width:${W}%;height:${H}%"></span>${num}<span class="bxlbl">📖 ${esc(lbl)}</span></div>`}
+/* versi digital: gambar soalan DIPOTONG dari buku (q.gi, ms_kemas.py), bukan dilukis semula; tekan = tengok dalam muka surat */
+function bxDig(q,nz){return`<div class="bxdig"><span class="bxnum">${esc(q.no)}</span><img src="${bxBlob(q.gi)}" alt="Gambar soalan ${esc(q.no)}" onerror="this.parentNode.classList.add('err')">${nz?'':`<button class="bxdz" data-bx="zm">📖 Tengok dalam buku</button>`}</div>`}
 function bxProg(qs,cur){const r=bxR(BX.k)||{},a=r.a||{};return`<span class="bxprog">${qs.map(q=>{const m=(a[q.i]||{}).m;return`<i class="${m===1?'ok':m===0?'no':q.i===cur?'now':''}">${m===1?'✓':m===0?'✗':esc(q.no||'')}</i>`}).join('')}</span>`}
 function bxSay(m,t){return`<div class="bxhero">${typeof blHero==='function'?blHero(m):''}<div class="bxbub">${t}</div></div>`}
 function bxConf(){return`<div class="bxconf" aria-hidden="true">${Array.from({length:26},(_,k)=>`<i style="left:${(k*37)%100}%;background:${['#ffd23f','#3fe0ff','#ff8a1f','#38d97a','#ff5470'][k%5]};animation-delay:${((k*.13)%2.6).toFixed(2)}s"></i>`).join('')}</div>`}
 function bxQt(q){return esc(String(q.q||'').replace(/\((gambar|picture)[^)]*\)/gi,'').trim()||q.ar||'')}
 /* gambar halaman penuh + bulatan kuning berdenyut pada nombor m/s tercetak (pg.msb dari OCR Mac mini) */
-function bxMsPage(pg,ms){if(!pg||!pg.img)return'';const b=pg.msb;
+function bxMsPage(pg,ms){const P=bxPI(pg);if(!P.img)return'';const b=P.msb;
   const ring=b?`<span class="bxmsring" style="left:${(b[0]+b[2]/2)*100}%;top:${(b[1]+b[3]/2)*100}%"></span><span class="bxmstag" style="left:${Math.min(70,(b[0]+b[2]/2)*100+8)}%;top:${Math.max(2,(b[1]+b[3]/2)*100-9)}%">Nombor ni!</span>`:'';
-  return`<div class="bxmspage"><img src="${bxBlob(pg.img)}" alt="Muka surat ${esc(ms)}" onerror="this.parentNode.classList.add('err')">${ring}</div>`}
+  return`<div class="bxmspage"><img src="${bxBlob(P.img)}" alt="Muka surat ${esc(ms)}" onerror="this.parentNode.classList.add('err')">${ring}</div>`}
 function bxPad(){return`<div class="bxscr">${esc(BX.ans)||'_'}</div><div class="bxpad">${['1','2','3','4','5','6','7','8','9','0','⌫'].map(k=>`<button data-bx="key|${k==='⌫'?'del':k}">${k}</button>`).join('')}<button class="go" data-bx="key|ok" ${BX.ans?'':'disabled'}>✓ Hantar</button></div>`}
 function bxDraw(){const el=bxEl();if(!el)return;const{bid,ms,pg}=bxCur();if(!pg){bxClose();return}const qs=bxQs(pg,bid),r=bxR(BX.k)||{},T=bxTitle(pg),v=BX.v,b=bxBook(bid);let h='';
   const top=(extra)=>`<div class="bxtop"><button class="bxx" data-bx="close" aria-label="Tutup">✕</button><span class="bxtl">${bxPgEmo(bid,pg)} ${esc(T)}</span>${extra||''}</div>`;
@@ -251,7 +267,7 @@ function bxDraw(){const el=bxEl();if(!el)return;const{bid,ms,pg}=bxCur();if(!pg)
     h=top(`<span class="bxms">m/s ${esc(ms)}</span>`)+`<div class="bxtt c">Buat soalan ni dalam buku</div><div class="bxqno">${all.map((q,i)=>`<span class="${ap.has(i)?'':'pen'}">${esc(q.no||'•')}</span>`).join('')}</div>`+
       (nb?`<p class="bxsub c">✏️ Kotak berbintik = buat dalam buku sahaja, tiada markah</p>`:'')+bxSay('point',`Tulis semua jawapan dengan pensel. Siap semua? Tekan butang oren!`)+ktBtn()+`<button class="bxbtn" data-bx="written">✏️ Dah siap tulis</button>`+bxPelB(-1)}
   else if(v==='q'){const q=qs[BX.i];if(!q){bxGo('fixs');return}
-    h=top(bxProg(qs,q.i))+bxZoom(pg,q,'m/s '+ms)+`<p class="bxq">${bxQt(q)}</p>`;
+    h=top(bxProg(qs,q.i))+(q.gi&&!BX.zm?bxDig(q):bxZoom(pg,q,'m/s '+ms))+`<p class="bxq">${bxQt(q)}</p>`;
     if(q.t==='obj'||q.t==='w3'){const O=q.t==='obj'?q.o:bxW3(q),pick=BX.pick,ok=pick>=0&&bxOk(O[pick],q.A);
       h+=`<p class="bxsub c">Tekan apa yang kau tulis dalam buku</p><div class="bxopt">${O.map((o,i)=>{const good=bxOk(o,q.A),c=pick<0?'':good?'good':i===pick?'pick':'';
         return`<button data-bx="pick|${i}" class="${c}" ${pick>=0?'disabled':''}>${esc(o)}${c==='good'?' ✓':c==='pick'?' ✗':''}</button>`}).join('')}</div>`;
@@ -267,7 +283,7 @@ function bxDraw(){const el=bxEl();if(!el)return;const{bid,ms,pg}=bxCur();if(!pg)
   if(v==='q'&&qs[BX.i]&&BX.pick<0&&!BX.rev)h+=ktBtn(qs[BX.i].i)+bxPelB(qs[BX.i].i);
   if(v==='fix'){const q=qs.find(x=>x.i===BX.fix[BX.fi]);if(!q){bxFinish();bxGo('done');return}
     h=top(bxProg(qs,-1))+`<div class="bxtt c">Jom betulkan! ${BX.fi+1} / ${BX.fix.length}</div>`+bxZoom(pg,q,'m/s '+ms)+
-      `<p class="bxq">${bxQt(q)}</p>`+(q.A?`<div class="bxcard"><div class="bxans">${bxEmo(q.A)?bxEmo(q.A)+' ':''}${esc(q.A)}</div></div>`:'')+
+      (q.gi?bxDig(q,1):'')+`<p class="bxq">${bxQt(q)}</p>`+(q.A?`<div class="bxcard"><div class="bxans">${bxEmo(q.A)?bxEmo(q.A)+' ':''}${esc(q.A)}</div></div>`:'')+
       bxSay('point','Baca soalan kuat-kuat dulu. '+esc(q.ex||'')+' Padam, tulis semula!')+`<button class="bxbtn g" data-bx="fixed">✏️ Dah betulkan</button>`}
   else if(v==='done'&&sb){const s=bxSc(BX.k),[n,t]=bxCnt(BX.sid),L=bxSesL(BX.sid),nx=L.find(p=>!bxDone(p)),E=bxEvents().filter(e=>['bx','bxa','bxx'].some(z=>e.id===z+BX.k)).reduce((a,e)=>a+e.v,0),more=!nx&&bxXok(BX.sid),lf=bxMinLeft(sb),xn=bxXs(BX.sid);
     h=(nx?'':bxConf())+top()+`<div class="bxcard bxscore"><div class="bxsub">${BX.x?'Muka surat tambahan siap!':nx?'Muka surat '+esc(ms)+' siap!':'Semua '+t+' muka surat siap!'}</div><div class="bxn">${BX.x?'➕ '+xn:n+' / '+t}</div><div class="bxsub">${[s.n?`Betul ${s.sc} / ${s.n}`:'',E?'⭐ +'+E:''].filter(Boolean).join(' · ')}</div><div class="bxres">${L.map(p=>`<div class="${bxDone(p)?'k':''}">${esc(p.ms)}${bxDone(p)?' ✓':''}</div>`).join('')}</div></div>`+
@@ -295,8 +311,9 @@ function bxAct(s){const[a,x]=s.split('|'),{pg,bid}=bxCur(),qs=bxQs(pg,bid),q=qs[
   if(a==='key'&&q&&!BX.rev){if(x==='del')BX.ans=BX.ans.slice(0,-1);else if(x==='ok'){if(!BX.ans)return;BX.rev=1;bxMark(q.i,bxNumV(BX.ans)===bxNumV(q.A)?1:0,BX.ans)}else if(BX.ans.length<7)BX.ans+=x;bxDraw();return}
   if(a==='pick'&&q&&BX.pick<0){const O=q.t==='obj'?q.o:bxW3(q);BX.pick=+x;bxMark(q.i,bxOk(O[+x],q.A)?1:0,O[+x]);bxDraw();return}
   if(a==='pel'){bxPel(+x);bxDraw();return}
+  if(a==='zm'){BX.zm=BX.zm?0:1;bxDraw();return}
   if(a==='mark'&&q){bxMark(q.i,+x,BX.ans);BX.i=bxNextI(qs);BX.ans='';BX.pick=-1;BX.rev=0;bxGo(BX.i>=qs.length?'fixs':'q');return}
-  if(a==='next'){BX.i=bxNextI(qs);BX.ans='';BX.pick=-1;BX.rev=0;bxGo(BX.i>=qs.length?'fixs':'q');return}
+  if(a==='next'){BX.zm=0;BX.i=bxNextI(qs);BX.ans='';BX.pick=-1;BX.rev=0;bxGo(BX.i>=qs.length?'fixs':'q');return}
   if(a==='fixed'){const W=bxW(),r=W.r[BX.k];if(r){r.fx=r.fx||{};r.fx[BX.fix[BX.fi]]=Date.now();bxSave()}BX.fi++;if(BX.fi>=BX.fix.length){bxFinish();bxGo('done')}else bxDraw();return}}
 function bxClick(b,d){if(d.bx==null)return false;const[a,x,y]=d.bx.split('|');
   if(a==='ses'||a==='more'){if(b.getAttribute('aria-disabled')==='true'){const z=bxBlk(x);toast(z&&!bxReady(z)?'🔒 Belum masa Misi Buku.':'🔒 Siapkan muka surat sebelum ni dulu!');return true}if(a==='more')bxMore(x);else bxStart(x);return true}

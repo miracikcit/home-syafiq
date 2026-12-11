@@ -32,7 +32,7 @@ function ktQs(){const{bid,ms,pg}=bxCur(),Q=(pg&&pg.q)||[];
   const key=q.a&&(q.ok||q.fx)?q.a:typeof bxKeyAns==='function'?bxKeyAns(bid,pg,q.no):'';
   const gm=String(q.q||'').match(/\((?:gambar|rajah|picture)\s*:?\s*([^)]*)\)/i),g=gm?gm[1].replace(/[.\s]+$/,'').trim():'';
   const o=Array.isArray(q.o)?q.o.map(String):[],ft=ktNorm(full),bx=!o.length&&(q.k==='buku'||same)?T.filter(l=>{const n=ktNorm(l);return n.length>2&&!ft.includes(n)}).slice(0,8):[];
-  return{i,no:q.no||String(i+1),t:full||a||'Soalan '+(q.no||i+1),g,bx,o,A:String(key||''),k:bxKey(bid,ms)+'|'+i,bid,ms,sj:(pg&&pg.sj)||bxBook(bid).sj||''}})}
+  return{i,no:q.no||String(i+1),t:full||a||'Soalan '+(q.no||i+1),g,gi:q.gi||'',bx,o,A:String(key||''),k:bxKey(bid,ms)+'|'+i,bid,ms,sj:(pg&&pg.sj)||bxBook(bid).sj||''}})}
 const ktCur=()=>ktQs()[KTX.i]||null;
 const ktWords=q=>(q.t+(q.g?' ¶ §g '+q.g:'')+(q.o.length?' ¶ '+q.o.map(o=>o.replace(/^[A-D][.)]?\s+/,'')).join(' ¶ '):q.bx.length?' ¶ §p '+q.bx.join(' ¶ '):'')).split(/\s+/);
 const KT_LB={'§g':'Gambar soalan ni','§p':'Pilihan dalam buku'};
@@ -74,7 +74,7 @@ function ktDraw(up){const el=ktEl();if(!el)return;const q=ktCur(),v=KTX.v,A=KTX.
     ktB('b','say',ktIc('dengar')+'DENGAR')+`<div class="kt2">${ktB('g','ok',ktIc('faham')+'DAH FAHAM!')}${m||!A.m2?ktB('o','mama',ktIc('mama')+'PANGGIL MAMA'):ktB('o','more',ktIc('fikir')+'TERANGKAN LAGI')}</div>`+ktB('b','re','Tanya perkataan lain'))}
   else if(v==='ok')cur=ktBub(0,`<p class="kth">Hebat! Sekarang cuba jawab sendiri.</p>${ktB('o','close',ktIc('tulis')+'SAMBUNG BUAT')}${ktB('b','re','Tanya perkataan lain')}`);
   else if(v==='sent')cur=ktBub(0,`<p class="kth">Mama dan Papa dah diberitahu.</p><p>Buat soalan lain dulu!</p>${ktB('o','close',ktIc('tulis')+'SAMBUNG BUAT')}`);
-  const qb=q?ktBub(0,`<small class="ktqn">Soalan ${esc(q.no)}</small>${ktRe(q)}`):'';
+  const qb=q?ktBub(0,`<small class="ktqn">Soalan ${esc(q.no)}</small>${q.gi?`<img class="ktgi" src="blob/${encodeURIComponent(q.gi)}" alt="Gambar soalan" onerror="this.remove()">`:''}${ktRe(q)}`):'';
   el.innerHTML=`<div class="ktpbox"><div class="ktpl">${blHero(KT_MOOD[v]||'talk')}<b>Cikgu Hero</b></div><div class="ktpr"><div class="bxtop kttop"><span class="bxtl">🙋 Tak faham</span><button class="bxx" data-kt="close" aria-label="Tutup">✕</button></div>
     <div class="ktchat">${qb}${KTX.log.map(x=>ktBub(x.me,x.h)).join('')}${cur}</div>${comp?`<div class="ktfoot">${comp}</div>`:''}</div></div>`;
   const ch=el.querySelector('.ktchat');if(ch)ch.scrollTop=up||v!=='ask'?ch.scrollHeight:ch.scrollTop;
