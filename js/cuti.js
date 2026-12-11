@@ -542,6 +542,7 @@ document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.datase
 
 /* ---------- klik ---------- */
 function cjClick(b,d){if(d.cj==null)return false;const[a,x,y,z]=d.cj.split('|'),R=()=>(render(true),true);
+  if(a==='mqck'){S.mqck=!!x;return R()}if(a==='mqgo'){S.mqck=false;S.main='kj';S.person=null;window.scrollTo(0,0);return R()}   // 12 Dis: pop out Wajib hari ni (Home tablet Maliq)
   if(a==='push'){cjPushOn(x);return true}
   if(cjMe()){
     if(a==='fin'){cjFinBlk(x,y);return R()}
@@ -880,7 +881,12 @@ function mqDates(){const t=cjToday(),dd=d=>Math.round((new Date(d+'T00:00')-new 
    .forEach(e=>{const tt=ETM[e.type]||ETM.lain;o.push({ic:tt[2],n:String(e.title||'').replace(/\s*Maliq\b/i,''),d:dd(e.date)})});
   const sk=o[0]&&o[0].ic==='🎒'&&o[0].n.startsWith('Mula sekolah')?o.shift():null;o.sort((a,b)=>a.d-b.d);const L=(sk?[sk]:[]).concat(o.slice(0,sk?2:3));   // mula sekolah sentiasa di atas
   return`<div class="sbox sdates mqd"><span class="lab">Tarikh penting</span>${L.length?L.map(x=>`<span class="dt"><span aria-hidden="true">${x.ic}</span><span>${esc(x.n)} · <b class="mqdd">${x.d===0?'hari ni!':x.d===1?'esok!':x.d+' hari'}</b></span></span>`).join(''):'<small>Tiada acara akan datang</small>'}</div>`}
-function mqCk(){const d=cjToday(),N=(typeof cjDay==='function'?cjDay(d):[]).filter(b=>b.k==='task'&&!/^solat/i.test(b.n||'')).map(b=>({id:b.id,n:String(b.rn||b.n||'').replace(/^Latihan \d+\s*·\s*/,'')})),   // blok tugas (mengaji, latihan, buku ...), tanpa solat & pil kecil
-  st=x=>cjSt(d,x.id),dn=N.filter(x=>['ok','wait'].includes(st(x))).length,left=N.filter(x=>!['ok','wait'].includes(st(x)));
-  return`<button class="sbox mqck" data-main="kj" aria-label="Buka jadual hari ni"><span class="mqck-h"><b class="ckn">Wajib hari ni</b>${N.length?`<span class="mqck-n">${dn} / ${N.length}</span>`:''}</span>`+
-   (N.length?(left.length?`<span class="mqck-l">${left.slice(0,4).map(x=>`<span>☐ ${esc(String(x.n||'').replace(/^Bonus · /,''))}</span>`).join('')}${left.length>4?`<small>+${left.length-4} lagi</small>`:''}</span>`:'<small>Semua siap! Hebat Maliq 🎉</small>'):'<small>Tiada tugas wajib hari ni</small>')+`</button>`}
+function mqCk(){const d=cjToday(),N=(typeof cjDay==='function'?cjDay(d):[]).filter(b=>b.k==='task'&&!/^(solat|nap|tidur|makan|rehat|mandi|balik\s*&\s*mandi)\b/i.test(b.n||'')).map(b=>({id:b.id,n:String(b.rn||b.n||'').replace(/^Latihan \d+\s*·\s*/,'')})),   // blok tugas (mengaji, latihan, buku ...), tanpa solat & pil kecil
+  st=x=>cjSt(d,x.id),okd=x=>['ok','wait'].includes(st(x)),dn=N.filter(okd).length,left=N.filter(x=>!okd(x));
+  const row=x=>`<span class="mqi${okd(x)?' ok':''}">${okd(x)?'✅':'☐'} ${esc(x.n)}</span>`;
+  const pop=S.mqck?`<div class="evpov"><button class="evpbg" data-cj="mqck|" aria-label="Tutup"></button><div class="evpbox mqpop" role="dialog" aria-label="Wajib hari ni">
+    <div class="head"><h2>Wajib hari ni · ${dn} / ${N.length}</h2><button class="sedit" data-cj="mqck|">Tutup</button></div>
+    <div class="mqck-l">${left.map(row).join('')}${N.filter(okd).map(row).join('')}</div>
+    <button class="btn mqgo" data-cj="mqgo">Buka Jadual</button></div></div>`:'';
+  return`<div class="sbox mqck"><span class="mqck-h"><b class="ckn">Wajib hari ni</b>${N.length?`<span class="mqck-n">${dn} / ${N.length}</span>`:''}</span>`+
+   (N.length?(left.length?`<span class="mqck-l">${left.slice(0,2).map(row).join('')}</span>`:'<small>Semua siap! Hebat Maliq 🎉</small>')+`<button class="mqmore" data-cj="mqck|1">TENGOK LAGI${left.length>2?' (+'+(left.length-2)+')':''}</button>`:'<small>Tiada tugas wajib hari ni</small>')+`</div>${pop}`}

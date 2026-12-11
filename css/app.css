@@ -2804,3 +2804,14 @@ button.kmr{cursor:pointer}button.kmr:active{background:#f4eee8}
 .kidbig[data-km="home"] #app .mqck-n{font-size:24px}
 .mqdd{font-size:inherit!important;font-weight:700!important;color:#FFB547;white-space:nowrap}
 .kidbig[data-km="home"] #app .frames{align-content:center;row-gap:16px}
+/* 12 Dis 2026: Wajib hari ni = preview 2 + TENGOK LAGI + pop out */
+.mqck .mqi.ok{opacity:.6;text-decoration:line-through}
+.mqmore{margin-top:8px;width:100%;min-height:44px;border:0;border-radius:14px;background:linear-gradient(90deg,#FFB547,#FF7A00);color:#1B1B1F;font:700 15px Fredoka,system-ui,sans-serif;letter-spacing:.06em;cursor:pointer}
+.kidbig[data-km="home"] #app .mqmore{min-height:60px;font-size:22px;border-radius:18px}
+.mqpop{color:#2b2328}.mqpop h2{color:#2b2328!important}
+.mqpop .mqck-l{font-size:20px;gap:10px;margin:8px 0 14px}
+.mqpop .mqi{padding:10px 12px;border-radius:12px;background:#f3f0f7}
+.mqpop .mqgo{width:100%}
+body[data-th="maliq"] #app .mqpop h2,body #app .mqpop .head h2{color:#2b2328!important;text-shadow:none!important;-webkit-text-fill-color:#2b2328}
+body[data-th="maliq"] #app .mqpop .mqi{color:#2b2328}
+body[data-th="maliq"] #app .mqpop .sedit{color:#2b2328!important;border-color:#c9c2d3!important;background:#f3f0f7!important}
