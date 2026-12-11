@@ -2755,12 +2755,5 @@ button.kmr{cursor:pointer}button.kmr:active{background:#f4eee8}
 .cslg{background:rgba(59,155,224,.55)!important; border-radius:2px!important} .cplg{background:#D8343C}
 .csnote{font-size:11.5px; margin:2px 0 4px; line-height:1.7} .cstag{display:inline-block; font-size:9.5px; font-weight:700; letter-spacing:.04em; padding:1px 7px; border-radius:9px; color:#fff}
 .cstag.s{background:#3B9BE0} .cstag.h{background:#D8343C}
-.cscard{padding:0; overflow:hidden}
-.csh2{background:#0F2552; color:#fff; padding:14px 14px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:3px solid #E8C14A}
-.csh2 b{display:block; font-size:15px; white-space:nowrap; line-height:1.15; font-weight:800; letter-spacing:.02em}
-.csgrp{flex:none; font-size:11px; font-weight:800; color:#E8C14A; border:1.5px solid #E8C14A; border-radius:9px; padding:4px 9px; letter-spacing:.03em}
-.csrow{display:grid; grid-template-columns:96px 1fr; background:#fff; border:1px solid #D9B85C; border-top:0; margin:0}
-.csrow:nth-child(odd){background:#FFFDF6}
-.csmo{display:flex; align-items:center; padding:0 6px 0 10px; font-size:12px; font-weight:800; color:#fff; background:var(--c); letter-spacing:.02em; clip-path:polygon(0 0,100% 0,88% 100%,0 100%)}
-.csl{display:flex; flex-direction:column; gap:1px; padding:6px 8px 6px 10px; font-size:10.5px; font-weight:800; color:#1B2440; line-height:1.35}
-.csrow{margin-left:6px; margin-right:6px} .csrow:last-child{margin-bottom:8px} .csh2+.csrow{margin-top:8px; border-top:1px solid #D9B85C}
+.csrow{align-items:flex-start; padding:8px 0} .csrow .nm{font-weight:600} .csrow small{line-height:1.45; margin-top:2px}
+.csdot{flex:none; width:10px; height:10px; border-radius:50%; margin-top:6px}
