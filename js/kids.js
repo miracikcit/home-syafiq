@@ -20,7 +20,7 @@ function kidsItems(id){if(wkid()||!S.ready)return[];const out=[],add=(n,l,g)=>{i
   return out}
 const kidsAttn=id=>kidsItems(id).reduce((a,x)=>a+x[0],0);
 const kidsBadge=()=>wkid()?0:KIDS.reduce((a,id)=>a+kidsAttn(id),0);
-function kidsAva(id){const p=FM(id),im=(typeof frStk==='function'&&frStk(p))?p.stk:p.photo||p.cut,u=im?(im.id?'blob/'+encodeURIComponent(im.id):im.url||''):'';return u?`<img src="${esc(u)}" alt="" onerror="this.outerHTML='${esc(pname(id).slice(0,1))}'">`:`<span>${esc(pname(id).slice(0,1))}</span>`}
+function kidsAva(id){const p=FM(id),fx=typeof fxToday==='function'?fxToday(id):null,im=fx?fx.o:p.photo||p.cut,u=im?(im.id?'blob/'+encodeURIComponent(im.id):im.url||''):'';return u?`<img src="${esc(u)}" alt="" onerror="this.outerHTML='${esc(pname(id).slice(0,1))}'">`:`<span>${esc(pname(id).slice(0,1))}</span>`}
 /* ===== Kids › Maliq versi kemas (11 Dis 2026, Mira lulus lakaran https://claude.ai/artifact/GCThq7Nz8GaoLHCRse2hP2) =====
  * Jalur ringkasan biru (satu-satunya kulit Hero) + 5 sub-tab S.kmt: hari (Hari ni) · lap (Laporan) · pts (Points) · bel (Belajar) · urus (Urus).
  * Satu kulit krim (.km), baris 44 px (.kmr). Extra +1..+10 di belakang ★ (cuti.js CJ.xs). Buku perlu semak dikumpul ikut buku (buku.js BKU.mo).

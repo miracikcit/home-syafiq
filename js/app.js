@@ -255,8 +255,33 @@ const LUV='<svg class="luv" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 
 const HAT='<svg class="conf" viewBox="0 0 100 44" aria-hidden="true"><g stroke="#2E2723" stroke-width=".8"><rect x="6" y="20" width="6" height="4" fill="#F4A9B8" transform="rotate(20 9 22)"/><circle cx="20" cy="8" r="3" fill="#F7E8AE"/><rect x="30" y="26" width="5" height="5" fill="#A2C3F2" transform="rotate(-15 32 28)"/><path d="M80 8l3 5-6 1z" fill="#C8B2ED"/><circle cx="92" cy="24" r="3" fill="#F5C196"/><rect x="70" y="24" width="6" height="4" fill="#BFE6D3" transform="rotate(30 73 26)"/></g></svg><svg class="hat" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6L8 35h24z" fill="#F7C6D0" stroke="#2E2723" stroke-width="2" stroke-linejoin="round"/><path d="M15 18l10 5M12 26l15 6" stroke="#A2C3F2" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="5" r="4" fill="#F7E8AE" stroke="#2E2723" stroke-width="2"/></svg>';
 /* 3 Dis 2026: sticker kartun (ChatGPT, family/<orang>.stk) hanya bila dibuat dari gambar semasa; tukar gambar = gambar biasa sehingga sticker baru dibuat */
 const frStk=p=>!!(p.stk&&p.stk.id&&p.photo&&p.stk.src===p.photo.id);
-function frame(id,kid){const p=FM(id),nm=pname(id),x=nextOcc(p.dob),a=ageY(p.dob),o=ymd(p.dob),bd=!!(x&&x.days===0);
-  return`<button class="fr ${kid?'kid':''}" data-person="${id}" aria-label="Buka dashboard ${esc(nm)}">${bd?HAT:''}<span class="ph ${PC[id]}${frStk(p)?' stk':''}">${frStk(p)?`<img src="${esc(bUrl(p.stk))}" alt="">`:p.photo?`<img src="${esc(bUrl(p.photo))}" alt="">`:esc(nm.slice(0,2))}</span><span class="frn">${esc(nm)}</span>${kid&&o?`<span class="age" aria-label="Umur ${fYMD(o)}"><span>${o.y} thn ${o.m} bln</span><span>${o.d} hari${x&&x.days>0&&x.days<=14?' · nak '+(a+1)+'!':''}</span></span>`:''}</button>`}
+/* 12 Dis 2026 (Mira): MUKA HARIAN dari gambar sebenar, ganti sticker kartun. Set 12 ekspresi family/<orang>.fx {src = id gambar profil, k:{senyum:{id},...}} (Codex, Drive app sahaja).
+   Mira ikut mood tracker (FXMOOD, 2 muka bergilir ikut hari); lain rawak setiap hari (tak sama semalam) atau pilih sendiri: well/p-<orang>-fx {d, k}.
+   Tukar muka: tab orang sendiri sahaja; Musa = Mira / Syafiq. Layout Home TAK berubah, hanya gambar dalam bingkai. */
+const FXK=[['senyum','Senyum'],['gelak','Gelak'],['terkejut','Terkejut'],['jeling','Jeling'],['sedih','Sedih'],['kenyit','Kenyit mata'],['fikir','Fikir'],['keliru','Keliru'],['marah','Marah'],['teruja','Teruja'],['letih','Letih'],['malu','Malu']];
+const FXMOOD={haid:['letih','sedih'],ceria:['gelak','teruja'],subur:['malu','senyum'],lapar:['teruja','fikir'],singa:['jeling','marah']};
+const fxSet=p=>{const f=p&&p.fx;return f&&f.k&&p.photo&&f.src===p.photo.id?f.k:null};
+const fxMood=()=>{try{if(wkid())return((WL().mood||{}).days||{})[TODAY]||null;const t=typeof phaseOf==='function'?phaseOf(TODAY):null;return t&&t.k||null}catch(e){return null}};
+const fxHash=s=>{let x=7;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x};
+const fxCan=id=>id!=='mira'&&(id==='musa'?!wkid():wme()===id);   // Musa: Mira / Syafiq sahaja
+const FXO=['mira','syafiq','maliq','musa'];
+const FXOFF={syafiq:0,maliq:4,musa:8};
+const FXPERM=(()=>{const a=FXK.map(x=>x[0]);let r=20261212;for(let i=a.length-1;i>0;i--){r=r*16807%2147483647;const j=r%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a})();   // giliran dikocok tetap
+function fxAt(id,day,dp){const K=fxSet(FM(id));if(!K)return null;const ok=k=>!!(k&&K[k]&&K[k].id);
+  if(id==='mira'){const m=FXMOOD[day===TODAY?fxMood():null]||['senyum','kenyit'],k=m[(+day.slice(8))%2];if(ok(k))return{k,o:K[k]}}
+  else{const c=WL()['p-'+id+'-fx'];if(c&&c.d===day&&ok(c.k))return{k:c.k,o:K[c.k],own:1}}
+  const ks=FXPERM.filter(ok);if(!ks.length)return null;
+  const used=new Set(FXO.slice(0,FXO.indexOf(id)).map(x=>{const f=fxAt(x,day,1);return f&&f.k}));   // tak sama orang sebelum (giliran sendiri dah tak ulang semalam)
+  let i=(Math.round(Date.parse(day+'T00:00Z')/864e5)+(FXOFF[id]||0))%ks.length;const st=ks.length%5?5:7;for(let n=0;n<ks.length&&used.has(ks[i]);n++)i=(i+st)%ks.length;return{k:ks[i],o:K[ks[i]]}}   // langkah 5: elak jatuh atas giliran semalam / esok
+const isoAddD=(day,n)=>{const d=new Date(day+'T00:00');d.setDate(d.getDate()+n);return iso(d)};
+const fxToday=id=>fxAt(id,TODAY,0);
+function fxPick(id){if(S.fxo!==id||!fxCan(id))return'';const K=fxSet(FM(id))||{},cur=fxToday(id);
+  return`<div class="evpov"><button class="evpbg" data-fxo="" aria-label="Tutup"></button><div class="evpbox fxbox" role="dialog" aria-label="Pilih muka hari ni">
+   <div class="head"><h2>Muka ${esc(pname(id))} hari ni</h2><button class="sedit" data-fxo="">Tutup</button></div>
+   <div class="fxg">${FXK.filter(([k])=>K[k]&&K[k].id).map(([k,n])=>`<button class="fxt${cur&&cur.k===k?' on':''}" data-fxk="${id}|${k}" aria-label="${n}"><img src="${esc(bUrl(K[k]))}" alt=""><span>${n}</span></button>`).join('')}</div>
+   <div class="acts"><button class="btn ghost" data-fxk="${id}|">🎲 Rawak</button></div><p class="note">Esok pagi muka bertukar rawak semula.</p></div></div>`}
+function frame(id,kid){const fx=fxToday(id),p=FM(id),nm=pname(id),x=nextOcc(p.dob),a=ageY(p.dob),o=ymd(p.dob),bd=!!(x&&x.days===0);
+  return`<button class="fr ${kid?'kid':''}" data-person="${id}" aria-label="Buka dashboard ${esc(nm)}">${bd?HAT:''}<span class="ph ${PC[id]}${fx?' stk':''}">${fx?`<img src="${esc(bUrl(fx.o))}" alt="">`:p.photo?`<img src="${esc(bUrl(p.photo))}" alt="">`:esc(nm.slice(0,2))}</span><span class="frn">${esc(nm)}</span>${kid&&o?`<span class="age" aria-label="Umur ${fYMD(o)}"><span>${o.y} thn ${o.m} bln</span><span>${o.d} hari${x&&x.days>0&&x.days<=14?' · nak '+(a+1)+'!':''}</span></span>`:''}</button>`}
 function famCard(){const M=S.family.meta||{},an=M.anniv,o=an?ymd(an):null,days=an?Math.round((T0()-new Date(an+'T00:00'))/864e5):null;
   const ds=impDates().filter(d=>d.x).slice(0,2),ck=((L('checklist')||{}).items||[]).filter(i=>!i.done).length;
   return`<div class="card fam" data-ck="fam"><div class="famg"><div class="frames"><div class="cpl">${frame('syafiq')}${frame('mira')}${LUV}${window.moodChip?moodChip():''}</div>${frame('maliq',1)}${frame('musa',1)}</div>
@@ -286,9 +311,9 @@ function bioRows(id){const p=FM(id),x=nextOcc(p.dob),a=ageY(p.dob),o=ymd(p.dob),
 function heroCard(id){const p=FM(id),nm=pname(id),k='p:'+id;
   if(isFe(k))return`<div class="card">${sh(esc(nm),k)}${personForm(id)}</div>`;
   const hh=id==='maliq'&&p.hero&&p.hero.id;   // 3 Dis 2026: Maliq superhero (ChatGPT, pilihan Mira no. 2) di atas tab dia
-  const im=hh?p.hero:frStk(p)?p.stk:p.cut||p.photo;   // sticker kartun dulu
-  return`<div class="card phero2" ${id==='mira'?'data-ck="card.phero|mira"':''}><div class="ppor"><div class="pfr"></div>${im?`<img class="pcut ${hh?'phhero':p.cut||frStk(p)?'':'nocut'}${frStk(p)&&!hh?' pstk':''}" src="${esc(bUrl(im))}" alt="${esc(nm)}">`:`<span class="pini">${esc(nm.slice(0,2))}</span>`}${id==='maliq'?PPOW:''}</div>
-     <div class="pside"><div class="ptop"><span class="ptag">${PROLE[id]||''}</span>${wkid()?'':`<button class="sedit" data-fe="${k}">Edit</button>`}</div><h2 class="pnm">${esc(nm)}</h2>${bioRows(id)}</div></div>`}
+  const fx=hh?null:fxToday(id),im=hh?p.hero:fx?fx.o:p.cut||p.photo;   // 12 Dis: muka harian dulu (sticker kartun tak dipakai)
+  return`<div class="card phero2" ${id==='mira'?'data-ck="card.phero|mira"':''}><div class="ppor"><div class="pfr"></div>${im?`<img class="pcut ${hh?'phhero':p.cut||fx?'':'nocut'}${fx?' pstk':''}" src="${esc(bUrl(im))}" alt="${esc(nm)}">`:`<span class="pini">${esc(nm.slice(0,2))}</span>`}${id==='maliq'?PPOW:''}</div>
+     <div class="pside"><div class="ptop"><span class="ptag">${PROLE[id]||''}</span>${fxCan(id)&&fxSet(p)?`<button class="sedit" data-fxo="${id}" aria-label="Tukar muka hari ni">Muka</button>`:''}${wkid()?'':`<button class="sedit" data-fe="${k}">Edit</button>`}</div><h2 class="pnm">${esc(nm)}</h2>${bioRows(id)}</div></div>`}
 
 function ckCard(id){const its=((L('checklist')||{}).items||[]).map((it,i)=>[it,i]).filter(([it])=>it.for===id),k='ck:'+id,ed=isFe(k),dn=its.filter(([it])=>it.done).length;
   return`<div class="card" ${id==='mira'?'data-ck="card|checklist mira"':''}>${sh(id==='mira'?'To do':'Checklist '+esc(pname(id)),k,`<span class="tot">${dn} / ${its.length}</span>`)}`+
@@ -379,13 +404,14 @@ function vProfile(){let h=`<button class="back" data-person="">‹ Home</button>
    :(M.dates||[]).length?M.dates.map(x=>`<div class="row"><span class="ic">📌</span><span class="nm">${esc(x.n)}<small>${fmtD(x.date)} · diingatkan setiap tahun</small></span></div>`).join(''):`<p class="note">Contoh: birthday mak ayah, tarikh tunang. Semua keluar dalam Tarikh penting setiap tahun.</p>`)+`</div>`;
   return h+`<p class="note">Gambar dan salinan IC disimpan dalam app ni sahaja. Sesiapa yang kau share app ni boleh tengok.</p>`}
 function vPerson(){const id=S.person;if(id==='profile')return vProfile();const P=PPL.find(x=>x[0]===id);if(!P){S.person=null;return vHome()}
-  const back=`<button class="back" data-person="">‹ Home</button>`+(S.evf?evForm():'');
+  const back=`<button class="back" data-person="">‹ Home</button>`+(S.evf?evForm():'')+fxPick(id);   // 12 Dis: panel Tukar muka (sekali sahaja)
   if(wkid()&&P[2]==='adult')return back+(S.ready?heroCard(id)+wellWeek(id)+(window.treeCard?treeCard(id):''):wait());
   if(wkid())return back+(S.ready?heroCard(id)+(wme()===id?hpKid(id):'')+finDashKid(id)+(wme()===id?kidToday(id)+vKSek(id).replace(/<div class="card kbag">[\s\S]*$/,''):'')+wellWeek(id):wait());
   if(!S.ready)return back+wait();
   if(P[2]==='adult')return back+vAdult(id);
   S.ptab=ptab(S.ptab);if(!KTV[S.ptab]||['baca','buku','resepi'].includes(S.ptab)&&id!=='maliq')S.ptab='ring';
-  return back+`<div class="menu glass kmenu">${kOrd(KT,id,t=>t[0]).filter(t=>!['baca','buku','resepi'].includes(t[0])||id==='maliq').map(t=>`<button class="mi" data-ptab="${t[0]}" aria-pressed="${S.ptab===t[0]}">${t[1]}</button>`).join('')}</div>`+KTV[S.ptab](id)}
+  const fxb=fxCan(id)&&fxSet(FM(id))?`<div class="fxrow"><button class="sedit" data-fxo="${id}">Tukar muka ${esc(pname(id))} hari ni</button></div>`:'';   // 12 Dis: Musa dari phone ibu bapa
+  return back+fxb+`<div class="menu glass kmenu">${kOrd(KT,id,t=>t[0]).filter(t=>!['baca','buku','resepi'].includes(t[0])||id==='maliq').map(t=>`<button class="mi" data-ptab="${t[0]}" aria-pressed="${S.ptab===t[0]}">${t[1]}</button>`).join('')}</div>`+KTV[S.ptab](id)}
 
 /* Uploads (gambar profil dan salinan IC) and downloads */
 const fileIn=document.createElement('input');fileIn.type='file';fileIn.hidden=true;document.body.appendChild(fileIn);
@@ -407,7 +433,9 @@ async function dlNric(id){const n=FM(id).nric;if(!n)return;const url=bUrl(n),ty=
   try{const b=await (await fetch(url)).blob();await dls.save({filename:'IC-'+pname(id)+'.'+ext,data:b})}
   catch(e){if(e&&e.code==='declined')return;window.open(url,'_blank','noopener')}}
 function famClick(b,d){
-  if('person' in d){S.person=d.person||null;S.ptab='ring';S.fe=null;S.evf=null;window.scrollTo(0,0);render(true);return true}
+  if('fxo' in d){S.fxo=d.fxo||null;render(true);return true}
+  if(d.fxk!=null){const[id,k]=d.fxk.split('|');if(!fxCan(id))return true;const P=wdoc('p-'+id+'-fx',{});P.d=TODAY;P.k=k||'';wsave('p-'+id+'-fx');S.fxo=null;toast(k?'Muka di Home ditukar.':'Muka rawak semula.');render(true);return true}
+  if('person' in d){S.fxo=null;S.person=d.person||null;S.ptab='ring';S.fe=null;S.evf=null;window.scrollTo(0,0);render(true);return true}
   if(d.fdseg){const[i,t]=d.fdseg.split('|');S.open['fd'+i]=t;render(true);return true}
   if(d.pvset!=null){HS.setPv(d.pvset);return true}
   if(d.ptab){S.ptab=ptab(d.ptab);S.fe=null;render(true);return true}

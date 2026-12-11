@@ -2757,3 +2757,12 @@ button.kmr{cursor:pointer}button.kmr:active{background:#f4eee8}
 .cstag.s{background:#3B9BE0} .cstag.h{background:#D8343C}
 .csrow{align-items:flex-start; padding:8px 0} .csrow .nm{font-weight:600} .csrow small{line-height:1.45; margin-top:2px}
 .csdot{flex:none; width:10px; height:10px; border-radius:50%; margin-top:6px}
+
+/* 12 Dis 2026: panel Tukar muka (muka harian) */
+.fxg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fxt{background:#f5eeeb;border:2px solid transparent;border-radius:14px;padding:4px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;cursor:pointer;color:inherit}
+.fxt img{width:100%;aspect-ratio:.8;object-fit:contain;display:block}
+.fxt.on{border-color:#9b3f5c;background:#fbe3ea}
+.fxbox,.fxbox h2,.fxbox .note,.fxt span{color:#2b2328!important}
+.fxrow{display:flex;justify-content:flex-end;margin:-4px 0 10px}
+.pcut.pstk{object-fit:contain;object-position:50% 100%}
