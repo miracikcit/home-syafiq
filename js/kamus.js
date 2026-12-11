@@ -2,6 +2,8 @@
  * Satu baris: perkataan(,alias)|maksud|contoh|lebih mudah|kata dasar (kata kerja me- sahaja; topeng dikira oleh ktImb dalam kata.js, bukan AI).
  * Perkataan dipilih ikut kekerapan dalam buku latihan Maliq. Gambar img/kt/<perkataan>.webp (Codex, foto realistik ikut ayat contoh; Mira: jangan emoji). Contoh mesti umum, jangan salin soalan buku. */
 const KM_V=`
+mengangkut,diangkut,angkut|Bawa barang dari satu tempat ke tempat lain.|Lori besar itu mengangkut pasir ke tapak rumah.|Ambil, bawa, letak di tempat lain.|angkut
+menyokong,disokong,sokong|Tahan sesuatu supaya ia tegak dan tidak jatuh.|Tiang kayu menyokong bumbung pondok itu.|Pegang dari bawah supaya tak tumbang.|sokong
 menunjukkan,menunjuk,ditunjukkan,tunjukkan|Beri orang lain nampak sesuatu.|Adik menunjukkan mainan barunya kepada nenek.|Macam kau kata: tengok ni!|tunjuk
 menyerap,diserap,serap|Sedut air masuk ke dalam.|Baju basah sebab menyerap peluh.|Air masuk ke dalam benda itu dan tak meleleh keluar.|serap
 menarik,ditarik,tarik|Gerakkan sesuatu ke arah kita.|Abang menarik tali layang-layang.|Lawan bagi tolak.|tarik
@@ -93,6 +95,13 @@ memukul,dipukul,pukulan|Kenakan dengan kuat.|Abang memukul gendang.|Tangan atau 
 menendang,ditendang,tendang|Sepak dengan kaki.|Dia menendang bola ke gol.|Kaki kena bola.|tendang
 menyanyi,nyanyi|Sebut lagu dengan irama.|Kami menyanyi lagu raya.|Suara ikut lagu.|nyanyi
 `,KM_W=`
+nutrien,nutrient|Zat dalam makanan yang membuat badan sihat dan kuat.|Sayur dan buah ada banyak nutrien.|Benda baik yang badan perlukan untuk membesar.
+makanan,food|Benda yang kita makan.|Mama masak makanan sedap untuk makan malam.|Apa yang kita suap ke dalam mulut.
+daun,daun-daun,leaf|Bahagian pokok yang nipis, leper dan biasanya hijau.|Daun pokok mangga di halaman rumah gugur ke tanah.|Yang hijau dan nipis pada ranting.
+akar,root|Bahagian pokok yang berada di dalam tanah.|Akar pokok besar itu timbul di tepi jalan.|Yang macam tali di bawah pokok.
+batang,stem|Bahagian pokok yang panjang dan tegak, tempat dahan tumbuh.|Batang pokok kelapa itu tinggi.|Badan pokok, dari tanah naik ke atas.
+bunga,flower|Bahagian pokok yang cantik dan berwarna-warni.|Mama letak bunga dalam pasu di meja.|Yang cantik dan wangi pada pokok.
+ranting,dahan|Bahagian kecil yang bercabang dari batang pokok.|Burung kecil hinggap di atas ranting.|Tangan kecil pokok.
 berikut,yang berikut|Yang ada selepas ini.|Bawa barang berikut: pensel dan buku.|Tengok yang di bawah ini.
 betul|Tak salah.|Dia sebut nama aku dengan betul.|Lawan bagi salah.
 jawapan|Balasan untuk soalan.|Aku tanya pukul berapa, jawapannya pukul tiga.|Apa yang kau tulis lepas baca soalan.
