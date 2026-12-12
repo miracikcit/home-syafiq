@@ -302,7 +302,7 @@ function bxDraw(){const el=bxEl();if(!el)return;const{bid,ms,pg}=bxCur();if(!pg)
       (nx&&!bxOpenSt(sb)?bxSay('talk','Sesi ni dah dihantar. Bakinya sambung nanti.')+`<button class="bxbtn" data-bx="close">🗺 Balik ke jadual</button>`
       :nx?bxSay('cheer',lf?`Tinggal ${lf} minit. Jom muka surat <b>${esc(nx.ms)}</b>!`:'Bagus!')+`<button class="bxbtn" data-bx="nextpg">Muka surat ${esc(nx.ms)} ▶</button>`
       :more?bxSay('cheer',`Kau siap awal! Nak sambung lagi? <b>+${BX_XP} mata</b> setiap muka surat.`)+`<button class="bxbtn g" data-bx="more">➕ Sambung lagi</button><button class="bxbtn" data-bx="close">🏁 Cukup, balik ke jadual</button>`
-      :bxSay('cheer','JOB WELL DONE! Dah dihantar pada Mama / Papa.')+(ukDue().length?`<button class="bxbtn g" data-bx="uk">🔁 Ulang kaji ${ukDue().length} soalan</button>`:'')+`<button class="bxbtn" data-bx="close">🗺 Balik ke jadual</button>`)}
+      :bxSay('cheer','JOB WELL DONE! Dah dihantar pada Mama / Papa.')+(ukDue().length?`<button class="bxbtn g" data-bx="uk">🔁 Ulang kaji ${ukDue().length} soalan</button>`:'')+(typeof pzReady==='function'&&pzReady()&&!pzToday()?`<button class="bxbtn g" data-bx="pz">💪 Pop Quiz Jadi Kuat</button>`:'')+`<button class="bxbtn" data-bx="close">🗺 Balik ke jadual</button>`)}
   else if(v==='done'){const s=bxSc(BX.k),all=s.n&&s.sc===s.n,plan=bxPlan(),ni=plan.findIndex(p=>!(bxR(bxKey(p.b,p.ms))||{}).done);
     h=bxConf()+top()+`<div class="bxcard bxscore"><div class="bxsub">Misi siap!</div><div class="bxn">${s.sc} / ${s.n}</div><div class="bxres">${qs.map(q=>{const m=((r.a||{})[q.i]||{}).m;return`<div class="${m===1?'k':'s'}">${esc(q.no||'')} ${m===1?'✓':'✗'}</div>`}).join('')}</div>
       <div class="bxjar"><span>🏆</span><div><b>⭐ Hero Points masuk!</b><div class="bxsub">Siap sehelai +${BX_PT.sh}${all?' · Semua betul +'+BX_PT.all:''}</div></div></div></div>`+
@@ -325,6 +325,7 @@ function bxAct(s){const[a,x]=s.split('|'),{pg,bid}=bxCur(),qs=bxQs(pg,bid),q=qs[
   if(a==='pel'){bxPel(+x);bxDraw();return}
   if(a==='ig'){if(typeof ktIgPick==='function')ktIgPick(+x);return}
   if(a==='uk'){bxClose();ukOpen();return}
+  if(a==='pz'){bxClose();pzOpen();return}
   if(a==='zm'){BX.zm=BX.zm?0:1;bxDraw();return}
   if(a==='mark'&&q){bxMark(q.i,+x,BX.ans);BX.i=bxNextI(qs);BX.ans='';BX.pick=-1;BX.rev=0;bxGo(BX.i>=qs.length?'fixs':'q');return}
   if(a==='next'){BX.zm=0;BX.i=bxNextI(qs);BX.ans='';BX.pick=-1;BX.rev=0;bxGo(BX.i>=qs.length?'fixs':'q');return}

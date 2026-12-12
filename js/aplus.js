@@ -211,7 +211,7 @@ function apGame(){const g=AP.g;
 
 /* Pop Quiz + scoreboard */
 function apQuizHome(){const me=apMe(),mine=apMyQz(),Q=apQStats(),D=apD(),cf=apCfg(),PQ=D.qz||{};
-  let h=apBack('home')+`<div class="aparena apqhero">${AP_BOLT}<b class="apan">POP QUIZ</b><small>20 soalan · ${esc(AP_QL[cf.ql]||'')}</small>`+
+  let h=apBack('home')+(me&&typeof pzCard==='function'?`<div class="apmws">${pzCard(me)}</div>`:'')+`<div class="aparena apqhero">${AP_BOLT}<b class="apan">POP QUIZ</b><small>20 soalan · ${esc(AP_QL[cf.ql]||'')}</small>`+
    (mine?`<div class="apq">${mine[0]}/20</div><b>Gred ${apGrade(mine[0])} · ${apFmtS(mine[1])}</b><button class="apbtn y" data-ap="qstart|latih">MAIN LATIHAN</button><small>Latihan tak masuk scoreboard. Quiz baru esok!</small>`
    :`<button class="apbtn y" data-ap="qstart|daily">${me||wkid()?'MULA!':'CABAR MALIQ!'}</button><small>${me?'Percubaan pertama sahaja masuk scoreboard.':wkid()?'':'Soalan sama dengan Maliq hari ni.'}</small>`)+`</div>`;
   if(wkid()&&!me)return h;
@@ -292,12 +292,12 @@ function apForm(){const f=AP.f;
 
 /* ---------- klik ---------- */
 function apFormRead(){const g=id=>document.getElementById(id);if(!AP.f)return;if(g('ap-n'))AP.f.n=g('ap-n').value;if(g('ap-i'))AP.f.i=g('ap-i').value;if(g('ap-t'))AP.f.t=g('ap-t').value}
-function apGameEnd(){const g=AP.g;g.end=1;g.t1=Date.now();if(!apMe())return;const secs=(g.t1-g.t0)/1000,P=apKW(),b=P.bz[g.n]=P.bz[g.n]||{};
+function apGameEnd(){const g=AP.g;g.end=1;g.t1=Date.now();if(!apMe())return;if(typeof pzLog==='function')pzLog(g.lg||[]);const secs=(g.t1-g.t0)/1000,P=apKW(),b=P.bz[g.n]=P.bz[g.n]||{};
   if(b.b==null||g.ok>b.b||(g.ok===b.b&&Math.round(secs)<(b.bt||999))){b.b=g.ok;b.bt=Math.round(secs)}
   if(g.ok===10&&secs<=40&&!b.ko){b.w=b.w||[];b.w.push(Date.now());if(b.w.length>=3){b.ko=Date.now();g.ko=1;setTimeout(()=>hpPop('KALAH!!!'),200)}else setTimeout(()=>hpPop('SEMPURNA!'),200)}
   if(b.ko&&!g.ko&&g.ok>=8&&apDue().some(d=>d.k==='f'+g.n)){(P.rv['f'+g.n]=P.rv['f'+g.n]||[]).push(TODAY);g.rv=1}
   apSaveK();if(typeof ktXEnd==='function'&&ktXEnd('sf'))g.won=1;cjAutoSf(g.ok)}
-function apQuizEnd(){const q=AP.q;q.end=1;q.t1=Date.now();if(typeof ktXEnd==='function')ktXEnd('pq');const sc=q.ans.filter((a,i)=>a===q.qs[i].c).length,secs=Math.round((q.t1-q.t0)/1000);if(apMe())setTimeout(()=>cjAuto('sifir','Pop Quiz '+sc+'/'+q.qs.length),900);
+function apQuizEnd(){const q=AP.q;q.end=1;q.t1=Date.now();if(typeof ktXEnd==='function')ktXEnd('pq');if(apMe()&&typeof pzLog==='function')pzLog(q.qs.map((x,i)=>[x.a,x.op,x.b,x.c,q.ans[i]===x.c]));const sc=q.ans.filter((a,i)=>a===q.qs[i].c).length,secs=Math.round((q.t1-q.t0)/1000);if(apMe())setTimeout(()=>cjAuto('sifir','Pop Quiz '+sc+'/'+q.qs.length),900);
   if(q.mode!=='daily'||apMyQz())return;const Qb=apQStats().best;
   if(apMe()){const P=apKW();P.qz[TODAY]=[sc,secs,Date.now()];apSaveK();q.pts=AP_PT.q(sc);q.rec=!Qb||sc>Qb[0]||(sc===Qb[0]&&secs<Qb[1]);hpPop(sc>=20?'20/20!!!':sc+'/20')}
   else if(!wkid()){const A=apDW();if(!A)return;const w=wme();A.qz[w]=A.qz[w]||{};A.qz[w][TODAY]=[sc,secs];hpSaveD()}}
@@ -322,7 +322,7 @@ function apClick(b,d){if(!d.ap)return false;const[a,x,y]=d.ap.split('|'),R=()=>(
   if(a==='peek'){if(AP.hide[x])AP.hide[x][y]=1;return R()}
   if(a==='start'){const n=x==='mx'?'mx':+x;AP.sel=n;AP.g={n,i:0,ok:0,combo:0,best:0,t0:Date.now(),q:apBlitzQ(n),pick:null};window.scrollTo(0,0);return R()}
   if(a==='quitg'){AP.g=null;return R()}
-  if(a==='ans'){const g=AP.g;if(!g||g.pick!=null||g.end)return true;const v=+x;g.pick=v;
+  if(a==='ans'){const g=AP.g;if(!g||g.pick!=null||g.end)return true;const v=+x;g.pick=v;(g.lg=g.lg||[]).push([g.q.a,'x',g.q.b,g.q.c,v===g.q.c]);
     if(v===g.q.c){g.ok++;g.combo++;g.best=Math.max(g.best,g.combo);g.hit=1;g.pow=g.combo>=3?'COMBO!':['POW!','BAM!','ZAP!'][g.i%3]}else{g.combo=0;g.pow=''}
     render(true);setTimeout(()=>{if(AP.g!==g||g.end)return;g.hit=0;g.pow='';g.pick=null;g.i++;if(g.i>=10)apGameEnd();else g.q=apBlitzQ(g.n);render(true)},600);return true}
   if(a==='qstart'){const cf=apCfg(),daily=x==='daily'&&!apMyQz();AP.q={mode:daily?'daily':'latih',qs:apQGen(daily?TODAY+'|'+cf.ql+'|'+cf.ops:String(Math.random()),+cf.ql||2,cf.ops),i:0,ans:[],cur:'',t0:Date.now()};AP.anim=-1;AP.v='quiz';window.scrollTo(0,0);return R()}
@@ -384,7 +384,7 @@ function apMisi(me){const T=apHQTasks('misi-buku',me),C=typeof cjD==='function'&
   if(C&&cjToday()<='2027-01-03'){const d=cjToday(),M=cjQr().m||{},n=cjMqDone(),tot=CJ_MQ.length,kh=cjMqKhatam(),L=kh?[]:cjMqToday(d),rd=L.filter(x=>M[x[0]]===d).length;
     mq=`<button class="apmw mq" data-ap="v|muq">${L.length-rd>0?`<span class="aphqd">${L.length-rd}</span>`:''}<span class="apmwi"><img src="img/hq/t-muqaddam.webp" alt="" onerror="this.onerror=null;this.src='img/cj/mengaji.webp'"></span><span class="apmwt"><small>MISI MUQADDAM</small><b>${kh?'Khatam! 🎉':L.length?rd+' / '+L.length+' surah hari ni':'Hari ni dah siap ✓'}</b><em>${n} / ${tot} surah · ${CJ_MQR.ic} ${esc(CJ_MQR.n)}</em><span class="aphqp"><i style="width:${(n/tot*100).toFixed(1)}%"></i></span></span></button>`}
   const bk=`<button class="apmw bk" data-ap="w|misi-buku">${T[0]-T[1]>0?`<span class="aphqd">${T[0]-T[1]}</span>`:''}<span class="apmwi"><img src="img/hq/t-buku.webp" alt="" onerror="this.onerror=null;this.src='img/hq/ik-misi-buku.webp'"></span><span class="apmwt"><small>MISI BUKU</small><b>${T[0]?T[1]+' / '+T[0]+' muka surat hari ni':'Tiada misi hari ni'}</b><em>${me&&typeof ukDue==='function'&&ukDue().length?'🔁 Ulang kaji '+ukDue().length+' soalan':'Buku latihan sekolah'}</em>${T[0]?`<span class="aphqp"><i style="width:${Math.round(T[1]/T[0]*100)}%"></i></span>`:''}</span></button>`;
-  return`<div class="apmws">${bk}${mq}</div>`}
+  return`<div class="apmws">${bk}${mq}${typeof pzCard==='function'?pzCard(me):''}</div>`}
 function apChTile(c){const d=apChDone(c);return`<button class="apworld" data-ap="ch|${c.id}" style="background:#E7DBF8">${AP_LIST}<b>${esc(c.n)}</b><small>${{h:'Hafalan',q:'Kuiz',c:'Kiraan'}[c.k]} · ${d.n}/${d.tot}${c.by?' · dari '+esc(c.by):''}</small>${apBar(d.n/Math.max(1,d.tot)*100,'#E8443A')}</button>`}
 /* tugas hari ni setiap ikon: [jumlah, siap] */
 function apHQTasks(k,me){const T=[0,0],add=d=>{T[0]++;if(d)T[1]++},t=TODAY;
@@ -431,7 +431,7 @@ function apWorld(k){const me=apMe(),Sm=apSum(),W=AP_HQ.concat([['misi-buku','Mis
   if(k==='matematik')return wrap(quiz+(me?`<button class="apworld drtile" data-dr="otak" style="background:#CFE9FF">${apTh('otak')}<span class="apic dremo">🧠</span><b>Misi Otak</b><small>Semak buku atau latihan</small>${apBar(0,'#E8443A')}</button>`:''))+soon('Wang, masa dan jam, ukuran, pecahan.');
   if(k==='islam'){const sn=(ic,n,t,k)=>`<div class="apworld apsn">${apTh(k)}${ic}<b>${n}</b><small>${t}</small><span class="apsnt">Akan datang</span></div>`,em=e=>`<span class="cjs" aria-hidden="true"><i>${e}</i></span>`;
     return head+`<div class="apworlds apisl">${surah()}${apMqTile()}${sn(em('🤲'),'Doa Harian','Doa makan, tidur, keluar rumah','doa')}${sn(em('🕌'),'Rukun Islam & Iman','5 Islam, 6 Iman','rukun')}${sn(em('💧'),'Wuduk','Cara ambil wuduk','wuduk')}${sn(cjStk('solat',''),'Solat','Gerakan dan bacaan solat','solat')}</div>`}
-  if(k==='sains')return wrap(`<button class="apworld" data-ap="w|misi-buku" style="background:#DDF2D0">${apTh('sains')}<span class="apic dremo">📗</span><b>Buku Sains</b><small>Dibuat dalam Misi Buku</small>${apBar(0,'#E8443A')}</button>`)+soon('Kuiz gambar Sains. Buku Lembaran PBD Sains dibuat dalam Misi Buku.');
+  if(k==='sains')return wrap(`<button class="apworld" data-ap="w|misi-buku" style="background:#DDF2D0">${apTh('sains')}<span class="apic dremo">📗</span><b>Buku Sains</b><small>Dibuat dalam Misi Buku</small>${apBar(0,'#E8443A')}</button>`+(me&&pzReady()?`<button class="apworld" data-pzo="1" style="background:#FFE0DA">${apTh('quiz')}${AP_BOLT}<b>Pop Quiz Sains</b><small>💪 Jadi Kuat</small>${apBar(0,'#E8443A')}</button>`:''))+soon('Kuiz gambar Sains. Buku Lembaran PBD Sains dibuat dalam Misi Buku.');
   if(k==='jawi')return head+soon('Kenal huruf Jawi, sambung huruf, eja Jawi.');
   if(k==='misi-buku')return head+(me?(typeof bxKid==='function'&&bxKid())||'<div class="card"><p class="note">Tiada misi buku hari ni.</p></div>':(typeof bxParent==='function'?'<div class="card">'+(bxParent()||'<p class="note">Tiada misi buku hari ni.</p>')+'</div>':''));
   /* bilik-trofi */

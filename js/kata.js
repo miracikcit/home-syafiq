@@ -194,6 +194,7 @@ function ktClaim(ref,k){if(!ref||!/^\d{4}-\d\d-\d\d\|/.test(ref))return 0;const 
 function ktEvents(){const R=ktD().r||{},ev=[];Object.keys(R).forEach(ref=>{if(!/^\d{4}-\d\d-\d\d\|/.test(ref))return;KT_XG.forEach(([k,n])=>{const t=+R[ref][k];if(t)ev.push({id:'kt'+k+ref,t,v:KT_PT,n:'Extra lepas latihan · '+n,nc:1})})});return ev}
 function ktTwo(ref){return ktPair(ref).filter(g=>ktOut(g[0]).includes(ref)).map(([k,n,c,ic])=>`<button class="ktpick ${c}" data-ktq="${k}|${esc(ref)}">${ic()}<b>${n.toUpperCase()}</b><em>+${KT_PT} POINTS</em></button>`).join('')}
 function ktStart(s){const i=s.indexOf('|'),k=s.slice(0,i),ref=s.slice(i+1);if(!ktOut(k).includes(ref)){toast('Extra points ni dah diambil.');return render(true)}
+  if(k==='pq'&&typeof pzOpen==='function'&&pzList().length>=6)return pzOpen(ref);   /* 12 Dis: extra Pop Quiz = soalan yang dia lemah */
   if(k==='tp')return ktPlay(ref);if(k==='ej')return ejOpen(ref);
   ktXr={k,ref};S.main='kap';S.person=null;AP.sh=null;AP.g=null;AP.kq=null;AP.sel=null;
   if(k==='sf'){AP.v='sifir';toast('Lawan mana-mana raksasa satu pusingan, dapat +'+KT_PT+'!')}
