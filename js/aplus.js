@@ -394,7 +394,7 @@ function apHQTasks(k,me){const T=[0,0],add=d=>{T[0]++;if(d)T[1]++},t=TODAY;
     else if(k==='matematik')add(!!(apK().qz||{})[t]);
     else if(k==='sifir')apDue().filter(d=>d.kind==='f').forEach(d=>add(false));
     else if(k==='islam')apDue().filter(d=>d.kind==='s').forEach(d=>add(false));
-    else if(k==='misi-buku'&&typeof bxPlan==='function'&&me)bxPlan().forEach(p=>add(!!(bxR(bxKey(p.b,p.ms))||{}).done))}catch(_){}
+    else if(k==='misi-buku'&&typeof bxPlan==='function'&&me)bxPlan().forEach(p=>add(bxDone(p)))}catch(_){}
   return T}
 function apHQ(me,Sm){const hr=(FM('maliq')||{}).hero,img=hr&&hr.id?bUrl(hr):'img/hq/hero-s.webp';
   let nx=null;if(me)try{nx=apToday().find(m=>!m.done&&m.go)}catch(_){}

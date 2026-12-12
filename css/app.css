@@ -2828,3 +2828,4 @@ body[data-th="maliq"] #app .mqpop .sedit{color:#2b2328!important;border-color:#c
 /* Pop Quiz Jadi Kuat (12 Dis 2026, pz.js) */
 .apmws .apmw.pz{grid-column:1/-1}
 .pzb{margin:10px 0 0;font-size:20px;line-height:1.35}.pzb b{display:block;color:#38d97a}
+.bxv .bxopt.w2{grid-template-columns:repeat(2,minmax(0,1fr))}.bxv .bxopt.w2 button{overflow-wrap:anywhere}
