@@ -2817,3 +2817,11 @@ button.kmr{cursor:pointer}button.kmr:active{background:#f4eee8}
 body[data-th="maliq"] #app .mqpop h2,body #app .mqpop .head h2{color:#2b2328!important;text-shadow:none!important;-webkit-text-fill-color:#2b2328}
 body[data-th="maliq"] #app .mqpop .mqi{color:#2b2328}
 body[data-th="maliq"] #app .mqpop .sedit{color:#2b2328!important;border-color:#c9c2d3!important;background:#f3f0f7!important}
+/* ===== Laporan teliti Maliq (12 Dis 2026): setiap soalan salah dalam Kids › Maliq › Laporan ===== */
+.kmbad{padding:10px 2px 12px;border-top:1px solid #eadfd7}.kmdet>.kmbad:first-child{border-top:0}
+.kmbad p{margin:0}.kmbh{display:flex;align-items:center;gap:8px;font-size:12px;color:#7d6e70}.kmbh b{color:#8e3b52;font-size:13px}.kmbh .kmtag{margin-left:auto}
+.kmbad .kmbq{font-size:15px;font-weight:600;line-height:1.4;margin:5px 0 6px;color:#2a2022;overflow-wrap:anywhere}.kmbad .kmbo{font-size:12.5px;color:#7d6e70;margin:0 0 6px}
+.kmba{display:grid;grid-template-columns:78px 1fr;gap:8px;font-size:14px;line-height:1.4;padding:3px 0;color:#2a2022;overflow-wrap:anywhere}.kmba small{font-size:12px;color:#7d6e70;line-height:1.65}
+.kmba.no{color:#a52a22}.kmba.ok{color:#1f7a55;font-weight:600}.kmba em{font-style:normal;color:#7d6e70;font-size:12.5px}
+.kmbw{margin:0;padding:10px 2px 4px;border-top:1px solid #eadfd7;font-size:13.5px;line-height:1.45}
+.kmwrap .kmt small{white-space:normal!important;overflow:visible!important}

@@ -309,8 +309,8 @@ function bxDraw(){const el=bxEl();if(!el)return;const{bid,ms,pg}=bxCur();if(!pg)
       bxSay('cheer','JOB WELL DONE!'+(ni>=0?` Misi seterusnya pukul ${BX_T[ni]||''} ${bxPgEmo(plan[ni].b,bxPg(plan[ni].b,plan[ni].ms))}`:' Semua misi hari ni siap!'))+(ktOut('tp').concat(ktOut('ej')).length?ktBar():'')+`<button class="bxbtn" data-bx="close">🗺 Balik ke jadual</button>`}
   el.innerHTML=`<div class="bxwrap">${h}</div>`}
 function bxNextI(qs){const a=(bxR(BX.k)||{}).a||{},q=qs.find(q=>!a[q.i]);return q?qs.indexOf(q):qs.length}
-function bxMark(i,m,u){const W=bxW(),r=W.r[BX.k]=W.r[BX.k]||{t:Date.now(),a:{}};r.a=r.a||{};r.a[i]={u:String(u||'').slice(0,60),m};bxSave()}
-function bxFinish(){const W=bxW(),r=W.r[BX.k]=W.r[BX.k]||{t:Date.now(),a:{}};if(r.done)return;if(BX.x&&BX.sid)r.x=cjToday()+'|'+BX.sid;const a=Object.values(r.a||{});r.sc=a.filter(x=>x.m===1).length;r.n=a.length;r.done=Date.now();Object.values(r.a||{}).forEach(x=>delete x.u);bxSave();
+function bxMark(i,m,u){const W=bxW(),r=W.r[BX.k]=W.r[BX.k]||{t:Date.now(),a:{}};r.a=r.a||{};r.a[i]={u:String(u||'').slice(0,120),m};bxSave()}
+function bxFinish(){const W=bxW(),r=W.r[BX.k]=W.r[BX.k]||{t:Date.now(),a:{}};if(r.done)return;if(BX.x&&BX.sid)r.x=cjToday()+'|'+BX.sid;const a=Object.values(r.a||{});r.sc=a.filter(x=>x.m===1).length;r.n=a.length;r.done=Date.now();/* 12 Dis 2026 (Mira, Laporan teliti): jawapan yang SALAH disimpan (u), yang betul dibuang */Object.values(r.a||{}).forEach(x=>{if(x.m!==0)delete x.u});bxSave();
   if(BX.sid&&!BX.x){const b=bxBlk(BX.sid),q=b&&bxSub(cjToday(),BX.sid);if(q&&bxOpenSt(b)){if(q[0]>=q[1])cjFin(cjToday(),b.id,b.n,b.p);else if(cjSt(cjToday(),b.id)===''&&!bxMinLeft(b))setTimeout(bxTime,1500)}}}
 function bxAct(s){const[a,x]=s.split('|'),{pg,bid}=bxCur(),qs=bxQs(pg,bid),q=qs[BX.i];
   if(a==='close'){bxClose();return}
@@ -368,18 +368,37 @@ function ukDraw(){const el=ukEl();if(!el)return;const id=UK.L[UK.i],v=id&&UK.V[i
       else{const ok=bxIsiOk(UK.ans,v.A);h+=`<div class="bxcard"><div class="bxbig"><div class="bxemo">${ok?'✅':'❌'}</div><div><div class="bxsub">Kau jawab: ${esc(UK.ans)}</div><div class="bxans">${esc(v.A)}</div></div></div></div>`+ukRes(v,ok)}}}
   el.innerHTML=`<div class="bxwrap">${h}</div>`;const i=document.getElementById('ukin');if(i)setTimeout(()=>{try{i.focus()}catch(_){}},60)}
 function ukRes(v,ok){return ktVd(ok)+bxSay(ok?'cheer':'think',(ok?'Betul! ':'Jawapan betul: <b>'+esc(v.A)+'</b>. ')+esc(v.ex||''))+`<button class="bxbtn" data-uk="next">${UK.i+1<UK.L.length?'Seterusnya ▶':'Siap ▶'}</button>`}
-function ukMark(ok){const id=UK.L[UK.i],W=bxW();W.uk=W.uk||{};const u=W.uk[id]||{};W.uk[id]={t:Date.now(),d:cjToday(),m:ok?1:0,n:(u.n||0)+1};if(ok)UK.ok++;bxSave()}
+function ukMark(ok,ans){const id=UK.L[UK.i],W=bxW();W.uk=W.uk||{};const u=W.uk[id]||{};W.uk[id]={t:Date.now(),d:cjToday(),m:ok?1:0,n:(u.n||0)+1};if(!ok)W.uk[id].u=String(ans||'').slice(0,120);if(ok)UK.ok++;bxSave()}
 function ukAct(s){const[a,x]=s.split('|'),v=UK.V[UK.L[UK.i]];
   if(a==='close'){ukClose();return}
   if(a==='next'){UK.i++;UK.ans='';UK.pick=-1;UK.rev=0;if(UK.i>=UK.L.length){const td=cjToday(),W=bxW();W.us=W.us||{};if(!W.us[td]&&!ukDue().length){W.us[td]=Date.now();UK.pt=1;bxSave()}}ukDraw();const el=ukEl();if(el)el.scrollTop=0;return}
   if(!v||UK.rev)return;
-  if(a==='pick'){UK.pick=+x;UK.rev=1;ukMark(bxOk(v.o[+x],v.A));ukDraw();return}
-  if(a==='key'){if(x==='del')UK.ans=UK.ans.slice(0,-1);else if(x==='ok'){if(!UK.ans)return;UK.rev=1;ukMark(bxNumV(UK.ans)===bxNumV(v.A))}else if(UK.ans.length<7)UK.ans+=x;ukDraw();return}
-  if(a==='show'){const i=document.getElementById('ukin');if(i)UK.ans=i.value.slice(0,200);if(!UK.ans.trim())return;UK.rev=1;ukMark(bxIsiOk(UK.ans,v.A));ukDraw();return}}
+  if(a==='pick'){UK.pick=+x;UK.rev=1;ukMark(bxOk(v.o[+x],v.A),v.o[+x]);ukDraw();return}
+  if(a==='key'){if(x==='del')UK.ans=UK.ans.slice(0,-1);else if(x==='ok'){if(!UK.ans)return;UK.rev=1;ukMark(bxNumV(UK.ans)===bxNumV(v.A),UK.ans)}else if(UK.ans.length<7)UK.ans+=x;ukDraw();return}
+  if(a==='show'){const i=document.getElementById('ukin');if(i)UK.ans=i.value.slice(0,200);if(!UK.ans.trim())return;UK.rev=1;ukMark(bxIsiOk(UK.ans,v.A),UK.ans);ukDraw();return}}
+/* ---------- Laporan teliti (12 Dis 2026, Mira "nak detail teliti apa yang dia lemah"), 0 token ----------
+ * Setiap topik (unit) dalam tempoh: {n,s,sj,ok,tot,own,book,bad:[soalan salah penuh]}. own = jawapan betul yang Maliq tanda SENDIRI (soalan ayat sebelum BX_OWN). */
+const BX_OWN=new Date('2026-12-11T09:42:00+08:00').getTime();
+function bxReport(t0,t1){const D=bxD(),C={},G={};
+  Object.entries(D.r||{}).forEach(([k,r])=>{if(!r||!r.done||r.done<t0||r.done>=t1)return;const[bid,ms]=k.split('|'),u=bxUnitOf(C,bid,ms),gk=u.sj+'|'+u.n,g=G[gk]=G[gk]||{k:gk,n:u.n,s:u.s,sj:u.sj,ok:0,tot:0,own:0,book:0,bad:[],pg:{}};
+    const pg=bxPg(bid,ms),Q={};bxQs(pg,bid).forEach(q=>Q[q.i]=q);const A=Object.entries(r.a||{});g.pg[bid+'|'+ms]=1;if(!A.length)g.book++;
+    A.forEach(([i,a])=>{if(!a)return;g.tot++;const q=Q[i]||((pg&&pg.q)||[])[i]||{};
+      if(a.m===1){g.ok++;if(q.t==='isi'&&r.done<BX_OWN)g.own++}
+      else{const id=k+'|'+i;g.bad.push({id,bid,ms,no:q.no||'',q:q.q||'',o:q.t==='obj'?q.o:null,A:q.A||q.a||'',ex:q.ex||'',u:a.u||'',t:r.done,fx:!!(r.fx||{})[i],uk:(D.uk||{})[id]||null,img:pg?bxPI(pg).img:''})}})});
+  return Object.values(G).sort((a,b)=>b.bad.length-a.bad.length||(a.tot?a.ok/a.tot:2)-(b.tot?b.ok/b.tot:2))}
+
 /* ---------- topik lemah (laporan Kids › Maliq; cuti_push.py weak_topics MESTI sama, push Ahad 9 malam) ---------- */
 function bxTopic(t){t=String(t||'');const u=t.match(/Unit\s*\d+\s+([A-Za-z][^-–()]*)/);if(u)return u[1].trim().slice(0,40);
   const P=t.split(/\s[-–]\s/).map(x=>x.replace(/\([^)]*\)?/g,'').trim()).filter(x=>x&&!/^unit/i.test(x));return(P.length?P[P.length-1]:t.trim()).slice(0,40)||'Latihan'}
-function bxWeak(t0,t1){t1=t1||Infinity;const D=bxD(),n={},add=(bid,ms,c)=>{const pg=bxPg(bid,ms),k=((pg&&pg.sj)||bxBook(bid).sj||'')+'\u0001'+bxTopic(pg&&pg.t);n[k]=(n[k]||0)+c};
+/* unit sebenar setiap muka surat (12 Dis 2026): tajuk tanpa nama unit ikut unit muka surat sebelumnya; Praktis Formatif = kumpulan sendiri.
+   Dikunci ikut NAMA unit (nombor unit kadang-kadang silap baca). cuti_push.py pg_units MESTI sama. */
+function bxUnits(bid){const P=bxBook(bid).pg||{},o={},nm={};let cur=null;
+  Object.keys(P).sort((a,b)=>a-b).forEach(ms=>{const pg=bxPg(bid,ms),t=String(pg&&pg.t||''),sj=(pg&&pg.sj)||bxBook(bid).sj||'';let m;
+    if(m=t.match(/Praktis\s+(?:Formatif|Sumatif)\s*\d*/i))cur={n:m[0].trim(),s:'ulangan '+((t.match(/\(([^)]*Unit[^)]*)\)/)||[])[1]||'unit sebelum ni'),sj};
+    else if(m=t.match(/(?:Unit|Tema)\s*\d+\s*:?\s*([A-Za-z][^-–:()\/]*)/)){const n=m[1].trim().slice(0,60),k=n.toLowerCase();cur=nm[k]=nm[k]||{n,s:'',sj}}
+    o[ms]=cur||{n:bxTopic(t),s:'',sj}});return o}
+function bxUnitOf(C,bid,ms){const U=C[bid]=C[bid]||bxUnits(bid);return U[ms]||{n:'Latihan',s:'',sj:bxBook(bid).sj||''}}
+function bxWeak(t0,t1){t1=t1||Infinity;const D=bxD(),n={},C={},add=(bid,ms,c)=>{const u=bxUnitOf(C,bid,ms),k=u.sj+'\u0001'+u.n;n[k]=(n[k]||0)+c};
   Object.entries(D.r||{}).forEach(([k,r])=>{if(!r||(r.done||0)<t0||r.done>=t1)return;const[bid,ms]=k.split('|'),bad=Object.values(r.a||{}).filter(a=>a&&a.m===0).length;if(bad)add(bid,ms,bad)});
   Object.entries(D.uk||{}).forEach(([i,u])=>{if(u&&u.m===0&&(u.t||0)>=t0&&u.t<t1){const[bid,ms]=i.split('|');add(bid,ms,1)}});
   return Object.entries(n).filter(([,c])=>c>=2).map(([k,c])=>{const[sj,tt]=k.split('\u0001');return{sj,tt,c}}).sort((a,b)=>b.c-a.c)}

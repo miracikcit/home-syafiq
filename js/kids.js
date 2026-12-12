@@ -112,6 +112,24 @@ function kmRange(k){const td=cjToday(),T=x=>new Date(x+'T00:00').getTime();if(k=
 /* status setiap perkataan Kamus Hero (sepanjang masa): sama dengan ktWeek (3 kali betul = kuasai; panggil Mama / tanya 3 kali / salah = keliru) */
 function kmWordSt(){const D=typeof ktD==='function'?ktD():{},G=D.g||{},n={},h={};(D.log||[]).forEach(l=>{if(!l||!l.w)return;n[l.w]=(n[l.w]||0)+1;if(l.h)h[l.w]=1});
   return w=>{const g=G[w]||{};return((g.ok||[]).length>=3)?'a':(h[w]||(n[w]||0)>=3||g.no)?'c':(n[w]||g.ok&&g.ok.length||G[w])?'b':'z'}}
+/* Dia lemah di mana: setiap soalan yang salah, jawapan dia, jawapan kunci, sebab, dan perkataan yang dia tanya dalam topik tu. Topik paling lemah terbuka sendiri. */
+function kmBad(x){const tag=x.uk?(x.uk.m===1?['a','Ulang kaji betul']:['c','Ulang kaji salah lagi']):x.fx?['b','Dah betulkan dalam buku']:['z','Belum dibetulkan'];
+  return`<div class="kmbad"><p class="kmbh"><b>m/s ${esc(x.ms)}${x.no?' · no. '+esc(x.no):''}</b><span>${esc(dm(new Date(x.t)))}</span><i class="kmtag ${tag[0]}">${tag[1]}</i></p><p class="kmbq">${esc(x.q||'Soalan tak dapat dimuat')}</p>${x.o?`<p class="kmbo">${x.o.map(esc).join(' · ')}</p>`:''}
+    <p class="kmba no"><small>Dia jawab</small>${x.u?esc(x.u):'<em>tak direkod</em>'}</p><p class="kmba ok"><small>Betul</small>${esc(x.A||'tiada kunci')}</p>${x.uk&&x.uk.m===0&&x.uk.u?`<p class="kmba no"><small>Ulang kaji</small>${esc(x.uk.u)}</p>`:''}${x.ex?`<p class="kmba"><small>Sebab</small>${esc(x.ex)}</p>`:''}
+    ${x.img?`<details class="bkpg"><summary>Tengok muka surat</summary><img src="blob/${encodeURIComponent(x.img)}" alt="Muka surat ${esc(x.ms)}" loading="lazy"></details>`:''}</div>`}
+function kmWeakDet(G,L){const bad=G.filter(g=>g.bad.length),nb=bad.reduce((s,g)=>s+g.bad.length,0),sj=g=>esc(KT_SJ[g.sj]||'Buku')+(g.s?' · '+esc(g.s):'');
+  const rows=bad.map((g,i)=>{const key='wt'+g.k.replace(/[^A-Za-z0-9]/g,''),op=i===0?!kmOp(key):kmOp(key),w=[...new Set(L.filter(l=>g.pg[l.b+'|'+l.ms]).map(l=>l.w))];
+    return`<button class="kmr" data-kmo="${key}" aria-expanded="${op}"><span class="kmt"><b>${esc(g.n)}</b><small>${sj(g)} · betul ${g.ok} / ${g.tot}</small></span><span class="kmcnt">${g.bad.length} salah</span><span class="kmch" aria-hidden="true">${op?'⌄':'›'}</span></button>`+
+      (op?`<div class="kmdet">${g.bad.sort((a,b)=>a.t-b.t||a.ms-b.ms).map(kmBad).join('')}${w.length?`<p class="kmbw"><b>Perkataan dia tanya dalam topik ni:</b> ${w.map(esc).join(', ')}</p>`:''}</div>`:'')}).join('');
+  let h=kmCard('',`Dia lemah di mana · ${nb} soalan salah`,rows||`<p class="note kmnote">${G.length?'Tiada soalan salah dalam tempoh ni.':'Maliq belum siapkan muka surat buku dalam tempoh ni.'}</p>`);
+  const own=G.reduce((s,g)=>s+g.own,0),bk=G.reduce((s,g)=>s+g.book,0);
+  if(G.length)h+=kmCard('','Markah setiap topik',G.slice().sort((a,b)=>(a.tot?a.ok/a.tot:2)-(b.tot?b.ok/b.tot:2)).map(g=>kmRow({t:esc(g.n),s:sj(g)+(g.own?' · '+g.own+' ditanda sendiri':'')+(g.book?' · '+g.book+' m/s tiada markah':''),bar:g.tot?g.ok/g.tot*100:0,end:`<span class="kmcnt">${g.tot?g.ok+' / '+g.tot+' · '+Math.round(g.ok*100/g.tot)+'%':'–'}</span>`})).join('')+
+    (own||bk||bad.some(g=>g.bad.some(x=>!x.u))?`<p class="note kmnote">${bad.some(g=>g.bad.some(x=>!x.u))?"Jawapan salah dia mula direkod 12 Dis. ":""}${own?own+' jawapan betul ditanda oleh Maliq sendiri sebelum semakan automatik (11 Dis), jadi markah sebenar mungkin lebih rendah. ':''}${bk?bk+' muka surat lukis / warna / padan dalam buku, app tak boleh tanda.':''}</p>`:''));
+  return h}
+/* kemahiran luar buku: Topeng Kata salah (ikut tempoh), ejaan dan sifir (keadaan sekarang, rekod tiada tarikh) */
+function kmSkill(d0,d1){const g=ktD().g||{},tp=Object.keys(g).filter(w=>g[w]&&g[w].no&&g[w].no>=d0&&g[w].no<=d1),ej=Object.keys((typeof ejD==='function'?ejD():{}).m||{}).map(x=>x.split('|').pop());
+  const sf=typeof apBz==='function'?AP_SIF.concat(['mx']).filter(n=>{const b=apBz(n);return b.b!=null&&b.b<8}):[],r=(t,s)=>kmRow({t,s});
+  return kmCard('kmsk','Lemah di luar buku',(tp.length?r('Kata dasar (Topeng Kata)','salah: '+tp.map(esc).join(', ')):'')+(ej.length?r('Ejaan (Eja Hero), setakat ni','salah: '+ej.map(esc).join(', ')):'')+(sf.length?r('Sifir, setakat ni',sf.map(n=>(n==='mx'?'Campur':'×'+n)+' terbaik '+apBz(n).b+'/10').join(', ')):''),'kmwrap')}
 function kmLap(){if(typeof ktD!=='function')return'';const k=KM_LP.some(x=>x[0]===S.klp)?S.klp:'h',[t0,t1,d0,d1]=kmRange(k),inR=t=>t>=t0&&t<t1;
   const KD=ktD(),L=(KD.log||[]).filter(l=>l&&l.w&&inR(l.t)),HP=(((WL()['p-maliq-help']||{}).h)||[]).filter(x=>inR(x.t||0));
   const X=typeof bxD==='function'?bxD():{},R=X.r||{},pages=Object.entries(R).filter(([,r])=>r&&r.done&&inR(r.done)),wk=typeof bxWeak==='function'?bxWeak(t0,t1):[];
@@ -120,7 +138,7 @@ function kmLap(){if(typeof ktD!=='function')return'';const k=KM_LP.some(x=>x[0]=
   let h=`<div class="kmlap ktrep"><div class="kmseg" role="tablist">${KM_LP.map(x=>`<button role="tab" data-klp="${x[0]}" aria-selected="${x[0]===k}">${x[1]}</button>`).join('')}</div>
    <p class="kmrng">${d0===d1?lbl(d0):lbl(d0)+' – '+lbl(d1)}${isFinite(first)&&first>t0?' · rekod bermula '+esc(dm(new Date(first))):''}</p>
    <div class="kmk4"><div><b>${L.length+HP.length}</b><small>minta bantuan</small></div><div><b>${wds.length}</b><small>tak faham</small></div><div><b>${wk.length}</b><small>topik lemah</small></div><div><b>${pages.length}</b><small>m/s siap</small></div></div>`;
-  h+=kmCard('','Dia lemah di mana · topik lemah',wk.length?wk.slice(0,kmOp('wk')?40:5).map(w=>kmRow({t:esc(w.tt),s:esc(KT_SJ[w.sj]||'Buku'),end:`<span class="kmcnt">${w.c} salah</span>`})).join('')+(wk.length>5?`<button class="kmmore" data-kmo="wk">${kmOp('wk')?'Tutup':'Semua topik ('+wk.length+')'} ›</button>`:''):`<p class="note kmnote">Tiada topik lemah (salah 2 kali atau lebih dalam satu topik).</p>`);
+  h+=kmWeakDet(bxReport(t0,t1),L)+kmSkill(d0,d1);
   const lastOf=f=>{const z=L.filter(f).pop();return z?esc(KT_SJ[z.sj]||bxBook(z.b).n||'Buku')+' m/s '+esc(z.ms)+' no. '+esc(z.no)+' · '+cjWhen(z.t):''};
   const hl=HP[HP.length-1];
   h+=kmCard('',`Minta bantuan · ${L.length+HP.length} kali`,kmRow({t:'Kamus Hero',s:kam?lastOf(l=>l.s==='k'):'cari maksud sendiri, 0 token',end:`<span class="kmcnt">${kam} kali</span>`})+kmRow({t:'Tanya Cikgu Hero (AI)',s:ai?lastOf(l=>l.s==='a'||l.s==='c'):'penerangan, bukan jawapan',end:`<span class="kmcnt">${ai} kali</span>`})+kmRow({t:'Panggil Mama',s:mama?(hl?esc(hl.blk||'Misi')+' · '+cjWhen(hl.t):lastOf(l=>l.h)):'belum panggil',end:`<span class="kmcnt">${mama} kali</span>`}));
