@@ -537,9 +537,9 @@ function rPaste(){const go=u=>{S.main='menu';W.mtab='';S.edit=false;S.person=nul
 /* 2 Dis 2026 (Mira): butang link besar di atas, cara masak (how), bahan yang hanya pautan kedai (n '?' / Shopee, u = pautan), screenshot asal (shot) */
 const rUnk=g=>g.n==='?'||/shopee|lazada|tiktok shop|pautan /i.test(g.n);
 const rHowTxt=x=>(x.how||[]).join('\n');
-function rCard(x,i,open){const ing=x.ing||[],f=W.form,lo=wtok('lo'),out=x.cat==='Makan luar',
+function rCard(x,i,open,pop){const ing=x.ing||[],f=W.form,lo=wtok('lo'),out=x.cat==='Makan luar',
    sub=[x.cat,x.src,ing.length?ing.length+' bahan':out?'':x.st==='q'?'sedang dibaca':'bahan belum ada',x.c?'dimasak '+x.c+'×':out?'':'belum cuba',x.by].filter(Boolean).map(esc).join(' · ');
-  let h=`<div class="rcard" data-rk="${rk(x)}"${rhid(x)}><button class="rhead" data-rsel="${i}" aria-expanded="${!!open}">${rimg(x.img,'hth')||wfood(out?'kedai':x.n+' '+x.cat,42)}<span class="nm"><span class="cute">${x.fav?'♥ ':''}${esc(x.n)}</span><small>${sub}</small></span>${x.st==='q'?'<span class="qtag">⏳</span>':''}${wtok(x.tok)}<span class="chev">${open?'▾':'▸'}</span></button>`;
+  let h=`<div class="rcard" data-rk="${rk(x)}"${rhid(x)}><button class="rhead" ${pop?'data-rpop=""':`data-rsel="${i}"`} aria-expanded="${!!open}">${rimg(x.img,'hth')||wfood(out?'kedai':x.n+' '+x.cat,42)}<span class="nm"><span class="cute">${x.fav?'♥ ':''}${esc(x.n)}</span><small>${sub}</small></span>${x.st==='q'?'<span class="qtag">⏳</span>':''}${wtok(x.tok)}${pop?'<span class="sedit">Tutup</span>':`<span class="chev">${open?'▾':'▸'}</span>`}</button>`;
   if(!open)return h+'</div>';
   const how=x.how||[],unk=ing.filter(rUnk).length;
   h+=`<div class="rbody">`+(x.link?`<a class="rbig" href="${esc(x.link)}" target="_blank" rel="noopener">▶ Buka resepi asal${x.src||rsrc(x.link)!=='Web'?' di '+esc(x.src||rsrc(x.link)):''}</a>`:'')+
@@ -554,10 +554,15 @@ function rCard(x,i,open){const ing=x.ing||[],f=W.form,lo=wtok('lo'),out=x.cat===
   return h+`<div class="racts"><button class="sedit" data-setmenu="${i}">Jadi menu hari ini</button>${out?'':`<button class="sedit" data-cooked="${i}">Dah masak</button>`}<button class="sedit ${x.fav?'on':''}" data-rfav="${i}" aria-pressed="${!!x.fav}">♥ Favourite</button>`+
    (x.st==='q'?`<button class="sedit" data-rstop="${i}">Batal baca</button>`:rneed(x)?`<button class="sedit" data-rread="${i}">${x.st==='x'?'Cuba lagi':'Mac mini baca bahan'} ${lo}</button><button class="sedit" data-wform="rcap|${i}">Tampal kapsyen</button>`:'')+
    `<button class="sedit" data-wform="redit|${i}">Edit</button>${S.edit?`<button class="del" data-wdel="menu|${i}" aria-label="Buang ${esc(x.n)}">×</button>`:''}</div></div></div>`}
+/* 12 Dis 2026 (Mira: tekan kotak nampak glitch, tak buka): dulu butiran dibuka di ATAS grid, jadi bila dah skrol ia keluar di luar skrin dan grid melompat.
+   Kini pop-out sama gaya evPop. Buka / tutup tanpa lukis semula page (gambar tak berkelip, kedudukan skrol kekal). */
+function rPop(D){const i=W.rpop==null?-1:(D.items||[]).findIndex(x=>rkey(x)===W.rpop);if(i<0)return'';
+  const o=document.querySelector('#rpop .evpbox'),y=o?o.scrollTop:0;if(y)queueMicrotask(()=>{const n=document.querySelector('#rpop .evpbox');if(n)n.scrollTop=y});
+  return`<div class="evpov" id="rpop"><button class="evpbg" data-rpop="" aria-label="Tutup"></button><div class="evpbox" role="dialog" aria-label="${esc(D.items[i].n)}">${rCard(D.items[i],i,true,true)}</div></div>`}
 function rBook(D,cat,f){if(!W.rv){try{W.rv=localStorage.getItem('rview')||'grid'}catch(_){W.rv='grid'}}
   const rf=W.rf||'',grid=W.rv==='grid',mode=D.rmode||'auto',all=(D.items||[]).map((x,i)=>[x,i]),
    list=all.filter(([x])=>(!cat||x.cat===cat)&&(rf==='nak'?!x.c&&x.cat!=='Makan luar':rf==='dah'?x.c>0:rf==='fav'?!!x.fav:true)),
-   need=list.filter(([x])=>rneed(x)),rest=list.filter(([x])=>!rneed(x)),sel=W.rsel,isSel=x=>sel!=null&&rkey(x)===sel,pick=rest.find(([x])=>isSel(x));
+   need=list.filter(([x])=>rneed(x)),rest=list.filter(([x])=>!rneed(x)),sel=W.rsel,isSel=x=>sel!=null&&rkey(x)===sel;
   let h=`<div class="card rtg"><div class="head"><h2>Tambah resepi baru</h2></div><p class="note">Hantar link ke Telegram Home Syafiq. Mac mini baca dan resepi masuk sini sendiri.</p><div class="rtgrow"><input class="txt" id="rtg-link" type="url" inputmode="url" autocomplete="off" placeholder="Tampal link TikTok, Instagram, Facebook, YouTube" aria-label="Link resepi"><button class="sedit on" data-rtg="1">✈ Hantar ke Telegram</button></div></div>`+`<div class="card" id="rbook"><div class="head"><h2>Buku resepi</h2><button class="sedit on" data-rpaste="1">＋ Link</button><button class="sedit" data-wform="recipe">+ Tulis</button></div>`+
    (f&&f.t==='rlink'?`<label class="fl full">Link resepi<input class="txt" id="wf-link" type="url" inputmode="url" autocomplete="off" placeholder="TikTok, Instagram, Facebook, YouTube, blog"></label><div class="racts" style="margin:8px 0"><button class="sedit on" data-rlinkok="1">Simpan</button><button class="sedit" data-wcancel="1">Batal</button></div>`:'')+
    (f&&f.t==='recipe'?`<div class="form">${wfl('Nama',wIn('wf-n','cth Ayam goreng berempah'))}${wfl('Kategori',wSel('wf-cat',WMCAT,cat||'Ayam'))}${wfl('Link video (pilihan)',wIn('wf-link','https://'))}<label class="fl full">Bahan (satu baris satu bahan)<textarea class="txt" id="wf-ing" rows="5" maxlength="1500" placeholder="1/2 biji kobis&#10;300g ayam&#10;2 ulas bawang putih"></textarea></label><label class="fl full">Cara masak (pilihan, satu baris satu langkah)<textarea class="txt" id="wf-how" rows="5" maxlength="3500" placeholder="Perap ayam 30 minit&#10;Tumis bawang sampai wangi"></textarea></label>${wfl('Nota (pilihan)',wIn('wf-note','masa, harga'))}</div>${wAct('recipe')}`:'');
@@ -567,25 +572,28 @@ function rBook(D,cat,f){if(!W.rv){try{W.rv=localStorage.getItem('rview')||'grid'
   if(need.length)h+=`<p class="dayh">Belum lengkap <small class="note">${need.length} link tanpa bahan</small></p>`+need.map(([x,i])=>rCard(x,i,isSel(x))).join('');
   if(need.length&&rest.length)h+=`<p class="dayh">Resepi</p>`;
   if(!list.length)h+=`<p class="note">Tiada resepi dalam pilihan ni.</p>`;
-  if(grid)h+=(pick?rCard(pick[0],pick[1],true):'')+`<div class="tgrid rgrid">${rest.map(([x,i])=>`<button class="ttile rtile ${isSel(x)?'on':''}" data-rsel="${i}" data-rk="${rk(x)}"${rhid(x)} style="background:${WCOVER[i%4]}" aria-label="Buka ${esc(x.n)}">${rimg(x.img,'cimg')||`<span class="rnop">${wstk(['sparkle','heart','star','flower'][i%4])}</span><span class="rfood">${wfood(x.cat==='Makan luar'?'kedai':x.n+' '+x.cat,62)}</span>`}${x.src?`<span class="tst">${esc(x.src)}</span>`:''}${x.fav?'<span class="rfav">♥</span>':''}<span class="tnm"><b>${esc(x.n)}</b><small>${esc(x.cat||'')}${(x.ing||[]).length?' · '+x.ing.length+' bahan':''}</small></span></button>`).join('')}</div>`;
+  if(grid)h+=`<div class="tgrid rgrid">${rest.map(([x,i])=>`<button class="ttile rtile" data-rpop="${i}" data-rk="${rk(x)}"${rhid(x)} style="background:${WCOVER[i%4]}" aria-label="Buka ${esc(x.n)}">${rimg(x.img,'cimg')||`<span class="rnop">${wstk(['sparkle','heart','star','flower'][i%4])}</span><span class="rfood">${wfood(x.cat==='Makan luar'?'kedai':x.n+' '+x.cat,62)}</span>`}${x.src?`<span class="tst">${esc(x.src)}</span>`:''}${x.fav?'<span class="rfav">♥</span>':''}<span class="tnm"><b>${esc(x.n)}</b><small>${esc(x.cat||'')}${(x.ing||[]).length?' · '+x.ing.length+' bahan':''}</small></span></button>`).join('')}</div>`;
   else h+=rest.map(([x,i])=>rCard(x,i,isSel(x))).join('');
   const om=!!W.open.rmodebox;
   return h+`<button class="row trow rmodeh" data-wopen="rmodebox" aria-expanded="${om}"><span class="nm">Tetapan bila tampal link<small>${mode==='auto'?'Mac mini isi bahan':'Simpan link sahaja'}</small></span><span class="cd">${om?'▾':'▸'}</span></button>`+(!om?'':`<div class="chips"><button class="pill" data-rmode="auto" aria-pressed="${mode==='auto'}">Mac mini isi bahan ${wtok('lo')}</button><button class="pill" data-rmode="link" aria-pressed="${mode==='link'}">Simpan link sahaja</button></div>`+
    `<p class="note">${mode==='auto'?'Kad muncul terus, kemudian Mac mini baca kapsyen, suara dan teks video (tiada token) dan Claude susun bahan (token rendah, langganan sedia ada). Siap dalam 1 hingga 5 minit.':'Link disimpan dengan gambar dan tajuk sahaja, tiada token. Tekan "Mac mini baca bahan" pada mana-mana kad bila perlu.'}</p>`+
-   `<p class="note tokleg">${wtok('lo')} token rendah ${wtok('mid')} sederhana ${wtok('hi')} tinggi · tiada bulat = tiada token</p>`)+`</div>`}
+   `<p class="note tokleg">${wtok('lo')} token rendah ${wtok('mid')} sederhana ${wtok('hi')} tinggi · tiada bulat = tiada token</p>`)+`</div>`+(grid?rPop(D):'')}
 function recipeClick(b,d,R,v){const D=()=>wdoc('menu',{plan:{},items:[]}),at=i=>(D().items||[])[+i],sv=()=>wsave('menu');let x;
+  if(d.main)W.rpop=null;
+  if('rpop' in d){x=d.rpop===''?null:at(d.rpop);W.rpop=x?rkey(x):null;if(W.form&&['redit','rcap'].includes(W.form.t))W.form=null;
+    const o=document.getElementById('rpop');if(o)o.remove();if(x)document.getElementById('app').insertAdjacentHTML('beforeend',rPop(D()));return true}
   if(d.rpaste){rPaste();return true}
   if(d.rtg){const el=document.getElementById('rtg-link'),go=u=>{u=(u||'').trim();if(!/^https?:\/\//i.test(u)){toast('Tampal link resepi dulu.');if(el)el.focus();return}window.open('https://t.me/share/url?url='+encodeURIComponent(u),'_blank','noopener')};if(el&&el.value.trim())go(el.value);else if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{if(el)el.value=(t||'').trim();go(t)},()=>go(''));else go('');return true}
   if(d.rlinkok){const u=rurl(v('wf-link'));if(!u){toast('Link tak sah. Mesti bermula dengan https://');return true}W.form=null;rAdd(u);return R()}
   if(d.rsel!=null){x=at(d.rsel);if(x){const k=rkey(x);W.rsel=W.rsel===k?null:k;W.form=null}return R()}
   if(d.rf!=null){W.rf=d.rf;return R()}
-  if(d.rview){W.rv=d.rview;try{localStorage.setItem('rview',W.rv)}catch(_){}return R()}
+  if(d.rview){W.rv=d.rview;W.rpop=null;try{localStorage.setItem('rview',W.rv)}catch(_){}return R()}
   if(d.rmode){D().rmode=d.rmode;sv();return R()}
   if(d.rfav!=null){x=at(d.rfav);if(x){x.fav=!x.fav;sv()}return R()}
-  if(d.rread!=null){x=at(d.rread);if(x){if(!x.id){x.id=newId();W.rsel=x.id}x.st='q';x.err='';sv();toast('Beratur. Mac mini baca dalam beberapa minit.')}return R()}
+  if(d.rread!=null){x=at(d.rread);if(x){if(!x.id){x.id=newId();W.rsel=x.id;if(W.rpop!=null)W.rpop=x.id}x.st='q';x.err='';sv();toast('Beratur. Mac mini baca dalam beberapa minit.')}return R()}
   if(d.rstop!=null){x=at(d.rstop);if(x){x.st='';delete x.cap;sv()}return R()}
   if(d.rcapq!=null||d.rcapf!=null){x=at(d.rcapq!=null?d.rcapq:d.rcapf);const t=v('wf-cap');if(!x)return R();if(t.length<5){toast('Tampal kapsyen dulu.');return true}
-    if(d.rcapq!=null){if(!x.id){x.id=newId();W.rsel=x.id}x.cap=t.slice(0,5000);x.st='q';x.err='';toast('Beratur. Mac mini susun dalam beberapa minit.')}
+    if(d.rcapq!=null){if(!x.id){x.id=newId();W.rsel=x.id;if(W.rpop!=null)W.rpop=x.id}x.cap=t.slice(0,5000);x.st='q';x.err='';toast('Beratur. Mac mini susun dalam beberapa minit.')}
     else{x.ing=t.split('\n').map(z=>z.replace(/^[\s•*\-–·]+/,'').replace(/^\d{1,2}[.)]\s+/,'').trim()).filter(z=>z.length>1&&!/:$/.test(z)).slice(0,40).map(z=>({n:z.slice(0,80),q:'',p:WFRESH.test(z)}));x.st='';x.err=''}
     W.form=null;sv();return R()}
   return false}
