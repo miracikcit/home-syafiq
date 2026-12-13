@@ -129,6 +129,7 @@ const layDrop = () => {
   const D = LAY.drag; if (!D) return;
   LAY.drag = null; D.el.classList.remove('laydrag'); D.el.style.transform = '';
   if (D.moved) laySave();
+  if (LAY.rd) { LAY.rd = 0; render(true); }   // data baru sampai masa menyeret: lukis selepas dilepaskan
 };
 document.addEventListener('pointerup', layDrop, true);
 document.addEventListener('pointercancel', layDrop, true);

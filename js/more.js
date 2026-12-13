@@ -141,8 +141,8 @@ const CS27=[
  ['NOVEMBER','#8E3FC0',['TIADA CUTI']],
  ['DISEMBER','#3E4CC4',['4-31 : CUTI SEKOLAH AKHIR TAHUN','25 : CUTI KRISMAS']]];
 const CS_SCH=[['2027-01-01','2027-01-03','Cuti sekolah akhir 2026'],['2027-02-05','2027-02-14','Cuti Tahun Baharu Cina'],['2027-03-06','2027-03-14','Cuti Penggal 1'],['2027-05-15','2027-06-07','Cuti Tengah Tahun'],['2027-08-28','2027-09-05','Cuti Penggal 2'],['2027-10-27','2027-10-31','Cuti Deepavali'],['2027-12-04','2027-12-31','Cuti akhir tahun']];
-const CS_PUB={'2027-01-22':'Thaipusam','2027-02-06':'Tahun Baharu Cina','2027-02-07':'Tahun Baharu Cina','2027-02-08':'1 Ramadan (puasa)','2027-02-24':'Nuzul Al-Quran','2027-03-10':'Hari Raya Puasa','2027-05-01':'Hari Pekerja','2027-05-17':'Hari Raya Haji','2027-05-20':'Hari Wesak','2027-06-06':'Awal Muharam','2027-06-07':'Hari Agong','2027-08-14':'Maulidur Rasul','2027-08-15':'Maulidur Rasul','2027-08-16':'Maulidur Rasul','2027-08-31':'Hari Merdeka','2027-09-16':'Hari Malaysia','2027-10-28':'Deepavali','2027-12-25':'Krismas'};
-function csDay(y,m,d){if(y!==2027)return{};const k=y+'-'+pad(m+1)+'-'+pad(d),r=CS_SCH.find(x=>k>=x[0]&&k<=x[1]);return{s:r?r[2]:'',h:CS_PUB[k]||''}}
+const CS_PUB={'2027-01-22':'Thaipusam','2027-02-06':'Tahun Baharu Cina','2027-02-07':'Tahun Baharu Cina','2027-02-24':'Nuzul Al-Quran','2027-03-10':'Hari Raya Puasa','2027-05-01':'Hari Pekerja','2027-05-17':'Hari Raya Haji','2027-05-20':'Hari Wesak','2027-06-06':'Awal Muharam','2027-06-07':'Hari Agong','2027-08-14':'Maulidur Rasul','2027-08-15':'Maulidur Rasul','2027-08-16':'Maulidur Rasul','2027-08-31':'Hari Merdeka','2027-09-16':'Hari Malaysia','2027-10-28':'Deepavali','2027-12-25':'Krismas'};
+function csDay(y,m,d){if(y!==2027)return{};const k=y+'-'+pad(m+1)+'-'+pad(d),r=CS_SCH.find(x=>k>=x[0]&&k<=x[1]);return{s:r?r[2]:'',h:CS_PUB[k]||'',n:k==='2027-02-08'?'1 Ramadan (mula puasa)':''}}   /* n = catatan, bukan cuti umum (tiada titik merah) */
 function wCuti(){return`<div class="card cscard" data-ck="wcuti"><div class="head"><h2>Cuti sekolah 2027</h2><span class="tot">Kumpulan B</span></div>`+
   CS27.map(([n,c,L])=>`<div class="row csrow"><span class="csdot" style="background:${c}"></span><span class="nm">${n[0]+n.slice(1).toLowerCase()}<small>${L.map(x=>esc(x.replace(/^\*/,'').replace(/ : /,' · ').replace(/\*$/,''))).join('<br>')}</small></span></div>`).join('')+`<p class="note">Biru dalam kalendar = cuti sekolah · titik merah = cuti umum</p></div>`}
 function vWell(){if(!S.ready)return wait();return(window.hpWellCard&&wkid()?hpWellCard():'')+   /* 30 Nov 2026: kad Hero Points ibu bapa dipindah ke tab Kids */wDash()+wMonth()+(wkid()?'':vPeriod())}
@@ -233,8 +233,9 @@ function mGroc(x){const pan=menuDoc().pantry||[],C=S.lists.checklist=S.lists.che
     if(C.items.some(z=>!z.done&&/^Beli: /.test(z.n)&&ingKey(z.n.slice(6).replace(/\s*\(.*$/,''))===k))return;
     const q=ingQ(g.q);C.items.push({n:'Beli: '+nm.replace(/^./,c=>c.toUpperCase())+(q?' ('+q+')':''),done:false,for:'',am:TODAY});n++});
   if(n||gone)save('lists','checklist');return n}
-function mSet(k,auto){const o=mOpt(k);if(!o)return'';const me=(window.HS&&HS.who&&HS.who())||'',D=wdoc('menu',{plan:{},items:[]});D.plan=D.plan||{};
-  const cook=o.x?(auto?'':me==='Syafiq'?'Apak':'Bonda'):o.m.cook;D.plan[TODAY]=Object.assign({n:o.x?o.x.n:o.m.n,cook},auto?{auto:1}:{});wsave('menu');
+/* k = kunci pilihan carousel, atau satu resepi terus (butang "Jadi menu" dalam Buku resepi / Fridge): tracker makan + Checklist sama */
+function mSet(k,auto){const o=k&&typeof k==='object'?{n:k.n,x:k}:mOpt(k);if(!o)return'';const me=(window.HS&&HS.who&&HS.who())||'',D=wdoc('menu',{plan:{},items:[]});D.plan=D.plan||{};
+  const cook=o.x?(auto||o.x.cat==='Makan luar'?'':me==='Syafiq'?'Apak':'Bonda'):o.m.cook;D.plan[TODAY]=Object.assign({n:o.x?o.x.n:o.m.n,cook},auto?{auto:1}:{});wsave('menu');
   const tk=o.x?(cook?cook.toLowerCase():''):o.m.k;if(tk){const t0=new Date(),mid='meal-'+t0.getFullYear()+'-'+pad(t0.getMonth()+1),M=wdoc(mid,{d:{}});M.d=M.d||{};M.d[t0.getDate()]=tk;wsave(mid)}   // tracker makan
   const g=mGroc(o.x||{ing:[]});
   return(auto?'Undi tutup pukul 5. Menu hari ni: ':'Menu hari ini: ')+o.n+(tk?' · tracker ditanda':'')+(g?' · '+g+' bahan masuk Checklist':'')}
@@ -344,9 +345,9 @@ function moreClick(b,d){const v=id=>{const e=document.getElementById(id);return 
   if(d.wform){const[t,i]=d.wform.split('|');W.form={t,i:i==null?null:+i};return R()}
   if(d.wcancel){W.form=null;return R()}
   if(d.wopen){W.open[d.wopen]=!W.open[d.wopen];return R()}
-  if(d.rbook){S.main='menu';S.edit=false;S.person=null;S.fe=null;S.evf=null;W.form=null;W.cat.menu='';try{localStorage.setItem('main','menu')}catch(_){}
+  if(d.rbook){S.main='menu';S.edit=false;S.person=null;S.fe=null;S.evf=null;W.form=null;W.mtab='';W.cat.menu='';try{localStorage.setItem('main','menu')}catch(_){}
     render(true);setTimeout(()=>{const e=document.getElementById('rbook');if(e)e.scrollIntoView({block:'start'})},80);return true}
-  if(d.mvote){const me=wme();if(!me)return true;const id='p-'+me,P=wdoc(id,{}),cur=P.mv&&P.mv.d===TODAY?P.mv.k:'';
+  if(d.mvote){const me=wme();if(!me)return true;if(new Date().getHours()>=MCLOSE){toast('Undi dah tutup pukul 5 petang.');W.minfo=null;return R()}const id='p-'+me,P=wdoc(id,{}),cur=P.mv&&P.mv.d===TODAY?P.mv.k:'';
     if(cur===d.mvote)delete P.mv;else P.mv={d:TODAY,k:d.mvote};wsave(id);return R()}
   if(d.minfo!=null){W.minfo=d.minfo&&W.minfo!==d.minfo?d.minfo:null;return R()}
   if(d.mrate!=null){W.mrate=d.mrate==='1';W.mst=0;W.mrc=null;return R()}
@@ -354,7 +355,7 @@ function moreClick(b,d){const v=id=>{const e=document.getElementById(id);return 
   if(d.mrsave){const t=mToday(),me=wme();if(!t||!t.n||!me)return R();const P=wdoc('p-'+me,{});P.rt=P.rt||{};const old=P.rt[TODAY],s=W.mst||(old&&old.s)||0;
     if(!s){toast('Pilih bintang dulu.');return true}P.rt[TODAY]={n:t.n,s,c:v('mr-c').slice(0,200)};W.mrate=false;W.mst=0;W.mrc=null;wsave('p-'+me);toast('Terima kasih! Rating disimpan.');return R()}
   if(d.mset){const m=mSet(d.mset,false);if(m)toast(m);return R()}
-  if(d.setmenu){const D=wdoc('menu',{plan:{},items:[]}),x=(D.items||[])[+d.setmenu];if(x){D.plan=D.plan||{};D.plan[TODAY]={n:x.n,cook:x.cat==='Makan luar'?'':who()==='Syafiq'?'Apak':'Bonda'};wsave('menu');toast('Jadi menu hari ini.')}return R()}
+  if(d.setmenu){const D=wdoc('menu',{plan:{},items:[]}),x=(D.items||[])[+d.setmenu];if(x)toast(mSet(x,false)||'Jadi menu hari ini.');return R()}
   if(d.wpin){const D=wdoc('parenting',{items:[]}),x=D.items[+d.wpin];if(x){x.pin=!x.pin;wsave('parenting')}return R()}
   if(d.tst){const[i,s]=d.tst.split('|'),D=wdoc('trips',{items:[]}),x=D.items[+i];if(x){x.st=s;wsave('trips')}return R()}
   if(d.hlove){const[i,j]=d.hlove.split('|'),D=wdoc('trips',{items:[]}),hh=((D.items[+i]||{}).hotels||[])[+j];if(hh){hh.love=hh.love||[];const w=who()||'?',k=hh.love.indexOf(w);k>=0?hh.love.splice(k,1):hh.love.push(w);wsave('trips')}return R()}
@@ -402,7 +403,9 @@ function ibAccept(x){const f=x.f||{},t=f.type,n=f.title||'Tanpa tajuk',pick=(lis
   if(t==='parenting'){const D=wdoc('parenting',{items:[]});D.items=D.items||[];if(D.items.some(z=>dupN(z.n)===dupN(n)))return'Dah ada dalam Parenting: '+n+'.';D.items.unshift({n,cat:pick(WPCAT,'Tips'),for:(f.who||[]).includes('maliq')&&!(f.who||[]).includes('musa')?'Maliq':(f.who||[]).includes('musa')&&!(f.who||[]).includes('maliq')?'Musa':'Semua',body:f.body||f.note||'',link:f.link||'',by:x.from||'Telegram',tok:x.lvl});wsave('parenting');return'Masuk Parenting.'}
   if(t==='trip'){const D=wdoc('trips',{items:[]});D.items=D.items||[];const pl=String(f.place||n);let tr=D.items.find(z=>z.n&&z.n.toLowerCase()===pl.toLowerCase());if(!tr){tr={n:pl,when:'',bud:null,note:'',st:'impian',hotels:[]};D.items.unshift(tr)}
     tr.hotels=tr.hotels||[];tr.hotels.push({n,price:f.price,img:f.img||'',link:f.link||'',note:f.note||'',by:x.from||'Telegram',love:[],tok:x.lvl});wsave('trips');return'Masuk Trips bawah '+pl+'.'}
-  if(t==='belanja'){const o=wmyP();if(!o||f.price==null)return null;wcall('trx_add',{owner:o,row:{item:n,amt:f.price,date:f.date||'',src:'Telegram',note:f.note||''}}).then(()=>{W.trx={};toast('Belanja direkod.');render()}).catch(()=>toast('Tak dapat rekod belanja. Backend mungkin belum dikemas kini.'));return'Merekod belanja…'}
+  if(t==='belanja'){const o=wmyP();if(!o||f.price==null)return null;if(W.ibw===x.id)return'Sedang direkod…';W.ibw=x.id;
+    /* 13 Dis 2026: mesej dibuang HANYA lepas belanja betul-betul masuk Sheet; rid = tekan semula tak jadi dua kali */
+    wcall('trx_add',{owner:o,rid:'tg-'+x.id,row:{item:n,amt:f.price,date:f.date||'',src:'Telegram',note:f.note||''}}).then(()=>{W.ibw=null;W.trx={};const D=wdoc('inbox',{items:[]});D.items=(D.items||[]).filter(z=>z.id!==x.id);wsave('inbox');toast('Belanja direkod.');render()}).catch(()=>{W.ibw=null;toast('Belanja belum direkod, mesej disimpan. Cuba lagi bila ada internet.');render()});return'Merekod belanja…'}
   return null}
 async function whash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('homesyafiq:'+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
@@ -446,9 +449,9 @@ function vFinDash(P){const ym=YM(),key=P+ym,T=(W.trx=W.trx||{})[key],mine=P===wm
   h+=months()+fnBudHero({bud,spent,un,cur,dim,dl,mine})+(T&&T.load?'<p class="note">Mengambil belanja…</p>':T&&T.err?`<p class="note">${T.err}</p>`:'')+fnBudCats(P,by,mine);
   h+=`<div class="card"><div class="head"><h2>Terkini</h2>${mine?`<div class="hr"><button class="sedit" data-wform="trx">+ Belanja</button>${rows.length?ekPen('trx'):''}</div>`:''}</div>`+
    (f&&f.t==='trx'?`<div class="form">${wfl('Perkara',wIn('wf-n','cth Makan tengah hari'))}${wfl('Jumlah RM',`<input class="txt" id="wf-amt" inputmode="decimal" placeholder="cth 12.50" autocomplete="off">`)}${wfl('Kategori',wSel('wf-cat',['Auto',...WFC],'Auto'))}${wfl('Akaun (pilihan)',wIn('wf-acc','cth E-wallet'))}</div>${wAct('trx')}`:'')+
-   (rows.length?rows.slice().reverse().slice(0,W.open.trxall?200:10).map(r=>`<div class="row"><span class="ic" style="background:${WFCOL[Math.max(0,WFC.indexOf(r.cat))]}55">${esc((r.cat||'L')[0])}</span><span class="nm">${esc(r.item||r.cat)}<small>${esc(r.date.slice(8,10))} ${MN[S.month]} · ${esc(r.cat)}${r.acc?' · '+esc(r.acc):''} · ${esc(r.src)}</small></span><span class="fnum">−${n2(r.amt)}</span>${mine&&S.ek==='trx'?`<button class="del" data-trxvoid="${r.row}" aria-label="Batal ${esc(r.item)}">×</button>`:''}</div>`).join('')+(rows.length>10?`<button class="lk" data-wopen="trxall">${W.open.trxall?'Tunjuk 10 sahaja':'Tunjuk semua '+rows.length}</button>`:''):`<p class="note">Belum ada belanja bulan ni.${mine?' Tekan + Belanja, atau pasang Apple Pay dalam Lagi › Bot & tetapan.':''}</p>`)+`</div>`;
-  if(rows.length)h+=`<div class="card"><div class="head"><h2>Corak belanja</h2><span class="note">terkumpul${bud?' · garis putus = bajet':''}</span></div>${finChart(rows,bud,dim)}</div>
-   <div class="card"><div class="head"><h2>Hari paling banyak belanja</h2><span class="note">${DAYS[dw.indexOf(Math.max(...dw))]}</span></div><div class="dowc">${dw.map((v,i)=>`<div style="background:color-mix(in srgb,#5E8A72 ${Math.round(v/mx*60)+6}%,var(--glass2))">${DAYS[i].slice(0,3)}<b>${Math.round(v)}</b></div>`).join('')}</div></div>`;
+   (rows.length?rows.slice().reverse().slice(0,W.open.trxall?200:10).map(r=>`<div class="row"><span class="ic" style="background:${WFCOL[Math.max(0,WFC.indexOf(r.cat))]}55">${esc((r.cat||'L')[0])}</span><span class="nm">${esc(r.item||r.cat)}<small>${esc(r.date.slice(8,10))} ${MN[S.month]} · ${esc(r.cat)}${r.acc?' · '+esc(r.acc):''} · ${esc(r.src)}</small></span><span class="fnum">−${fnN2(r.amt)}</span>${mine&&S.ek==='trx'?`<button class="del" data-trxvoid="${r.row}" aria-label="Batal ${esc(r.item)}">×</button>`:''}</div>`).join('')+(rows.length>10?`<button class="lk" data-wopen="trxall">${W.open.trxall?'Tunjuk 10 sahaja':'Tunjuk semua '+rows.length}</button>`:''):`<p class="note">Belum ada belanja bulan ni.${mine?' Tekan + Belanja, atau pasang Apple Pay dalam Lagi › Bot & tetapan.':''}</p>`)+`</div>`;
+  if(rows.length)h+=`<div class="card"><div class="head"><h2>Corak belanja</h2><span class="note">terkumpul${bud?' · garis putus = bajet':''}</span></div>${fnHide()?'<p class="note">Jumlah disorok. Tekan ikon mata untuk tengok graf.</p>':finChart(rows,bud,dim)}</div>
+   <div class="card"><div class="head"><h2>Hari paling banyak belanja</h2><span class="note">${DAYS[dw.indexOf(Math.max(...dw))]}</span></div><div class="dowc">${dw.map((v,i)=>`<div style="background:color-mix(in srgb,#5E8A72 ${Math.round(v/mx*60)+6}%,var(--glass2))">${DAYS[i].slice(0,3)}<b>${fnHide()?'••':Math.round(v)}</b></div>`).join('')}</div></div>`;
   return h+`<p class="note">Semua belanja disimpan dalam tab ${P==='s'?'TRX SYAFIQ':'TRX MIRA'} dalam Sheet SPENDING. Tekan ✎ Edit pada kad Terkini untuk batalkan satu belanja (baris ditanda BATAL, tak dipadam).</p>`}
 
 function more2Click(b,d,R,v,num,who){
@@ -461,7 +464,7 @@ function more2Click(b,d,R,v,num,who){
   if(d.tview){W.tv=d.tview;W.topen=null;try{localStorage.setItem('tview',W.tv)}catch(_){}return R()}
   if(d.topen!=null){W.topen=+d.topen<0?null:+d.topen;window.scrollTo(0,0);return R()}
   if(d.ibno){IBGONE.add(d.ibno);try{localStorage.setItem('hs:ibgone',JSON.stringify([...IBGONE].slice(-60)))}catch(e){}const D=wdoc('inbox',{items:[]});D.items=(D.items||[]).filter(x=>x.id!==d.ibno);wsave('inbox');return R()}
-  if(d.ibok){const D=wdoc('inbox',{items:[]}),x=(D.items||[]).find(z=>z.id===d.ibok);if(!x)return R();const msg=ibAccept(x);if(msg==null){toast('Tak dapat terima: maklumat tak cukup (contoh tiada jumlah).');return true}D.items=D.items.filter(z=>z.id!==d.ibok);wsave('inbox');toast(msg);return R()}
+  if(d.ibok){const D=wdoc('inbox',{items:[]}),x=(D.items||[]).find(z=>z.id===d.ibok);if(!x)return R();const msg=ibAccept(x);if(msg==null){toast('Tak dapat terima: maklumat tak cukup (contoh tiada jumlah).');return true}if((x.f||{}).type!=='belanja'){D.items=D.items.filter(z=>z.id!==d.ibok);wsave('inbox')}toast(msg);return R()}
   if(d.tgok){const[id,...t]=d.tgok.split('|');wcall('tg_allow',{id,title:t.join('|')}).then(()=>{toast('Chat dibenarkan.');render()}).catch(()=>toast('Tak berjaya. Cuba lagi.'));return true}
   if(d.tgno){wcall('tg_allow',{id:d.tgno,off:true}).then(()=>{toast('Chat dibuang.');render()}).catch(()=>toast('Tak berjaya. Cuba lagi.'));return true}
   if(d.setkid){const k=v('wf-kid');if(k.length<4){toast('Kod anak sekurang-kurangnya 4 aksara.');return true}wcall('setkid',{kid:k}).then(()=>{W.info=null;toast('Kod anak disimpan.');render(true)}).catch(e=>toast(e&&e.message&&!/tindakan/.test(e.message)?e.message:'Backend belum dikemas kini.'));return true}
@@ -475,7 +478,7 @@ function more2Click(b,d,R,v,num,who){
     const n=v('wf-n'),raw=v('wf-amt'),a=parseFloat(raw.replace(/[^0-9.\-]/g,''));if(!n||!isFinite(a)){toast('Isi nama dan jumlah.');return true}
     if(k==='acc'){const D=wdoc('fin-'+P,{budget:{},accounts:[]});D.accounts=D.accounts||[];D.accounts.push({n,bal:a});wsave('fin-'+P);W.form=null;return R()}
     if(a<=0){toast('Jumlah mesti lebih dari 0.');return true}const c=v('wf-cat');W.form=null;
-    wcall('trx_add',{owner:P,row:{item:n,amt:a,cat:c==='Auto'?'':c,acc:v('wf-acc'),src:'App'}}).then(()=>{W.trx={};toast('Belanja direkod.');render(true)}).catch(()=>toast('Tak dapat rekod. Backend mungkin belum dikemas kini.'));return R()}
+    wcall('trx_add',{owner:P,rid:'app-'+newId(),row:{item:n,amt:a,cat:c==='Auto'?'':c,acc:v('wf-acc'),src:'App'}}).then(()=>{W.trx={};toast('Belanja direkod.');render(true)}).catch(()=>toast('Tak dapat rekod. Backend mungkin belum dikemas kini.'));return R()}
   return false}
 
 /* ---------- Buku resepi: menu mingguan auto + senarai barang (dikira dalam app, tiada token) ---------- */
@@ -518,8 +521,8 @@ const rurl=t=>{const m=String(t||'').match(/https?:\/\/[^\s<>"']+/i);return m?m[
 const rimg=(u,c)=>/^(https:\/\/|blob\/)/i.test(String(u||''))?`<img class="${c}" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
 const rkey=x=>x.id||x.n;
 const rneed=x=>!!x.link&&x.cat!=='Makan luar'&&!(x.ing||[]).length;
-const rk=x=>esc((x.n+' '+(x.cat||'')+' '+(x.src||'')+' '+(x.ing||[]).map(g=>g.n).join(' ')).toLowerCase());
-const rhid=x=>W.rq&&!rk(x).includes(W.rq)?' hidden':'';
+const rkT=x=>(x.n+' '+(x.cat||'')+' '+(x.src||'')+' '+(x.ing||[]).map(g=>g.n).join(' ')).toLowerCase(),rk=x=>esc(rkT(x));
+const rhid=x=>W.rq&&!rkT(x).includes(W.rq)?' hidden':'';
 function rAdd(link){const D=wdoc('menu',{plan:{},items:[]});D.items=D.items||[];const dup=D.items.find(x=>x.link===link);
   if(dup){W.rsel=rkey(dup);toast('Link ni dah ada dalam buku resepi.');return}
   const auto=(D.rmode||'auto')==='auto',it={id:newId(),n:'Resepi dari '+rsrc(link),cat:'',ing:[],link,src:rsrc(link),note:'',by:(window.HS&&HS.who&&HS.who())||'',st:auto?'q':''};

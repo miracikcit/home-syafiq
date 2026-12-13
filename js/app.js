@@ -65,7 +65,7 @@ function donut(s,m){const t=s+m||1,C=2*Math.PI*46,a=s/t*C;
 /* Kunci bulan lepas (30 Nov 2026, Mira): edit jumlah / siapa bayar hanya ubah bulan ni ke depan. well/fin-hist {cur:{ym,c,b}, m:{ym:{c:{s,m},b:{nama:{a,w,due}}}}}:
    salinan bulan semasa dikemas kini setiap render (ibu bapa); bila bulan bertukar, salinan bulan lepas dibekukan dalam m. */
 const FH=()=>(S.well||{})['fin-hist']||{};
-function fhLive(){const p=payTot(),b={},k={},pp={};((BILLS()||{items:[]}).items||[]).forEach(i=>{if(i.n){b[i.n]={a:i.a??null,w:i.w,due:i.due??null};const q=pecOf(i.n,TODAY.slice(0,7));if(q)pp[i.n]=q}});return{c:{s:r2(p.s),m:r2(p.m)},b,k,p:pp}}
+function fhLive(){const p=payTot(),b={},k={},pp={},on=new Set(payRows('b',TODAY.slice(0,7)).map(r=>r.k));((BILLS()||{items:[]}).items||[]).forEach(i=>{if(i.n){b[i.n]={a:i.a??null,w:i.w,due:i.due??null};if(i.paid&&i.paid[TODAY.slice(0,7)])b[i.n].pd=1;if(!on.has('b:'+i.n))b[i.n].sk=1;const q=pecOf(i.n,TODAY.slice(0,7));if(q)pp[i.n]=q}});return{c:{s:r2(p.s),m:r2(p.m)},b,k,p:pp}}
 function fhTick(){if(wkid()||!S.ready||!BILLS()||(typeof pvOn==='function'&&pvOn()))return;const cym=TODAY.slice(0,7),H=FH(),L=fhLive(),o={cur:H.cur,m:Object.assign({},H.m||{})};let ch=false;
   if(H.cur&&H.cur.ym<cym&&!o.m[H.cur.ym]){o.m[H.cur.ym]={c:H.cur.c,b:H.cur.b,p:H.cur.p||{}};if(H.cur.k)o.m[H.cur.ym].k=H.cur.k;ch=true}
   if(!H.cur||H.cur.ym!==cym||JSON.stringify({c:H.cur.c,b:H.cur.b,k:H.cur.k,p:H.cur.p})!==JSON.stringify(L)){o.cur=Object.assign({ym:cym},L);ch=true}
@@ -73,7 +73,9 @@ function fhTick(){if(wkid()||!S.ready||!BILLS()||(typeof pvOn==='function'&&pvOn
 const fhOf=ym=>ym<TODAY.slice(0,7)?(FH().m||{})[ym]||null:null;
 /* senarai bill untuk bulan ym: bulan lepas yang dibekukan guna jumlah dan siapa bayar masa tu */
 function billsAt(ym){const its=((BILLS()||{items:[]}).items||[]).map((it,i)=>[it,i]),F=fhOf(ym);if(!F)return its.map(([it,i])=>[it,i,false]);
-  return its.filter(([it])=>F.b[it.n]).map(([it,i])=>[Object.assign({},it,{a:F.b[it.n].a,w:F.b[it.n].w,due:F.b[it.n].due}),i,true])}
+  const o=its.filter(([it])=>F.b[it.n]).map(([it,i])=>[Object.assign({},it,{a:F.b[it.n].a,w:F.b[it.n].w,due:F.b[it.n].due}),i,true]),has=new Set(its.map(([it])=>it.n));
+  /* 13 Dis 2026: bill yang dah dibuang / ditukar nama kekal dalam bulan lepas (i = -1, tiada baris dalam Sheet) */
+  Object.keys(F.b).forEach(n=>{if(!has.has(n)&&!F.b[n].sk)o.push([{n,a:F.b[n].a,w:F.b[n].w,due:F.b[n].due,hint:'dah tiada dalam tab BILL',paid:F.b[n].pd?{[ym]:true}:{}},-1,true])});return o}
 function yrTotCard(){const ys=[2018,2019,2020,2021,2022,2023,2024,2025].concat(FYS().filter(y=>y<=now.getFullYear()||y===2026)).map(y=>{const M=yearModel(y),g=M.groups.map(G=>[G.name,sum(G.items.map(i=>sum(i.a)))]);return{y,g,t:sum(g.map(x=>x[1]))}}),mx=Math.max(1,...ys.map(x=>x.t));
   return`<div class="card"><div class="head"><h2>Jumlah bil setiap tahun</h2><span class="tot">2018 – ${Math.max(2026,now.getFullYear())}</span></div>`+
    ys.map(x=>`<div class="yr"><b>${x.y}</b><div class="seg">${x.g.map(g=>`<i style="width:${g[1]/mx*100}%;background:${gcol(g[0])}"></i>`).join('')}</div><span>${n2(x.t)}</span></div>`).join('')+
@@ -146,7 +148,7 @@ function vHome(){const{y,m}=S.cal,first=new Date(y,m,1).getDay(),dim=new Date(y,
   if(wkid())return pvSwitch()+famCard()+menuHomeCard()+kTiles(wme())+kidToday(wme());
   let h=pvSwitch()+(S.evf?evForm():'')+famCard()+(S.ready?upcomingCard()+evPop():'')+inboxCard()+menuHomeCard()+(S.ready?checkAllCard():'')+taxAlert()+`<div class="card"><div class="head"><h2>${MFULL[m]} ${y}</h2><div style="display:flex;gap:8px"><button class="round" data-cal="-1" aria-label="Bulan sebelum">‹</button><button class="round" data-cal="1" aria-label="Bulan depan">›</button></div></div><div class="cal">${cells}</div>${calLegend()}</div>`+wCuti();
   const list=Object.entries(S.events).filter(([,e])=>S.sel?e.date===S.sel:e.date>=TODAY).sort((a,b)=>a[1].date===b[1].date?((a[1].time||'')<(b[1].time||'')?-1:1):a[1].date<b[1].date?-1:1);
-  h+=`<div class="card"><div class="head"><h2>${S.sel?dLab(S.sel):'Semua plan akan datang'}</h2><div class="hr">${S.sel?`<button class="lk" data-day="">Tengok semua</button>`:''}<button class="sedit" data-evnew="">+ Plan</button></div></div>`+(S.sel?(c=>c.s||c.h?`<div class="csnote">${c.s?`<span class="cstag s">Cuti sekolah</span> ${esc(c.s)}`:''}${c.h?` <span class="cstag h">Cuti umum</span> ${esc(c.h)}`:''}</div>`:'')(csDay(+S.sel.slice(0,4),+S.sel.slice(5,7)-1,+S.sel.slice(8,10))):'')+
+  h+=`<div class="card"><div class="head"><h2>${S.sel?dLab(S.sel):'Semua plan akan datang'}</h2><div class="hr">${S.sel?`<button class="lk" data-day="">Tengok semua</button>`:''}<button class="sedit" data-evnew="">+ Plan</button></div></div>`+(S.sel?(c=>c.s||c.h||c.n?`<div class="csnote">${c.n?`<span>${esc(c.n)}</span> `:''}${c.s?`<span class="cstag s">Cuti sekolah</span> ${esc(c.s)}`:''}${c.h?` <span class="cstag h">Cuti umum</span> ${esc(c.h)}`:''}</div>`:'')(csDay(+S.sel.slice(0,4),+S.sel.slice(5,7)-1,+S.sel.slice(8,10))):'')+
    (!S.ready?`<p class="note">${esc(S.msg)}</p>`:list.length?list.map(([id,e])=>evRow(id,e)).join(''):`<p class="note">${S.sel?'Tiada plan pada hari ni.':'Belum ada plan akan datang.'}</p>`)+
    `<p class="note" style="margin-top:6px">Garis putus = belum confirm; tekan Confirm bila dah pasti. Tekan acara untuk ubah tarikh atau buang.</p></div>`+datesCard();
   return h}
@@ -268,7 +270,7 @@ const FXO=['mira','syafiq','maliq','musa'];
 const FXOFF={syafiq:0,maliq:4,musa:8};
 const FXPERM=(()=>{const a=FXK.map(x=>x[0]);let r=20261212;for(let i=a.length-1;i>0;i--){r=r*16807%2147483647;const j=r%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a})();   // giliran dikocok tetap
 function fxAt(id,day,dp){const K=fxSet(FM(id));if(!K)return null;const ok=k=>!!(k&&K[k]&&K[k].id);
-  if(id==='mira'){const m=FXMOOD[day===TODAY?fxMood():null]||['senyum','kenyit'],k=m[(+day.slice(8))%2];if(ok(k))return{k,o:K[k]}}
+  if(id==='mira'){const m=FXMOOD[day===TODAY?fxMood():null]||['senyum','kenyit'],k=m[Math.round(Date.parse(day+'T00:00Z')/864e5)%2];if(ok(k))return{k,o:K[k]}}
   else{const c=WL()['p-'+id+'-fx'];if(c&&c.d===day&&ok(c.k))return{k:c.k,o:K[c.k],own:1}}
   const ks=FXPERM.filter(ok);if(!ks.length)return null;
   const used=new Set(FXO.slice(0,FXO.indexOf(id)).map(x=>{const f=fxAt(x,day,1);return f&&f.k}));   // tak sama orang sebelum (giliran sendiri dah tak ulang semalam)
@@ -315,7 +317,8 @@ function heroCard(id){const p=FM(id),nm=pname(id),k='p:'+id;
   return`<div class="card phero2" ${id==='mira'?'data-ck="card.phero|mira"':''}><div class="ppor"><div class="pfr"></div>${im?`<img class="pcut ${hh?'phhero':p.cut||fx?'':'nocut'}${fx?' pstk':''}" src="${esc(bUrl(im))}" alt="${esc(nm)}">`:`<span class="pini">${esc(nm.slice(0,2))}</span>`}${id==='maliq'?PPOW:''}</div>
      <div class="pside"><div class="ptop"><span class="ptag">${PROLE[id]||''}</span>${fxCan(id)&&fxSet(p)?`<button class="sedit" data-fxo="${id}" aria-label="Tukar muka hari ni">Muka</button>`:''}${wkid()?'':`<button class="sedit" data-fe="${k}">Edit</button>`}</div><h2 class="pnm">${esc(nm)}</h2>${bioRows(id)}</div></div>`}
 
-function ckCard(id){const its=((L('checklist')||{}).items||[]).map((it,i)=>[it,i]).filter(([it])=>it.for===id),k='ck:'+id,ed=isFe(k),dn=its.filter(([it])=>it.done).length;
+function ckCard(id){if(wkid())return'';   /* tablet anak tak terima / tak boleh tulis Checklist */
+  const its=((L('checklist')||{}).items||[]).map((it,i)=>[it,i]).filter(([it])=>it.for===id),k='ck:'+id,ed=isFe(k),dn=its.filter(([it])=>it.done).length;
   return`<div class="card" ${id==='mira'?'data-ck="card|checklist mira"':''}>${sh(id==='mira'?'To do':'Checklist '+esc(pname(id)),k,`<span class="tot">${dn} / ${its.length}</span>`)}`+
    (its.length?its.map(([it,i])=>`<div class="row ${it.done?'paid':''}"><label><input type="checkbox" id="pk-${i}" data-chk="c|${i}" ${it.done?'checked':''}><span class="nm">${esc(it.n)}</span></label>${ed?`<button class="del" data-del="lists|checklist|${i}" aria-label="Buang ${esc(it.n)}">×</button>`:''}</div>`).join(''):`<p class="note">Belum ada item untuk ${esc(pname(id))}.</p>`)+
    `<div class="add"><input class="txt" id="add-check-${id}" placeholder="Tambah item" maxlength="80" autocomplete="off"><button class="btn" data-add="check|${id}">Tambah</button></div></div>`}
@@ -795,7 +798,8 @@ function pnlLine(D){const P=(TSET().pnl||{})[S.tw];if(!P||!P.id)return'';
 
 /* v9: umur tahun-bulan-hari, Home (2 minggu akan datang + checklist semua), jenis acara berwarna, acara ikut orang */
 function ymd(s,to){if(!s)return null;const b=new Date(s+'T00:00'),t=to||T0();if(isNaN(b))return null;let y=t.getFullYear()-b.getFullYear(),m=t.getMonth()-b.getMonth(),d=t.getDate()-b.getDate();
-  if(d<0){m--;d+=new Date(t.getFullYear(),t.getMonth(),0).getDate()}if(m<0){y--;m+=12}return y<0?null:{y,m,d}}
+  let n=y*12+m-(d<0?1:0);const at=k=>{const z=new Date(b.getFullYear(),b.getMonth()+k,1);z.setDate(Math.min(b.getDate(),new Date(z.getFullYear(),z.getMonth()+1,0).getDate()));return z};
+  if(at(n+1)<=t)n++;d=Math.round((t-at(n))/864e5);return n<0?null:{y:Math.floor(n/12),m:n%12,d}}   /* 13 Dis 2026: lahir 29–31 hb, bulan pendek: guna hari terakhir bulan (dulu hari jadi negatif) */
 const fYMD=(o,sh)=>o?(sh?o.y+' thn '+o.m+' bln '+o.d+' hari':o.y+' tahun '+o.m+' bulan '+o.d+' hari'):'';
 const ET=[['sekolah','Sekolah','🎒','#86D3BD'],['keluarga','Keluarga','🏡','#F5A9C2'],['majlis','Majlis','🎉','#C9AAF3'],['jalan','Bercuti','✈️','#F6C979'],['kesihatan','Kesihatan','🩺','#F2938A'],['kerja','Kerja','💼','#9FBDEB'],['bayar','Bayaran','💳','#A6DC9F'],['lain','Lain-lain','📌','#D8CBBF']];
 const ETM=Object.fromEntries(ET.map(t=>[t[0],t]));
@@ -809,7 +813,7 @@ const dLab=s=>{const d=new Date(s+'T00:00'),n=Math.round((d-T0())/864e5);return(
 const inDays=s=>Math.round((new Date(s+'T00:00')-T0())/864e5);
 const whoPills=e=>whoOf(e).map(id=>PC[id]?`<span class="who2 ${PC[id]}">${esc(pname(id))}</span>`:'').join('');
 function evRow(id,e,opt){const t=ETM[e.type]||ETM.lain,n=inDays(e.date);
-  return`<div class="row evr"><button class="evb" ${opt&&opt.pop?`data-evpop="${id}"`:`data-evedit="${id}"`}><span class="evdot" style="background:${evCol(e.type||'lain')}">${t[2]}</span><span class="nm">${esc(e.title)}<small>${dLab(e.date)}${e.time?' · '+fmtT(e.time):''}${e.note?' · '+esc(e.note):''}</small><span class="whos">${whoPills(e)}</span></span></button>${n>=0&&n<=31?`<span class="cd ${n<=1?'now':''}">${n===0?'Hari ni':n===1?'Esok':n+' hari'}</span>`:''}${e.tent?`<button class="amt tentp" data-tent="${id}" aria-label="Confirm ${esc(e.title)}">Confirm</button>`:''}</div>`}
+  return`<div class="row evr"><button class="evb" ${wkid()?'disabled':opt&&opt.pop?`data-evpop="${id}"`:`data-evedit="${id}"`}><span class="evdot" style="background:${evCol(e.type||'lain')}">${t[2]}</span><span class="nm">${esc(e.title)}<small>${dLab(e.date)}${e.time?' · '+fmtT(e.time):''}${e.note?' · '+esc(e.note):''}</small><span class="whos">${whoPills(e)}</span></span></button>${n>=0&&n<=31?`<span class="cd ${n<=1?'now':''}">${n===0?'Hari ni':n===1?'Esok':n+' hari'}</span>`:''}${e.tent?wkid()?'<span class="cd">belum confirm</span>':`<button class="amt tentp" data-tent="${id}" aria-label="Confirm ${esc(e.title)}">Confirm</button>`:''}</div>`}
 function billsDue(days){const B=BILLS();if(!B)return[];const o=[],t=T0();
   (B.items||[]).forEach(it=>{if(!it.due||!it.a)return;for(const k of[0,1]){const d=new Date(t.getFullYear(),t.getMonth()+k,Math.min(it.due,28));const ds=iso(d),n=inDays(ds),ym=d.getFullYear()+'-'+pad(d.getMonth()+1);if(n>=0&&n<=days&&!(it.paid&&it.paid[ym])){o.push({date:ds,it});break}}});return o}
 /* 10 Dis 2026: tekan acara dalam kad 2 minggu = pop-out butiran penuh + gambar asal Telegram (e.img, dimuat bila dibuka sahaja; tiada token) */
@@ -840,8 +844,8 @@ function evForm(){const f=S.evf,ed=!!f.id;
    <label class="fl">Tarikh<input class="txt" id="ef-date" data-ef="date" type="date" value="${esc(f.date||TODAY)}"></label><label class="fl">Masa<input class="txt" id="ef-time" data-ef="time" type="time" value="${esc(f.time||'')}"></label>
    <label class="fl full">Jenis<select class="txt" id="ef-type" data-ef="type"><option value="">Auto ikut nama</option>${ET.map(t=>`<option value="${t[0]}" ${f.type===t[0]?'selected':''}>${t[2]} ${t[1]}</option>`).join('')}</select></label>
    <div class="fl full">Untuk siapa<div class="chipsw">${PPL.map(([id])=>`<button class="mini ${(f.who||[]).includes(id)?PC[id]:''}" data-efwho="${id}" aria-pressed="${(f.who||[]).includes(id)}">${esc(pname(id))}</button>`).join('')}</div></div>
-   <label class="fl full">Nota<input class="txt" id="ef-note" data-ef="note" value="${esc(f.note||'')}" placeholder="cth tempat, bawa apa" maxlength="120"></label>
-   <label class="fl full chk"><input type="checkbox" id="ef-tent" ${f.tent!==false?'checked':''}> Tentative (belum confirm)</label></div>
+   <label class="fl full">Nota<input class="txt" id="ef-note" data-ef="note" value="${esc(f.note||'')}" placeholder="cth tempat, bawa apa" maxlength="${Math.max(120,Math.min(600,String(f.note||'').length))}"></label>
+   ${f.id&&!(S.events[f.id]||{}).tent?'':`<label class="fl full chk"><input type="checkbox" id="ef-tent" ${f.tent!==false?'checked':''}> Tentative (belum confirm)</label>`}</div>
    <p class="note" style="margin-top:6px">Tak pilih jenis atau orang? App teka dari nama, contohnya "Jamuan Maliq" jadi Majlis untuk Maliq. Plan ni keluar dalam tab orang yang dipilih.</p>
    <div class="acts">${ed?`<button class="btn ghost" data-evdel="${f.id}">Buang</button>`:''}<button class="btn" data-evsave="1">Simpan</button></div></div>`}
 /* Peringatan duit dalam Coming up / Akan datang tab sendiri (1 Dis 2026): bill due 3 hari, due kad kredit, transfer kuning selepas 5 hb */
@@ -851,7 +855,7 @@ function finRem(id){const w=id==='syafiq'?'s':id==='mira'?'m':'';if(!w||id!==wme
   const M=tfModel();if(dd>5&&M.tot&&M.bal>0)o.push([-99,'🟡',(w==='s'?'Transfer ke Mira ':'Syafiq belum transfer ')+rm(M.bal),'baki transfer '+MFULL[now.getMonth()],'bulanan']);
   return o.sort((a,b)=>a[0]-b[0]).map(x=>`<button class="row trow" data-fgo="${w}|${x[4]}"><span class="ic">${x[1]}</span><span class="nm">${esc(x[2])}<small>${esc(x[3])}</small></span><span class="cd ${x[0]<=0?'':'now'}">Buka ›</span></button>`).join('')}
 function personEvCard(id){const evs=Object.entries(S.events).filter(([,e])=>e.date>=TODAY&&whoOf(e).includes(id)).sort((a,b)=>a[1].date<b[1].date?-1:1).slice(0,8);
-  return`<div class="card" data-ck="card|akan datang"><div class="head"><h2>${id==='mira'?'Coming up':'Akan datang'}</h2><button class="sedit" data-evnew="${id}">+ Plan</button></div>`+finRem(id)+(evs.length?evs.map(([eid,e])=>evRow(eid,e)).join(''):`<p class="note">Tiada plan untuk ${esc(pname(id))}. Plan dalam kalendar yang ditanda ${esc(pname(id))} keluar di sini.</p>`)+`</div>`}
+  return`<div class="card" data-ck="card|akan datang"><div class="head"><h2>${id==='mira'?'Coming up':'Akan datang'}</h2>${wkid()?'':`<button class="sedit" data-evnew="${id}">+ Plan</button>`}</div>`+finRem(id)+(evs.length?evs.map(([eid,e])=>evRow(eid,e)).join(''):`<p class="note">Tiada plan untuk ${esc(pname(id))}. Plan dalam kalendar yang ditanda ${esc(pname(id))} keluar di sini.</p>`)+`</div>`}
 function calLegend(){const used=new Set(Object.values(S.events).map(e=>e.type||'lain')),ed=!!S.open.evc;
   return`<div class="leg">${ET.filter(t=>used.has(t[0])||ed).map(t=>`<span><i style="background:${evCol(t[0])}"></i>${t[1]}</span>`).join('')}<span><i style="border:1.5px dashed var(--ink)"></i>Tentative</span>${S.cal.y===2027?'<span><i class="cslg"></i>Cuti sekolah</span><span><i class="cplg"></i>Cuti umum</span>':''}<button class="lk" data-open="evc" style="margin-left:auto">${ed?'Siap':'Tukar warna'}</button></div>`+
    (ed?`<div class="evc">${ET.map(t=>`<label class="evcl"><input type="color" data-evc="${t[0]}" value="${evCol(t[0])}"> ${t[2]} ${t[1]}</label>`).join('')}<button class="lk" data-evcreset="1">Warna asal</button></div>`:'')}
@@ -863,12 +867,13 @@ function calClick(b,d){
   if(d.efwho){const w=S.evf.who=S.evf.who||[],i=w.indexOf(d.efwho);if(i>=0)w.splice(i,1);else w.push(d.efwho);return render(true),true}
   if(d.evsave){const f=S.evf,t=String(f.title||'').trim();if(!t){toast('Isi nama plan dulu.');return true}if(!f.date){toast('Pilih tarikh dulu.');return true}
     const nn=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(!f.id&&Object.values(S.events).some(e=>e.date===f.date&&nn(e.title)===nn(t))){toast('Plan ni dah ada pada tarikh tu.');return true}
-    const tent=($('#ef-tent')||{}).checked!==false,id=f.id||newId(),o={title:t.slice(0,60),date:f.date,time:f.time||'',type:f.type||guessType(t),who:(f.who&&f.who.length)?f.who:guessWho(t),note:String(f.note||'').trim().slice(0,120),tent};
-    S.events[id]=o;save('events',id);S.evf=null;const D=new Date(o.date+'T00:00');S.cal={y:D.getFullYear(),m:D.getMonth()};toast('Disimpan'+(o.who.length?' · keluar dalam tab '+o.who.map(pname).join(', '):''));return render(true),true}
+    const o0=f.id?S.events[f.id]||{}:null,tent=o0&&!o0.tent?false:$('#ef-tent')?$('#ef-tent').checked:f.tent!==false,id=f.id||newId(),o=Object.assign({},o0,{title:t.slice(0,60),date:f.date,time:f.time||'',type:f.type||guessType(t),who:(f.who&&f.who.length)?f.who:guessWho(t),note:String(f.note||'').trim().slice(0,o0&&String(o0.note||'').length>120?600:120),tent});
+    if(S.sel)S.sel=o.date;S.events[id]=o;save('events',id);S.evf=null;const D=new Date(o.date+'T00:00');S.cal={y:D.getFullYear(),m:D.getMonth()};toast('Disimpan'+(o.who.length?' · keluar dalam tab '+o.who.map(pname).join(', '):''));return render(true),true}
   if(d.evdel){delete S.events[d.evdel];if(db)db.collection('events').doc(d.evdel).delete().catch(fail);S.evf=null;return render(true),true}
   if(d.evcreset){const M=S.family.meta=S.family.meta||{};delete M.evc;save('family','meta');return render(true),true}
   return false}
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.ef;if(k&&S.evf)S.evf[k]=t.value});
+document.addEventListener('change',e=>{if(e.target.id==='ef-tent'&&S.evf)S.evf.tent=e.target.checked});
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.evc;if(!k)return;const M=S.family.meta=S.family.meta||{};M.evc=Object.assign({},M.evc||{},{[k]:t.value});save('family','meta');render(true)});
 
 /* v10: Finance ikut orang (Syafiq / Mira / Bersama), hutang & ansuran, sync tab FINANCE SYAFIQ / FINANCE MIRA, resize gambar */
@@ -1162,7 +1167,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
   if(d.tfin){const v=numIn(t.value);if(Number.isNaN(v)){toast('Masukkan nombor sahaja.');return render(true)}const D=S.lists['tf-syafiq']=S.lists['tf-syafiq']||{title:'Transfer Mira bayar',section:'sys',m:{}};D.m=D.m||{};const k=S.main==='finance'?YM():TODAY.slice(0,7);if(v==null)delete D.m[k];else D.m[k]=v;save('lists','tf-syafiq');toast(v==null?'Dikosongkan.':'Transfer direkod.');return render(true),true}
   if(d.finc){const v=numIn(t.value);if(Number.isNaN(v)){toast('Masukkan nombor sahaja.');return render(true)}const D=S.lists.income=S.lists.income||{title:'Pendapatan',section:'sys'};D[d.finc]={a:v};save('lists','income');render(true)}});
 
-function render(force){const ae=document.activeElement;
+function render(force){if(typeof LAY!=='undefined'&&LAY.drag){LAY.rd=1;return}const ae=document.activeElement;
   if(!force&&ae&&ae.tagName==='INPUT'&&ae.type!=='checkbox'&&$('#app').contains(ae)){dirty=true;return}dirty=false;
   try{fhTick();tfTick()}catch(_){}
   if(!wkid()&&S.ready){try{hpSync();if(typeof cjSync==='function')cjSync()}catch(_){}}
@@ -1192,12 +1197,13 @@ function bParse(p){const rows=(p&&p.values)||[],head=(rows[1]||[]).map(x=>String
   return{ok:(head[0]||'').toLowerCase()==='bill'&&/jumlah/i.test(head[1]||''),items,cols,nextCol,nextRow:lastRow+1}}
 const BILLS=()=>SB.ready?SB.doc:(S.lists.bills||null);
 const sUpd=(range,values)=>mcp.callTool(GS,'update_values',{spreadsheetId:BILL_SHEET,range:'BILL!'+range,values});
-function bWrite(it,fn){if(!SB.ready||!mcp){toast('Tak dapat sambung ke Sheet, jadi bill belum boleh diubah.');return render(true)}if(SB.busy){toast('Sedang simpan ke Sheet. Tunggu sekejap.');return render(true)}SB.busy=true;
-  mcp.callTool(GS,'get_values',{spreadsheetId:BILL_SHEET,range:BILL_RANGE},{cache:{refresh:true}}).then(r=>{const cur=bParse(r&&r.payload);
+/* pulang janji true / false (berjaya ditulis atau tidak) */
+function bWrite(it,fn){if(!SB.ready||!mcp){toast('Tak dapat sambung ke Sheet, jadi bill belum boleh diubah.');render(true);return Promise.resolve(false)}if(SB.busy){toast('Sedang simpan ke Sheet. Tunggu sekejap.');render(true);return Promise.resolve(false)}SB.busy=true;let ok=false;
+  return mcp.callTool(GS,'get_values',{spreadsheetId:BILL_SHEET,range:BILL_RANGE},{cache:{refresh:true}}).then(r=>{const cur=bParse(r&&r.payload);
     if(!cur.ok)throw{code:'struct'};if(it){const nowB=cur.items.find(x=>x.row===it.row);if(!nowB||nowB.n!==it.n)throw{code:'moved'}}return fn(cur)})
-  .then(()=>{toast('Disimpan ke Sheet.');return mcp.invalidate(GS,'get_values').catch(()=>{})})
-  .catch(e=>toast(e&&e.code==='moved'?'Sheet baru berubah. Cuba lagi sekejap.':e&&e.code==='struct'?'Susunan tab BILL berubah, jadi tiada apa ditulis.':'Tak dapat tulis ke Sheet. Semak sambungan Google Sheets.'))
-  .then(()=>{SB.busy=false;render(true)})}
+  .then(()=>{ok=true;toast('Disimpan ke Sheet.');return mcp.invalidate(GS,'get_values').catch(()=>{})})
+  .catch(e=>{mcp.invalidate(GS,'get_values').catch(()=>{});toast(e&&e.code==='moved'?'Sheet baru berubah. Cuba lagi sekejap.':e&&e.code==='struct'?'Susunan tab BILL berubah, jadi tiada apa ditulis.':'Tak dapat tulis ke Sheet. Semak sambungan Google Sheets.')})
+  .then(()=>{SB.busy=false;render(true);return ok})}
 /* 3 Dis 2026: ym diambil masa tick ditekan (bukan bulan yang dipaparkan bila Sheet siap disemak) */
 function setPaid(cur,row,on,ym){ym=ym||YM();const go=c=>sUpd(colL(c)+row,[[on?'YA':'']]);return cur.cols[ym]!=null?go(cur.cols[ym]):sUpd(colL(cur.nextCol)+'2',[[mHead(+ym.slice(5)-1,ym.slice(0,4))]]).then(()=>go(cur.nextCol))}
 function cacheBills(){try{const old=S.lists.bills;if(!db||!S.ready)return;if(JSON.stringify(SB.doc.items)===JSON.stringify((old&&old.items)||[]))return;
@@ -1260,14 +1266,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.fyn){const Y=FYS();S.fy=Y[(Y.indexOf(S.fy)+1)%Y.length];S.pe=null;return render(true)}
   if(d.trknew){const y=S.fy;byOrder(S.tracker).filter(([,t])=>t.year===y-1).forEach(([,t])=>{const id=y+'-'+String(t.owner||'').toLowerCase().replace(/[^a-z0-9]+/g,'-');if(S.tracker[id])return;S.tracker[id]={owner:t.owner,year:y,order:t.order||0,items:(t.items||[]).map(i=>({n:i.n,a:Array(12).fill(null),p:Array(12).fill(false)}))};save('tracker',id)});return render(true)}
   if(d.year){S.year=+d.year;return render(true)}
-  if(d.cal){let m=S.cal.m+ +d.cal,y=S.cal.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.cal={y,m};return render(true)}
+  if(d.cal){S.sel='';let m=S.cal.m+ +d.cal,y=S.cal.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.cal={y,m};return render(true)}
   if('day' in d){S.sel=d.day&&d.day!==S.sel?d.day:null;return render(true)}
   if(d.open){S.open[d.open]=!S.open[d.open];return render(true)}
   if(d.amt)return startEdit(b);
   if(d.who&&d.who.split('|')[0]==='bills'){const it=BILLS().items[+d.who.split('|')[1]];if(it.w==='s'&&bY(it.n)){tfBill(it.n,false);return render(true)}if(!SB.ready)return render(true);if(it.w==='m'){it.w='s';tfBill(it.n,true)}else it.w='m';bWrite(it,()=>sUpd('D'+it.row,[[it.w==='s'?'Syafiq':'Mira']]));return render(true)}
   if(d.mb){const[id,i]=d.mb.split('|'),it=S.lists[id].items[+i];if(it.mb)delete it.mb;else it.mb=true;save('lists',id);const B=BILLS(),bn=String(it.n||'').trim().toLowerCase(),bi=B&&(B.items||[]).find(x=>String(x.n||'').trim().toLowerCase()===bn);if(bi){tfBill(bi.n,!!it.mb);if(it.mb&&bi.w!=='s'&&SB.ready){bi.w='s';bWrite(bi,()=>sUpd('D'+bi.row,[['Syafiq']]));toast('Bill '+bi.n+' ditukar ke Syafiq bayar (kuning).')}}return render(true)}
   if(d.who){const[id,i]=d.who.split('|'),it=S.lists[id].items[+i];delete it.mb;it.w=it.w==='s'?'m':'s';save('lists',id);return render(true)}
-  if(d.tent){const ev=S.events[d.tent];ev.tent=!ev.tent;save('events',d.tent);return render(true)}
+  if(d.tent){const ev=S.events[d.tent];if(ev&&ev.tent&&!wkid()){ev.tent=false;save('events',d.tent);toast('Confirm ✓')}return render(true)}
   if(d.deldoc){const[col,id]=d.deldoc.split('|');delete S[col][id];if(db)db.collection(col).doc(id).delete().catch(fail);if(col==='goals')finTouch('goals');return render(true)}
   if(d.del){const[col,id,i,j]=d.del.split('|'),D=S[col][id];
     if(j!=null){const it=D.items[+i];it.sub.splice(+j,1);if(it.sub.length)it.a=Math.round(sum(it.sub.map(x=>x.a))*100)/100}else D.items.splice(+i,1);
@@ -1306,6 +1312,6 @@ render(true);
   try{assets=await window.claude.use('assets')}catch(_){assets=null}try{dls=await window.claude.use('downloads')}catch(_){dls=null}render();startTax()})();
 /* 3 Dis 2026: TODAY / now tetap masa app dibuka. Bila hari bertukar (app disambung lepas tengah malam) muat semula,
    kecuali tengah menaip, edit atau panel penuh skrin terbuka (cuba lagi minit seterusnya). */
-function dayCheck(){if(iso(new Date())===TODAY)return;const a=document.activeElement;
-  if(document.querySelector('#blv,#drv,#hbv,#bxv,#ejv,#cjpop,#hppop,#laybar')||S.edit||a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;location.reload()}
+function dayCheck(){if(iso(new Date())===TODAY)return;const a=document.activeElement,ad=q=>!!document.querySelector(q);   /* borang dikira terbuka hanya kalau masih nampak di skrin */
+  if(document.querySelector('#blv,#drv,#hbv,#bxv,#ejv,#ukv,#pzv,#hfrd,.qkrd,#cjpop,#cjokp,#hppop,#laybar')||S.edit||S.evf&&ad('[data-evcancel]')||S.fe&&ad('[data-fcancel]')||S.pec&&ad('[data-px]')||S.pe&&ad('[data-pe]')||S.tr&&S.tr.on&&ad('.ftree')||typeof W==='object'&&(W.form&&ad('[data-wcancel]')||W.fed&&ad('[data-fncancel]'))||typeof CJ==='object'&&CJ.ed&&ad('[data-cj="esave"],[data-cj="les"]')||(typeof AP==='object'&&AP.rec)||a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;location.reload()}
 setInterval(dayCheck,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});

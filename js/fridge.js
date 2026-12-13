@@ -45,9 +45,9 @@ function frNew(n,q,src,o){o=o||{};const g=frGuess(n,o.loc),D=frDoc();D.items=D.i
   if(o.pc)it.pc=o.pc;D.items.unshift(it);return it}
 const frSoon=()=>frItems().filter(x=>x.loc!=='p'&&x.x&&frLeft(x)<=FR_WARN).sort((a,b)=>frLeft(a)-frLeft(b));
 const frSame=(a,b)=>{const x=ingKey(a),y=ingKey(b);return x.length>2&&y.length>2&&(x===y||x.includes(y)||y.includes(x))};
-const frHas=n=>frItems().find(x=>frT(x)==='c'&&frSame(x.n,n));
+const frHas=n=>frItems().find(x=>frT(x)==='c'&&!(frLeft(x)<0)&&frSame(x.n,n));   /* dah lepas tarikh = tak dikira ada */
 /* resepi yang guna bahan TO COOK nak rosak (sedia makan tak dikira) */
-function frSuggest(){const soon=frSoon().filter(x=>frT(x)==='c'),pan=menuDoc().pantry||[],out=[];
+function frSuggest(){const soon=frSoon().filter(x=>frT(x)==='c'&&frLeft(x)>=0),pan=menuDoc().pantry||[],out=[];
   (menuDoc().items||[]).forEach((x,i)=>{if(x.cat==='Makan luar'||!(x.ing||[]).length)return;const use=soon.filter(s=>x.ing.some(g=>frSame(s.n,g.n)));
     const miss=x.ing.filter(g=>g.n!=='?'&&!frHas(g.n)&&!pan.includes(ingKey(g.n))&&!WSTAPLE.test(String(g.n).trim()));
     const have=x.ing.filter(g=>frHas(g.n)).length;if(soon.length?use.length:have>=2)out.push({x,i,use,miss,have})});
@@ -144,7 +144,7 @@ function frUpdate(){const its=frItems(),n=Object.keys(FR.tick).filter(k=>FR.tick
 /* ---------- kad dalam tab Menu (BM, macam tab Menu): Guna dulu + Lepas masak ---------- */
 function frTabs(){const n=frSoon().length+frPend().length;return`<div class="mtabs" role="tablist"><button role="tab" data-mtab="menu" aria-selected="${W.mtab!=='fridge'}">Menu &amp; resepi</button><button role="tab" data-mtab="fridge" aria-selected="${W.mtab==='fridge'}">In My Fridge${n?`<i class="bkn">${n}</i>`:''}</button></div>`}
 function frSugHtml(S2,full,en){return S2.map(s=>`<div class="frsg"><span class="nm"><span class="cute">${esc(s.x.n)}</span><small>${s.use.length?(en?'Uses: ':'Guna: ')+s.use.map(u=>esc(u.n)+' ('+(en?frDays(frLeft(u)):frLeft(u)<=0?'hari ni':frLeft(u)+' hari')+')').join(', ')+' · ':''}${s.miss.length?(en?'missing '+s.miss.length:'kurang '+s.miss.length+' bahan'):(en?'you have everything else':'semua bahan lain ada')}</small></span><span class="frsga"><button class="sedit on" data-setmenu="${s.i}">${en?'Make today\'s menu':'Jadi menu'}</button>${full&&s.miss.length?`<button class="sedit" data-fr="groc|${s.i}">＋ Checklist</button>`:''}</span></div>`).join('')}
-function frSoonCard(){const soon=frSoon();if(!soon.length)return'';const sg=frSuggest().filter(s=>s.use.length).slice(0,2),lo=soon.filter(x=>frT(x)==='r');
+function frSoonCard(){const soon=frSoon();if(!soon.length)return'';const sg=frSuggest().filter(s=>s.use.length).slice(0,2),lo=soon.filter(x=>frT(x)==='r'&&frLeft(x)>=0);   /* dah lepas tarikh = tak dicadang untuk dimakan */
   return`<div class="card frsoon" data-ck="frsoon"><span class="stk s1">${wfood(soon[0].n,40)}</span><div class="head"><h2>Guna dulu</h2><button class="sedit" data-mtab="fridge">Buka peti</button></div>
    <div class="ings">${soon.slice(0,8).map(x=>`<span class="fr${frLeft(x)<=0?'r':'y'}">${esc(x.n)} · ${frLeft(x)<0?'dah lepas':frLeft(x)===0?'hari ni':frLeft(x)+' hari'}</span>`).join('')}</div>
    ${lo.length?`<div class="racts">${lo.slice(0,2).map(x=>`<button class="sedit on" data-fr="lonight|${x.id}">Makan ${esc(x.n.replace(/^Leftover:\s*/i,'leftover '))} malam ni</button>`).join('')}</div>`:''}
@@ -180,7 +180,7 @@ function vFridge(){const its=frItems(),soon=frSoon(),sg=frSuggest(),pan=frOrder(
    frWait().map(()=>`<p class="note">⏳ Reading a receipt…</p>`).join('')+
    `<p class="cute ctr">${its.length?its.length+(its.length===1?' item':' items')+' · '+(soon.length?soon.length+' to use first':'all still good'):'Nothing here yet'}</p>`+wrow('heart,pot,flower,star,sparkle,heart')+`</div>`;
   h+=frPend().map(frReceipt).join('');
-  if(soon.length)h+=`<div class="card frsoon" data-ck="frguna"><div class="head"><h2>Use first</h2></div>${soon.map(frRow).join('')}${soon.some(x=>frT(x)==='r')?`<div class="racts">${soon.filter(x=>frT(x)==='r').slice(0,2).map(x=>`<button class="sedit on" data-fr="lonight|${x.id}">Have ${esc(x.n.replace(/^Leftover:\s*/i,''))} tonight</button>`).join('')}</div>`:''}</div>`;
+  if(soon.length)h+=`<div class="card frsoon" data-ck="frguna"><div class="head"><h2>Use first</h2></div>${soon.map(frRow).join('')}${soon.some(x=>frT(x)==='r'&&frLeft(x)>=0)?`<div class="racts">${soon.filter(x=>frT(x)==='r'&&frLeft(x)>=0).slice(0,2).map(x=>`<button class="sedit on" data-fr="lonight|${x.id}">Have ${esc(x.n.replace(/^Leftover:\s*/i,''))} tonight</button>`).join('')}</div>`:''}</div>`;
   h+=`<div class="card frcard" data-ck="frpeti" id="frpeti"><div class="head"><h2>What's inside</h2><span class="note">${inF} ${inF===1?'item':'items'}</span></div>${frFridge()}
    <button class="frbig" data-fr="up">${FR.up?'✕ CLOSE UPDATE':'✎ UPDATE FRIDGE'}</button>`+
    (FR.up?frUpdate():(inF?frGroups()+`<p class="frleg"><span><i style="background:#E77F72"></i>today</span><span><i style="background:#F4D06A"></i>3 days or less</span><span><i style="background:#8FCBA6"></i>good</span><span><i class="dash"></i>no date</span></p>`:`<p class="note ctr">Your fridge is empty. Tap UPDATE FRIDGE to add items.</p>`))+`</div>`;
@@ -208,7 +208,7 @@ function frClick(b,d){if(d.mtab){W.mtab=d.mtab==='fridge'?'fridge':'';FR.sel='';
   if(a==='utog'){FR.tick[x]=!FR.tick[x];return R()}
   if(a==='usave'){let n=0;D.items.filter(z=>FR.tick[z.id]).forEach(z=>{frGone(D,z,'habis');n++});if(n)sv();FR.tick={};FR.up=false;FR.add='';toast(n?n+(n===1?' item':' items')+' taken out.':'Fridge updated.');return R()}
   if(a==='eat'&&it){it.pc=(it.pc||1)-1;if(it.pc<=0)frGone(D,it,'habis');sv();toast(it.pc>0?it.pc+' left.':'All eaten.');return R()}
-  if(a==='loc'&&it){it.loc=y;const g=frGuess(it.n,y);it.x=frT(it)==='r'&&/^(leftover|meal prep)/i.test(it.n)?frPlus(TODAY,y==='z'?60:3):g.x;sv();return R()}
+  if(a==='loc'&&it){if(it.loc===y)return R();it.loc=y;const g=frGuess(it.n,y);it.x=frT(it)==='r'&&/^(leftover|meal prep)/i.test(it.n)?frPlus(TODAY,y==='z'?(/^leftover/i.test(it.n)?60:90):3):g.x;sv();return R()}
   if(a==='typ'&&it){it.t=y;sv();return R()}
   if(a==='gone'&&it){frGone(D,it,y);sv();FR.sel='';toast(y==='buang'?'Recorded as thrown away.':'Finished.');return R()}
   if(a==='lonight'&&it){const M=wdoc('menu',{plan:{},items:[]});M.plan=M.plan||{};M.plan[TODAY]={n:it.n.replace(/^Leftover:\s*/i,'Leftover '),cook:'Leftover'};wsave('menu');toast('Menu hari ini: leftover.');return R()}

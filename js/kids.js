@@ -73,7 +73,7 @@ function kmHari(){let h='';const ok=typeof cjD==='function'&&cjSync()!==false&&c
   return h}
 /* ---------- Points ---------- */
 function kmPts(){const M=typeof hpModel==='function'?hpModel():null;if(!M)return`<div class="card km"><p class="note">Hero Points belum dimulakan.</p></div>`;
-  const pos=M.pos,nx=HP_CP.find(c=>pos<c.at),pv=HP_CP.filter(c=>pos>=c.at).pop(),b0=pv?pv.at:0;let s='';
+  const pos=M.pos,nx=hpNx(pos),pv=HP_CP.filter(c=>pos>=c.at).pop(),b0=pv?pv.at:0;let s='';
   if(nx)s+=kmRow({t:esc(nx.n)+' · '+pos+' / '+nx.at,s:'lagi '+(nx.at-pos)+' · '+esc(nx.rs||nx.r),bar:(pos-b0)/(nx.at-b0)*100,at:'data-kidv="hp"'});
   const K=cjCamp(),d=cjToday();if(K&&d<=K.d){const p=Math.max(0,cjCampPts()),tg=+K.tg||550,i=cjRk(p),n2=CJ_RK[i+1],dr=Math.max(1,Math.round((cjT12(K.e)-cjT12(d<K.s?K.s:d))/864e5)+1),left=Math.max(0,tg-p);
     s+=kmRow({t:'Camp Askar · '+esc(CJ_RK[i][0])+' '+p+' / '+tg,s:(n2?'lagi '+(n2[1]-p)+' ke '+esc(n2[0]):'Kapten!')+(left&&d<=K.e?' · perlu '+Math.ceil(left/dr)+' mata sehari':''),bar:p/tg*100})}
@@ -131,7 +131,7 @@ function kmSkill(d0,d1){const g=ktD().g||{},tp=Object.keys(g).filter(w=>g[w]&&g[
   const sf=typeof apBz==='function'?AP_SIF.concat(['mx']).filter(n=>{const b=apBz(n);return b.b!=null&&b.b<8}):[],r=(t,s)=>kmRow({t,s});
   return kmCard('kmsk','Lemah di luar buku',(tp.length?r('Kata dasar (Topeng Kata)','salah: '+tp.map(esc).join(', ')):'')+(ej.length?r('Ejaan (Eja Hero), setakat ni','salah: '+ej.map(esc).join(', ')):'')+(sf.length?r('Sifir, setakat ni',sf.map(n=>(n==='mx'?'Campur':'×'+n)+' terbaik '+apBz(n).b+'/10').join(', ')):''),'kmwrap')}
 function kmLap(){if(typeof ktD!=='function')return'';const k=KM_LP.some(x=>x[0]===S.klp)?S.klp:'h',[t0,t1,d0,d1]=kmRange(k),inR=t=>t>=t0&&t<t1;
-  const KD=ktD(),L=(KD.log||[]).filter(l=>l&&l.w&&inR(l.t)),HP=(((WL()['p-maliq-help']||{}).h)||[]).filter(x=>inR(x.t||0));
+  const KD=ktD(),L=(KD.log||[]).filter(l=>l&&l.w&&inR(l.t)),HP=(((WL()['p-maliq-help']||{}).h)||[]).filter(x=>inR(x.t||0)&&!/ m\/s .*: tak faham "/.test(x.msg||''));   /* Panggil Mama dari Tak faham dah ada dalam L (h:1) */
   const X=typeof bxD==='function'?bxD():{},R=X.r||{},pages=Object.entries(R).filter(([,r])=>r&&r.done&&inR(r.done)),wk=typeof bxWeak==='function'?bxWeak(t0,t1):[];
   const wds=[...new Set(L.map(l=>l.w))],kam=L.filter(l=>l.s==='k').length,ai=L.filter(l=>l.s==='a'||l.s==='c').length,mama=L.filter(l=>l.h).length+HP.length;
   const first=Math.min(...[(KD.log||[])[0]&&KD.log[0].t,...Object.values(R).map(r=>r&&r.done)].filter(Boolean)),lbl=x=>esc(dm(new Date(x+'T12:00')));
@@ -157,7 +157,7 @@ function kmLap(){if(typeof ktD!=='function')return'';const k=KM_LP.some(x=>x[0]=
   const bb=br.slice(0,showAll?99:3).map(({b,P,n})=>kmRow({ic:esc(bkAbbr(b)),t:esc(b.n),s:(b.kg?P.d+' / '+P.t+' helai'+(P.n?' · markah '+Math.round(P.sc*100/P.n)+'%':'')+(n?' · '+lab+' '+n+' m/s':''):'🔒 kunci belum ada'),bar:P.t?P.d/P.t*100:0})).join('')+(br.length>3?`<button class="kmmore" data-kmo="bkd">${showAll?'Tutup':'Semua buku ('+br.length+')'} ›</button>`:'');
   h+=kmCard('','Buku dia',bb||`<p class="note kmnote">Belum ada buku.</p>`);
   /* game extra dalam tempoh */
-  const GP=KD.p||{},gd=Object.keys(GP).filter(x=>x>=d0&&x<=d1),g=gd.reduce((s,x)=>[s[0]+GP[x][0],s[1]+GP[x][1],s[2]+GP[x][2]],[0,0,0]),ex=Object.keys(KD.r||{}).filter(r=>r.slice(0,10)>=d0&&r.slice(0,10)<=d1).reduce((s,r)=>s+(KD.r[r].tp?1:0)+(KD.r[r].ej?1:0),0)*KT_PT;
+  const GP=KD.p||{},gd=Object.keys(GP).filter(x=>x>=d0&&x<=d1),g=gd.reduce((s,x)=>[s[0]+GP[x][0],s[1]+GP[x][1],s[2]+GP[x][2]],[0,0,0]),ex=Object.keys(KD.r||{}).filter(r=>r.slice(0,10)>=d0&&r.slice(0,10)<=d1).reduce((s,r)=>s+KT_XG.filter(g=>KD.r[r][g[0]]).length,0)*KT_PT;
   if(g[2]||ex)h+=kmCard('','Game',(g[2]?kmRow({t:'Topeng Kata',s:gd.length+' hari main, '+g[2]+' pusingan',end:`<span class="kmcnt">${g[0]} / ${g[1]} betul</span>`}):'')+(ex?kmRow({t:'Extra lepas latihan',s:'Topeng Kata, Eja Hero, Raksasa Sifir, Pop Quiz',end:`<span class="kmcnt">+${ex}</span>`}):''));
   return h+`</div>`}
 /* kad A+ Maliq dalam Belajar: 4 baris, tekan untuk markah penuh (Mira 30 Nov 2026) */

@@ -61,7 +61,7 @@ const ktPct=()=>Math.min(95,Math.round(95*(1-Math.exp(-(Date.now()-KTX.t0)/14e3)
 function ktDraw(up){const el=ktEl();if(!el)return;const q=ktCur(),v=KTX.v,A=KTX.a,asked=q?Object.keys(ktAsk(q).w):[];let cur='',comp='';
   if(v==='no')cur=ktBub(0,`<p>Bagus kau tanya! Hero pun bertanya.</p><p class="kth">Soalan nombor berapa?</p><div class="ktno">${ktQs().map(x=>`<button data-kt="n|${x.i}">${esc(x.no)}</button>`).join('')}</div>`);
   else if(v==='ask'){cur=KTX.log.length?ktBub(0,'<p>Perkataan mana lagi yang kau tak faham?</p>'):'';const W=ktWords(q);
-    comp=`<div class="ktws">${W.map((w,i)=>w==='¶'?'<i class="ktbr"></i>':KT_LB[w]?`<i class="ktlb">${KT_LB[w]}</i>`:/[a-zÀ-ɏ]{2}/i.test(w)?`<button class="ktw" data-kt="w|${i}" aria-pressed="${KTX.pick.includes(i)}">${esc(w)}</button>`:`<span class="ktx">${esc(w)}</span>`).join('')}</div>
+    comp=`<div class="ktws">${W.map((w,i)=>w==='¶'?'<i class="ktbr"></i>':Object.hasOwn(KT_LB,w)?`<i class="ktlb">${KT_LB[w]}</i>`:/[a-zÀ-ɏ]{2}/i.test(w)?`<button class="ktw" data-kt="w|${i}" aria-pressed="${KTX.pick.includes(i)}">${esc(w)}</button>`:`<span class="ktx">${esc(w)}</span>`).join('')}</div>
       <div class="ktcmp"><textarea id="kt-tx" rows="1" maxlength="150" autocomplete="off" aria-label="Apa yang kau tak faham" placeholder="Atau taip di sini…">${esc(KTX.tx)}</textarea><button class="ktmic" data-kt="mic" aria-pressed="${!!KTX.rec}" aria-label="Cakap">${KTX.rec?'⏹':'🎤'}</button></div>
       <p class="ktmh" aria-live="polite">${esc(KTX.mh||'')}</p>${KTX.err?`<p class="kterr" role="alert">${esc(KTX.err)}</p>`:''}${ktB('y','go','APA MAKSUDNYA?')}`}
   else if(v==='wait'){const late=Date.now()-KTX.t0>60e3,p=ktPct();cur=ktBub(0,`<div class="ktwt"><span class="ktspin" aria-hidden="true"></span><b>Cikgu Hero sedang fikir…</b></div><div class="ktpct" role="progressbar" aria-label="Menunggu jawapan" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><div class="ktload"><i style="width:${p}%"></i></div><b>${p}%</b></div><p>Sementara tunggu, baca soalan sekali lagi kuat-kuat.</p>${late?`<p>Lambat sikit hari ni.</p>${ktB('o','mama',ktIc('mama')+'PANGGIL MAMA')}`:''}`)}
@@ -184,7 +184,8 @@ function ktGAct(s){const[a,x]=s.split('|'),g=KTG,q=g.L[g.i];
 const KT_XG=[['tp','Topeng Kata','t',()=>ktIc('topeng')],['ej','Eja Hero','e',()=>ktIc('eja')],['sf','Raksasa Sifir','s',()=>'<img class="ktic" src="img/hq/t-sifir.webp" alt="">'],['pq','Pop Quiz','q',()=>'<img class="ktic" src="img/hq/t-quiz.webp" alt="">']];
 function ktPair(ref){let h=7;for(const c of String(ref))h=(h*31+c.charCodeAt(0))>>>0;const n=KT_XG.length,a=h%n,b=(a+1+(h>>>4)%(n-1))%n;return[KT_XG[a],KT_XG[b]]}
 let ktXr=null;   /* extra Raksasa / Pop Quiz yang sedang dimain: {k,ref}; dituntut di apGameEnd / apQuizEnd */
-function ktXEnd(k){if(!ktXr||ktXr.k!==k)return 0;const r=ktXr.ref;ktXr=null;return ktClaim(r,k)}
+function ktXEnd(k,n){if(!ktXr||ktXr.k!==k)return 0;if((k==='pq'||n>=8)&&typeof cjAutoB==='function'&&cjAutoB('sifir',0,k==='pq'?'Pop Quiz':'Raksasa'))return 0;   /* blok jadual yang sedang jalan didahulukan; extra masih boleh dituntut pusingan lain */
+  const r=ktXr.ref;ktXr=null;return ktClaim(r,k)}
 /* latihan hari ni yang dah dihantar dan pusingan k belum dituntut (hanya game dalam pasangan latihan tu) */
 function ktOut(k){if(!bxMe()||!S.ready)return[];const d=cjToday(),R=ktD().r||{};let L=[];
   if(cjOn(d))L=cjDay(d).filter(b=>b.k==='task'&&b.lt&&['wait','ok'].includes(cjSt(d,b.id))).map(b=>d+'|'+b.id);
@@ -213,7 +214,7 @@ function ktClick(b,d){if(d.ktq!=null){if(d.ktq)ktStart(d.ktq);return true}if(d.k
 function ktWeek(){const D=ktD(),a=cjAddD(cjToday(),-6),t0=new Date(a+'T00:00').getTime(),L=(D.log||[]).filter(l=>l.t>=t0),W={};
   L.forEach(l=>{const x=W[l.w]=W[l.w]||{w:l.w,n:0,h:0};x.n++;x.h+=l.h?1:0;x.l=l});
   const G=D.g||{},rows=Object.values(W).map(x=>Object.assign(x,{st:(((G[x.w]||{}).ok)||[]).length>=3?'a':x.h||x.n>=3||(G[x.w]||{}).no?'c':'b'})).sort((x,y)=>y.n-x.n||x.w.localeCompare(y.w));
-  const P=D.p||{},ds=Object.keys(P).filter(d=>d>=a),R=Object.keys(D.r||{}).filter(r=>r.slice(0,10)>=a),ex=R.reduce((s,r)=>s+(D.r[r].tp?1:0)+(D.r[r].ej?1:0),0)*KT_PT;
+  const P=D.p||{},ds=Object.keys(P).filter(d=>d>=a),R=Object.keys(D.r||{}).filter(r=>r.slice(0,10)>=a),ex=R.reduce((s,r)=>s+KT_XG.filter(g=>D.r[r][g[0]]).length,0)*KT_PT;
   return{rows,n:L.length,ai:L.filter(l=>l.s==='a').length,h:L.filter(l=>l.h).length,me:rows.filter(r=>KT_M[r.w]?KT_M[r.w].vb:/^me[mnlrw][a-z]{3}/.test(r.w)).length,g:ds.reduce((s,d)=>[s[0]+P[d][0],s[1]+P[d][1],s[2]+P[d][2]],[0,0,0]),gd:ds.length,ex,wk:typeof bxWeak==='function'?bxWeak(t0):[]}}
 function ktCard(){if(wkid())return'';const K=ktWeek(),ST={a:'Dah kuasai',b:'Sedang belajar',c:'Masih keliru'};
   const row=(b,s,n,st)=>`<div class="ktr"><span><b>${b}</b><small>${s}</small></span><span>${n}</span>${st?`<i class="ktst ${st}">${ST[st]}</i>`:''}</div>`;

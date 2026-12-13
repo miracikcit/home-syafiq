@@ -332,6 +332,10 @@ function treeCard(owner) {
     const lo = t.ppl.filter(x => !seen.has(x.id));
     if (lo.length) loose = `<div class="trloose"><p class="note">Belum disambung. Tekan, kemudian pilih "Anak kepada" atau tambah pasangan:</p><div class="trbtns">${lo.map(x => `<button class="btn ghost ${T.sel === x.id ? 'on' : ''}" data-tr="sel|${esc(x.id)}">${esc(trView(x).n)}</button>`).join('')}</div></div>`;
   }
+  /* 13 Dis 2026: carta ikut satu keturunan; ibu bapa pasangan yang tak masuk carta jadi butang "Keluarga ..." supaya tiada cabang hilang */
+  let other = '';
+  if (!on && R.seen) { const t = trDoc(), sn = new Set(R.seen), L = t.ppl.filter(x => sn.has(x.id) && (x.pa || []).some(p => trFind(p) && !sn.has(p)));
+    if (L.length) other = `<div class="trbtns trother">${L.slice(0, 8).map(x => { const ps = (x.pa || []).filter(p => trFind(p)), ms = ps.filter(p => !sn.has(p)); return `<button class="btn ghost" data-tr="foc|${esc(ms[0])}">Keluarga ${esc(trView(ms.length === ps.length ? x : trFind(ms[0])).n)} ›</button>`; }).join('')}</div>`; }
   const tabs = ['syafiq', 'mira'].map(id => `<button role="tab" aria-selected="${foc === id}" data-tr="foc|${id}">Belah ${esc(pname(id))}</button>`).join('')
     + (foc !== 'syafiq' && foc !== 'mira' ? `<button role="tab" aria-selected="true" data-tr="foc|${owner}" aria-label="Tutup fokus">${esc(trView(trFind(foc)).n)} ✕</button>` : '');
   const modes = Object.entries(TRMODES).map(([id, label]) =>
@@ -342,7 +346,7 @@ function treeCard(owner) {
     <div class="trmodes" role="group" aria-label="Gaya paparan">${modes}</div>
     <div class="trtools">${R.root?.count ? '<button type="button" data-tr="all|open">Buka semua</button><button type="button" data-tr="all|fold">Lipat</button>' : ''}<button type="button" data-tr="replay|1">Main semula</button></div>
     <div class="trwrap ${play ? 'trenter' : ''}" data-tr-chart="${esc(scopeKey)}" data-tr-focus="${esc(owner + '|' + foc)}" role="region" aria-label="Carta keluarga" tabindex="0">${R.h || '<p class="note">Belum ada ahli keluarga.</p>'}</div>
-    ${loose}${trPanel()}${vw ? trInfo(vw, foc, R.units) : ''}</div>`;
+    ${other}${loose}${trPanel()}${vw ? trInfo(vw, foc, R.units) : ''}</div>`;
 }
 function trCenter(old, id, mode, key) {
   const scroll = old && [old.scrollLeft, old.scrollTop];
@@ -454,6 +458,7 @@ function trClick(b, d) {
     /* ibu / ayah baru: sambung pada anak; kalau dah ada seorang, semua anak orang tu dapat ibu bapa yang sama */
     if (nw && nw.lk) { const k = t.ppl.find(q => q.id === nw.lk), p0 = k ? (k.pa || []).filter(has) : [];
       if (k && !p0.length) k.pa = [x.id];
+      else if (k && p0.length === 1 && ((t.ppl.find(q => q.id === p0[0]) || {}).sps || []).some(s => s.id !== x.id)) k.pa = [p0[0], x.id];   // ibu / ayah tu ada pasangan lain: anak ni sahaja
       else if (k && p0.length === 1) t.ppl.forEach(q => { const qp = (q.pa || []).filter(has); if (qp.length === 1 && qp[0] === p0[0]) q.pa = [p0[0], x.id]; }); }
     trNorm(t); trSaveDoc(JSON.parse(JSON.stringify(t)));
     S.tr = { on: true, sel: null }; toast('Disimpan.'); return R();

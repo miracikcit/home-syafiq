@@ -19,20 +19,22 @@ function pzNext(v,skip){const L=(v.q||[]).filter(q=>!skip(q));const w=q=>{const 
 function pzNum(c){const s=new Set([c]),C=pzShuf([c+1,c-1,c+2,c-2,c+10,c-10].filter(x=>x>=0));while(s.size<3&&C.length)s.add(C.pop());return pzShuf([...s]).map(String)}
 /* kira-kira: fakta yang pernah salah (Pop Quiz 20 / Raksasa Sifir) sampai betul 3 kali; sifir yang terbaiknya bawah 8/10 */
 function pzMath(){const M=pzD().m||{},out=Object.keys(M).filter(k=>M[k]&&(M[k].ok||0)<3).sort((a,b)=>(M[b].n||0)-(M[a].n||0)).map(k=>({id:'m|'+k,q:k+' = ?',c:M[k].c}));
-  if(typeof apBz==='function')AP_SIF.forEach(n=>{const b=apBz(n);if(b.b!=null&&b.b<8){const y=2+Math.floor(Math.random()*8);out.push({id:'m|'+n+' × '+y,q:n+' × '+y+' = ?',c:n*y})}});
-  return out.map(x=>({id:x.id,q:x.q,A:String(x.c),o:pzNum(+x.c),ex:x.q.replace('?',x.c)+'.',tt:'Kira-kira',sj:'mt'}))}
+  const ky=k=>{const m=k.match(/^m\|(\d+) × (\d+)$/);return m?[+m[1],+m[2]].sort((a,b)=>a-b).join('×'):k},us=new Set(out.map(x=>ky(x.id)));
+  if(typeof apBz==='function')AP_SIF.forEach(n=>{const b=apBz(n);if(b.b!=null&&b.b<8){const r=Math.floor(Math.random()*8);for(let j=0;j<8;j++){const y=2+(r+j)%8,id='m|'+n+' × '+y;if(us.has(ky(id)))continue;us.add(ky(id));out.push({id,q:n+' × '+y+' = ?',c:n*y});break}}});   /* fakta lain terus kalau dah ada, jadi bilangan soalan tetap */
+  const sn=new Set();
+  return out.filter(x=>{const k=ky(x.id);if(sn.has(k))return false;sn.add(k);return true}).map(x=>({id:x.id,q:x.q,A:String(x.c),o:pzNum(+x.c),ex:x.q.replace('?',x.c)+'.',tt:'Kira-kira',sj:'mt'}))}
 /* perkataan yang dia tanya (Tak faham): maksud dari kamus / jawapan Cikgu Hero yang dah ada */
 function pzWord(){const L=(typeof ktD==='function'?ktD().log:[])||[],seen={},out=[];L.slice().reverse().forEach(l=>{if(!l||!l.w||seen[l.w]||l.w.split(' ').length>2||Date.now()-l.t<864e5)return;seen[l.w]=1;const M=ktIgM(l.w),id='w|'+l.w;if(M&&!pzKuat(pzRes(id)))out.push({id,q:'Apakah maksud "'+l.w+'"?',A:M.m,o:pzShuf(ktIgOpts(Object.assign({w:l.w},M))),ex:'"'+l.w+'" bermaksud: '+M.m,tt:'Perkataan',sj:l.sj,t:(pzRes(id).slice(-1)[0]||[0])[0]})});
   return out.sort((a,b)=>a.t-b.t)}
-function pzList(){const V=pzV(),td=TODAY,seen=new Set(),out=[],nm=q=>String(q.q).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function pzList(){const V=pzV(),td=cjToday(),seen=new Set(),out=[],nm=q=>String(q.q).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const skip=q=>seen.has(nm(q))||pzRes(q.i).some(r=>r[1]===1&&iso(new Date(r[0]))===td),add=(q,v)=>{seen.add(nm(q));out.push({id:q.i,q:q.q,o:pzShuf(q.o),A:q.A,ex:q.ex,tt:v.tt,sj:v.sj})};
   const S1=Object.values(V).filter(v=>v&&v.q&&v.k!=='d').map(v=>({v,s:pzSt(v)})).filter(x=>!x.s.kuat).sort((a,b)=>(a.s.last===0?0:1)-(b.s.last===0?0:1)||a.s.t-b.s.t),Dg=pzShuf(Object.values(V).filter(v=>v&&v.q&&v.k==='d'));
   const fill=(G,n,only)=>{let go=1;while(out.length<n&&go){go=0;for(const v of G){if(out.length>=n)break;const q=pzNext(v,x=>skip(x)||(only&&pzRes(x.i).length));if(q){add(q,v);go=1}}}};
   const ext=pzMath().slice(0,2).concat(pzWord().slice(0,1)).filter(x=>x.o.length===3),dgN=Dg.some(v=>v.q.some(q=>!pzRes(q.i).length))?2:0;
   fill(S1.map(x=>x.v),PZ_N-ext.length-dgN);fill(Dg,PZ_N-ext.length,1);
   return pzShuf(out.concat(ext))}
-const pzReady=()=>Object.values(pzV()).some(v=>v&&v.q&&(v.k==='d'?v.q.some(q=>!pzRes(q.i).length):!pzSt(v).kuat))||pzMath().length>0;
-const pzToday=()=>(pzD().s||{})[TODAY]||null;
+const pzReady=()=>(Object.values(pzV()).some(v=>v&&v.q&&(v.k==='d'?v.q.some(q=>!pzRes(q.i).length):!pzSt(v).kuat))||pzMath().length>0)&&pzList().length>=3;   /* sama dengan syarat pzOpen */
+const pzToday=()=>(pzD().s||{})[cjToday()]||null;
 
 /* ---------- tablet ---------- */
 const pzEl=()=>document.getElementById('pzv');
@@ -51,7 +53,7 @@ function pzDraw(){const el=pzEl();if(!el)return;const q=PZ.L[PZ.i],n=PZ.L.length
 function pzAct(s){const[a,x]=s.split('|'),q=PZ.L[PZ.i];
   if(a==='close'){const el=pzEl();if(el)el.remove();render(true);return}
   if(a==='more'){pzOpen();return}
-  if(a==='pick'&&q&&PZ.pick<0){PZ.pick=+x;const ok=q.o[+x]===q.A,W=pzW(),now=Date.now(),d=W.s[TODAY]=W.s[TODAY]||[0,0];if(ok)PZ.ok++;else PZ.bad.push(q);
+  if(a==='pick'&&q&&PZ.pick<0){PZ.pick=+x;const ok=q.o[+x]===q.A,W=pzW(),now=Date.now(),d=W.s[cjToday()]=W.s[cjToday()]||[0,0];if(ok)PZ.ok++;else PZ.bad.push(q);
     W.r[q.id]=(W.r[q.id]||[]).concat([ok?[now,1]:[now,0,String(q.o[+x]).slice(0,80)]]).slice(-8);d[1]++;if(ok)d[0]++;Object.keys(W.s).sort().slice(0,-120).forEach(k=>delete W.s[k]);
     if(q.id.startsWith('m|'))pzFact(W,q.id.slice(2),+q.A,ok);pzSave();pzDraw();return}
   if(a==='next'){PZ.i++;PZ.pick=-1;if(PZ.i>=PZ.L.length&&PZ.ref&&typeof ktClaim==='function'){PZ.won=ktClaim(PZ.ref,'pq');PZ.ref=''}pzDraw();const el=pzEl();if(el)el.scrollTop=0}}

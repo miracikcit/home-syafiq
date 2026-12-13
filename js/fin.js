@@ -9,6 +9,7 @@ const fnKind=a=>a.k||((+a.bal||0)<0?'cc':'bank');
 const fnAmt=a=>fnKind(a)==='cc'?Math.abs(+a.bal||0):(+a.bal||0);
 const fnHide=()=>{try{return localStorage.getItem('hs:fhide')==='1'}catch(e){return false}};
 const fnRm=v=>fnHide()?'RM ••••':rm(v);
+const fnN2=v=>fnHide()?'••••':n2(v);
 const fnK=v=>fnHide()?'RM ••':'RM '+(Math.abs(v)>=1000?(Math.round(v/100)/10)+'k':Math.round(v));
 const fnSeg=()=>FNS.some(s=>s[0]===W.fseg)?W.fseg:'acc';
 const fnYear=()=>W.fy||now.getFullYear();
@@ -76,13 +77,13 @@ function fnBudHero(o){const{bud,spent,un,cur,dim,dl,mine}=o,used=spent+un,left=b
    <div class="fnbhg"><svg class="fnrings" viewBox="0 0 120 120" role="img" aria-label="Bajet diguna ${Math.round(pu)}%, bulan berlalu ${Math.round(pt)}%">${fnRing(pu,50,over?'var(--warn)':'var(--fn-a)',11)}${fnRing(pt,35,'var(--fn-b)',9)}</svg>
    <div><small>${over?'Terlebih':'Baki bajet'}</small><b class="fnbig ${over?'neg':'ok'}">${fnRm(Math.abs(left))}</b>
     <p class="fnleg"><i style="background:${over?'var(--warn)':'var(--fn-a)'}"></i>Bajet diguna<b>${Math.round(pu)}%</b></p><p class="fnleg"><i style="background:var(--fn-b)"></i>Bulan berlalu<b>${Math.round(pt)}%</b></p></div></div>
-   <p class="note">${over?'Dah lebih bajet '+rm(bud)+'.':fast?'Belanja lebih laju dari bulan. Perlahan sikit.':'Laju belanja okay.'}${un?' Termasuk bill belum bayar '+rm(un)+'.':''}${cur&&dl>0&&left>0?' Boleh belanja '+rm(left/dl)+' sehari.':''}</p></div>`}
+   <p class="note">${over?'Dah lebih bajet '+fnRm(bud)+'.':fast?'Belanja lebih laju dari bulan. Perlahan sikit.':'Laju belanja okay.'}${un?' Termasuk bill belum bayar '+fnRm(un)+'.':''}${cur&&dl>0&&left>0?' Boleh belanja '+fnRm(left/dl)+' sehari.':''}</p></div>`}
 function fnBudCats(P,by,mine){const D=fnD(P),B=D.budget||{},f=W.form;
   let h=`<div class="card fnbc"><div class="head"><h2>Ikut kategori</h2>${mine&&!(f&&f.t==='bud')?`<button class="sedit fnpen" data-wform="bud">✎ Edit</button>`:''}</div>`;
   if(f&&f.t==='bud')return h+WFC.map((c,i)=>`<div class="fnsvr b2"><span class="fnmon wide">${c}</span><input class="txt num" id="wf-b${i}" inputmode="decimal" value="${B[c]||''}" placeholder="RM 0" autocomplete="off" aria-label="Bajet ${c}"></div>`).join('')+wAct('bud')+`</div>`;
   const cs=WFC.filter(c=>B[c]||by[c]);if(!cs.length)return h+`<p class="note">Belum ada bajet atau belanja.</p></div>`;
   return h+cs.map(c=>{const b=+B[c]||0,v=by[c]||0,p=b?Math.round(v/b*100):0,o=b&&v>b,col=WFCOL[WFC.indexOf(c)];
-    return`<div class="fnct"><div class="fnch"><b>${c}</b><span class="${o?'bad':''}">${b?(o?rm(v-b)+' lebih':rm(b-v)+' baki'):'tiada bajet'}</span></div><div class="bar"><i style="width:${b?Math.min(100,p):0}%;background:${o?'var(--warn)':col}"></i></div><div class="fnch s"><span>${n2(v)}${b?' / '+n2(b):''}</span>${b?`<span class="fnpct ${o?'low':p>=80?'mid':'ok'}">${p}%</span>`:''}</div></div>`}).join('')+`</div>`}
+    return`<div class="fnct"><div class="fnch"><b>${c}</b><span class="${o?'bad':''}">${b?(o?fnRm(v-b)+' lebih':fnRm(b-v)+' baki'):'tiada bajet'}</span></div><div class="bar"><i style="width:${b?Math.min(100,p):0}%;background:${o?'var(--warn)':col}"></i></div><div class="fnch s"><span>${fnN2(v)}${b?' / '+fnN2(b):''}</span>${b?`<span class="fnpct ${o?'low':p>=80?'mid':'ok'}">${p}%</span>`:''}</div></div>`}).join('')+`</div>`}
 
 /* ---------- Goals ---------- */
 function fnGoals(P){const gs=byOrder(S.goals||{}),mine=fnMine(P),col=P==='s'?'var(--cs)':'var(--cm)';
@@ -115,9 +116,9 @@ function fnClick(b,d){const P=S.fp,Rn=()=>(render(true),true),day=v=>{const n=pa
     if(W.fed==='acc'){const out=[];for(const r of W.fdr||[]){if(!r.n)continue;const v=numIn(r.bal);if(Number.isNaN(v)){toast('Baki '+r.n+' mesti nombor.');return true}
         const a={n:r.n,k:r.k,bal:r.k==='cc'?-Math.abs(v||0):(v||0)};if(r.k==='cc'){const s=day(r.st),du=day(r.due);if(s)a.st=s;if(du)a.due=du}out.push(a)}
       D.accounts=out}
-    else if(W.fed==='sv'){const y=fnYear(),sv=D.sv=D.sv||{},R=W.fdr||{r:[]};
+    else if(W.fed==='sv'){const y=fnYear(),sv=Object.assign({},D.sv),R=W.fdr||{r:[]};   /* salinan: satu bulan salah = tiada apa berubah */
       for(let i=0;i<12;i++){const a=numIn(R.r[i].i),s=numIn(R.r[i].s);if(Number.isNaN(a)||Number.isNaN(s)){toast('Bulan '+MN[i]+': masukkan nombor sahaja.');return true}
         const k=y+'-'+pad(i+1);if(a==null&&s==null)delete sv[k];else{sv[k]={};if(a!=null)sv[k].i=a;if(s!=null)sv[k].s=s}}
-      const t=parseInt(R.t,10);if(t>0&&t<100)D.svt=t}
+      const t=parseInt(R.t,10);if(t>0&&t<100)D.svt=t;D.sv=sv}
     wsave('fin-'+P);W.fed=null;W.fdr=null;toast('Disimpan.');return Rn()}
   return false}

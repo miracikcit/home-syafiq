@@ -33,7 +33,7 @@ const apBits=(k,n)=>{const s=String((apK().ay||{})[k]||'');return Array.from({le
 const apChs=()=>(apD().ch||[]).filter(c=>c.on!==0);
 function apItems(c){return String(c.it||'').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.split('=');return m.length>1?{q:m[0].trim(),a:m.slice(1).join('=').trim()}:{q:s,a:s,sp:1}})}
 const apMjOk=k=>{const m=typeof k==='string'&&/^([1-9]\d{0,2}):([1-9]\d{0,2})$/.exec(k);return !!m&&+m[1]<=114&&+m[2]<=286};   /* kunci ayat lemah '<surah>:<ayat>'; p-maliq-ap boleh ditulis kod anak, jadi semak sebelum guna / papar */
-const apNorm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^\p{L}\p{N}]+/gu,'');
+const apNorm=s=>String(s||'').toLowerCase().replace(/(\d)[, ](?=\d{3}(?!\d))/g,'$1').replace(/(\d)[.,](?=\d)/g,'$1p').normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^\p{L}\p{N}]+/gu,'');
 
 /* surah: dua pertama yang belum lulus terbuka, yang lain berkunci */
 function apSurOpen(){let c=0;return AP_SUR.map(s=>{const st=apSt(s.k);if(st)return st;c++;return c<=2?'now':'lock'})}
@@ -118,14 +118,15 @@ function apSurUrls(s,a){if(s.k==='ak')return[apUrl(2,255)];return(a?[a]:Array.fr
 async function apRecStart(k){if(!navigator.mediaDevices||!window.MediaRecorder)return toast('Tablet ni tak boleh rakam suara.');
   try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
     const r=new MediaRecorder(st,mt?{mimeType:mt}:undefined),ch=[];r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-    r.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(ch,{type:(r.mimeType||mt||'audio/mp4').split(';')[0]});AP.rec={k,blob:b,url:URL.createObjectURL(b),secs:Math.round((Date.now()-AP.rec.t0)/1000)};render(true)};
+    r.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(!AP.rec||AP.rec.r!==r)return;const b=new Blob(ch,{type:(r.mimeType||mt||'audio/mp4').split(';')[0]});AP.rec={k,blob:b,url:URL.createObjectURL(b),secs:Math.round((Date.now()-AP.rec.t0)/1000)};render(true)};
     r.start();AP.rec={k,r,on:1,t0:Date.now()};render(true);setTimeout(()=>{if(r.state==='recording')r.stop()},180000)}
   catch(e){toast('Mikrofon tak dapat dibuka. Benarkan mikrofon untuk Home Syafiq.')}}
 async function apRecSend(k){const R=AP.rec;if(!R||!R.blob)return;try{const A=await window.claude.use('assets'),ext=/webm/.test(R.blob.type)?'webm':'m4a';
     toast('Menghantar rakaman…');const up=await A.upload(new File([R.blob],'rakaman-'+k+'-'+Date.now()+'.'+ext,{type:R.blob.type}));
     const P=apKW();P.rec[k]={id:up.id,t:Date.now(),s:R.secs||0};apSaveK();AP.rec=null;toast('Rakaman dihantar. Mama / Papa boleh dengar.');render(true);cjAuto('surah','Rakaman '+apName(k))}
   catch(e){toast(e&&e.code==='preview'?'Preview: tak disimpan':'Rakaman tak dapat dihantar. Cuba lagi.')}}
-async function apRecPlay(id){try{toast('Memuatkan rakaman…');const r=await fetch('blob/'+encodeURIComponent(id));if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());apStop();const a=new Audio(u);a.play().catch(()=>toast('Tekan sekali lagi untuk dengar.'))}
+const apRecU={};   /* Safari: main mesti terus selepas tekan, jadi fail yang dah dimuat disimpan untuk tekan kali kedua */
+async function apRecPlay(id){try{let u=apRecU[id];if(!u){toast('Memuatkan rakaman…');const r=await fetch('blob/'+encodeURIComponent(id));if(!r.ok)throw 0;u=apRecU[id]=URL.createObjectURL(await r.blob())}apStop();const a=new Audio(u);a.play().catch(()=>toast('Tekan sekali lagi untuk dengar.'))}
   catch(e){toast('Rakaman tak dapat dibuka.')}}
 
 /* ---------- soalan (diseed ikut tarikh: semua keluarga dapat soalan sama hari tu) ---------- */
@@ -296,20 +297,20 @@ function apGameEnd(){const g=AP.g;g.end=1;g.t1=Date.now();if(!apMe())return;if(t
   if(b.b==null||g.ok>b.b||(g.ok===b.b&&Math.round(secs)<(b.bt||999))){b.b=g.ok;b.bt=Math.round(secs)}
   if(g.ok===10&&secs<=40&&!b.ko){b.w=b.w||[];b.w.push(Date.now());if(b.w.length>=3){b.ko=Date.now();g.ko=1;setTimeout(()=>hpPop('KALAH!!!'),200)}else setTimeout(()=>hpPop('SEMPURNA!'),200)}
   if(b.ko&&!g.ko&&g.ok>=8&&apDue().some(d=>d.k==='f'+g.n)){(P.rv['f'+g.n]=P.rv['f'+g.n]||[]).push(TODAY);g.rv=1}
-  apSaveK();if(typeof ktXEnd==='function'&&ktXEnd('sf'))g.won=1;cjAutoSf(g.ok)}
-function apQuizEnd(){const q=AP.q;q.end=1;q.t1=Date.now();if(typeof ktXEnd==='function')ktXEnd('pq');if(apMe()&&typeof pzLog==='function')pzLog(q.qs.map((x,i)=>[x.a,x.op,x.b,x.c,q.ans[i]===x.c]));const sc=q.ans.filter((a,i)=>a===q.qs[i].c).length,secs=Math.round((q.t1-q.t0)/1000);if(apMe())setTimeout(()=>cjAuto('sifir','Pop Quiz '+sc+'/'+q.qs.length),900);
+  apSaveK();if(typeof ktXEnd==='function'&&ktXEnd('sf',g.ok))g.won=1;else cjAutoSf(g.ok)}   /* satu pusingan = satu ganjaran */
+function apQuizEnd(){const q=AP.q;q.end=1;q.t1=Date.now();const xw=typeof ktXEnd==='function'&&ktXEnd('pq');if(apMe()&&typeof pzLog==='function')pzLog(q.qs.map((x,i)=>[x.a,x.op,x.b,x.c,q.ans[i]===x.c]));const sc=q.ans.filter((a,i)=>a===q.qs[i].c).length,secs=Math.round((q.t1-q.t0)/1000);if(apMe()&&!xw)setTimeout(()=>cjAuto('sifir','Pop Quiz '+sc+'/'+q.qs.length),900);
   if(q.mode!=='daily'||apMyQz())return;const Qb=apQStats().best;
   if(apMe()){const P=apKW();P.qz[TODAY]=[sc,secs,Date.now()];apSaveK();q.pts=AP_PT.q(sc);q.rec=!Qb||sc>Qb[0]||(sc===Qb[0]&&secs<Qb[1]);hpPop(sc>=20?'20/20!!!':sc+'/20')}
   else if(!wkid()){const A=apDW();if(!A)return;const w=wme();A.qz[w]=A.qz[w]||{};A.qz[w][TODAY]=[sc,secs];hpSaveD()}}
 function apKey(k){const q=AP.q;if(!q||q.end)return;if(k==='del')q.cur=q.cur.slice(0,-1);else if(k==='ok'){if(q.cur==='')return;q.ans[q.i]=+q.cur;q.cur='';q.i++;if(q.i>=20)apQuizEnd()}else if(q.cur.length<5)q.cur+=k;render(true)}
 function apKqOk(){const q=AP.kq,c=(apD().ch||[]).find(x=>x.id===AP.sel);if(!q||!c)return;const inp=document.getElementById('apkin'),v=inp?inp.value:q.cur,x=apItems(c)[q.ord[q.i]];
-  if(!String(v).trim()){toast('Tulis jawapan dulu.');return}const ok=apNorm(v)===apNorm(x.a);q.res.push(ok);q.got.push(v);q.cur='';hpPop(ok?'BETUL!':'ALAMAK!',!ok);q.i++;
+  if(!String(v).trim()){toast('Tulis jawapan dulu.');return}const nm=s=>{s=String(s).trim().replace(/^rm\s*/i,'').replace(/(\d),(?=\d{3}(?!\d))/g,'$1');return/^-?\d+(\.\d+)?$/.test(s)?+s:NaN},ok=apNorm(v)===apNorm(x.a)||(!isNaN(nm(v))&&nm(v)===nm(x.a));q.res.push(ok);q.got.push(v);q.cur='';hpPop(ok?'BETUL!':'ALAMAK!',!ok);q.i++;
   if(q.i>=q.ord.length){q.end=1;if(apMe()){const P=apKW(),m=P.kq[c.id]=P.kq[c.id]||{};q.ord.forEach((i,j)=>{if(!q.res[j])return;const l=m[i]=m[i]||[];if(!l.includes(TODAY)&&l.length<2)l.push(TODAY)});apSaveK()}}
   render(true);setTimeout(()=>{const e=document.getElementById('apkin');if(e)e.focus()},60)}
 function apClick(b,d){if(!d.ap)return false;const[a,x,y]=d.ap.split('|'),R=()=>(render(true),true),me=apMe();apFormRead();
   if(a==='open'){S.main='home';S.person=APK;S.ptab='aplus';AP.v='home';window.scrollTo(0,0);return R()}
-  if(a==='v'){let v=x;if(AP.v==='w'&&x!=='home')AP.bw=AP.w;else if(AP.v==='w')AP.bw=null;if(x==='home'&&AP.bw&&AP.v!=='w'){v='w';AP.w=AP.bw;AP.bw=null}AP.v=v;AP.sh=null;AP.g=null;AP.q=null;AP.kq=null;AP.sel=null;apStop();window.scrollTo(0,0);return R()}
-  if(a==='w'){AP.v='w';AP.w=x;AP.sh=null;apStop();window.scrollTo(0,0);return R()}
+  if(a==='v'){let v=x;const pw=x==='home'&&AP.v==='w'&&AP.pw;if(AP.v==='w'&&x!=='home')AP.bw=AP.w;else if(AP.v==='w')AP.bw=null;if(x==='home'&&AP.bw&&AP.v!=='w'){v='w';AP.w=AP.bw;AP.bw=null}if(pw){v='w';AP.w=pw}AP.pw=null;AP.v=v;AP.sh=null;AP.g=null;AP.q=null;AP.kq=null;AP.sel=null;apStop();window.scrollTo(0,0);return R()}
+  if(a==='w'){AP.pw=AP.v==='w'&&AP.w!==x?AP.w:null;AP.v='w';AP.w=x;AP.sh=null;apStop();window.scrollTo(0,0);return R()}
   if(a==='baca'){S.main='kbc';window.scrollTo(0,0);return R()}
   if(a==='sur'){AP.v='surah';AP.sh=null;R();hfOpen(+x);return true}
   if(a==='close'){AP.sh=null;apStop();if(AP.rec&&AP.rec.r&&AP.rec.r.state==='recording')AP.rec.r.stop();AP.rec=null;return R()}

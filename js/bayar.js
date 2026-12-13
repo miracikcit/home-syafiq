@@ -30,7 +30,7 @@ function cajDoc(){return S.lists['fin-caj']||(S.lists['fin-caj']={title:'Caj tam
 const cajById=id=>(CAJ().items||[]).find(c=>c.id===id);
 const CAJM={s:['Syafiq','ps'],y:['Kuning: Mira bayarkan','ylw'],h:['Mira bayar dulu','hut'],m:['Mira','pm']},CAJN={s:'y',y:'h',h:'m',m:'s'};
 function cajRows(w,ym){const o=[];(CAJ().items||[]).forEach(c=>{const md=c.md||'s',a=c.a==null?null:+c.a,X={ps:[],fam:[],famT:0,pay:md==='s'?'s':'m',r:md==='m'?'m':'s',s:0,m:0,own:a||0,over:0};
-    const b={src:'x',c,n:c.n,T:a,a,base:a,due:c.dd?+c.dd.slice(8,10):null,u:c.u||'',X,cls:CAJM[md][1],one:1};
+    const b={src:'x',c,n:c.n,T:a,a,base:a,due:c.dd?+c.dd.slice(8,10):null,u:c.u||'',X,pay:X.pay,cls:CAJM[md][1],one:1};
     if(c.ym===ym){const r=Object.assign({},b,{k:'x:'+c.id,paid:!!c.pd});
       if(w==='b')o.push(Object.assign(r,{w:X.pay}));else if(w==='s'&&(md==='s'||md==='y'))o.push(Object.assign(r,{w:'s',ylw:md==='y'}));else if(w==='m'&&md==='m')o.push(Object.assign(r,{w:'m'}))}
     if(md==='h'&&w==='s'&&ymAdd(c.ym,1)===ym)o.push(Object.assign({},b,{k:'h:'+c.id,src:'h',paid:!!c.pb,hut:1,w:'s'}))});
@@ -39,7 +39,9 @@ function pecOf(n,ym){const F=fhOf(ym);if(F&&F.p)return F.p[n]||null;const D=PCD(
 /* pecahan satu bill untuk jumlah T: bahagian Syafiq / Mira, keluarga, baki */
 function bSplit(it,ym,T){const P=pecOf(it.n,ym)||{},ps=(P.p||[]).filter(x=>x&&(+x.a||0)>0),pay=it.w,r=P.r||pay,sh={s:0,m:0};
   ps.forEach(x=>{if(x.w==='s'||x.w==='m')sh[x.w]+=+x.a});const fam=ps.filter(x=>x.w==='f'),famT=r2(sum(fam.map(x=>x.a))),used=sum(ps.map(x=>x.a)),rest=r2((+T||0)-used);
-  if(rest>0)sh[r]+=rest;return{pay,r,u:P.u||'',ps,fam,famT,s:r2(sh.s),m:r2(sh.m),rest,over:rest<0?r2(-rest):0,own:r2((+T||0)-famT)}}
+  if(rest>0)sh[r]+=rest;
+  if(rest<0&&T!=null){let cut=-rest;[r,r==='s'?'m':'s'].forEach(w=>{const d=Math.min(sh[w],cut);sh[w]-=d;cut-=d})}   /* 13 Dis 2026: bil lebih kecil dari pecahan = tolak dari pemegang baki dulu, jadi Syafiq + Mira tetap sama dengan bil */
+  return{pay,r,u:P.u||'',ps,fam,famT,s:r2(sh.s),m:r2(sh.m),rest,over:rest<0?r2(-rest):0,own:Math.max(0,r2((+T||0)-famT))}}
 /* baris Bayaran: w 's'/'m' = bahagian orang tu sahaja; 'b' = bill penuh (a = jumlah yang kami bayar, tanpa bahagian keluarga) */
 function payRows(w,ym){ym=ym||cymNow();const o=[];
   billsAt(ym).forEach(([it,i,lk])=>{const k='b:'+it.n,ov=moOv(ym,k),F=PB(it.n),vb=!!F.v;
@@ -104,29 +106,33 @@ function pecEd(r){const P=S.pec,d=P.d,mn=MN[S.month],T=+r.T||0,used=r2(sum(d.p.m
    `<button class="lk" data-px="add|1">+ Tambah pecahan</button>`+
    `<div class="pxl"><span>${rest>=0?'Baki '+rm(rest)+' pergi kepada':'⚠ Pecahan lebih '+rm(-rest)+' dari jumlah bill'}</span>${rest>=0?tg('r','s','Syafiq')+tg('r','m','Mira'):''}</div>`+
    (d.pay==='m'&&d.r==='s'?`<p class="note">Kuning: baki ni duit Syafiq, Mira bayarkan. Masuk kiraan transfer.</p>`:'')+
-   `<p class="note">Akaun pembayar ditukar untuk semua bulan. Pecahan ikut pilihan di bawah.</p>`+
-   `<div class="acts">${fz?`<button class="btn" data-px="save|1">Simpan ${mn}</button>`:`<button class="btn" data-px="save|1">${mn} sahaja</button><button class="btn" data-px="save|2">${mn} dan seterusnya</button>`}<button class="btn ghost" data-px="x|0">Batal</button></div></div>`}
+   `<p class="note">Akaun pembayar, jenis jumlah dan kekerapan ikut semua bulan. Pecahan ikut pilihan di bawah.</p>`+
+   `<div class="acts">${fz?`<span class="note">🔒 ${mn} dah lepas, pecahan dikunci.</span>`:`<button class="btn" data-px="save|1">${mn} sahaja</button><button class="btn" data-px="save|2">${mn} dan seterusnya</button>`}<button class="btn ghost" data-px="x|0">${fz?'Tutup':'Batal'}</button></div></div>`}
 function pxRead(){const P=S.pec;if(!P)return;const st=document.getElementById('px-st');if(st&&st.value)P.d.st=st.value;P.d.p.forEach((x,j)=>{const g=id=>document.getElementById(id);if(!g('px-a-'+j))return;x.w=g('px-w-'+j).value;x.n=g('px-n-'+j).value.trim();const v=numIn(g('px-a-'+j).value);x.a=Number.isNaN(v)?null:v})}
 function pxOpen(n){const it=billByName(n);if(!it)return;const P=pecOf(it.n,YM())||{};const F=PB(it.n);S.pec={n:it.n,d:{pay:it.w,r:P.r||it.w,u:P.u||'',v:F.v?'1':'',ev:F.ev?String(F.ev):'',st:F.st||'',p:JSON.parse(JSON.stringify(P.p||[]))}};S.pe=null}
-function pxSave(mode){pxRead();const P=S.pec,ym=YM(),it=billByName(P.n);if(!it){S.pec=null;return}const d=P.d,cur=cymNow();
+function pxSave(mode){pxRead();const P=S.pec,ym=YM(),it=billByName(P.n);if(!it){S.pec=null;return}const d=JSON.parse(JSON.stringify(P.d)),cur=cymNow();if(fhOf(ym)){S.pec=null;toast('Bulan dah lepas, pecahan dikunci.');return false}
   const ps=d.p.filter(x=>(+x.a||0)>0).map(x=>{const o={w:x.w,a:r2(x.a)};if(x.n)o.n=x.n;return o});
   if(ps.some(x=>x.w==='f'&&!x.n)){toast('Isi nama untuk pecahan keluarga.');return false}
   {const rw=rowOf('b:'+P.n),T=rw&&rw.T!=null&&(!d.v||rw.act)?+rw.T:!d.v&&it.a!=null&&it.a!==''?+it.a:null,used=r2(sum(ps.map(x=>x.a)));if(T!=null&&used>T+0.004){toast('Jumlah pecahan RM '+n2(used)+' lebih dari bill RM '+n2(T)+'.');return false}}   /* 3 Dis 2026 */
+  if(d.pay!==it.w&&(!SB.ready||SB.busy)){toast('Tak dapat tukar akaun pembayar sekarang, jadi tiada apa disimpan. Cuba lagi sekejap.');return false}
+  const done=()=>{   /* 13 Dis 2026: akaun pembayar (Sheet) ditulis DULU; pecahan disimpan hanya bila Sheet berjaya */
   const v={p:ps};if(d.r!==d.pay)v.r=d.r;if(d.u)v.u=d.u;const empty=!ps.length&&!v.r&&!v.u,D=pecDoc();D.b=D.b||{};D.m=D.m||{};
   if(mode===1||ym<cur)(D.m[ym]=D.m[ym]||{})[P.n]=v;
   else{const old=D.b[P.n]||{p:[]};if(ym>cur){let[y,m]=cur.split('-').map(Number);for(let g=0;g<36;g++){const mm=y+'-'+pad(m);if(mm>=ym)break;if(!(D.m[mm]||{})[P.n])(D.m[mm]=D.m[mm]||{})[P.n]=old;m++;if(m>12){m=1;y++}}}
     Object.keys(D.m).forEach(mm=>{if(mm>=ym&&D.m[mm])delete D.m[mm][P.n]});const of=D.b[P.n]||{};D.b[P.n]=Object.assign(v,{v:of.v,ev:of.ev,st:of.st})}
-  const fb=D.b[P.n]||(D.b[P.n]={p:[]});if(d.v)fb.v=1;else delete fb.v;if(d.ev){fb.ev=+d.ev;fb.st=d.st||cur}else{delete fb.ev;delete fb.st}
+  const o0=PB(P.n),gl=(d.v?1:0)!==(o0.v?1:0)||(+d.ev||0)!==(+o0.ev||0)||(d.ev&&(d.st||cur)!==(o0.st||cur));   /* jenis + kekerapan = milik bil, bukan bulan: disentuh hanya bila diubah */
+  const fb=D.b[P.n]||(D.b[P.n]={p:[]});if(gl){if(d.v)fb.v=1;else delete fb.v;if(d.ev){fb.ev=+d.ev;fb.st=d.st||cur}else{delete fb.ev;delete fb.st}}
   ['v','ev','st'].forEach(x=>{if(fb[x]==null)delete fb[x]});if(!(fb.p||[]).length&&!fb.r&&!fb.u&&!fb.v&&!fb.ev)delete D.b[P.n];void empty;
   Object.keys(D.m).forEach(mm=>{if(!Object.keys(D.m[mm]).length)delete D.m[mm]});save('lists','pecah');
-  if(d.pay!==it.w){if(SB.ready){it.w=d.pay;bWrite(it,()=>sUpd('D'+it.row,[[d.pay==='s'?'Syafiq':'Mira']]))}else toast('Tak dapat sambung ke Sheet, jadi akaun pembayar belum ditukar.')}
-  S.pec=null;toast(mode===1||ym<cur?'Pecahan disimpan untuk '+MN[S.month]+' sahaja.':'Pecahan disimpan dari '+MN[S.month]+' ke depan.');return true}
+  if(S.pec===P)S.pec=null;toast(mode===1||ym<cur?'Pecahan disimpan untuk '+MN[+ym.slice(5)-1]+' sahaja.':'Pecahan disimpan dari '+MN[+ym.slice(5)-1]+' ke depan.')};
+  if(d.pay!==it.w)bWrite(it,()=>sUpd('D'+it.row,[[d.pay==='s'?'Syafiq':'Mira']])).then(ok=>{if(!ok)return;const n=billByName(P.n);if(n)n.w=d.pay;done();render(true)});else done();
+  return true}
 /* bulat warna: biru (Syafiq bayar, duit Syafiq) → purple (Mira) → kuning (Mira bayar, duit Syafiq) → biru */
-function pcCycle(n){const it=billByName(n);if(!it)return;if(!SB.ready)return toast('Tak dapat sambung ke Sheet sekarang.');const D=pecDoc();D.b=D.b||{};const b=D.b[it.n]||{p:[]},r=b.r||it.w;
+function pcCycle(n){const it=billByName(n);if(!it)return;if(!SB.ready||SB.busy)return toast(SB.busy?'Sedang simpan ke Sheet. Tunggu sekejap.':'Tak dapat sambung ke Sheet sekarang.');const ym=YM(),r=PB(it.n).r||it.w;
   let np,nr;if(it.w==='s'&&r==='s'){np='m';nr='m'}else if(it.w==='m'&&r==='m'){np='m';nr='s'}else{np='s';nr='s'}
-  if(nr!==np)b.r=nr;else delete b.r;if(!(b.p||[]).length&&!b.r&&!b.u&&!b.v&&!b.ev)delete D.b[it.n];else D.b[it.n]=b;
-  const mm=(D.m||{})[YM()];if(mm&&mm[it.n]){if(nr!==np)mm[it.n].r=nr;else delete mm[it.n].r}save('lists','pecah');
-  if(np!==it.w){it.w=np;bWrite(it,()=>sUpd('D'+it.row,[[np==='s'?'Syafiq':'Mira']]))}}
+  const done=()=>{const D=pecDoc();D.b=D.b||{};const b=D.b[it.n]||{p:[]};if(nr!==np)b.r=nr;else delete b.r;if(!(b.p||[]).length&&!b.r&&!b.u&&!b.v&&!b.ev)delete D.b[it.n];else D.b[it.n]=b;
+  const mm=(D.m||{})[ym];if(mm&&mm[it.n]){if(nr!==np)mm[it.n].r=nr;else delete mm[it.n].r}save('lists','pecah')};
+  if(np!==it.w)bWrite(it,()=>sUpd('D'+it.row,[[np==='s'?'Syafiq':'Mira']])).then(ok=>{if(!ok)return;const x=billByName(n);if(x)x.w=np;done();render(true)});else done()}
 
 function payApply(key,v,mode){const ym=YM(),r=payRows('b',ym).find(x=>x.k===key);if(!r)return;const D=moDoc(),o=D.o=D.o||{},cur=cymNow();
   if(mode===1||ym<cur){o[ym]=o[ym]||{};if(v==null||v===r.base){delete o[ym][key];if(v==null&&r.base!=null)o[ym][key]=0}else o[ym][key]=v}
@@ -151,14 +157,14 @@ function startPay(btn){const key=btn.dataset.pamt,ym=YM(),r=rowOf(key);if(!r)ret
 
 /* Transfer Syafiq ke Mira (3 Dis 2026): perlu = kuning − bahagian Mira yang Syafiq bayarkan. Syafiq isi berapa dia transfer;
    baki = transfer − perlu (− kurang bulan lepas), merah bila negatif. lists/tf-syafiq {m:{ym:transfer}, n:{ym:perlu dirakam}, cf0} */
-function tfCard(w){const ym=YM();let Y=ylwRows(ym);const M=tfModel(ym),V=revRows(ym),mn=MFULL[S.month],cur=ym===TODAY.slice(0,7),need=r2(M.tot+M.cf),bal=M.t==null?null:r2(M.t-need);
+function tfCard(w){const ym=YM();let Y=ylwRows(ym);const M=tfModel(ym),V=revRows(ym),mn=MFULL[S.month],cur=ym===TODAY.slice(0,7),need=r2(M.tot+M.cf),bal=M.t==null?null:r2(M.t-need),exA=bal==null?0:r2(Math.min(bal,Math.max(0,M.t)));   /* lebih = tak melebihi jumlah yang betul-betul ditransfer */
   if(!Y.length&&!V.length&&M.t==null&&!M.cf)return w==='s'?`<div class="card tfc" data-ck="tfc"><div class="head"><h2>Transfer ke Mira</h2><span class="tag ylw">${mn}</span></div><p class="note">Belum ada bill kuning. Dalam senarai Bill tekan ✎ Edit, kemudian tekan bulat warna sampai jadi kuning (duit Syafiq, Mira bayarkan).</p></div>`:'';
   const ob=!!S.open.tfb;void cur;
   let h=`<div class="card tfc" data-ck="tfc"><div class="head"><h2>${w==='s'?'Transfer ke Mira':'Syafiq transfer'}</h2><span class="tag ylw">${mn}</span></div>`+
    finTop(['Perlu transfer',rm(need),(Y.length+V.length)+' item'+(M.cf?' · kurang bulan lepas '+n2(M.cf):''),'ylw'],
      [w==='s'?'Aku dah transfer':'Syafiq dah transfer','','','',`<input class="amtin" id="tf-in" data-tfin="1" inputmode="decimal" placeholder="isi RM" value="${M.t==null?'':M.t}" aria-label="Jumlah transfer ke akaun Mira bulan ${mn}">`])+
    (M.t==null?`<div class="acts" style="justify-content:flex-start;margin-top:-4px"><button class="mini" data-tfq="1000">Isi RM 1,000</button></div>`:'')+
-   `<div class="tfbal ${bal==null?'':bal<0?'neg':'ok'}"><span>Baki</span><b>${bal==null?'—':(bal<0?'−':'+')+rm(Math.abs(bal))}</b><small>${bal==null?'Isi jumlah transfer untuk kira':bal<0?'Kurang transfer '+rm(-bal)+', dibawa ke bulan depan':bal>0?'Lebih '+rm(bal)+' masuk Belanja extra':'Cukup-cukup ✓'}</small>${bal>0?'<button class="lk" data-xgo="1">Belanja extra ›</button>':''}</div>`+
+   `<div class="tfbal ${bal==null?'':bal<0?'neg':'ok'}"><span>Baki</span><b>${bal==null?'—':(bal<0?'−':'+')+rm(Math.abs(bal))}</b><small>${bal==null?'Isi jumlah transfer untuk kira':bal<0?'Kurang transfer '+rm(-bal)+', dibawa ke bulan depan':exA>0?'Lebih '+rm(exA)+' masuk Belanja extra':bal>0?'Tiada transfer perlu bulan ni':'Cukup-cukup ✓'}</small>${exA>0?'<button class="lk" data-xgo="1">Belanja extra ›</button>':''}</div>`+
    `<button class="lk" data-open="tfb" aria-expanded="${ob}">${ob?'Sorok kiraan':'Tengok kiraan'}</button>`;
   const YH=Y.filter(r=>r.hut);Y=Y.filter(r=>!r.hut);
   if(ob)h+=`<p class="hand" style="margin:8px 0 2px">Bahagian Syafiq, Mira bayarkan</p>`+(Y.length?Y.map(r=>`<div class="row"><span class="nm">${esc(r.n)}<small>${r.paid?'Mira dah bayar':'belum bayar'}${r.X.ps.length?' · daripada '+rm(r.T):''}</small></span><span class="amt ylw">${rm(r.a)}</span></div>`).join(''):'<p class="note">Tiada.</p>')+
@@ -203,7 +209,7 @@ function payClick(b,d){const R=()=>(render(true),true);
 function payTick(key,on){const ym=YM(),r=rowOf(key);if(!r)return;
   if(r.src==='x'||r.src==='h'){const c=cajById(r.c.id);if(!c)return;if(r.src==='x'){if(on)c.pd=TODAY;else delete c.pd}else{if(on)c.pb=TODAY;else delete c.pb}save('lists','fin-caj');return}
   if(SB.busy){toast('Sedang simpan ke Sheet. Tunggu sekejap.');return render(true)}
-  const it=BILLS().items[r.i];if(SB.ready){it.paid=it.paid||{};if(on)it.paid[ym]=true;else delete it.paid[ym]}
+  const it=BILLS().items[r.i];if(!it){toast('Bill ni dah tiada dalam tab BILL, jadi tick tak boleh diubah.');return render(true)}if(SB.ready){it.paid=it.paid||{};if(on)it.paid[ym]=true;else delete it.paid[ym]}
   if(on&&r.est&&r.T!=null){const D=moDoc();D.o=D.o||{};(D.o[ym]=D.o[ym]||{})[key]=r.T;save('lists','fin-mo')}
   bWrite(it,cur=>setPaid(cur,it.row,on,ym))}
 
@@ -212,7 +218,7 @@ function tfHist(end){const D=TFD(),n=D.n||{},m=D.m||{},f=D.cf0||'',cur=cymNow();
   const ks=[...new Set(Object.keys(n).concat(Object.keys(m),[cur]))].filter(k=>k>=f&&k<=end).sort();let carry=0;const rows=[];
   ks.forEach(k=>{const need=tfNeed(k),t=m[k]!=null?+m[k]:null,cin=carry;
     if(k===cur&&t==null){rows.push({ym:k,need,t,cin,bal:null,ex:0});return}
-    const bal=r2((t||0)-need-cin);let ex=0;if(bal<0)carry=-bal;else{ex=bal;carry=0}rows.push({ym:k,need,t,cin,bal,ex})});
+    const bal=r2((t||0)-need-cin);let ex=0;if(bal<0)carry=-bal;else{ex=r2(Math.min(bal,Math.max(0,t||0)));carry=0}rows.push({ym:k,need,t,cin,bal,ex})});
   return{rows,carry:r2(carry)}}
 function tfCarry(ym){return tfHist(ymAdd(ym,-1)).carry}
 function vTfRek(){if(!S.ready)return wait();const R=tfHist().rows.slice().reverse(),y=String(now.getFullYear()),Ry=R.filter(r=>r.ym.startsWith(y));

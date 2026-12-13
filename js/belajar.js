@@ -51,11 +51,16 @@ const blAiLim=()=>{const C=cjD();return C&&C.ailim!=null?+C.ailim:20};
 /* ---------- Matematik: baca soalan, kira, terangkan (0 token) ---------- */
 const BL_OP={'+':'+','tambah':'+','campur':'+','-':'-','−':'-','–':'-','tolak':'-','×':'*','x':'*','*':'*','darab':'*','kali':'*','÷':'/','/':'/','bahagi':'/'};
 const blNum=s=>parseFloat(String(s).replace(/rm/ig,'').replace(/,/g,'').trim());
-function blParse(t){const m=String(t||'').toLowerCase().match(/(\d[\d,]*(?:\.\d+)?)\s*(\+|-|−|–|×|x|\*|÷|\/|tambah|campur|tolak|darab|kali|bahagi)\s*(\d[\d,]*(?:\.\d+)?)/);
-  if(!m)return null;const a=blNum(m[1]),b=blNum(m[3]),op=BL_OP[m[2]];if(isNaN(a)||isNaN(b)||!op)return null;
+function blParse(t){const m=String(t||'').toLowerCase().replace(/\brm\s*/g,'').match(/(\d[\d,]*(?:\.\d+)?)\s*(\+|-|−|–|×|x|\*|÷|\/|tambah|campur|tolak|darab|kali|bahagi)\s*(\d[\d,]*(?:\.\d+)?)/);
+  if(!m||/[-−–]\s*$/.test(String(t||'').toLowerCase().replace(/\brm\s*/g,'').slice(0,m.index)))return null;const a=blNum(m[1]),b=blNum(m[3]),op=BL_OP[m[2]];if(isNaN(a)||isNaN(b)||!op)return null;
+  /* 13 Dis 2026: lebih dua nombor (12 + 5 + 3) dikira semua, × ÷ dulu; ada nombor lain di luar (soalan cerita) = biar Cikgu Hero */
+  const T=String(t).toLowerCase().replace(/\brm\s*/g,'').replace(/^\s*\(?\d{1,2}\s*[.)]\s+/,''),N='\\d[\\d,]*(?:\\.\\d+)?',O='\\+|-|−|–|×|x|\\*|÷|/|tambah|campur|tolak|darab|kali|bahagi',ch=T.match(new RegExp('('+N+')(?:\\s*(?:'+O+')\\s*'+N+')+'));
+  if(ch){if(/\d/.test(T.replace(ch[0],'')))return null;const tk=ch[0].match(new RegExp(N+'|'+O,'g'));if(tk.length>3){const v=[blNum(tk[0])],s=[];for(let i=1;i<tk.length;i+=2){const o=BL_OP[tk[i]],n=blNum(tk[i+1]);if(!o||isNaN(n)||(o==='/'&&n===0))return null;if(o==='*')v.push(v.pop()*n);else if(o==='/')v.push(v.pop()/n);else{s.push(o);v.push(n)}}
+    return{a,b,op,c:Math.round(v.reduce((x,y,i)=>i?(s[i-1]==='+'?x+y:x-y):y,0)*100)/100,rm:/rm/i.test(t),x:tk.map(z=>BL_OP[z]?{'*':'×','/':'÷','-':'−','+':'+'}[BL_OP[z]]:blFmt(blNum(z))).join(' '),md:tk.some(z=>/[*/]/.test(BL_OP[z]||''))&&s.length>0}}}
   if(op==='/'&&b===0)return null;let c=op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:a/b;c=Math.round(c*100)/100;return{a,b,op,c,rm:/rm/i.test(t)}}
 const blFmt=n=>Number.isInteger(n)?n.toLocaleString('en'):n.toFixed(2);
 function blMathEx(p,ans){const{a,b,op,c}=p,x=blNum(ans),A=blFmt(a),B=blFmt(b),Cc=blFmt(c),has=!isNaN(x),X=has?blFmt(x):'';
+  if(p.x)return`${p.x} = ${Cc}. ${p.md?'Kira darab dan bahagi dulu, kemudian tambah dan tolak.':'Kira dua nombor pertama dulu, kemudian sambung dengan nombor seterusnya.'}${has?` Jawapan kamu ${X}, beza ${blFmt(Math.abs(c-x))}.`:''}`;
   if(op==='+')return`${A} + ${B} = ${Cc}. Kira dari sa, kemudian puluh, kemudian ratus. Kalau jumlah satu lajur lebih 9, bawa 1 ke lajur sebelah kiri.${has?` Jawapan kamu ${X}, ${x<c?'kurang':'lebih'} ${blFmt(Math.abs(c-x))}. Mungkin terlupa bawa 1?`:''}`;
   if(op==='-')return`${A} − ${B} = ${Cc}. Cara semak: ${Cc} + ${B} = ${A}. Kalau nombor atas lebih kecil, pinjam 10 dari lajur sebelah kiri.${has?` Jawapan kamu ${X}: ${X} + ${B} = ${blFmt(x+b)}, bukan ${A}.`:''}`;
   if(op==='*')return`${A} × ${B} = ${Cc}. Maksudnya ${B} kumpulan ${A}${b<=5&&Number.isInteger(b)?' ('+Array(b).fill(A).join(' + ')+')':''}. Guna sifir ${Number.isInteger(b)&&b<=12?B:A}.${has&&a&&x%a===0?` Jawapan kamu ${X} ialah ${A} × ${blFmt(x/a)}, bukan ${A} × ${B}.`:has?` Jawapan kamu ${X}, beza ${blFmt(Math.abs(c-x))}.`:''}`;
@@ -192,7 +197,7 @@ function blLtView(){const L=BLS.lt;
 function blLtClick(a,x){const L=BLS.lt;
   if(a==='ltgo'){blLtStart(x);return 'keep'}
   if(!L)return;const q=L.qs[L.i];
-  if(a==='ltans'){if(L.rv)return;const ans=x!==''&&q.o?q.o[+x]:L.ans.trim();if(!ans)return;const ok=blSame(ans,q.a);L.res[L.i]={id:q.id,ans,ok};L.rv=true;try{cjSound(ok?'sent':'no')}catch(_){}return}
+  if(a==='ltans'){if(L.rv)return;const ans=x!==''&&q.o?q.o[+x]:L.ans.trim();if(!ans)return;const ok=q.o?String(ans).trim()===String(q.a).trim():blSame(ans,q.a);L.res[L.i]={id:q.id,ans,ok};L.rv=true;try{cjSound(ok?'sent':'no')}catch(_){}return}
   if(a==='lsay'){blSay(q.e||'');return}
   if(a==='ltnext'){L.i++;L.rv=false;L.ans='';if(L.i>=L.qs.length)blSoundOk();return}
   if(a==='ltsend'){const ok=L.res.filter(r=>r.ok).length,P=blSW(),wrong=L.res.filter(r=>!r.ok).map(r=>r.id).filter(id=>!/^m/.test(id)),right=L.res.filter(r=>r.ok).map(r=>r.id);

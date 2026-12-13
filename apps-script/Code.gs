@@ -9,7 +9,7 @@
 const DATA_TAB = 'APP DATA';     // path | json | updated(ms) | deleted | oleh | sambungan json...
 const LOG_TAB = 'APP LOG';       // masa | siapa | path | tindakan
 const DRIVE_FOLDER = 'HOME SYAFIQ APP';
-const CELL = 49000, MAXPART = 12;
+const CELL = 49000, MAXPART = 24;   // 13 Dis 2026: 12 -> 24 (Buku resepi dah separuh penuh); ~1.17 juta huruf setiap dokumen
 
 function doGet() { return out({ ok: true, msg: 'Home Syafiq aktif' }); }
 
@@ -30,7 +30,9 @@ function doPost(e) {
       const o = /syafiq/i.test(String(b.who)) ? 's' : /mira/i.test(String(b.who)) ? 'm' : '';
       const amt = parseFloat(String(b.amount == null ? '' : b.amount).replace(/[^0-9.]/g, ''));
       if (!o || !isFinite(amt) || amt <= 0) return out({ ok: false, error: 'maklumat tak lengkap' });
-      return out(withLock(() => trxAdd(o, { item: String(b.merchant || 'Apple Pay').slice(0, 80), amt: amt, acc: String(b.card || '').slice(0, 40), src: 'Apple Pay' })));
+      const item = String(b.merchant || 'Apple Pay').slice(0, 80), acc = String(b.card || '').slice(0, 40);
+      /* 13 Dis 2026: Shortcut kadang jalan dua kali untuk satu bayaran: kedai + jumlah + kad sama dalam 60 saat = satu belanja */
+      return out(withLock(() => sekali('ap|' + [o, item, amt, acc].join('|'), 60, () => trxAdd(o, { item: item, amt: amt, acc: acc, src: 'Apple Pay' }))));
     }
     if (b.key !== undefined) {                       // Mac mini: ADMIN_KEY mesti dah ada dalam Script Properties (3 Dis 2026: tiada lagi cipta sendiri bila kosong)
       const k = props.getProperty('ADMIN_KEY');
@@ -58,6 +60,11 @@ function doPost(e) {
 /* Kod anak: hanya nampak keluarga, acara, tick Wellness dan mood; hanya boleh tulis tick Maliq / Musa. */
 /* Hero Points (28 Nov 2026): tablet boleh BACA well/pts-maliq / pts-musa (points, misi), tapi bukan pts-<anak>-plan (tarikh phone). Tulis tetap tak boleh. */
 function kidRead(p) { return /^(family|events)\//.test(p) || /^well\/(a-|p-|bk-|pts-(maliq|musa)$|mood$)/.test(p); }   /* bk- = bank soalan buku latihan (2 Dis 2026), baca sahaja */
+/* 13 Dis 2026: nombor telefon / e-mel / pengenalan keluarga tak dihantar langsung ke tablet anak (dulu hanya disorok di skrin). */
+function kidSafe(p, d) {
+  if (!/^family\//.test(p) || !d) return d;
+  return JSON.parse(JSON.stringify(d, (k, v) => /^(tel|phone|email|emel|nric|passport)$/i.test(k) ? undefined : v));
+}
 function kidWrite(p) { return /^well\/(a|p)-(maliq|musa)(-|$)/.test(p); }
 
 function app(b, admin, role) {
@@ -69,7 +76,7 @@ function app(b, admin, role) {
     case 'check': return kid ? { ok: true, role: 'kid', sheets: {} } : { ok: true, role: 'family', sheets: { SPENDING: SS().getId(), BANK: bankId() } };
     case 'pull': {
       const since = Number(b.since) || 0, docs = [];
-      dataRows().forEach(r => { if (r.u > since && (!kid || kidRead(r.p))) docs.push({ p: r.p, d: r.del ? null : JSON.parse(r.j || 'null'), u: r.u }); });
+      dataRows().forEach(r => { if (r.u > since && (!kid || kidRead(r.p))) docs.push({ p: r.p, d: r.del ? null : kid ? kidSafe(r.p, JSON.parse(r.j || 'null')) : JSON.parse(r.j || 'null'), u: r.u }); });
       return { ok: true, docs, now: Date.now() };
     }
     case 'put': {
@@ -83,13 +90,13 @@ function app(b, admin, role) {
     });
     }
     case 'get_values': {
-      const rng = openSs(b.spreadsheetId).getRange(b.range);
-      return { ok: true, payload: { values: trimValues(rng.getDisplayValues()) } };
+      const rng = gridRange(openSs(b.spreadsheetId), b.range);
+      return { ok: true, payload: { values: rng ? trimValues(rng.getDisplayValues()) : [] } };
     }
     case 'update_values': return withLock(() => {
       const vals = b.values || [[]], w = Math.max.apply(null, vals.map(r => r.length).concat([1]));
       const pad = vals.map(r => { const a = r.slice(); while (a.length < w) a.push(''); return a; });
-      openSs(b.spreadsheetId).getRange(b.range).offset(0, 0, pad.length, w).setValues(pad);
+      gridRange(openSs(b.spreadsheetId), b.range, pad.length, w).setValues(pad);
       log(b.who, String(b.range), 'tulis Sheet');
       return { ok: true, payload: {} };
     });
@@ -123,7 +130,7 @@ function app(b, admin, role) {
       return { ok: true, key: k };
     }
     case 'work_list': return workList(String(b.ym || ''));
-    case 'trx_add': return withLock(() => trxAdd(trxOwner(b.owner), b.row || {}));
+    case 'trx_add': return withLock(() => trxRid(b.rid, () => trxAdd(trxOwner(b.owner), b.row || {})));   // rid = id belanja dari app: hantar semula selepas talian putus tak jadi dua baris
     case 'trx_list': return trxList(trxOwner(b.owner), String(b.ym || ''));
     case 'trx_void': return withLock(() => {
       const sh = trxTab(trxOwner(b.owner)), row = Number(b.row);
@@ -161,10 +168,11 @@ function app(b, admin, role) {
       const url = (String(x.text).match(/https?:\/\/[^\s]+/) || [])[0];
       if (url) { const og = ogRead(url); o.url = url; o.page = { title: og.title, desc: og.desc, img: og.img }; }
       if (x.photo && props.getProperty('TG_TOKEN')) {
-        const f = tgApi('getFile', { file_id: x.photo });
-        if (f.ok && f.result && f.result.file_path && (f.result.file_size || 0) < 4000000) {
+        const f = tgApi('getFile', { file_id: x.photo }), hf = /hei[cf]/i.test(String(x.mime || '')) || /\.hei[cf]$/i.test(String(f.result && f.result.file_path || ''));
+        o.big = x.photo;                               // 13 Dis 2026: gambar > 4 MB / HEIC / gagal ambil: Mac mini ambil sendiri (tg_file) dan kecilkan
+        if (!hf && f.ok && f.result && f.result.file_path && (f.result.file_size || 0) < 4000000) {
           const r = UrlFetchApp.fetch('https://api.telegram.org/file/bot' + props.getProperty('TG_TOKEN') + '/' + f.result.file_path, { muteHttpExceptions: true });
-          if (r.getResponseCode() === 200) { o.img = Utilities.base64Encode(r.getBlob().getBytes()); o.mime = /\.png$/i.test(f.result.file_path) ? 'image/png' : 'image/jpeg'; }
+          if (r.getResponseCode() === 200) { o.img = Utilities.base64Encode(r.getBlob().getBytes()); o.mime = /\.png$/i.test(f.result.file_path) ? 'image/png' : 'image/jpeg'; delete o.big; }
         }
       }
       outp.push(o);
@@ -239,6 +247,7 @@ function dataPut(rows, w, who, force) {
   const sh = dataSheet(), row = r ? r.row : sh.getLastRow() + 1;
   const vals = [path, parts[0], u, json === '', who || ''].concat(parts.slice(1));
   const oldW = r ? Math.max(5, sh.getLastColumn()) : 0;
+  muat(sh, row, vals.length);
   sh.getRange(row, 2, 1, 1).setNumberFormat('@');
   sh.getRange(row, 1, 1, vals.length).setValues([vals]);
   if (oldW > vals.length) sh.getRange(row, vals.length + 1, 1, oldW - vals.length).clearContent();
@@ -248,6 +257,43 @@ function dataPut(rows, w, who, force) {
 }
 
 /* ================= helpers ================= */
+/* Pastikan Sheet ada cukup baris / lajur sebelum ditulis (getRange di luar grid = ralat). */
+function muat(sh, rows, cols) {
+  const mr = sh.getMaxRows(), mc = sh.getMaxColumns();
+  if (rows > mr) sh.insertRowsAfter(mr, rows - mr + (rows > 50 ? 200 : 0));
+  if (cols > mc) sh.insertColumnsAfter(mc, cols - mc);
+}
+/* Julat "TAB!A1:Z200" dipotong ikut saiz Sheet sebenar. Dengan h / w (tulis): saiz ikut data, Sheet dibesarkan kalau perlu. Baca di luar Sheet = null. */
+function gridRange(ss, a1, h, w) {
+  const m = String(a1).match(/^(?:'((?:[^']|'')+)'|([^'!]+))!\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?$/i);
+  if (!m) return h ? ss.getRange(a1).offset(0, 0, h, w) : ss.getRange(a1);
+  const name = m[1] ? m[1].replace(/''/g, "'") : m[2], sh = ss.getSheetByName(name);
+  if (!sh) throw new Error('tab tak dijumpai: ' + name);
+  const col = t => t.toUpperCase().split('').reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0);
+  const c1 = col(m[3]), r1 = Number(m[4]);
+  if (h) { muat(sh, r1 + h - 1, c1 + w - 1); return sh.getRange(r1, c1, h, w); }
+  const c2 = Math.min(m[5] ? col(m[5]) : c1, sh.getMaxColumns()), r2 = Math.min(m[6] ? Number(m[6]) : r1, sh.getMaxRows());
+  return c2 < c1 || r2 < r1 ? null : sh.getRange(r1, c1, r2 - r1 + 1, c2 - c1 + 1);
+}
+/* Belanja dari app: 200 id terakhir diingat dalam Script Properties, jadi hantar semula esok pun tak jadi dua baris. */
+function trxRid(rid, fn) {
+  if (!rid) return fn();
+  const p = PropertiesService.getScriptProperties(), k = String(rid).replace(/[^\w-]/g, '').slice(0, 24), L = (p.getProperty('TRX_RID') || '').split(',').filter(String);
+  if (L.indexOf(k) >= 0) return { ok: true, dup: true };
+  const r = fn();
+  if (r && r.ok) { SpreadsheetApp.flush(); p.setProperty('TRX_RID', L.concat([k]).slice(-200).join(',')); }
+  return r;
+}
+/* Jalankan fn sekali sahaja untuk kunci ni dalam masa yang diberi; panggilan kedua pulang hasil pertama + dup. Panggil dalam withLock. */
+function sekali(kunci, saat, fn) {
+  if (!kunci) return fn();
+  const c = CacheService.getScriptCache(), k = 'sk' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, kunci, Utilities.Charset.UTF_8));
+  const lama = c.get(k);
+  if (lama) return Object.assign(JSON.parse(lama), { dup: true });
+  const r = fn();
+  if (r && r.ok) { SpreadsheetApp.flush(); c.put(k, JSON.stringify(r), saat); }
+  return r;
+}
 function log(who, path, what) {
   try { sheet(LOG_TAB, ['masa', 'siapa', 'path', 'tindakan']).appendRow([new Date(), who || '', path, what]); } catch (e) {}
 }
@@ -332,21 +378,23 @@ function tgApi(method, payload) {
   const r = UrlFetchApp.fetch('https://api.telegram.org/bot' + tok + '/' + method, { method: 'post', contentType: 'application/json', payload: JSON.stringify(payload), muteHttpExceptions: true });
   try { return JSON.parse(r.getContentText()); } catch (e) { return { ok: false }; }
 }
+/* Balasan dalam chat: gagal hantar balasan tak boleh buat mesej yang dah disimpan diproses semula. */
+function tgSay(chat, text) { try { return tgApi('sendMessage', { chat_id: chat, text: text }); } catch (e) { return { ok: false }; } }
 function wellDoc(rows, id) { const r = rows.find(x => x.p === 'well/' + id && !x.del); return r ? JSON.parse(r.j || '{}') || {} : {}; }
 function tgUpdate(u) {
   const m = u && u.message;
   if (!m || !m.chat) return;
   const cache = CacheService.getScriptCache(), ck = 'tg' + u.update_id;
-  if (cache.get(ck)) return; cache.put(ck, '1', 21600);          // Telegram hantar semula kalau lambat: jangan proses dua kali
+  if (cache.get(ck)) return; cache.put(ck, '1', 21600);          // Telegram hantar semula kalau lambat: jangan proses dua kali (tgPoll buang tanda ni bila gagal)
   const props = PropertiesService.getScriptProperties(), id = String(m.chat.id), chats = JSON.parse(props.getProperty('TG_CHATS') || '{}');
   const title = String(m.chat.title || [m.chat.first_name, m.chat.last_name].filter(String).join(' ') || 'chat').slice(0, 60);
   const from = String((m.from && (m.from.first_name || m.from.username)) || '').slice(0, 40);
   if (!chats[id]) {
     withLock(() => { const rows = dataRows(), d = wellDoc(rows, 'tg'); d.pending = d.pending || {}; if (!d.pending[id]) { d.pending[id] = { title: title, at: Date.now() }; dataPut(rows, { p: 'well/tg', d: d }, 'bot', true); } });
-    if (m.chat.type === 'private') tgApi('sendMessage', { chat_id: m.chat.id, text: 'Chat ni belum dibenarkan. Buka app Home Syafiq, Lagi, Bot & tetapan, dan tekan Benarkan.' });
+    if (m.chat.type === 'private') tgSay(m.chat.id, 'Chat ni belum dibenarkan. Buka app Home Syafiq, Lagi, Bot & tetapan, dan tekan Benarkan.');
     return;
   }
-  const text = String(m.text || m.caption || '').slice(0, 4000), ph = m.photo && m.photo.length ? m.photo[m.photo.length - 1] : null;
+  const text = String(m.text || m.caption || '').slice(0, 8000), ph = m.photo && m.photo.length ? m.photo[m.photo.length - 1] : null;
   /* Gambar dihantar sebagai FAIL (iPhone "File": HEIC / JPG, 3 Dis 2026) dilayan macam gambar biasa. */
   const idoc = !ph && m.document && /^image\//i.test(String(m.document.mime_type || '')) && (m.document.file_size || 0) < 19.5e6 ? m.document : null;
   if (tgBuku(m, id, text, ph)) return;                            // buku latihan: masuk barisan sendiri, bukan peti
@@ -354,7 +402,7 @@ function tgUpdate(u) {
     withLock(() => { const rows = dataRows(), q = wellDoc(rows, 'fr-q'); q.q = q.q || [];
       q.q.push({ id: Utilities.getUuid().slice(0, 8), t: Date.now(), tg: ph.file_id, w: from }); q.q = q.q.slice(-30);
       dataPut(rows, { p: 'well/fr-q', d: q }, 'bot', true); });
-    tgApi('sendMessage', { chat_id: m.chat.id, text: '🧾 Resit diterima. Dalam beberapa minit, buka app Home Syafiq › Menu › In My Fridge untuk semak bahan.' });
+    tgSay(m.chat.id, '🧾 Resit diterima. Dalam beberapa minit, buka app Home Syafiq › Menu › In My Fridge untuk semak bahan.');
     return;
   }
   if (!ph && !idoc && text.replace(/\s/g, '').length < 12) return;   // mesej pendek biasa: tak disimpan
@@ -362,7 +410,7 @@ function tgUpdate(u) {
   /* Tiada AI di sini. Mesej disimpan mentah dalam peti; AI hanya jalan bila ditekan Scan dalam app (tindakan tg_scan). */
   withLock(() => {
     const rows = dataRows(), ib = wellDoc(rows, 'inbox'); ib.items = ib.items || [];
-    ib.items.unshift({ id: Utilities.getUuid().slice(0, 8), raw: true, from: from, chat: title, text: text.slice(0, 1500), photo: ph ? ph.file_id : idoc ? idoc.file_id : '', at: Date.now(),
+    ib.items.unshift({ id: Utilities.getUuid().slice(0, 8), raw: true, from: from, chat: title, text: text, photo: ph ? ph.file_id : idoc ? idoc.file_id : '', at: Date.now(),
       mime: idoc ? String(idoc.mime_type) : '',
       cid: m.chat.id, uid: m.from ? m.from.id : 0, md: m.date || 0, mid: m.message_id || 0 });
     /* Buku tanpa caption (3 Dis 2026): gambar tanpa teks yang baru (< 3 jam) tak ditolak keluar walaupun peti lebih 80,
@@ -371,14 +419,14 @@ function tgUpdate(u) {
     ib.items = keep.concat(extra);
     dataPut(rows, { p: 'well/inbox', d: ib }, 'bot', true);
   });
-  if (m.chat.type === 'private' && (!(ph || idoc) || text)) tgApi('sendMessage', { chat_id: m.chat.id, text: 'Disimpan. Buka app Home Syafiq dan tekan Scan untuk baca.' });
+  if (m.chat.type === 'private' && (!(ph || idoc) || text)) tgSay(m.chat.id, 'Disimpan. Buka app Home Syafiq dan tekan Scan untuk baca.');
 }
 /* Buku latihan Maliq (2 Dis 2026). Caption / mesej "BUKU <nama> [1-96]" mula mod buku untuk chat tu; selepas tu semua gambar
    dan PDF masuk well/bk-in (bukan peti) sehingga "HABIS" atau 30 minit tanpa gambar. "JAWAPAN" = halaman jawapan, "SOALAN" = balik
    ke halaman soalan. Tiada AI di sini: Mac mini (buku_read.py) ambil fail dengan tg_file dan baca. */
 function tgBuku(m, id, text, ph) {
   const props = PropertiesService.getScriptProperties(), all = JSON.parse(props.getProperty('TG_BUKU') || '{}');
-  const t = text.trim(), doc = m.document, say = x => tgApi('sendMessage', { chat_id: m.chat.id, text: x });
+  const t = text.trim(), doc = m.document, say = x => tgSay(m.chat.id, x);
   const isPdf = doc && /pdf$/i.test(String(doc.mime_type || '')), isImg = doc && /^image\//i.test(String(doc.mime_type || ''));
   let st = all[id]; if (st && Date.now() - st.at > 30 * 60000) st = null;
   const mb = t.match(/^buku\s+(.{2,80})/i);
@@ -414,16 +462,24 @@ function tgPoll() {
   const props = PropertiesService.getScriptProperties(), cache = CacheService.getScriptCache();
   if (!props.getProperty('TG_TOKEN')) return { ok: true, n: 0, bot: false };
   if (cache.get('tgpoll')) return { ok: true, n: 0, busy: true };   // satu tarikan pada satu masa
-  cache.put('tgpoll', '1', 60);
+  cache.put('tgpoll', '1', 180);
   let n = 0;
   try {
     const off = Number(props.getProperty('TG_OFFSET') || 0);
     const r = tgApi('getUpdates', { offset: off ? off + 1 : 0, timeout: 0, limit: 50, allowed_updates: ['message'] });
     if (!r.ok) return { ok: false, error: 'Telegram: ' + String(r.description || 'ralat') };
-    (r.result || []).forEach(u => {
-      props.setProperty('TG_OFFSET', String(u.update_id));       // simpan dulu: mesej rosak tak tersangkut
-      try { tgUpdate(u); n++; } catch (err) { log('bot', 'telegram', 'ralat: ' + String(err && err.message || err).slice(0, 200)); }
-    });
+    /* 13 Dis 2026: mesej ditanda siap HANYA selepas berjaya disimpan. Gagal (contoh Sheet sibuk) = cuba lagi tarikan seterusnya, 3 kali, baru dilangkau.
+       Dulu ditanda dulu: satu ralat = mesej hilang terus. */
+    for (const u of (r.result || [])) {
+      try { tgUpdate(u); n++; } catch (err) {
+        cache.remove('tg' + u.update_id);
+        let t = {}; try { t = JSON.parse(props.getProperty('TG_TRY') || '{}'); } catch (e) {}
+        const k = (t.id === u.update_id ? t.n : 0) + 1;
+        log('bot', 'telegram', 'ralat (' + k + '/3): ' + String(err && err.message || err).slice(0, 200));
+        if (k < 3) { props.setProperty('TG_TRY', JSON.stringify({ id: u.update_id, n: k })); break; }
+      }
+      props.setProperty('TG_OFFSET', String(u.update_id));
+    }
   } finally { cache.remove('tgpoll'); }
   return { ok: true, n: n };
 }
@@ -554,7 +610,7 @@ function workAdd(b) {
   const k = /keluar|leave|balik|out/.test(w) ? 'Keluar' : /singgah|check|visit/.test(w) ? 'Singgah' : 'Masuk';
   const row = [Utilities.formatDate(now, tz, 'yyyy-MM-dd'), Utilities.formatDate(now, tz, 'HH:mm'), k, String(b.place || '').slice(0, 120),
     b.lat == null ? '' : Number(b.lat), b.lng == null ? '' : Number(b.lng), Utilities.formatDate(now, tz, 'yyyy-MM-dd HH:mm:ss')];
-  const sh = workSheet(); sh.getRange(sh.getLastRow() + 1, 1, 1, 2).setNumberFormat('@'); sh.appendRow(row);
+  const sh = workSheet(); muat(sh, sh.getLastRow() + 1, 7); sh.getRange(sh.getLastRow() + 1, 1, 1, 2).setNumberFormat('@'); sh.appendRow(row);
   return { ok: true, jenis: k, masa: row[1] };
 }
 function workList(ym) {

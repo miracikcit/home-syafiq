@@ -5,7 +5,7 @@
   const API = window.HS_CONFIG.api;
   const LS = k => 'homesyafiq:' + k;
   const lsGet = (k, d) => { try { const v = localStorage.getItem(LS(k)); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
-  const lsSet = (k, v) => { try { localStorage.setItem(LS(k), JSON.stringify(v)); } catch (e) {} };
+  const lsSet = (k, v) => { try { localStorage.setItem(LS(k), JSON.stringify(v)); return true; } catch (e) { return false; } };
   let CODE = lsGet('code', ''), WHO = lsGet('who', '');
   /* 29 Nov 2026: Mira sahaja boleh preview app sebagai akaun lain (butang kecil di Home). Hanya paparan bertukar; semua simpanan
      disekat (tak dihantar ke Sheet). Disimpan dalam sessionStorage, jadi tutup app = kembali ke akaun sendiri. */
@@ -39,7 +39,17 @@
     Object.keys(ver).forEach(k => delete ver[k]); since = 0; lsSet('syncv', 2);
   }
   const colSubs = {};
-  const persist = () => { if (PV) return; lsSet('cache', cache); lsSet('ver', ver); lsSet('since', since); lsSet('outbox', outbox); };
+  let fullT = 0;
+  /* 13 Dis 2026: simpanan yang belum dihantar (outbox) disimpan DULU. Salinan data tak muat = ver / since pun tak dinaikkan, supaya data tu ditarik semula bila app dibuka. */
+  const persist = () => {
+    if (PV) return;
+    let ok = lsSet('outbox', outbox);
+    if (!ok) { try { Object.keys(localStorage).filter(k => k.startsWith(LS('w:'))).forEach(k => localStorage.removeItem(k)); } catch (e) {} ok = lsSet('outbox', outbox); }
+    const c = lsSet('cache', cache); if (c) { lsSet('ver', ver); lsSet('since', since); }
+    if ((!ok || !c) && Date.now() - fullT > 10 * 60000) { fullT = Date.now(); toastSoon(ok ? 'Storan phone penuh. App masih jalan, tapi perlukan internet setiap kali dibuka.' : 'Storan phone penuh. Jangan tutup app sampai perubahan siap dihantar.'); }
+  };
+  const hsh = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0; return h + ':' + s.length; };
+  const sig = d => hsh(JSON.stringify(d === undefined ? null : d));
   const colOf = p => p.split('/').slice(0, -1).join('/');
   function emitCol(col) {
     (colSubs[col] || []).forEach(cb => {
@@ -78,6 +88,8 @@
       const w = ws[i], later = outbox.find(x => x.p === w.p);   // tulis baru semasa batch ni dalam perjalanan
       if (!r) return;
       if (!r.conflict || (same && JSON.stringify(r.d) === JSON.stringify(w.d))) { ver[w.p] = r.u; if (later) later.b = r.u; return; }
+      /* 13 Dis 2026: tulisan kita sendiri dah sampai tapi jawapannya hilang (talian putus): bukan konflik. Suntingan yang lebih baru dihantar atas versi tu. */
+      if (sig(r.d) === sig(w.d) || (r.d != null && (w.s || []).includes(sig(r.d)))) { ver[w.p] = r.u; if (later) later.b = r.u; else if (sig(r.d) !== sig(w.d)) outbox.push({ p: w.p, d: w.d, b: r.u }); return; }
       /* konflik: data phone dah lama. Tulis seterusnya pun dibina atas data lama, jadi biar ia konflik juga (versi asas kekal).
          Dulu versi asasnya dinaikkan dan ia tindih Sheet dengan data lama. */
       if (!later) { ver[w.p] = r.u; apply(w.p, r.d); toastSoon('Ada perubahan dari phone lain. Data dah dikemas kini, cuba ubah lagi.'); }
@@ -99,19 +111,28 @@
     if (ver[w.p]) { since = Math.min(since, ver[w.p] - 1); ver[w.p] -= 1; } else apply(w.p, null);   // tarik semula versi dalam Sheet (ver diturunkan supaya tarikan tak dilangkau)
     persist(); toastSoon('Satu simpanan ditolak (' + w.p.split('/').pop() + '). ' + (kept === 'full' ? 'Salinan disimpan dalam phone ni.' : 'Storan phone penuh, isi perubahan tu tak dapat disimpan.'));
   }
+  const wire = w => ({ p: w.p, d: w.d, b: w.b });
+  /* satu dokumen = satu tulisan setiap hantaran: dua suntingan tertunggu disatukan (isi terbaru, versi asas paling lama), supaya yang kedua tak dianggap konflik */
+  function tidy() {
+    const m = new Map();
+    outbox.forEach(w => { const q = m.get(w.p); if (!q) return void m.set(w.p, w); m.set(w.p, { p: w.p, d: w.d, b: Math.min(q.b, w.b), s: (q.s || []).concat(w.s || []).slice(-8) }); });
+    if (m.size !== outbox.length) outbox = [...m.values()];
+  }
   async function flush() {
     if (flushing || !outbox.length) return; flushing = true;
     try {
       while (outbox.length) {
-        const batch = outbox.slice(0, 20); batch.forEach(w => inflight.add(w));
+        tidy();
+        const batch = outbox.slice(0, 20); batch.forEach(w => { inflight.add(w); const h = sig(w.d); if (w.d != null && navigator.onLine && !(w.s || []).includes(h)) w.s = (w.s || []).concat(h).slice(-8); });   // s = cap jari setiap isi yang betul-betul dihantar (padam tak dikira: phone lain pun boleh padam)
+        lsSet('outbox', outbox);
         try {
           let j = null;
-          try { j = await call('put', { writes: batch }); }
+          try { j = await call('put', { writes: batch.map(wire) }); }
           catch (e) { if (e.code !== 'tool_error' || !FATAL.test(e.message || '')) throw e; }
           if (j) { settle(batch, j.res); continue; }
           for (const w of batch) {                                // batch ditolak: hantar satu-satu, asingkan yang gagal
             let r = null;
-            try { r = await call('put', { writes: [w] }); }
+            try { r = await call('put', { writes: [wire(w)] }); }
             catch (e) { if (e.code !== 'tool_error' || !FATAL.test(e.message || '')) throw e; shelve(w, e); continue; }
             settle([w], r.res, true);
           }
@@ -124,7 +145,7 @@
     if (PV) { toastSoon('Preview sebagai ' + PV + ': perubahan tak disimpan'); return Promise.resolve(); }
     const prev = outbox.find(w => w.p === p && !inflight.has(w));      // belum dihantar: ganti, kekal versi asas
     apply(p, d);
-    outbox = outbox.filter(w => w !== prev); outbox.push({ p, d, b: prev ? prev.b : (ver[p] || 0) }); persist();
+    outbox = outbox.filter(w => w !== prev); outbox.push(Object.assign({ p, d, b: prev ? prev.b : (ver[p] || 0) }, prev && prev.s ? { s: prev.s } : {})); persist();
     return flush().catch(e => { setNet(e.code === 'unavailable' ? 'offline' : 'err'); });
   }
   const db = {
@@ -258,6 +279,7 @@
             try { Object.keys(localStorage).filter(k => k.startsWith(LS('w:'))).forEach(k => localStorage.removeItem(k)); } catch (e) {}
             ['cache', 'ver', 'since', 'outbox', 'sheets'].forEach(k => { try { localStorage.removeItem(LS(k)); } catch (e) {} });
             if (ck.sheets) lsSet('sheets', ck.sheets);
+            try { await caches.delete('hs-img'); } catch (e) {}   // gambar akaun lama
             return location.reload();
           }
           box.remove(); tellSw(); resolve();
