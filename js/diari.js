@@ -2,7 +2,7 @@
  * Cikgu Hero bantu, kemudian tulisan tu dia CERITA depan kamera. Video dihias dalam iPad (0 token) bentuk Shorts 9:16 720×1280, had 90 saat,
  * disimpan ke Photos; Mama yang upload ke YouTube (public). Nama pertama + nombor episod sahaja dalam video, TIADA tarikh.
  *  - Percuma: soalan pancing, kiraan ayat, huruf besar, noktah, teleprompter, sticker ikut perkataan, bingkai, tajuk episod.
- *  - Token (Rendah, ~1,500): SATU semakan ejaan / ayat setiap diari oleh Cikgu Hero (Mac mini cuti_push.py, k:'diari'); kira dalam had cj.ailim.
+ *  - Token (Rendah, ~1,500): SATU semakan ejaan / ayat setiap diari (+ SATU lagi kalau ada perkataan baru lepas disemak) oleh Cikgu Hero (Mac mini cuti_push.py, k:'diari'); kira dalam had cj.ailim.
  *    Cikgu Hero tunjuk yang salah + petunjuk; Maliq betulkan sendiri. Lepas 2 cubaan baru ejaan betul ditunjuk.
  * Data (Code.gs tak berubah):
  *   well/p-maliq-dr     tablet: {e:{tarikh:{t,lg:'bm'|'en',tx,ck:{id}|{skip:1},fx:[perkataan salah],left:[belum betul],rec,sec,ep,sv}}}
@@ -55,7 +55,7 @@ function drStkFor(tx){const out=[],seen={},ws=String(tx||'').toLowerCase().match
 /* ---------- panel penuh skrin (gaya sama dengan Misi Otak) ---------- */
 function drOpen(v){if(!drMe()){toast('Diari Hero dibuat di tablet Maliq.');return}
   const d=drToday(),P=drW(),E=P.e[d]=P.e[d]||{t:Date.now(),lg:drLg(d),tx:''};DR.d=d;DR.tries=0;DR.wait=null;
-  DR.v=(v==='v'||E.rec)&&E.ck&&drOkC(drChk(E.tx))?'ready':'write';
+  DR.v=(v==='v'||E.rec)&&E.ck&&drOkC(drChk(E.tx))&&!drNeed(E)?'ready':'write';
   let el=document.getElementById('drv');
   if(!el){el=document.createElement('div');el.id='drv';el.className='blv drv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);
     el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(b&&b.dataset.dr)drAct(b.dataset.dr)});
@@ -65,22 +65,28 @@ function drOpen(v){if(!drMe()){toast('Diari Hero dibuat di tablet Maliq.');retur
 function drClose(){drCamOff();clearInterval(DR.tm);DR.wait=null;const E=DR.d&&drDoc()[DR.d];if(E&&drMe()){if(!E.tx&&!E.rec)delete drW().e[DR.d];drSave()}
   const el=document.getElementById('drv');if(el)el.remove();DR.v=null;render(true)}
 const drTickH=c=>`<span class="${c.n>=3?'ok':''}">${Math.min(c.n,9)} / 3 ayat</span><span class="${c.cap?'ok':''}">Huruf besar di mula ayat</span><span class="${c.dot?'ok':''}">Noktah di hujung</span><span class="${c.w>=12?'ok':''}">${c.w} perkataan</span>`;
-function drTicks(){const E=drEnt(),c=drChk(E.tx),t=document.getElementById('drticks'),g=document.getElementById('drgo');if(t)t.innerHTML=drTickH(c);if(g)g.disabled=!drOkC(c)}
+function drTicks(){const E=drEnt(),c=drChk(E.tx),t=document.getElementById('drticks'),g=document.getElementById('drgo');if(t)t.innerHTML=drTickH(c);if(g){g.disabled=!drOkC(c);const l=drGoL(E);if(g.dataset.l!==l){g.dataset.l=l;g.innerHTML=l}}}
 const drPaper=(tx,bad)=>{let h=esc(tx);(bad||[]).forEach(r=>{try{h=h.replace(new RegExp('(^|[^\\p{L}\\p{N}])('+esc(r.w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?=$|[^\\p{L}\\p{N}])','giu'),'$1<u>$2</u>')}catch(_){}});return`<div class="drpaper">${h.replace(/\n/g,'<br>')}</div>`};
 const drTa=E=>`<textarea id="drta" class="drta" rows="6" maxlength="600" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" placeholder="${esc(DR_T[E.lg].ph)}" data-autofocus>${esc(E.tx)}</textarea>`;
 function drBad(E){const a=(typeof blA==='function'?blA():{})[(E.ck||{}).id];return a&&a.res?a.res.filter(r=>r&&r.w&&drHas(E.tx,r.w)):[]}
+/* 14 Dis 2026 (Mira pilih B): ayat diubah lepas disemak = SATU semakan lagi setiap diari (E.c2). E.cx = tulisan yang dah disemak.
+   Perkataan baru sahaja dikira; pembetulan yang Cikgu Hero minta tak dikira, jadi betulkan ejaan tak guna token. */
+const drWs=s=>String(s||'').toLowerCase().match(/[\p{L}']+/gu)||[];
+function drNeed(E){if(!E||!E.cx||E.c2||!E.ck||!E.ck.id||!E.fx||typeof blAiToday!=='function'||blAiToday()>=blAiLim())return false;
+  const a=blA()[E.ck.id],ok=new Set(drWs(E.cx));((a&&a.res)||[]).forEach(x=>drWs(x&&x.c).forEach(w=>ok.add(w)));return drWs(E.tx).some(w=>!ok.has(w))}
+const drGoL=E=>E.ck&&!drNeed(E)?'SETERUSNYA ›':E.ck?'SEMAK AYAT BARU ✨ '+blTok('lo'):'CIKGU HERO SEMAK ✨';
 function drDraw(){const el=document.getElementById('drv');if(!el)return;const v=DR.v,E=drEnt();if(!E)return;
   if(v==='cam'&&document.getElementById('drcv'))return drCamUI();
   const T=DR_T[E.lg],f=document.activeElement&&document.activeElement.id;let b='';
   if(v==='write'){const c=drChk(E.tx);
     b=blSays('talk',`<b>${esc(T.q)}</b> ${esc(T.asks[DR.ai%T.asks.length])}`)+`<div class="drhead"><span class="drlg">Hari ni: ${T.nm}</span><button class="lk" data-dr="tip">💡 Bagi idea lain</button></div>`+drTa(E)+
      `<div class="drticks" id="drticks">${drTickH(c)}</div><p class="note">Tulis sekurang-kurangnya 3 ayat tentang semalam.</p>
-      <button class="drgo" id="drgo" data-dr="check" ${drOkC(c)?'':'disabled'}>${E.ck?'SETERUSNYA ›':'CIKGU HERO SEMAK ✨'}</button>${E.ck?'':'<div class="drtokr">'+blTok('lo','sekali setiap diari')+'</div>'}`}
+      <button class="drgo" id="drgo" data-dr="check" ${drOkC(c)?'':'disabled'}>${drGoL(E)}</button>${E.ck?'':'<div class="drtokr">'+blTok('lo','sekali setiap diari')+'</div>'}`}
   else if(v==='wait'){b=blWaitBox().replace(/<p class="note">.*?<\/p>/,'')+(DR.wait&&DR.wait.late?`<p class="note">Lambat sikit. Mac mini mungkin sibuk.</p><button class="drgo" data-dr="skip">TERUSKAN TANPA SEMAKAN ›</button>`:'<p class="note">Biasanya 10 hingga 40 saat.</p>')}
   else if(v==='fix'){const bad=drBad(E);
     b=blSays(bad.length?'point':'cheer',bad.length?`<b>${bad.length} tempat nak dibaiki.</b> Betulkan dalam kotak, lepas tu tekan semak lagi.`:`<b>${esc(blLine('win'))}</b> Tiada yang salah!`)+drPaper(E.tx,bad)+
      bad.map(r=>`<div class="drhint"><b>${esc(r.w)}</b><span>${esc(r.h||'Cuba semak ejaan perkataan ni.')}${DR.tries>=2&&r.c?` Ejaan betul: <b>${esc(r.c)}</b>`:''}</span></div>`).join('')+
-     (bad.length?drTa(E)+`<button class="drgo" data-dr="recheck">DAH BETULKAN, SEMAK LAGI ${blTok(null)}</button>${DR.tries>=2?'<button class="btn ghost" data-dr="go">Teruskan dulu, latih nanti</button>':''}`:`<button class="drgo" data-dr="go">SETERUSNYA ›</button>`)}
+     (bad.length?drTa(E)+`<button class="drgo" data-dr="recheck">DAH BETULKAN, SEMAK LAGI ${blTok(null)}</button>${DR.tries>=2?'<button class="btn ghost" data-dr="go|1">Teruskan dulu, latih nanti</button>':''}`:`<button class="drgo" data-dr="go">${drGoL(E)}</button>`)}
   else if(v==='ready'){if(DR.d===drToday()&&E.ck&&drOkC(drChk(E.tx)))cjAuto('dw','',1);b=blSays('cheer',`<b>${esc(blLine('win'))}</b> Sekarang cerita apa yang Maliq tulis depan kamera, macam pembaca berita!`)+drPaper(E.tx)+
      (E.rec?`<p class="${E.sv?'cjok':'note'}">${E.sv?`✓ Episod ${E.ep} dah dirakam dan disimpan.`:`Episod ${E.ep} pernah dirakam tapi belum disimpan ke Photos. Rakam semula, lepas tu tekan SIMPAN.`}</p>`:'')+
      `<button class="drgo" data-dr="cam">🎥 ${E.rec?'RAKAM SEMULA':'CERITA DEPAN KAMERA'}</button><button class="btn ghost" data-dr="edit">✎ Ubah tulisan</button><div class="drtokr">${blTok(null,'kamera dan hiasan')}</div>`}
@@ -97,7 +103,7 @@ function drDraw(){const el=document.getElementById('drv');if(!el)return;const v=
 
 /* ---------- Cikgu Hero semak (sekali setiap diari) ---------- */
 function drAsk(){const E=drEnt();if(typeof blQW!=='function'||blAiToday()>=blAiLim()){E.ck={skip:1};drSave();DR.v='ready';return drDraw()}
-  const id=newId(),P=blQW();P.q.push({id,t:Date.now(),k:'diari',lg:E.lg,tx:E.tx});P.q=P.q.slice(-80);wsave('p-maliq-aiq');E.ck={id};drSave();drPoll(id)}
+  const id=newId(),P=blQW();P.q.push({id,t:Date.now(),k:'diari',lg:E.lg,tx:E.tx});P.q=P.q.slice(-80);wsave('p-maliq-aiq');if(E.ck)E.c2=1;delete E.fx;E.cx=E.tx;E.ck={id};drSave();drPoll(id)}
 /* tunggu jawapan semakan; juga disambung bila Diari dibuka semula sebelum jawapan sampai (3 Dis 2026) */
 function drPoll(id){DR.wait={id,t0:Date.now()};DR.v='wait';drDraw();clearInterval(DR.tm);
   const got=()=>{const a=blA()[id];if(!a)return false;clearInterval(DR.tm);DR.wait=null;const E2=drEnt();E2.fx=(a.res||[]).map(r=>String(r.w||'')).filter(Boolean).slice(0,8);drSave();DR.tries=0;DR.v='fix';drDraw();return true};
@@ -107,10 +113,10 @@ function drPoll(id){DR.wait={id,t0:Date.now()};DR.v='wait';drDraw();clearInterva
 function drAct(k){const[a,x]=k.split('|'),E=drEnt();if(!E)return;
   if(a==='close'){if(DR.v==='done'&&DC.blob&&!E.sv&&!confirm('Video belum disimpan ke Photos. Kalau tutup sekarang, video ni hilang. Tutup juga?'))return;return drClose()}
   if(a==='tip'){DR.ai++;return drDraw()}
-  if(a==='check'){if(!drOkC(drChk(E.tx)))return;E.t=E.t||Date.now();drSave();if(!E.ck)return drAsk();if(E.ck.id&&!E.fx)return drPoll(E.ck.id);DR.tries=0;DR.v=drBad(E).length?'fix':'ready';return drDraw()}
+  if(a==='check'){if(!drOkC(drChk(E.tx)))return;E.t=E.t||Date.now();drSave();if(!E.ck)return drAsk();if(E.ck.id&&!E.fx)return drPoll(E.ck.id);if(drNeed(E))return drAsk();DR.tries=0;DR.v=drBad(E).length?'fix':'ready';return drDraw()}
   if(a==='skip'){clearInterval(DR.tm);DR.wait=null;DR.v='ready';return drDraw()}
   if(a==='recheck'){DR.tries++;drSave();if(!drOkC(drChk(E.tx)))toast('Semak ayat, huruf besar dan noktah juga.');return drDraw()}
-  if(a==='go'){if(!drOkC(drChk(E.tx))){toast('Perlu 3 ayat, huruf besar dan noktah dulu.');DR.v='write';return drDraw()}E.left=drBad(E).map(r=>r.w);drSave();DR.v='ready';drDraw();cjAuto('dw');return}
+  if(a==='go'){if(!drOkC(drChk(E.tx))){toast('Perlu 3 ayat, huruf besar dan noktah dulu.');DR.v='write';return drDraw()}if(x!=='1'&&drNeed(E))return drAsk();E.left=drBad(E).map(r=>r.w);drSave();DR.v='ready';drDraw();cjAuto('dw');return}
   if(a==='edit'){DR.v='write';return drDraw()}
   if(a==='cam'){drCamOff();DR.v='cam';drDraw();return drCamOn()}
   if(a==='camback'){drCamOff();DR.v='ready';return drDraw()}
