@@ -44,7 +44,7 @@ function frNew(n,q,src,o){o=o||{};const g=frGuess(n,o.loc),D=frDoc();D.items=D.i
   const it={id:newId(),n:String(n).trim().slice(0,60),q:String(q||'').trim().slice(0,30),loc:g.loc,t:o.t||(FR_READY.test(String(n).toLowerCase())?'r':'c'),b:TODAY,x:o.x!=null?o.x:g.x,src:src||'',by:frWho()};
   if(o.pc)it.pc=o.pc;D.items.unshift(it);return it}
 const frSoon=()=>frItems().filter(x=>x.loc!=='p'&&x.x&&frLeft(x)<=FR_WARN).sort((a,b)=>frLeft(a)-frLeft(b));
-const frSame=(a,b)=>{const x=ingKey(a),y=ingKey(b);return x.length>2&&y.length>2&&(x===y||x.includes(y)||y.includes(x))};
+const frSame=(a,b)=>{const x=ingKey(a),y=ingKey(b);return x.length>2&&y.length>2&&(x===y||(' '+x+' ').includes(' '+y+' ')||(' '+y+' ').includes(' '+x+' '))};   /* perkataan penuh: ayam bukan bayam */
 const frHas=n=>frItems().find(x=>frT(x)==='c'&&!(frLeft(x)<0)&&frSame(x.n,n));   /* dah lepas tarikh = tak dikira ada */
 /* resepi yang guna bahan TO COOK nak rosak (sedia makan tak dikira) */
 function frSuggest(){const soon=frSoon().filter(x=>frT(x)==='c'&&frLeft(x)>=0),pan=menuDoc().pantry||[],out=[];
@@ -149,11 +149,32 @@ function frSoonCard(){const soon=frSoon();if(!soon.length)return'';const sg=frSu
    <div class="ings">${soon.slice(0,8).map(x=>`<span class="fr${frLeft(x)<=0?'r':'y'}">${esc(x.n)} · ${frLeft(x)<0?'dah lepas':frLeft(x)===0?'hari ni':frLeft(x)+' hari'}</span>`).join('')}</div>
    ${lo.length?`<div class="racts">${lo.slice(0,2).map(x=>`<button class="sedit on" data-fr="lonight|${x.id}">Makan ${esc(x.n.replace(/^Leftover:\s*/i,'leftover '))} malam ni</button>`).join('')}</div>`:''}
    ${sg.length?`<p class="dayh">Masak ni dulu</p>`+frSugHtml(sg):''}${wrow('pot,heart,sparkle,flower,star')}</div>`}
-function frAfterCook(x){W.frcook={n:x.n,ids:frItems().filter(it=>frT(it)==='c'&&(x.ing||[]).some(g=>frSame(it.n,g.n))).map(it=>it.id)};FR.off={}}
-const frCookOn=x=>FR.off[x.id]===1||(FR.off[x.id]==null&&x.loc==='f');
+/* Lepas masak (14 Dis 2026, Mira: "A, but make it logical"): banding kuantiti resepi dengan kuantiti dalam peti, 0 token.
+   1) unit sama → tolak: baki ≤ 10% = habis, selain tu kuantiti dalam peti dikemas kini
+   2) guna sikit (sudu, ulas, secubit, kurang 1 unit) → ada lagi
+   3) tak tahu kuantiti → ikut jenis: cepat rosak (≤ 5 hari: ayam, ikan, sayur daun) dalam Chiller = habis; telur, susu, sos, lobak, Freezer = ada lagi
+   Mira boleh tekan untuk tukar. k = {id:{on:habis?, q:kuantiti baru}} */
+const FR_FR={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3};
+const FR_U=[[/^(kg|kilo|kilogram)$/,'g',1000],[/^(g|gm|gram)$/,'g',1],[/^(lb|lbs|paun)$/,'g',454],[/^(l|liter|litre)$/,'ml',1000],[/^ml$/,'ml',1],[/^cawan$/,'ml',250],
+  [/^(biji|pcs?|butir|s)$/,'biji',1],[/^(paket|peket|pek|pack|packs|pkt)$/,'paket',1],[/^(keping|slice|slices)$/,'keping',1],[/^(ketul|batang|ekor|ikat|tin|botol|kotak|blok|kepala|papan)$/,'',1]];
+function frQty(q){let s=String(q||'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/(\d)\s*([½¼¾⅓⅔])/g,(_,a,b)=>String(+a+FR_FR[b])).replace(/[½¼¾⅓⅔]/g,m=>String(FR_FR[m])).replace(/(\d+)\s+(\d)\/(\d)/g,(_,a,b,c)=>String(+a+b/c)).replace(/(\d+)\/(\d+)/g,(_,a,b)=>String(a/b)).replace(/\bsetengah\b/g,'0.5').trim();
+  const m=s.match(/^(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?\s*['’]?\s*([a-z]*)/);if(!m)return null;const v=+(m[2]||m[1]),w=m[3];if(!(v>0))return null;
+  if(!w)return{v,u:'biji',f:1,w:''};const r=FR_U.find(z=>z[0].test(w));return r?{v:v*r[2],u:r[1]||w,f:r[2],w}:null}
+const FR_TINY=/\b(sudu|ulas|helai|secubit|sedikit|sikit|secukup\w*|segenggam|genggam|hiris|inci|ruas|titis|perahan|kiub|tbsp|tsp|sprig)\b/;
+function frCalc(it,gs){const h=frQty(it.q),us=gs.map(g=>frQty(g.q)),num=v=>String(Math.round(v*100)/100);
+  if(h&&us.every(u=>u&&u.u===h.u)){const left=h.v-us.reduce((s,u)=>s+u.v,0);if(left<=h.v*.1)return{on:1};
+    const raw=String(it.q).trim(),q=h.u==='g'&&h.f>1||h.u==='ml'&&h.f>1?(left>=1000?num(left/1000)+(h.u==='g'?' kg':' L'):Math.round(left)+' '+h.u):h.u==='g'||h.u==='ml'?Math.round(left)+' '+h.u:(num(left)+' '+(h.w||(/^\d+$/.test(raw)?'':h.u))).trim();return{on:0,q}}
+  if(gs.every((g,i)=>FR_TINY.test(String(g.q||'').toLowerCase())||(us[i]&&!/^(g|ml)$/.test(us[i].u)&&us[i].v<1)))return{on:0};
+  const r=FR_LIFE.find(z=>z[0].test(String(it.n).toLowerCase()));return{on:it.loc==='f'&&r&&r[1]>0&&r[1]<=5?1:0}}
+const FR_PATI=/\b(serbuk|kiub|cube|pati|stok|stock|perisa|powder|sos|kicap|minyak)\b/;
+function frAfterCook(x){const k={},ing=(x.ing||[]).map(g=>({q:g.q,n:String(g.n||'').replace(/\([^)]*\)/g,' ').trim()})).filter(g=>g.n&&g.n!=='?');
+  frItems().forEach(it=>{if(frT(it)!=='c')return;const a=String(it.n).toLowerCase(),gs=ing.filter(g=>frSame(it.n,g.n)&&FR_PATI.test(a)===FR_PATI.test(g.n.toLowerCase()));if(gs.length)k[it.id]=frCalc(it,gs)});
+  W.frcook={n:x.n,ids:Object.keys(k),k};FR.off={}}
+const frCookK=x=>((W.frcook||{}).k||{})[x.id]||{};
+const frCookOn=x=>FR.off[x.id]!=null?FR.off[x.id]===1:!!frCookK(x).on;
 function frCookCard(){const c=W.frcook;if(!c)return'';const its=frItems().filter(x=>c.ids.includes(x.id)),lo=FR.off.lo;
   return`<div class="card frsoon" data-ck="frcook"><div class="head"><h2>Lepas masak</h2></div>
-   ${its.length?`<p class="note">Kau masak <b>${esc(c.n)}</b>. Bahan mana yang dah habis?</p><div class="chips frwrap">${its.map(x=>`<button class="pill" data-fr="ctog|${x.id}" aria-pressed="${frCookOn(x)}">${esc(x.n)}</button>`).join('')}</div>`:''}
+   ${its.length?`<p class="note">Kau masak <b>${esc(c.n)}</b>. App dah agak ikut resepi. Salah? Tekan bahan tu untuk tukar.</p><div class="chips frwrap">${its.map(x=>`<button class="pill" data-fr="ctog|${x.id}" aria-pressed="${frCookOn(x)}">${esc(x.n)} · ${frCookOn(x)?'habis':frCookK(x).q?'baki '+esc(frCookK(x).q):'ada lagi'}</button>`).join('')}</div>`:''}
    <p class="note">Ada lebihan? Simpan sebagai leftover:</p><div class="chips frwrap"><button class="pill" data-fr="clo|f" aria-pressed="${lo==='f'}">Chiller (3 hari)</button><button class="pill" data-fr="clo|z" aria-pressed="${lo==='z'}">Freezer (2 bulan)</button></div>
    <div class="racts"><button class="sedit on" data-fr="cdone">Simpan</button><button class="sedit" data-fr="cskip">Langkau</button></div></div>`}
 
@@ -218,8 +239,8 @@ function frClick(b,d){if(d.mtab){W.mtab=d.mtab==='fridge'?'fridge':'';FR.sel='';
   if(a==='ctog'){const z=frItems().find(q=>q.id===x);if(z)FR.off[x]=frCookOn(z)?0:1;return R()}
   if(a==='clo'){FR.off.lo=FR.off.lo===x?'':x;return R()}
   if(a==='cskip'){W.frcook=null;FR.off={};return R()}
-  if(a==='cdone'){const c=W.frcook;let n=0,lo=FR.off.lo;if(c){D.items.filter(z=>c.ids.includes(z.id)&&frCookOn(z)).forEach(z=>{frGone(D,z,'habis');n++});
-      if(lo)frNew('Leftover: '+c.n,'','leftover',{t:'r',loc:lo,pc:1,x:frPlus(TODAY,lo==='z'?60:3)});if(n||lo)sv();toast((n?n+' bahan ditolak dari peti. ':'')+(lo?'Leftover disimpan.':'')||'Tiada perubahan.')}W.frcook=null;FR.off={};return R()}
+  if(a==='cdone'){const c=W.frcook;let n=0,lo=FR.off.lo;let up=0;if(c){D.items.filter(z=>c.ids.includes(z.id)).forEach(z=>{if(frCookOn(z)){frGone(D,z,'habis');n++}else{const q=frCookK(z).q;if(q&&z.q!==q){z.q=q;up++}}});
+      if(lo)frNew('Leftover: '+c.n,'','leftover',{t:'r',loc:lo,pc:1,x:frPlus(TODAY,lo==='z'?60:3)});if(n||lo||up)sv();toast((n?n+' bahan habis. ':'')+(up?up+' baki dikemas kini. ':'')+(lo?'Leftover disimpan.':'')||'Tiada perubahan.')}W.frcook=null;FR.off={};return R()}
   if(a==='rtog'){const r=frR()[x],itx=r&&r.items[+y];if(itx){const k=x+y,on=FR.off[k]==null?!!itx.food:FR.off[k]===1;FR.off[k]=on?0:1}return R()}
   if(a==='rsave'||a==='rdrop'){const r=frR()[x];let n=0;if(a==='rsave'&&r)(r.items||[]).forEach((itx,i)=>{const k=x+i,on=FR.off[k]==null?!!itx.food:FR.off[k]===1;if(on){frNew(itx.n,itx.q,'resit',itx.ready?{t:'r'}:{});n++}});
     D.done=D.done||{};D.done[x]=1;const ks=Object.keys(D.done);if(ks.length>60)ks.slice(0,ks.length-60).forEach(k=>delete D.done[k]);sv();FR.off={};if(a==='rsave')toast(n+(n===1?' item':' items')+' added.');return R()}
