@@ -1184,7 +1184,7 @@ function render(force){if(typeof LAY!=='undefined'&&LAY.drag){LAY.rd=1;return}co
   $('#app').innerHTML=h;let pb=$('#pvban');if(pvOn()){if(!pb){pb=document.createElement('div');pb.id='pvban';document.body.appendChild(pb)}pb.innerHTML=`👁 Preview sebagai <b>${esc(HS.pv())}</b> · tak disimpan <button type="button" data-pvset="">Keluar</button>`}else if(pb)pb.remove();if(window.layApply)layApply();const on=$('.menu [aria-pressed="true"]');if(on){const m=on.parentElement;if(m&&m.scrollWidth>m.clientWidth){const a=on.getBoundingClientRect(),b=m.getBoundingClientRect();m.scrollLeft+=a.left-b.left-(b.width-a.width)/2}}}  /* 3 Dis 2026: skrol menu mendatar sahaja, page tak naik sendiri */
 
 /* Bills: one source, the BILL tab of the SPENDING sheet (shared with Planner Mira) */
-const BILL_SHEET='SPENDING',BILL_RANGE='BILL!A1:Z200',GS='Google Sheets';
+const BILL_SHEET='SPENDING',BILL_RANGE='BILL!A1:BZ200',GS='Google Sheets';
 let mcp=null;const SB={ready:false,doc:null,meta:null,err:'',busy:false};
 const colL=i=>{let s='';i++;while(i>0){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26)}return s};
 const mHead=(m,y)=>MN[m]+' '+(y||S.fy)+' dah bayar';
