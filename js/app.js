@@ -140,13 +140,16 @@ function vYearly(){const ys=FYS().filter(y=>y<=now.getFullYear()||y===2026).reve
 const pvOn=()=>!!(window.HS&&HS.pv&&HS.pv()),pvMira=()=>!!(window.HS&&HS.realWho&&HS.realWho()==='Mira');
 function pvSwitch(){if(!pvMira())return'';const cur=pvOn()?HS.pv():'',op=!!S.open.pv;
   return`<div class="pvsw layx"><button class="pvb ${cur?'on':''}" data-open="pv" aria-expanded="${op}">👁 ${cur?'Preview: '+esc(cur):'Preview akaun'} ▾</button>${op?`<div class="pvopt">${[['','Aku (Mira)'],['Syafiq','Syafiq'],['Maliq','Maliq · tablet'],['Musa','Musa · tablet']].map(([v,l])=>`<button class="pill" data-pvset="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`:''}</div>`}
+/* 14 Dis 2026: nama akaun sentiasa nampak di Home + Tukar akaun (iPad Maliq pernah termasuk akaun ibu bapa tanpa disedari). */
+function akBar(){if(pvOn()||!(window.HS&&HS.realWho&&HS.realWho()))return'';const w=HS.realWho(),op=!!S.open.ak;
+  return`<div class="pvsw layx aksw"><button class="pvb" data-open="ak" aria-expanded="${op}">👤 Akaun: ${esc(w)} ▾</button>${op?`<div class="pvopt"><button class="pvb" data-tukar="1">Tukar akaun</button></div>`:''}</div>`}
 function vHome(){const{y,m}=S.cal,first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),by={};
   Object.values(S.events).forEach(e=>(by[e.date]=by[e.date]||[]).push(e));
   let cells=DAYS.map(d=>`<div class="wd">${d.slice(0,3)}</div>`).join('')+'<div></div>'.repeat(first);
   for(let d=1;d<=dim;d++){const k=y+'-'+pad(m+1)+'-'+pad(d),ev=(by[k]||[]).sort((a,b)=>(a.time||'')<(b.time||'')?-1:1);
     const cs=csDay(y,m,d);cells+=`<button class="day ${k===TODAY?'today':''} ${k===S.sel?'sel':''} ${cs.s?'csh':''} ${cs.h?'cph':''}" data-day="${k}" aria-label="${d} ${MFULL[m]}${ev.length?', '+ev.length+' acara':''}${cs.s?', '+cs.s:''}${cs.h?', '+cs.h:''}"><span class="n">${d}</span>${ev.slice(0,2).map(e=>`<span class="ev ${e.tent?'tent':''}" style="--evc:${evCol(e.type||'lain')}">${esc(e.title)}</span>`).join('')}${ev.length>2?`<span class="more">+${ev.length-2}</span>`:''}</button>`}
-  if(wkid())return pvSwitch()+famCard()+menuHomeCard()+kTiles(wme())+kidToday(wme());
-  let h=pvSwitch()+(S.evf?evForm():'')+famCard()+(S.ready?upcomingCard()+evPop():'')+inboxCard()+menuHomeCard()+(S.ready?checkAllCard():'')+taxAlert()+`<div class="card"><div class="head"><h2>${MFULL[m]} ${y}</h2><div style="display:flex;gap:8px"><button class="round" data-cal="-1" aria-label="Bulan sebelum">‹</button><button class="round" data-cal="1" aria-label="Bulan depan">›</button></div></div><div class="cal">${cells}</div>${calLegend()}</div>`+wCuti();
+  if(wkid())return akBar()+pvSwitch()+famCard()+menuHomeCard()+kTiles(wme())+kidToday(wme());
+  let h=akBar()+pvSwitch()+(S.evf?evForm():'')+famCard()+(S.ready?upcomingCard()+evPop():'')+inboxCard()+menuHomeCard()+(S.ready?checkAllCard():'')+taxAlert()+`<div class="card"><div class="head"><h2>${MFULL[m]} ${y}</h2><div style="display:flex;gap:8px"><button class="round" data-cal="-1" aria-label="Bulan sebelum">‹</button><button class="round" data-cal="1" aria-label="Bulan depan">›</button></div></div><div class="cal">${cells}</div>${calLegend()}</div>`+wCuti();
   const list=Object.entries(S.events).filter(([,e])=>S.sel?e.date===S.sel:e.date>=TODAY).sort((a,b)=>a[1].date===b[1].date?((a[1].time||'')<(b[1].time||'')?-1:1):a[1].date<b[1].date?-1:1);
   h+=`<div class="card"><div class="head"><h2>${S.sel?dLab(S.sel):'Semua plan akan datang'}</h2><div class="hr">${S.sel?`<button class="lk" data-day="">Tengok semua</button>`:''}<button class="sedit" data-evnew="">+ Plan</button></div></div>`+(S.sel?(c=>c.s||c.h||c.n?`<div class="csnote">${c.n?`<span>${esc(c.n)}</span> `:''}${c.s?`<span class="cstag s">Cuti sekolah</span> ${esc(c.s)}`:''}${c.h?` <span class="cstag h">Cuti umum</span> ${esc(c.h)}`:''}</div>`:'')(csDay(+S.sel.slice(0,4),+S.sel.slice(5,7)-1,+S.sel.slice(8,10))):'')+
    (!S.ready?`<p class="note">${esc(S.msg)}</p>`:list.length?list.map(([id,e])=>evRow(id,e)).join(''):`<p class="note">${S.sel?'Tiada plan pada hari ni.':'Belum ada plan akan datang.'}</p>`)+
@@ -1296,6 +1299,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
     return render(true)}
   if(d.gin){const[id,f]=d.gin.split('|'),v=parseFloat(t.value.replace(/,/g,''));if(t.value.trim()!==''&&isNaN(v)){toast('Masukkan nombor sahaja.');return render(true)}
     S.goals[id][f]=isNaN(v)?0:Math.round(v*100)/100;save('goals',id);return render(true)}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-tukar]'))HS.tukar()});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;const b=e.target.closest('.add');if(b){const btn=b.querySelector('[data-add]');if(btn)btn.click()}else if(e.target.dataset.gin)e.target.blur()});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(dirty)render()},0));
 

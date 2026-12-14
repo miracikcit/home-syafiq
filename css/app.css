@@ -2829,3 +2829,12 @@ body[data-th="maliq"] #app .mqpop .sedit{color:#2b2328!important;border-color:#c
 .apmws .apmw.pz{grid-column:1/-1}
 .pzb{margin:10px 0 0;font-size:20px;line-height:1.35}.pzb b{display:block;color:#38d97a}
 .bxv .bxopt.w2{grid-template-columns:repeat(2,minmax(0,1fr))}.bxv .bxopt.w2 button{overflow-wrap:anywhere}
+
+/* loader data pertama + akaun di Home (14 Dis 2026) */
+body.hsload #app, body.hsload #editBtn, body.hsload #netpill{display:none!important}
+#hsld{padding:18px; display:flex; flex-direction:column; gap:10px}
+#hsld .bar{margin:0} #hsld .bar i{transition:width .2s linear}
+.hsld-h{display:flex; align-items:center; gap:10px} .hsld-h span{margin-left:auto; font-weight:700; font-variant-numeric:tabular-nums}
+.hsld-s{width:18px; height:18px; flex:none; border-radius:50%; border:2.5px solid var(--hair); border-top-color:var(--ink); animation:hsldsp .8s linear infinite}
+@keyframes hsldsp{to{transform:rotate(360deg)}}
+.aksw .pvb{min-height:34px}

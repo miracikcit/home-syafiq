@@ -13,16 +13,21 @@
   const PV_READ = ['pull', 'file', 'check', 'get_values', 'og', 'info', 'trx_list', 'work_list', 'hello'];
   const err = (code, message) => Object.assign(new Error(message || code), { code });
 
+  /* 14 Dis 2026: had masa. Permintaan yang tergantung dulu menunggu selamanya dan sekat semua tarikan berikutnya (iPad Maliq: Home kosong).
+     put yang diputuskan selamat: kekal dalam outbox, cap jari (w.s) kenal tulisan sendiri kalau ia sebenarnya dah sampai. */
+  const HAD = { pull: 30000, check: 30000, hello: 30000, put: 90000 };
   async function call(action, body, opt) {
     if (PV && !PV_READ.includes(action)) { toastSoon('Preview: tak disimpan'); throw err('preview'); }
     if (!navigator.onLine) throw err('unavailable');
     if (!CODE && !(opt && opt.noAuth)) throw err('locked');   // belum masuk kod: jangan hantar (elak reload berulang di skrin Masuk)
-    let r;
+    let r, j;
+    const ac = HAD[action] && window.AbortController ? new AbortController() : null, tm = ac && setTimeout(() => ac.abort(), HAD[action]);
     try {
-      r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
+      r = await fetch(API, { method: 'POST', signal: ac ? ac.signal : undefined, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
         body: JSON.stringify(Object.assign({ action, code: CODE, who: WHO }, body || {})) });
+      j = await r.json();
     } catch (e) { throw err('unavailable'); }
-    let j; try { j = await r.json(); } catch (e) { throw err('unavailable'); }
+    finally { clearTimeout(tm); }
     if (!j.ok) {
       if (j.auth && !(opt && opt.noAuth) && lsGet('code', '')) { lsSet('code', ''); location.reload(); }
       throw Object.assign(err(j.conflict ? 'conflict' : 'tool_error', j.error), { res: j });
@@ -60,10 +65,10 @@
   }
   function apply(p, d) { if (d == null) delete cache[p]; else cache[p] = d; emitCol(colOf(p)); }
 
-  let pulling = false, flushing = false, ready = false;
+  let pulling = null, flushing = false, ready = false;
   const inflight = new Set();
-  async function pull() {
-    if (pulling) return; pulling = true;
+  const pull = () => pulling || (pulling = pull0().finally(() => { pulling = null; }));   // pulang true bila data betul-betul sampai
+  async function pull0() {
     try {
       await flush();
       if (flushing) return;                    // tulis lain masih dalam perjalanan: tarik lain kali (jawapan tarikan boleh jadi lebih lama dari tulis tu)
@@ -77,9 +82,9 @@
         if (pending.has(x.p) || x.u <= (ver[x.p] || 0)) return;
         ver[x.p] = x.u; apply(x.p, x.d);
       });
-      persist(); setNet('ok');
+      persist(); setNet('ok'); return true;
     } catch (e) { setNet(e.code === 'unavailable' ? 'offline' : 'err'); }
-    finally { pulling = false; }
+    return false;
   }
   /* hasil put: buang dari outbox, simpan versi baru. same = cubaan semula satu-satu (konflik dengan data sama = memang dah tersimpan). */
   function settle(ws, res, same) {
@@ -241,18 +246,18 @@
   }
 
   /* ---------------- kod rahsia keluarga ---------------- */
-  function gate() {
+  function gate(sw) {   // sw = tukar akaun dari dalam app: akaun lama kekal sampai kod baru disahkan, ada Batal
     return new Promise(resolve => {
-      if (CODE && WHO) { tellSw(); if (!lsGet('sheets', null)) call('check').then(j => j.sheets && lsSet('sheets', j.sheets)).catch(() => {}); return resolve(); }
+      if (!sw && CODE && WHO) { tellSw(); if (!lsGet('sheets', null)) call('check').then(j => j.sheets && lsSet('sheets', j.sheets)).catch(() => {}); return resolve(); }
       const box = document.createElement('div');
       box.className = 'gate';
-      box.innerHTML = `<div class="gate-in card"><p class="hand">Home Syafiq</p><h1>Masuk</h1>
-        <p class="note" id="gMsg">Taip kod rahsia keluarga.</p>
+      box.innerHTML = `<div class="gate-in card"><p class="hand">Home Syafiq</p><h1>${sw ? 'Tukar akaun' : 'Masuk'}</h1>
+        <p class="note" id="gMsg">${sw ? 'Sekarang: ' + WHO + '. Pilih akaun baru dan taip kodnya.' : 'Taip kod rahsia.'} Syafiq / Mira: kod keluarga. Maliq / Musa: kod anak.</p>
         <input class="txt" id="gCode" type="password" autocomplete="current-password" placeholder="Kod rahsia">
-        <p class="lbl" style="margin-top:4px">Siapa guna phone ni?</p>
+        <p class="lbl" style="margin-top:4px">Siapa guna phone / iPad ni?</p>
         <div class="two"><button class="btn ghost ps" data-gwho="Syafiq" aria-pressed="false">Syafiq</button><button class="btn ghost pm" data-gwho="Mira" aria-pressed="false">Mira</button></div>
         <div class="two"><button class="btn ghost" data-gwho="Maliq" aria-pressed="false">Maliq</button><button class="btn ghost" data-gwho="Musa" aria-pressed="false">Musa</button></div>
-        <button class="btn" id="gGo">Masuk</button></div>`;
+        <button class="btn" id="gGo">${sw ? 'Tukar' : 'Masuk'}</button>${sw ? '<button class="btn ghost" id="gNo">Batal</button>' : ''}</div>`;
       document.body.appendChild(box);
       ['click', 'change', 'input', 'keydown', 'focusout'].forEach(t => box.addEventListener(t, e => e.stopPropagation()));   // jangan sampai ke pengendali app
       let fresh = false, who = WHO;
@@ -261,6 +266,7 @@
         b.onclick = () => { who = b.dataset.gwho; box.querySelectorAll('[data-gwho]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); };
       });
       const msg = t => { document.getElementById('gMsg').textContent = t; };
+      if (sw) document.getElementById('gNo').onclick = () => { box.remove(); resolve(); };
       call('hello', {}, { noAuth: true }).then(j => { if (!j.hasCode) { fresh = true; msg('Kali pertama: cipta kod rahsia keluarga (sekurang-kurangnya 6 aksara). Syafiq guna kod yang sama.'); document.getElementById('gGo').textContent = 'Cipta kod'; } }).catch(() => {});
       const go = async () => {
         const v = document.getElementById('gCode').value.trim();
@@ -282,20 +288,49 @@
             try { await caches.delete('hs-img'); } catch (e) {}   // gambar akaun lama
             return location.reload();
           }
+          if (sw) { try { localStorage.setItem('main', 'home'); } catch (e) {} return location.reload(); }
           box.remove(); tellSw(); resolve();
-        } catch (e) { CODE = ''; msg(e.code === 'unavailable' ? 'Tiada internet. Cuba lagi.' : 'Kod salah. Cuba lagi.'); }
+        } catch (e) { if (!sw) CODE = ''; msg(e.code === 'unavailable' ? 'Tiada internet. Cuba lagi.' : 'Kod salah. Cuba lagi.'); }
       };
       document.getElementById('gGo').onclick = go;
       document.getElementById('gCode').onkeydown = e => { if (e.key === 'Enter') go(); };
     });
   }
 
+  /* ---------------- loader data pertama ---------------- */
+  async function muatPertama() {
+    const el = document.createElement('div'); el.id = 'hsld'; el.className = 'card'; el.setAttribute('role', 'status');
+    const app = document.getElementById('app'); app.parentNode.insertBefore(el, app); document.body.classList.add('hsload');
+    let t0 = Date.now(), wake = null, kira = 0;
+    const pct = () => Math.min(95, Math.round(95 * (1 - Math.exp(-(Date.now() - t0) / 4000))));   // anggaran: biasa 3-7 saat
+    const tunggu = () => { el.innerHTML = `<div class="hsld-h"><i class="hsld-s" aria-hidden="true"></i><b>Ambil data keluarga</b><span id="hsldP">0%</span></div><div class="bar"><i id="hsldB" style="width:0%"></i></div><p class="note" id="hsldN">Sekejap ya.</p>`; };
+    const tick = setInterval(() => { const p = document.getElementById('hsldP'); if (!p) return; const v = pct(); p.textContent = v + '%'; document.getElementById('hsldB').style.width = v + '%'; if (Date.now() - t0 > 10000) document.getElementById('hsldN').textContent = 'Lambat sikit dari biasa. Masih mencuba.'; }, 200);
+    for (;;) {
+      t0 = Date.now(); tunggu();
+      if (await pull()) break;
+      const off = !navigator.onLine;
+      let s = 10;
+      el.innerHTML = `<div class="hsld-h"><b>${off ? 'Tiada internet' : 'Data belum sampai'}</b></div><p class="note">${off ? 'Semak WiFi.' : 'Sambungan terputus atau terlalu lambat.'} Data keluarga selamat. Cuba semula sendiri dalam <span id="hsldC">${s}</span> saat.</p><button type="button" class="btn" id="hsldR">Cuba lagi</button><button type="button" class="btn ghost" data-tukar="1">Akaun: ${WHO} · Tukar akaun</button>`;
+      await new Promise(res => {
+        wake = res; document.getElementById('hsldR').onclick = e => { e.stopPropagation(); res(); };
+        window.addEventListener('online', res, { once: true });
+        kira = setInterval(() => { document.getElementById('hsldC').textContent = --s; if (s <= 0) res(); }, 1000);
+      });
+      clearInterval(kira); window.removeEventListener('online', wake);
+    }
+    clearInterval(tick); el.remove(); document.body.classList.remove('hsload');
+  }
+
   window.HS = {
     async ready() {
       await gate();
       if (Object.keys(cache).length) { ready = true; pull(); return; }   // buka laju dari salinan dalam phone
-      await pull(); ready = true;
+      /* 14 Dis 2026: tiada salinan dalam phone = tunggu data betul-betul sampai (loader + cuba semula). Dulu gagal sekali pun app terus
+         "siap" dengan Home kosong, dan simpanan automatik dibina atas data kosong. */
+      since = 0; Object.keys(ver).forEach(k => delete ver[k]);
+      await muatPertama(); ready = true;
     },
+    tukar: () => { if (!document.querySelector('.gate')) gate(true); },
     lock() { lsSet('code', ''); location.reload(); },
     pullNow: () => pull(),   // 30 Nov 2026: belajar.js tarik data cepat semasa tunggu jawapan Cikgu Hero
     who: () => PV || WHO,
