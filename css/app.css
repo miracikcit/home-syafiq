@@ -2886,3 +2886,8 @@ body.hsload #app, body.hsload #editBtn, body.hsload #netpill{display:none!import
 #rpop .evpbox{padding-bottom:0}
 .rpbar{position:sticky;bottom:0;z-index:2;margin:14px -16px 0;border-radius:0 0 0 0;border-width:1px 0 0;padding:8px 10px calc(10px);background:var(--card,#fff)}
 .rpinfo .rplink{font-size:13.5px;white-space:nowrap}
+/* 15 Dis 2026 v2: gambar besar kiri + cara masak bawahnya; kanan = info + bahan */
+.rptop{grid-template-columns:1fr 1fr;align-items:start}
+.rpL,.rpR{display:flex;flex-direction:column;gap:12px;min-width:0}
+.rpinfo{padding-right:34px}
+.rpinfo .rplink{margin:4px -34px 0 0}
