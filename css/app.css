@@ -2843,3 +2843,15 @@ body.hsload #app, body.hsload #editBtn, body.hsload #netpill{display:none!import
 .kmsk .skurg{color:#d8433b;font-weight:600}
 .kmsk .sktx{font-size:13.5px;line-height:1.45;margin:4px 2px 8px;white-space:normal;word-break:break-word}
 .kmsk .skim{display:block;max-width:100%;border-radius:10px;margin:4px 0 8px}
+/* 15 Dis 2026: Menu minggu ini = grid thumbnail (weekCard more.js) */
+.wkgrid{margin-top:8px; gap:8px}
+.wkt{position:relative; min-width:0}
+.wkt .ttile{width:100%; aspect-ratio:1/1.05; border-radius:16px}
+.wkt.wide{grid-column:1/-1} .wkt.wide .ttile{aspect-ratio:2/1.05}
+.wkt.now .ttile,.wkt.now.kos{outline:2px solid var(--ink); outline-offset:2px}
+.wkt.past{opacity:.55}
+.wkt .rtile b{font-size:12.5px}
+.wksw{position:absolute; top:6px; right:6px; font-size:10px; padding:3px 9px; border-radius:99px; border:0; background:rgba(255,255,255,.88); color:#2E2723; box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.wkt.kos{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; aspect-ratio:1/1.05; border:1.5px dashed var(--edge); border-radius:16px; padding:28px 8px 10px}
+.wkt.kos.wide{aspect-ratio:auto; min-height:110px}
+.wkt.kos .tst{position:absolute; top:8px; left:8px; font-size:9px; letter-spacing:.12em; text-transform:uppercase; background:var(--glass2); border-radius:99px; padding:2px 8px}

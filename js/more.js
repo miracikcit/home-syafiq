@@ -225,7 +225,7 @@ const mThumb=(o,sz)=>o&&o.img?rimg(o.img,'mimg'):`<span class="mdood">${wfood(o?
 const mNames=w=>w.map(id=>`<span class="who2 ${PC[id]||''}">${esc(pname(id))}</span>`).join('');
 /* 29 Nov 2026: tetapkan menu (tekan "Jadi menu" atau undi tutup pukul 5 petang). Tanda tracker makan, dan bahan resepi
    yang tiada di rumah (bukan pantry, bukan bahan asas dapur) masuk Checklist sebagai "Beli: ...". */
-const MCLOSE=17,WSTAPLE=/^(air|ais|garam|gula|minyak|serbuk|kicap|sos|cuka|tepung|perasa|ajinomoto|rempah|lada hitam|lada sulah|stok|kiub|majerin|mentega)/i;
+const MCLOSE=17,WSTAPLE=/^(air|ais|garam|gula|minyak|serbuk|kicap|sos|cuka|tepung|perasa|ajinomoto|rempah|lada hitam|lada sulah|stok|kiub|majerin|mentega|bawang (besar|putih|merah|kecil|holland|kuning)|halia|beras|nasi|madu|mirin|sake|arak|bijan|lada putih)/i;   // 15 Dis: bahan asas dapur tak masuk senarai beli
 const ingQ=q=>String(q||'').replace(/^[\s'"`\-–]+|[\s'"`\-–]+$/g,'');   // sukatan kosong kadang datang sebagai '' atau -
 function mGroc(x){const pan=menuDoc().pantry||[],C=S.lists.checklist=S.lists.checklist||{title:'Checklist',items:[]};C.items=C.items||[];let n=0;
   const n0=C.items.length;C.items=C.items.filter(z=>!(z.am===TODAY&&!z.done));const gone=C.items.length!==n0;   // tukar menu hari sama: buang barang auto menu tadi yang belum ditick
@@ -498,17 +498,21 @@ function weekSwap(D,i){const w=D.week;if(!w)return;const pool=cookable(D),cur=w.
 function weekCard(D){const pool=cookable(D),w=D.week&&D.week.start===weekStartIso()?D.week:null,wk=wWeek();
   if(pool.length<3)return`<div class="card per"><span class="stk s1">${wfood('nasi',42)}</span><div class="head"><h2>Menu minggu ini</h2></div>${wparade('mee,sup,ayam,sayur,kek')}<p class="note">Tambah sekurang-kurangnya 3 resepi dalam buku resepi, dan app akan cadang menu seminggu yang kongsi bahan supaya tak membazir.</p></div>`;
   if(!w)return`<div class="card per"><span class="stk s1">${wfood('nasi',42)}</span><div class="head"><h2>Menu minggu ini</h2><button class="sedit" data-wkgen="1">Cadang menu</button></div>${wparade('mee,sup,ayam,sayur,kek')}<p class="note">Belum ada menu untuk minggu ni. Tekan Cadang menu.</p></div>`;
-  return`<div class="card per"><span class="stk s1">${wfood('nasi',42)}</span><div class="head"><h2>Menu minggu ini</h2><button class="sedit" data-wkgen="1">Cadang semula</button></div>${wrow('pot,heart,star,chef,flower')}`+
-   wk.map((d,i)=>{const n=w.names[i],x=pool.find(z=>z.n===n),td=iso(d)===TODAY;return`<div class="row wkr ${td?'now':''}"><span class="wkd">${DAYS[d.getDay()].slice(0,3)}<b>${d.getDate()}</b></span>${n?wfood(n+' '+((x||{}).cat||''),34):''}<span class="nm"><span class="cute">${n?esc(n):'kosong'}</span>${x&&!x.c?'<small>resepi baru</small>':''}</span><button class="sedit" data-wkswap="${i}">Tukar</button></div>`}).join('')+
-   `<p class="note">Dipilih supaya bahan segar dikongsi antara resepi, ada resepi baru, dan tak ulang minggu lepas. Dikira dalam app, tiada token.</p></div>`}
+  /* 15 Dis 2026 (Mira): grid thumbnail, tekan = pop-out resepi; hari lepas yang kosong disorok; ganjil = tile akhir penuh lebar. */
+  const T=wk.map((d,i)=>({d,i,n:w.names[i]})).filter(t=>t.n||iso(t.d)>=TODAY);
+  return`<div class="card per"><span class="stk s1">${wfood('nasi',42)}</span><div class="head"><h2>Menu minggu ini</h2><button class="sedit" data-wkgen="1">Cadang semula</button></div><div class="tgrid wkgrid">`+
+   T.map((t,j)=>{const{d,i,n}=t,k=(D.items||[]).findIndex(z=>z.n===n),x=k>=0?D.items[k]:null,td=iso(d)===TODAY,past=iso(d)<TODAY,cls=`wkt${td?' now':''}${past?' past':''}${T.length%2&&j===T.length-1?' wide':''}`,day=`<span class="tst">${DAYS[d.getDay()].slice(0,3)} ${d.getDate()}${td?' · hari ni':''}</span>`;
+     if(!n)return`<div class="${cls} kos"><span class="tst">${DAYS[d.getDay()].slice(0,3)} ${d.getDate()}${td?' · hari ni':''}</span><span class="cute">kosong</span><button class="sedit" data-wkswap="${i}">Pilih menu</button></div>`;
+     return`<div class="${cls}"><button class="ttile rtile" ${x?`data-rpop="${k}"`:''} style="background:${WCOVER[i%4]}" aria-label="Buka ${esc(n)}">${x&&rimg(x.img,'cimg')||`<span class="rnop">${wstk(['sparkle','heart','star','flower'][i%4])}</span><span class="rfood">${wfood(n+' '+((x||{}).cat||''),62)}</span>`}${day}<span class="tnm"><b>${esc(n)}</b><small>${x&&!x.c?'resepi baru':esc((x||{}).cat||'')}</small></span></button><button class="wksw" data-wkswap="${i}" aria-label="Tukar menu ${esc(DAYS[d.getDay()])}">Tukar</button></div>`}).join('')+
+   `</div><p class="note">Tekan gambar untuk buka resepi. Dipilih supaya bahan segar dikongsi antara resepi dan tak ulang minggu lepas. Dikira dalam app, tiada token.</p></div>`}
 function groceryList(D){const w=D.week&&D.week.start===weekStartIso()?D.week:null;if(!w)return[];const pool=cookable(D),m={},pan=D.pantry||[];
-  w.names.forEach(n=>{const x=pool.find(z=>z.n===n);if(!x)return;(x.ing||[]).forEach(g=>{const k=ingKey(g.n);if(!k)return;const e=m[k]=m[k]||{k,name:g.n,qs:[],rc:new Set(),p:false};if(g.q)e.qs.push(g.q);e.rc.add(x.n);e.p=e.p||!!g.p||WFRESH.test(g.n)})});
+  w.names.forEach(n=>{const x=pool.find(z=>z.n===n);if(!x)return;(x.ing||[]).forEach(g=>{const k=ingKey(g.n);if(!k||WSTAPLE.test(String(g.n||'').trim()))return;const e=m[k]=m[k]||{k,name:g.n,qs:[],rc:new Set(),p:false};if(g.q)e.qs.push(g.q);e.rc.add(x.n);e.p=e.p||!!g.p||WFRESH.test(g.n)})});
   return Object.values(m).map(e=>({k:e.k,p:e.p,n:e.rc.size,have:pan.includes(e.k),label:e.name.replace(/^\s*[0-9½¼¾\/.]+\s*(g|kg|ml|biji|ulas|batang|cawan|sudu besar|sudu kecil|sudu teh|sudu makan|helai|keping|ekor|ikat|tin)?\s*/i,'').replace(/^./,c=>c.toUpperCase())+(e.qs.length?' ('+e.qs.join(' + ')+')':'')})).sort((a,b)=>(b.p-a.p)||a.label.localeCompare(b.label))}
 function groceryCard(D){const G=groceryList(D);if(!G.length)return'';const need=G.filter(g=>!g.have),have=G.filter(g=>g.have);
   return`<div class="card per"><span class="stk s1">${wfood('sayur',42)}</span><span class="stk s2">${wstk('heart')}</span><div class="head"><h2>Barang dapur minggu ini</h2><button class="sedit" data-grocery="1">Masuk Checklist</button></div>`+
    need.map(g=>`<div class="row"><span class="nm">${esc(g.label)}<small>${g.p?'segar · ':''}${g.n>1?'guna dalam '+g.n+' resepi':g.p?'guna sekali sahaja minggu ni':'1 resepi'}</small></span><button class="sedit" data-pantry="${esc(g.k)}">Dah ada</button></div>`).join('')+
    (have.length?`<p class="dayh">Sentiasa ada di rumah</p><div class="ings">${have.map(g=>`<button class="sedit" data-pantry="${esc(g.k)}">${esc(g.label)} ×</button>`).join('')}</div>`:'')+
-   `<p class="note">Bahan segar yang "guna sekali sahaja" mungkin berlebih. Tekan Tukar pada menu untuk cari resepi yang guna bahan sama.</p></div>`}
+   `<p class="note">Bahan asas dapur (bawang, halia, kicap, sos, minyak, beras) tak disenaraikan. Bahan segar yang "guna sekali sahaja" mungkin berlebih. Tekan Tukar pada menu untuk cari resepi yang guna bahan sama.</p></div>`}
 
 
 /* ================= Buku resepi dari link (27 Nov 2026) =================
