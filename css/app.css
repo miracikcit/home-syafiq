@@ -2838,3 +2838,8 @@ body.hsload #app, body.hsload #editBtn, body.hsload #netpill{display:none!import
 .hsld-s{width:18px; height:18px; flex:none; border-radius:50%; border:2.5px solid var(--hair); border-top-color:var(--ink); animation:hsldsp .8s linear infinite}
 @keyframes hsldsp{to{transform:rotate(360deg)}}
 .aksw .pvb{min-height:34px}
+/* Info Sekolah (15 Dis 2026): kad Kids › Maliq › Hari ni */
+.kmsk .skdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d8433b;margin-right:6px;vertical-align:2px}
+.kmsk .skurg{color:#d8433b;font-weight:600}
+.kmsk .sktx{font-size:13.5px;line-height:1.45;margin:4px 2px 8px;white-space:normal;word-break:break-word}
+.kmsk .skim{display:block;max-width:100%;border-radius:10px;margin:4px 0 8px}

@@ -15,7 +15,8 @@ function kidsItems(id){if(wkid()||!S.ready)return[];const out=[],add=(n,l,g)=>{i
     const M=typeof hpModel==='function'?hpModel():null;if(M){add(M.pend.length,'tick Hero Points','hptr');add(Object.keys(M.H.cl).filter(k=>!(D.given||{})[k]).length,'claim hadiah','hptr')}
     if(typeof apPend==='function')add(apPend().length,'uji A+','apmini');
     const wh=(WL()['p-maliq-cj']||{}).wh||{};add(Object.keys(wh).filter(d=>!(D.whg||{})[d]).length,'hadiah roda','cjpar');
-    if(typeof bkAttn==='function')add(bkAttn(),'Mama perlu semak (buku)','bkmama');}
+    if(typeof bkAttn==='function')add(bkAttn(),'Mama perlu semak (buku)','bkmama');
+    add(skNew().length,'info sekolah baru','sekolah');}
   const P=WL()['p-'+id];if(P&&P.wal){const w=kwW(id),seen=(w.seen||{})[wme()]||0;add(Object.values(w.log).filter(l=>(l.at||0)>seen).length,'belanja baru','kidwal');if(w.daily>0&&kwBal(w)<w.daily*3)add(1,'baki duit belanja rendah','kidwal')}
   return out}
 const kidsAttn=id=>kidsItems(id).reduce((a,x)=>a+x[0],0);
@@ -27,7 +28,7 @@ function kidsAva(id){const p=FM(id),fx=typeof fxToday==='function'?fxToday(id):n
  * Jadual: slot sekarang + seterusnya, jadual penuh di belakang satu butang. Laporan dikira dari rekod sedia ada (0 token): p-maliq-kata log, p-maliq-bkx r, p-maliq-help.
  * data-ck kad lama dikekalkan (sasaran pil Perlu perhatian, susunan Mira dalam layout.js). Tablet Maliq tak berubah. */
 const KM_T=[['hari','Hari ni'],['lap','Laporan'],['pts','Points'],['bel','Belajar'],['urus','Urus']];
-const KM_GO={rskid:'bel',cjpar:'hari',cjhelp:'hari',hptr:'pts',apmini:'hari',bkmama:'hari',kidwal:'urus'};
+const KM_GO={sekolah:'hari',rskid:'bel',cjpar:'hari',cjhelp:'hari',hptr:'pts',apmini:'hari',bkmama:'hari',kidwal:'urus'};
 const kmOp=k=>!!(S.open&&S.open['km'+k]);
 /* baris seragam 44 px: ic petak, tajuk, satu baris kecil, lencana, hujung (butang / chevron). body = isi bila dibuka (data-kmo) */
 function kmRow(o){const op=o.k&&kmOp(o.k),tag=o.k||o.at?'button':'div',at=o.k?` data-kmo="${o.k}" aria-expanded="${op}"`:o.at?' '+o.at:'';
@@ -52,8 +53,24 @@ function vKids(){if(!S.ready)return wait();const id=KIDS.includes(S.kid)?S.kid:'
   const t=KM_T.some(x=>x[0]===S.kmt)?S.kmt:'hari',na=kidsAttn('maliq');
   h+=kmTop(id)+`<div class="kmtabs layx" role="tablist">${KM_T.map(x=>`<button role="tab" data-kmt="${x[0]}" aria-selected="${x[0]===t}">${x[1]}${x[0]==='hari'&&na?` <i class="kmn">${na}</i>`:''}</button>`).join('')}</div>`;
   return h+(t==='lap'?kmLap():t==='pts'?kmPts():t==='bel'?kmBel():t==='urus'?kmUrus(id):kmHari())}
+/* ---------- Info Sekolah (15 Dis 2026, Mira lulus): info group kelas Maliq (Telegram + WhatsApp) ----------
+ * Mac mini sekolah.py tulis well/sekolah-maliq {items:[{id,src tg|wa,g,t (saat),k segera|penting|biasa,s ringkasan,x teks asal,im gambar Drive,ev [id acara],wi}],tg:{ok,err,t},wa:{t}}.
+ * Tablet anak tak boleh baca (kidRead). Dah baca = well/sekolah-baca {<mira|syafiq>: saat}. Acara bertarikh masuk events/ tentative (kad 2 minggu, butang Confirm). 0 token dalam app. */
+const skDoc=()=>WL()['sekolah-maliq']||null;
+const skSeen=()=>+((WL()['sekolah-baca']||{})[wme()]||0);
+const skNew=()=>{const D=skDoc();return D?(D.items||[]).filter(x=>x.t>skSeen()&&(x.k==='segera'||x.k==='penting')):[]};
+const skWhen=t=>{const d=new Date(t*1e3),n=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),dd=Math.round((new Date(n.toDateString())-new Date(d.toDateString()))/864e5);return(dd===0?'Hari ni':dd===1?'Semalam':esc(dm(d)))+' '+hm};
+function kmSekolah(){const D=skDoc();if(!D)return'';const seen=skSeen(),wk=Date.now()/1e3-7*86400;
+  const all=(D.items||[]).filter(x=>x.t>wk||(x.k==='segera'&&x.t>seen)),full=kmOp('skall'),nw=skNew().length;
+  const st=D.tg&&!D.tg.ok?`<p class="note kmnote">⚠️ Telegram belum disambung di Mac mini${D.tg.err&&!/login/.test(D.tg.err)?' ('+esc(D.tg.err)+')':''}.</p>`:'';
+  const rows=(full?all:all.slice(0,5)).map(x=>{const u=x.t>seen&&x.k!=='biasa',ic=x.k==='segera'?'❗':x.src==='tg'?'TG':'WA';
+    const body=(x.x?`<p class="sktx">${esc(x.x).replace(/\n/g,'<br>')}</p>`:'')+(x.im?`<img class="skim" src="blob/${encodeURIComponent(x.im)}" alt="Poster" loading="lazy">`:'')+(x.ev&&x.ev.length?`<p class="note">📅 Masuk kalendar sebagai tentative (${x.ev.length}). Tekan Confirm dalam kad 2 minggu di Home.</p>`:'')+(x.wi?'<p class="note">Gambar dari WhatsApp tak dibaca. Buka WhatsApp untuk tengok.</p>':'');
+    return kmRow({ic,t:(u?'<i class="skdot"></i>':'')+esc(x.s),s:`${x.src==='tg'?'Telegram':'WhatsApp'}${x.g?' · '+esc(x.g):''} · ${skWhen(x.t)}${x.k==='segera'?' · <b class="skurg">perlu buat</b>':''}`,k:'sk'+x.id,body:body||'<p class="note">Tiada teks asal.</p>'})}).join('');
+  const h=`🏫 Info Sekolah${nw?` <i class="kmn">${nw}</i>`:''}${nw?`<button class="kmlk" data-skread="1">✓ Dah baca</button>`:''}`;
+  const more=all.length>5?`<button class="kmmore" data-kmo="skall">${full?'Tunjuk 5 sahaja ⌃':'Tengok semua 7 hari ('+all.length+') ›'}</button>`:'';
+  return kmCard('sekolah',h,(rows||`<p class="note kmnote">Tiada info kelas 7 hari lepas.</p>`)+more+st,'kmsk kmwrap')}
 /* ---------- Hari ni ---------- */
-function kmHari(){let h='';const ok=typeof cjD==='function'&&cjSync()!==false&&cjD();
+function kmHari(){let h=skNew().length?kmSekolah():'';const ok=typeof cjD==='function'&&cjSync()!==false&&cjD();   /* info sekolah belum dibaca = paling atas */
   if(ok){const p=cjPend();if(p.length)h+=kmCard('cjpar',`Tunggu sahkan · ${p.length}${p.length>1?`<button class="kmlk" data-cj="okall">✓ Sahkan semua</button>`:''}`,cjPendRows(p),'kmsah')}
   /* Maliq perlukan Mama: kad sedia ada (minta tolong, kata Maliq, uji A+) + baris pendek untuk benda di tab lain */
   const C=ok?cjD():null,vd=C?(cjToday()<C.start?C.start:cjToday()>C.end?C.end:cjToday()):'',D=hpDoc()||{};let m='';
@@ -62,6 +79,7 @@ function kmHari(){let h='';const ok=typeof cjD==='function'&&cjSync()!==false&&c
   kidsItems('maliq').filter(x=>['hptr','rskid','kidwal'].includes(x[2])).forEach(x=>m+=kmRow({ic:x[2]==='kidwal'?'RM':x[2]==='rskid'?'🍳':'★',t:x[0]+' '+esc(x[1]),at:`data-kgo="${x[2]}"`}));
   h+=kmCard('kmmama','Maliq perlukan Mama',m,'kmnest');
   h+=typeof bkMama==='function'?bkMama():'';
+  if(!skNew().length)h+=kmSekolah();
   if(C){const d=cjToday(),L=cjDay(vd),fr=!!(C.free||{})[vd],nw=new Date(),mn=nw.getHours()*60+nw.getMinutes();
     let i=vd===d?L.reduce((a,b,j)=>cjMin(b.t)<=mn?j:a,-1):-1;if(i<0)i=0;
     const full=kmOp('jd'),show=fr?[]:full?L:L.slice(i,i+2);
@@ -69,7 +87,7 @@ function kmHari(){let h='';const ok=typeof cjD==='function'&&cjSync()!==false&&c
     if(!fr&&L.length>2)b+=`<button class="kmmore" data-kmo="jd">${full?'Tutup jadual penuh':'Tengok jadual penuh ('+L.length+' slot)'} ${full?'⌃':'›'}</button>`;
     const tm=cjAddD(d<C.start?cjAddD(C.start,-1):d,1),bh=(C.bh||{})[tm];if(bh&&cjOn(tm)&&!(C.free||{})[tm])b+=`<p class="cjbh">🧺 Bahan Misi Tema ${tm===cjAddD(d,1)?'esok':esc(fmtD(tm))}: <b>${esc(bh)}</b></p>`;
     h+=kmCard('cjjd',`${vd===d?'Jadual hari ni':'Jadual '+esc(fmtD(vd))} · ${cjDayPts(vd)} / ${cjMax(vd)}<button class="kmlk" data-cj="ed">${CJ.ed?'Tutup':'Ubah'}</button>`,b,'kmjd')+(CJ.ed?cjEditor():'')}
-  if(!h.includes('kmsah')&&!m&&!h.includes('bkmama'))h=`<div class="card km kidsatt ok"><p>✓ Tiada apa yang perlu perhatian untuk Maliq sekarang.</p></div>`+h;
+  if(!h.includes('kmsah')&&!m&&!h.includes('bkmama')&&!skNew().length)h=`<div class="card km kidsatt ok"><p>✓ Tiada apa yang perlu perhatian untuk Maliq sekarang.</p></div>`+h;
   return h}
 /* ---------- Points ---------- */
 function kmPts(){const M=typeof hpModel==='function'?hpModel():null;if(!M)return`<div class="card km"><p class="note">Hero Points belum dimulakan.</p></div>`;
@@ -178,6 +196,7 @@ function kidsClick(b,d){
   if(d.kmt){S.kmt=d.kmt;try{localStorage.setItem('kmt',d.kmt)}catch(_){}window.scrollTo(0,0);render(true);return true}
   if(d.kmo){const k='km'+d.kmo;S.open[k]=!S.open[k];if(d.kmo==='hptr'&&typeof CJ!=='undefined')CJ.dk.hptr=S.open[k];render(true);return true}
   if(d.klp){S.klp=d.klp;render(true);return true}
+  if(d.skread){const D=skDoc(),t=Math.max(0,...((D&&D.items)||[]).map(x=>x.t)),B=WL()['sekolah-baca']=Object.assign({},WL()['sekolah-baca']||{});B[wme()]=Math.max(t,Math.floor(Date.now()/1e3));save('well','sekolah-baca');render(true);return true}
   if(d.kap){S.kap=S.kap===d.kap?'':d.kap;render(true);return true}
   if(d.kgo!=null){const g=d.kgo;if(KM_GO[g]){S.kmt=KM_GO[g];if(g==='hptr')S.open.kmhptr=true;if(g==='kidwal')S.open.kmwal=true}if(g==='hptr'&&typeof CJ!=='undefined')CJ.dk.hptr=true;render(true);setTimeout(()=>{const el=document.querySelector('[data-ck="'+g+'"]');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60);return true}
   if(d.kid){S.kid=d.kid;try{localStorage.setItem('kid',d.kid)}catch(_){}window.scrollTo(0,0);render(true);return true}
