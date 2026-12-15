@@ -488,26 +488,32 @@ function more2Click(b,d,R,v,num,who){
 const WFRESH=/kobis|kubis|sawi|bayam|kangkung|selada|tomato|timun|lobak|kacang (panjang|buncis|pis)|buncis|terung|brokoli|kembang kol|bendi|cendawan|enoki|shiitake|shimeji|tauge|daun|salad|santan|krim|tauhu|tofu|tempe|susu|keju|cheese|yogurt|avokado|cili (padi|api|merah|hijau)|lada benggala|capsicum|zucchini|zukini|kentang|labu|peria|petola|jagung manis|limau|serai|kesum|kantan|petai|kimchi/i,
   WMEAT=/ayam|daging|lembu|kambing|ikan|udang|sotong|kerang|ketam|tuna|salmon|siakap|kembong|tenggiri|sosej|bebola|kek ikan|bacon|ham\b/i;
 const ingKey=n=>String(n||'').toLowerCase().replace(/[0-9½¼¾\/.,()+-]/g,' ').replace(/\b(biji|sudu|besar|kecil|teh|makan|cawan|gram|g|kg|ml|liter|l|ulas|batang|helai|keping|ekor|inci|ikat|tin|paket|peket|sedikit|secukup|rasa|segar|dihiris|dicincang|dipotong|ditumbuk|kisar|dan|atau|untuk|yang)\b/g,' ').replace(/\s+/g,' ').trim().split(' ').slice(0,2).join(' ');
-const freshKeys=x=>[...new Set((x.ing||[]).filter(g=>WFRESH.test(g.n)&&!WMEAT.test(g.n)).map(g=>ingKey(g.n)).filter(Boolean))];
+/* 15 Dis 2026 (Mira, kali 2): bahan dikongsi = SAYUR + KEJU sahaja (susah beli sikit). Santan / krim / susu dijual pek kecil, tak dikira. */
+const WSHARE=/kobis|kubis|sawi|bayam|kangkung|selada|tomato|timun|lobak|kacang (panjang|buncis|pis)|buncis|terung|brokoli|kembang kol|bendi|cendawan|enoki|shiitake|shimeji|tauge|daun (bawang|ketumbar|kari|kesum|sup|selasih|limau)|ketumbar|pasli|parsli|parsley|salad|lettuce|cili (padi|api|merah|hijau)|lada benggala|capsicum|paprika segar|zucchini|zukini|kentang|keledek|labu|peria|petola|jagung manis|serai|kesum|kantan|petai|avokado|keju|cheese|mozzarella|cheddar|parmesan/i;
+const freshKeys=x=>[...new Set((x.ing||[]).filter(g=>WSHARE.test(g.n)&&!WMEAT.test(g.n)&&!/serbuk|kering|sos |pes /i.test(g.n)).map(g=>ingKey(g.n)).filter(Boolean))];
 const weekStartIso=()=>iso(wWeek()[0]);
 const cookable=D=>(D.items||[]).filter(x=>x.n&&x.cat!=='Makan luar');
-/* 15 Dis 2026 (Mira): menu minggu = masakan Melayu, Western dan Fusion (ketiga-tiga mesti ada), SATU hari mee / pasta,
-   hari lain nasi atau lauk dengan nasi; bahan cepat rosak dikongsi (freshKeys). Bukan sarapan, snek, kuih, roti, meal prep. */
+/* 15 Dis 2026 (Mira, kali 2): SETIAP hari jenis masakan berlainan (tiada dua hari sama jenis dalam seminggu bila resepi cukup,
+   tak pernah berturut-turut); Melayu, Western dan Fusion mesti ada. SATU hari mee / pasta, hari lain nasi / lauk dengan nasi.
+   Bahan dikongsi = sayur + keju (freshKeys). Bukan sarapan, snek, kuih, roti, meal prep. */
 const WNOOD=/\b(mee|mi|maggi|pasta|spaghetti|makaroni|macaroni|udon|ramen|kuey ?teow|bihun|laksa|lasagna|fettuccine|penne|soba|tteokbokki)\b/i,
-  WNOTMAIN=/nugget|burger|wrap|roti|bagel|muffin|pizza|piza|pankek|pancake|waffle|biskut|keropok|\boat|\bbar\b|kek|brownie|aiskrim|puding|\bsos\b|\bstok|kiub|meal prep|jeruk|sambal belacan|\bair\b|\bdip\b|keripik|toast|sandwich|ciabatta|quiche|hash brown|hot pocket|taco|luncheon|\bham\b|telur (rebus|rendam|perap)|minyak|perapan|\bpes\b|hirisan|dumpling|sous vide|kentang (air fryer|baby)/i,
-  wCuis=x=>{const j=String(x.jenis||'');return/melayu/i.test(j)?'Melayu':/western|barat/i.test(j)?'Western':/fusion/i.test(j)?'Fusion':''},
-  wDinner=D=>cookable(D).filter(x=>!['Kuih & manis','Anak-anak'].includes(x.cat)&&!WNOTMAIN.test(x.n)&&wCuis(x)),
+  WNOTMAIN=/nugget|burger|wrap|roti|bagel|muffin|pizza|piza|pankek|pancake|waffle|biskut|keropok|\boat|\bbar\b|kek|brownie|aiskrim|puding|\bsos\b|\bstok|kiub|meal prep|jeruk|sambal belacan|\bair\b|\bdip\b|keripik|toast|sandwich|ciabatta|quiche|hash brown|hot pocket|taco|luncheon|\bham\b|telur (rebus|rendam|perap)|minyak|perapan|\bpes\b|hirisan|dumpling|sous vide|kentang (air fryer|baby)|cawan|beku|freezer|kit\b|cube/i,
+  wCuis=x=>{const j=String((x||{}).jenis||'');return/fusion/i.test(j)?'Fusion':/melayu/i.test(j)&&!/cina/i.test(j)?'Melayu':/western|barat/i.test(j)?'Western':/korea/i.test(j)?'Korea':/jepun/i.test(j)?'Jepun':/cina/i.test(j)?'Cina':/thai/i.test(j)?'Thai':/arab|turki|timur tengah|mediterranean/i.test(j)?'Timur Tengah':/indian|india/i.test(j)?'India':/indonesia/i.test(j)?'Indonesia':''},
+  WMUST=['Melayu','Western','Fusion'],
+  wDinner=D=>cookable(D).filter(x=>!['Kuih & manis','Anak-anak'].includes(x.cat)&&!WNOTMAIN.test(x.n)&&wCuis(x)&&(x.ing||[]).length),
   wNood=x=>WNOOD.test(x.n);
 function weekScore(c,picks,prev){const have={};picks.forEach(p=>freshKeys(p).forEach(k=>have[k]=(have[k]||0)+1));let sh=0;freshKeys(c).forEach(k=>{if(have[k])sh+=have[k]%2?3:1});
-  const cu=wCuis(c),cs=picks.map(wCuis);return sh+(prev.includes(c.n)?-4:0)+(!c.c?1:0)+(cu&&!cs.includes(cu)?5:0)-(cs.filter(z=>z===cu).length>2?3:0)+Math.random()*.9}
+  const cu=wCuis(c),cs=picks.map(wCuis);return sh+(prev.includes(c.n)?-4:0)+(!c.c?1:0)-(cs.includes(cu)?20:0)+(WMUST.includes(cu)&&!cs.includes(cu)?6:0)+Math.random()*.9}
+function weekOrder(L){const out=[],rest=L.slice();while(rest.length){const last=out.length?wCuis(out[out.length-1]):'',k=rest.findIndex(x=>wCuis(x)!==last);out.push(rest.splice(k<0?0:k,1)[0])}return out}   // jenis sama tak berturut-turut
 function weekGen(D){const pool=wDinner(D),start=weekStartIso(),prev=D.week&&D.week.start!==start?(D.week.names||[]):(D.prevWeek||[]);
   if(D.week&&D.week.start!==start)D.prevWeek=D.week.names||[];
   const nood=pool.filter(wNood),rice=pool.filter(x=>!wNood(x)),fresh=nood.filter(x=>!prev.includes(x.n)),n0=(fresh.length?fresh:nood)[Math.floor(Math.random()*(fresh.length||nood.length))],picks=n0?[n0]:[];
   while(picks.length<7){const rest=rice.filter(x=>!picks.includes(x));if(!rest.length)break;picks.push(rest.map(c=>[weekScore(c,picks,prev),c]).sort((a,b)=>b[0]-a[0])[0][1])}
-  const r=picks.filter(x=>x!==n0).map(x=>x.n),at=Math.min(3,r.length);if(n0)r.splice(at,0,n0.n);   // mee / pasta di tengah minggu
-  D.week={start,names:r.concat(Array(7).fill('')).slice(0,7)}}
-function weekSwap(D,i){const w=D.week;if(!w)return;const pool=wDinner(D),old=pool.find(x=>x.n===w.names[i]),nd=old?wNood(old):!w.names.some(n=>{const x=pool.find(z=>z.n===n);return x&&wNood(x)}),
-    cur=w.names.filter((n,k)=>n&&k!==i),picks=pool.filter(x=>cur.includes(x.n)),rest=pool.filter(x=>!w.names.includes(x.n)&&wNood(x)===nd);
+  const r=weekOrder(picks.filter(x=>x!==n0)),at=Math.min(3,r.length);if(n0){let k=at;for(let j=0;j<=r.length;j++){const t=(at+j)%(r.length+1);if(wCuis(r[t-1])!==wCuis(n0)&&wCuis(r[t])!==wCuis(n0)){k=t;break}}r.splice(k,0,n0)}   // mee / pasta di tengah minggu
+  D.week={start,names:r.map(x=>x.n).concat(Array(7).fill('')).slice(0,7)}}
+function weekSwap(D,i){const w=D.week;if(!w)return;const pool=wDinner(D),f=n=>pool.find(x=>x.n===n),old=f(w.names[i]),nd=old?wNood(old):!w.names.some(n=>f(n)&&wNood(f(n))),
+    cur=w.names.filter((n,k)=>n&&k!==i),picks=cur.map(f).filter(Boolean),nb=[w.names[i-1],w.names[i+1]].map(f).filter(Boolean).map(wCuis),
+    rest=pool.filter(x=>!w.names.includes(x.n)&&wNood(x)===nd&&!nb.includes(wCuis(x)));
   if(!rest.length){toast('Tiada resepi lain yang sesuai dalam buku resepi.');return}
   w.names[i]=rest.map(c=>[weekScore(c,picks,D.prevWeek||[]),c]).sort((a,b)=>b[0]-a[0])[0][1].n}
 function weekCard(D){const pool=cookable(D),w=D.week&&D.week.start===weekStartIso()?D.week:null,wk=wWeek();
