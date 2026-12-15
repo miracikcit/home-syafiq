@@ -491,13 +491,24 @@ const ingKey=n=>String(n||'').toLowerCase().replace(/[0-9½¼¾\/.,()+-]/g,' ').
 const freshKeys=x=>[...new Set((x.ing||[]).filter(g=>WFRESH.test(g.n)&&!WMEAT.test(g.n)).map(g=>ingKey(g.n)).filter(Boolean))];
 const weekStartIso=()=>iso(wWeek()[0]);
 const cookable=D=>(D.items||[]).filter(x=>x.n&&x.cat!=='Makan luar');
-function weekScore(c,picks,prev){const have={};picks.forEach(p=>freshKeys(p).forEach(k=>have[k]=(have[k]||0)+1));let sh=0;freshKeys(c).forEach(k=>{if(have[k])sh+=have[k]%2?3:1});return sh+(prev.includes(c.n)?-4:0)+(!c.c?1:0)+Math.random()*.9}
-function weekGen(D){const pool=cookable(D),start=weekStartIso(),prev=D.week&&D.week.start!==start?(D.week.names||[]):(D.prevWeek||[]),picks=[],news=pool.filter(x=>!x.c&&!prev.includes(x.n));
+/* 15 Dis 2026 (Mira): menu minggu = masakan Melayu, Western dan Fusion (ketiga-tiga mesti ada), SATU hari mee / pasta,
+   hari lain nasi atau lauk dengan nasi; bahan cepat rosak dikongsi (freshKeys). Bukan sarapan, snek, kuih, roti, meal prep. */
+const WNOOD=/\b(mee|mi|maggi|pasta|spaghetti|makaroni|macaroni|udon|ramen|kuey ?teow|bihun|laksa|lasagna|fettuccine|penne|soba|tteokbokki)\b/i,
+  WNOTMAIN=/nugget|burger|wrap|roti|bagel|muffin|pizza|piza|pankek|pancake|waffle|biskut|keropok|\boat|\bbar\b|kek|brownie|aiskrim|puding|\bsos\b|\bstok|kiub|meal prep|jeruk|sambal belacan|\bair\b|\bdip\b|keripik|toast|sandwich|ciabatta|quiche|hash brown|hot pocket|taco|luncheon|\bham\b|telur (rebus|rendam|perap)|minyak|perapan|\bpes\b|hirisan|dumpling|sous vide|kentang (air fryer|baby)/i,
+  wCuis=x=>{const j=String(x.jenis||'');return/melayu/i.test(j)?'Melayu':/western|barat/i.test(j)?'Western':/fusion/i.test(j)?'Fusion':''},
+  wDinner=D=>cookable(D).filter(x=>!['Kuih & manis','Anak-anak'].includes(x.cat)&&!WNOTMAIN.test(x.n)&&wCuis(x)),
+  wNood=x=>WNOOD.test(x.n);
+function weekScore(c,picks,prev){const have={};picks.forEach(p=>freshKeys(p).forEach(k=>have[k]=(have[k]||0)+1));let sh=0;freshKeys(c).forEach(k=>{if(have[k])sh+=have[k]%2?3:1});
+  const cu=wCuis(c),cs=picks.map(wCuis);return sh+(prev.includes(c.n)?-4:0)+(!c.c?1:0)+(cu&&!cs.includes(cu)?5:0)-(cs.filter(z=>z===cu).length>2?3:0)+Math.random()*.9}
+function weekGen(D){const pool=wDinner(D),start=weekStartIso(),prev=D.week&&D.week.start!==start?(D.week.names||[]):(D.prevWeek||[]);
   if(D.week&&D.week.start!==start)D.prevWeek=D.week.names||[];
-  if(news.length)picks.push(news[Math.floor(Math.random()*news.length)]);
-  while(picks.length<Math.min(7,pool.length)){const rest=pool.filter(x=>!picks.includes(x));if(!rest.length)break;picks.push(rest.map(c=>[weekScore(c,picks,prev),c]).sort((a,b)=>b[0]-a[0])[0][1])}
-  D.week={start,names:picks.map(x=>x.n).concat(Array(7).fill('')).slice(0,7)}}
-function weekSwap(D,i){const w=D.week;if(!w)return;const pool=cookable(D),cur=w.names.filter((n,k)=>n&&k!==i),picks=pool.filter(x=>cur.includes(x.n)),rest=pool.filter(x=>!w.names.includes(x.n));if(!rest.length){toast('Tiada resepi lain dalam buku resepi.');return}
+  const nood=pool.filter(wNood),rice=pool.filter(x=>!wNood(x)),fresh=nood.filter(x=>!prev.includes(x.n)),n0=(fresh.length?fresh:nood)[Math.floor(Math.random()*(fresh.length||nood.length))],picks=n0?[n0]:[];
+  while(picks.length<7){const rest=rice.filter(x=>!picks.includes(x));if(!rest.length)break;picks.push(rest.map(c=>[weekScore(c,picks,prev),c]).sort((a,b)=>b[0]-a[0])[0][1])}
+  const r=picks.filter(x=>x!==n0).map(x=>x.n),at=Math.min(3,r.length);if(n0)r.splice(at,0,n0.n);   // mee / pasta di tengah minggu
+  D.week={start,names:r.concat(Array(7).fill('')).slice(0,7)}}
+function weekSwap(D,i){const w=D.week;if(!w)return;const pool=wDinner(D),old=pool.find(x=>x.n===w.names[i]),nd=old?wNood(old):!w.names.some(n=>{const x=pool.find(z=>z.n===n);return x&&wNood(x)}),
+    cur=w.names.filter((n,k)=>n&&k!==i),picks=pool.filter(x=>cur.includes(x.n)),rest=pool.filter(x=>!w.names.includes(x.n)&&wNood(x)===nd);
+  if(!rest.length){toast('Tiada resepi lain yang sesuai dalam buku resepi.');return}
   w.names[i]=rest.map(c=>[weekScore(c,picks,D.prevWeek||[]),c]).sort((a,b)=>b[0]-a[0])[0][1].n}
 function weekCard(D){const pool=cookable(D),w=D.week&&D.week.start===weekStartIso()?D.week:null,wk=wWeek();
   if(pool.length<3)return`<div class="card per"><span class="stk s1">${wfood('nasi',42)}</span><div class="head"><h2>Menu minggu ini</h2></div>${wparade('mee,sup,ayam,sayur,kek')}<p class="note">Tambah sekurang-kurangnya 3 resepi dalam buku resepi, dan app akan cadang menu seminggu yang kongsi bahan supaya tak membazir.</p></div>`;
