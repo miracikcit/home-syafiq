@@ -429,6 +429,7 @@ fileIn.addEventListener('change',async()=>{const f=fileIn.files&&fileIn.files[0]
   try{const blob=await rzOpen(f,kind==='doc'||kind==='nric'?'doc':'photo');if(!blob)return;toast('Tengah upload…');const r=await assets.upload(blob);
     if(kind==='photo-cj'){cjLsPhoto(id,r);toast('Gambar siap. Tekan Simpan.');render(true);return}
     if(kind==='tree'){trPhoto(id,r);toast('Siap upload.');render(true);return}
+    if(kind==='photo-r'){const D=wdoc('menu',{plan:{},items:[]}),x=(D.items||[]).find(z=>rkey(z)===id);if(x){x.img='blob/'+encodeURIComponent(r.id);wsave('menu');toast('Gambar resepi disimpan.')}render(true);const o=document.getElementById('rpop');if(o&&typeof rPop==='function'){o.remove();document.getElementById('app').insertAdjacentHTML('beforeend',rPop(D))}return}
     const p=S.family[id]=S.family[id]||{};
     if(kind==='photo')p.photo={id:r.id};else p.nric={id:r.id,name:f.name,type:r.contentType||f.type||'',at:TODAY};
     save('family',id);toast('Siap upload.');render(true)}

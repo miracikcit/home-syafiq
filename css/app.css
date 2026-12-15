@@ -2850,3 +2850,6 @@ body.hsload #app, body.hsload #editBtn, body.hsload #netpill{display:none!import
 .wkday{display:flex; flex-direction:column; align-items:center; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); line-height:1.1; padding:4px 10px; border-radius:12px}
 .wkday b{font-size:18px; font-weight:600; letter-spacing:0; color:var(--fg)}
 .wkday.td{color:var(--ink)} .wkday.on{background:var(--glass2); box-shadow:0 0 0 1.5px var(--ink) inset}
+.wkbig{overflow:hidden} .wkbig .mimg,.wkbig .mdood{position:absolute; inset:6px; width:calc(100% - 12px); height:calc(100% - 12px)}
+.wkcar .mth{overflow:hidden} .wkcar .mth .mimg{position:absolute; inset:0; width:100%; height:100%}
+.rpicb{display:block; width:100%; margin:8px 0 0}

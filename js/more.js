@@ -558,7 +558,7 @@ function rCard(x,i,open,pop){const ing=x.ing||[],f=W.form,lo=wtok('lo'),out=x.ca
   if(!open)return h+'</div>';
   const how=x.how||[],unk=ing.filter(rUnk).length;
   h+=`<div class="rbody">`+(x.link?`<a class="rbig" href="${esc(x.link)}" target="_blank" rel="noopener">▶ Buka resepi asal${x.src||rsrc(x.link)!=='Web'?' di '+esc(x.src||rsrc(x.link)):''}</a>`:'')+
-   (x.shot?`<details class="rshot"><summary>Tengok screenshot asal</summary>${rimg(x.shot,'rshotimg')}</details>`:'')+(x.st==='q'?`<p class="note">⏳ Mac mini sedang baca link ni (kapsyen, suara dan teks dalam video). Bahan masuk sendiri dalam beberapa minit.</p>`:'')+
+   (wkid()?'':`<button class="btn ghost rpicb" data-rpic="${esc(rkey(x))}">📷 ${x.img?'Tukar gambar':'Tambah gambar'}</button>`)+(x.shot?`<details class="rshot"><summary>Tengok screenshot asal</summary>${rimg(x.shot,'rshotimg')}</details>`:'')+(x.st==='q'?`<p class="note">⏳ Mac mini sedang baca link ni (kapsyen, suara dan teks dalam video). Bahan masuk sendiri dalam beberapa minit.</p>`:'')+
    (x.st==='x'&&x.err?`<p class="note">⚠️ ${esc(x.err)}</p>`:'')+
    (ing.length?`<p class="dayh rsub">Bahan</p><div class="ings">${ing.map(g=>rUnk(g)?`<span class="unk">❓ ${esc(ingQ(g.q)?ingQ(g.q)+' ':'')}bahan tak dinamakan${g.u?` · <a href="${esc(g.u)}" target="_blank" rel="noopener">tengok kedai</a>`:''}</span>`:`<span class="${g.p?'fresh':''}">${esc(ingQ(g.q)?ingQ(g.q)+' ':'')}${esc(g.n)}</span>`).join('')}</div>`:'')+
    (unk?`<p class="note runk">${unk} bahan hanya ditulis sebagai link kedai dalam post asal. <button class="lk" data-wform="redit|${i}">Isi nama bahan sebenar</button></p>`:'')+
@@ -595,6 +595,7 @@ function rBook(D,cat,f){if(!W.rv){try{W.rv=localStorage.getItem('rview')||'grid'
    `<p class="note tokleg">${wtok('lo')} token rendah ${wtok('mid')} sederhana ${wtok('hi')} tinggi · tiada bulat = tiada token</p>`)+`</div>`+(grid?rPop(D):'')}
 function recipeClick(b,d,R,v){const D=()=>wdoc('menu',{plan:{},items:[]}),at=i=>(D().items||[])[+i],sv=()=>wsave('menu');let x;
   if(d.main)W.rpop=null;
+  if(d.rpic){pickFile('photo-r|'+d.rpic);return true}   // 15 Dis: gambar resepi dari phone (resepi tanpa gambar)
   if('rpop' in d){x=d.rpop===''?null:at(d.rpop);W.rpop=x?rkey(x):null;if(W.form&&['redit','rcap'].includes(W.form.t))W.form=null;
     const o=document.getElementById('rpop');if(o)o.remove();if(x)document.getElementById('app').insertAdjacentHTML('beforeend',rPop(D()));return true}
   if(d.rpaste){rPaste();return true}
