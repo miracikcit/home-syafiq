@@ -483,9 +483,12 @@ function more2Click(b,d,R,v,num,who){
   return false}
 
 /* ---------- Buku resepi: menu mingguan auto + senarai barang (dikira dalam app, tiada token) ---------- */
-const WFRESH=/kobis|kubis|sawi|bayam|kangkung|tomato|timun|lobak|kacang|terung|brokoli|bendi|cendawan|taugeh|daun|salad|ayam|daging|ikan|udang|sotong|kerang|santan|tauhu|tempe|susu|krim|cili|lada|kentang|labu|peria|petola|jagung|limau/i;
+/* 15 Dis 2026 (Mira): menu minggu dipilih ikut bahan CEPAT ROSAK (sayur, tenusu, santan, tauhu, herba). Ayam / daging / seafood
+   boleh beli banyak dan beku, jadi TAK dikira bila mencari bahan dikongsi (WMEAT). */
+const WFRESH=/kobis|kubis|sawi|bayam|kangkung|selada|tomato|timun|lobak|kacang (panjang|buncis|pis)|buncis|terung|brokoli|kembang kol|bendi|cendawan|enoki|shiitake|shimeji|tauge|daun|salad|santan|krim|tauhu|tofu|tempe|susu|keju|cheese|yogurt|avokado|cili (padi|api|merah|hijau)|lada benggala|capsicum|zucchini|zukini|kentang|labu|peria|petola|jagung manis|limau|serai|kesum|kantan|petai|kimchi/i,
+  WMEAT=/ayam|daging|lembu|kambing|ikan|udang|sotong|kerang|ketam|tuna|salmon|siakap|kembong|tenggiri|sosej|bebola|kek ikan|bacon|ham\b/i;
 const ingKey=n=>String(n||'').toLowerCase().replace(/[0-9½¼¾\/.,()+-]/g,' ').replace(/\b(biji|sudu|besar|kecil|teh|makan|cawan|gram|g|kg|ml|liter|l|ulas|batang|helai|keping|ekor|inci|ikat|tin|paket|peket|sedikit|secukup|rasa|segar|dihiris|dicincang|dipotong|ditumbuk|kisar|dan|atau|untuk|yang)\b/g,' ').replace(/\s+/g,' ').trim().split(' ').slice(0,2).join(' ');
-const freshKeys=x=>[...new Set((x.ing||[]).filter(g=>g.p||WFRESH.test(g.n)).map(g=>ingKey(g.n)).filter(Boolean))];
+const freshKeys=x=>[...new Set((x.ing||[]).filter(g=>WFRESH.test(g.n)&&!WMEAT.test(g.n)).map(g=>ingKey(g.n)).filter(Boolean))];
 const weekStartIso=()=>iso(wWeek()[0]);
 const cookable=D=>(D.items||[]).filter(x=>x.n&&x.cat!=='Makan luar');
 function weekScore(c,picks,prev){const have={};picks.forEach(p=>freshKeys(p).forEach(k=>have[k]=(have[k]||0)+1));let sh=0;freshKeys(c).forEach(k=>{if(have[k])sh+=have[k]%2?3:1});return sh+(prev.includes(c.n)?-4:0)+(!c.c?1:0)+Math.random()*.9}
