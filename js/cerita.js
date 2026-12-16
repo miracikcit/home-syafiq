@@ -1,8 +1,8 @@
 /* cerita.js (16 Dis 2026): BUKU MAYA dalam Hero Baca, Maliq. Lakaran lulus https://claude.ai/artifact/VfBTvyYMrvjWeq4FjFxs8X
- * Buku sebenar (gambar) dari Telegram "BUKU CERITA <tajuk>" -> Mac mini cerita_read.py -> well/bk-cerita (indeks) + well/bk-cerita-<id>.
+ * Buku sebenar (gambar) dari Telegram, kulit caption "storybook" -> Mac mini cerita_read.py -> well/bk-cerita (indeks) + well/bk-cerita-<id>.
  * Keputusan Mira: highlight ikut SETIAP perkataan; perkataan TEPAT macam muka surat; ayat lain malap; tekan perkataan = sebut, maksud, cuba 3 kali;
  * Tak faham ayat = ayat senang + BM; pilih ikut kulit; 2 muka surat satu pusingan kemudian soalan / rehat; pembetulan lembut (tiada BERHENTI merah).
- * Mira semak dan luluskan dalam Kids > Maliq > Hero Baca sebelum masuk rak. Tiada Hero Points (belum diputuskan).
+ * Mac mini semak dua kali dan terus masuk rak (Mira 16 Dis: jangan tambah kerja dia); Kids > Maliq > Hero Baca untuk betulkan / keluarkan bila perlu. Tiada Hero Points (belum diputuskan).
  * Mikrofon guna enjin hb.js (hrRecStart, hrSet, hrAlign). Suara: fail Google (pg.aud + tm) atau suara iPad bila tiada.
  * Data Maliq: well/p-maliq-hb .cr{bid:{p, t, done, n, w:{kata:n}, q:[betul,jumlah]}}. 0 token di sini. Uji: ?hbsim=1. */
 const CR={v:'',bid:'',p:0,s:0,k:-1,pv:0,slow:0,au:null,raf:0,run:0,src:{},ld:0,done:0,skip:new Set(),bad:new Set(),w:null,back:'dengar',n:0,msg:'',q:null,seen:[],tm:0,wl:null,edit:'',sure:'',hint:0};
@@ -35,7 +35,7 @@ function crCard(){const B=Object.entries(crIdx()).sort((a,b)=>b[1].t-a[1].t),R=c
         <img src="${crB(p.img)}" alt="Muka surat ${i+1}" loading="lazy">${p.kb?'<p class="crck">Gambar kabur. Banding setiap perkataan.</p>':''}${(p.xt||[]).length?`<p class="crck">Ada pada gambar tapi tiada dalam teks: ${p.xt.map(esc).join(', ')}</p>`:''}
         ${p.s.map((s,j)=>{const c=Object.entries(s.ck||{}),W=crT(s);return`<label class="crlb">Ayat ${j+1}<textarea rows="2" data-crt="${esc(id)}|${i}|${j}">${esc(s.t)}</textarea></label>${c.length?`<p class="crck">Semak: ${c.map(([k,v])=>`<b>${esc(W[k]||'')}</b>${v?' (atau "'+esc(v)+'")':''}`).join(', ')} <button data-cr="ok|${esc(id)}|${i}|${j}">Dah betul</button></p>`:''}`}).join('')||'<p class="hbnote">Tiada tulisan pada muka ni.</p>'}</div>`).join(''):''}</div>`};
   return`<div class="card crpar" data-ck="crpar"><div class="head"><h2>Buku maya Maliq</h2><span class="tot">${B.length}</span></div>
-    <p class="hbnote">Tambah buku: di Telegram tulis <b>BUKU CERITA tajuk</b>, kemudian hantar gambar <b>kulit dulu</b> dan setiap muka surat ikut turutan. ${typeof blTok==='function'?blTok('lo'):''}</p>${B.map(row).join('')}</div>`}
+    <p class="hbnote">Tambah buku: di Telegram hantar gambar kulit dengan caption <b>storybook</b>, kemudian semua muka surat ikut turutan. Buku disemak dan masuk rak sendiri. ${typeof blTok==='function'?blTok('lo'):''}</p>${B.map(row).join('')}</div>`}
 /* ayat dibetulkan Mira: kotak perkataan lama dipadan semula, suara ayat tu dibuat semula */
 function crFix(id,i,j,v){const d=crDoc(id),p=d&&d.pg[i],s=p&&p.s[j];if(!s)return;v=String(v).replace(/\s+/g,' ').trim();if(v===s.t)return;
   if(!v)p.s.splice(j,1);else{const a=crT(s),b=v.split(' '),w=s.w||[];let k=0;
