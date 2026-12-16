@@ -2891,3 +2891,69 @@ body.hsload #app, body.hsload #editBtn, body.hsload #netpill{display:none!import
 .rpL,.rpR{display:flex;flex-direction:column;gap:12px;min-width:0}
 .rpinfo{padding-right:34px}
 .rpinfo .rplink{margin:4px -34px 0 0}
+
+/* ---- cerita.js: buku maya Hero Baca (16 Dis 2026) ---- */
+.crshelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
+.crbk{border:0;background:none;padding:0;display:flex;flex-direction:column;gap:8px;cursor:pointer;color:#1B1B1F;font:600 16px "Fredoka",system-ui,sans-serif;text-align:center}
+.crbk img{width:100%;aspect-ratio:3/4;object-fit:cover;border:3px solid #1B1B1F;border-radius:12px;box-shadow:4px 4px 0 #1B1B1F;background:#fff;display:block}
+.crin{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.crv .blbar{gap:10px}
+.crleft{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;flex-wrap:wrap;justify-content:center}
+.crdots{display:inline-flex;gap:6px}
+.crdots i{width:18px;height:18px;border:2.5px solid #1B1B1F;border-radius:50%;background:#fff}
+.crdots i.f{background:#3FB36B}
+.crcols{display:grid;gap:14px;align-items:start}
+.crpage{position:relative;justify-self:center;border:3px solid #1B1B1F;border-radius:8px;overflow:hidden;background:#fff;line-height:0}
+.crpage img{display:block;max-width:100%;max-height:52vh;width:auto;height:auto}
+.crpage button{position:absolute;border:0;padding:0;margin:0;cursor:pointer;border-radius:4px}
+.crdim{background:rgba(255,255,255,.68)}
+.crw{background:transparent}
+.crw.on{background:#FFD23F;mix-blend-mode:multiply}
+.crw.ok{background:#BFEFD0;mix-blend-mode:multiply}
+.crside{display:flex;flex-direction:column;gap:10px;min-width:0}
+.crline{background:#fff;border:3px solid #1B1B1F;border-radius:16px;padding:14px;font:500 32px/1.5 "Fredoka",system-ui,sans-serif;text-align:center;color:#1B1B1F}
+.crt{border:0;background:none;padding:0 4px;border-radius:8px;font:inherit;color:inherit;cursor:pointer}
+.crt.ok{background:#BFEFD0}
+.crt.on{background:#FFD23F;box-shadow:0 0 0 2.5px #1B1B1F}
+.crbox{background:#fff;border:3px solid #1B1B1F;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;width:100%;max-width:680px;margin:0 auto}
+.crbig{font:600 clamp(40px,11vw,68px)/1.1 "Fredoka",system-ui,sans-serif;text-align:center;overflow-wrap:anywhere}
+.crsy{font-size:27px;text-align:center;color:#4B4B55}
+.crc{text-align:center}
+.crmean{background:#FFF6D6;border:2px solid #1B1B1F;border-radius:14px;padding:12px 14px;font-size:20px;line-height:1.4}
+.crmean p{margin:0}
+.crmean p+p{margin-top:6px}
+.crload{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18vh 10px;font-size:19px}
+.crbar{height:14px;width:100%;max-width:420px;border:2px solid #1B1B1F;border-radius:999px;background:#fff;overflow:hidden}
+.crbar i{display:block;height:100%;background:#3FB36B;transition:width .3s}
+.crspin{display:inline-block;width:14px;height:14px;border:3px solid #DCE8FF;border-top-color:#2F6BD8;border-radius:50%;animation:crsp 1s linear infinite;vertical-align:-2px}
+.crspin.big{width:44px;height:44px;border-width:6px}
+@keyframes crsp{to{transform:rotate(360deg)}}
+.crrow{border-top:1px solid rgba(27,27,31,.2);padding:12px 0;display:flex;flex-direction:column;gap:8px}
+.crhd{display:flex;gap:12px;align-items:center}
+.crhd>div{min-width:0}
+.crhd img{width:54px;aspect-ratio:3/4;object-fit:cover;border-radius:6px;flex:none;background:#eee}
+.crhd small{display:block;font-size:13px}
+.crpg{border:1px solid rgba(27,27,31,.25);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.crpg>img{width:100%;border-radius:8px}
+.crpgh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.crpgh span{display:flex;gap:6px}
+.crpgh button,.crck button{min-height:40px;min-width:40px;padding:4px 10px;border:1px solid #1B1B1F;border-radius:10px;background:#fff;color:#1B1B1F;font-size:14px}
+.crpgh button:disabled{opacity:.35}
+.crlb{display:block;font-size:13px}
+.crlb textarea{display:block;width:100%;box-sizing:border-box;font:500 16px/1.4 system-ui,sans-serif;padding:8px 10px;border:1px solid rgba(27,27,31,.5);border-radius:10px;background:#fff;color:#1B1B1F}
+.crck{margin:0;background:#FFE7B3;color:#1B1B1F;border-radius:10px;padding:8px 10px;font-size:14px}
+@media(min-width:760px) and (orientation:landscape){.crcols{grid-template-columns:auto minmax(320px,1fr)}.crpage img{max-height:calc(100vh - 110px);max-width:54vw}}
+@media(max-width:600px){.crline{font-size:25px;padding:10px}.crpage img{max-height:42vh}}
+@media(prefers-reduced-motion:reduce){.crbar i{transition:none}}
+/* latar KOSONG satu warna masa membaca (peraturan skrin Maliq 9 Dis) */
+.blv.crv,body .blv.crv{background:#0B1533!important;color:#fff}
+.blv.crv::before,.blv.crv::after{display:none!important}
+.crv .crbox,.crv .crline,.crv .crmean,.crv .hbok{color:#1B1B1F}
+.crv .hbst,.crv .crleft,.crv .crload,.crv .hbnote{color:#fff}
+.crv .crbox .hbst{color:#1B1B1F}
+.crv .crbox .crsy{color:#4B4B55}
+.crv .hbheard{color:#C9D3EE}
+.crv .hblink{color:#9CC7FF}
+.crv .blsay b{color:#fff;font-size:24px;line-height:1.35}
+.hbk .crbk{color:#fff}
+.hbk .crbk span{font-size:16px}

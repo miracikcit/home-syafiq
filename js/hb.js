@@ -69,7 +69,8 @@ function hrSim(a,b){if(a===b)return true;const L=Math.max(a.length,b.length);if(
 function hrNear(a,b){if(hrSim(a,b))return true;if(a[0]!==b[0])return false;return hrLev(a,b)<=(Math.max(a.length,b.length)>=7?2:1)}
 function hrPkey(w){w=w.replace(/ph/g,'f').replace(/ck|q|c(?=[aou])/g,'k').replace(/c/g,'s').replace(/z/g,'s').replace(/x/g,'ks').replace(/(.)e?d$/,'$1d').replace(/e$/,'');
   return(w[0]||'')+w.slice(1).replace(/[aeiouyhw]/g,'').replace(/(.)\1+/g,'$1')}
-function hrPhon(t,h){if(t.length<4||!h)return false;const a=hrPkey(t),b=hrPkey(h);return a[0]===b[0]&&hrLev(a,b)<=1}
+function hrPhon(t,h){if(t.length<4||!h)return false;if(HR.mode==='cr'&&hrLev(t,h)>Math.ceil(t.length/2))return false;   /* buku maya: lebih ketat ("banana" pernah diterima untuk "blew", 16 Dis) */
+  const a=hrPkey(t),b=hrPkey(h);return a[0]===b[0]&&hrLev(a,b)<=1}
 const hrHit=(T,n)=>T.some(x=>hrSim(x,n))||T.some((x,k)=>T[k+1]&&hrSim(x+T[k+1],n))||(T.length>0&&hrSim(T.join(''),n));
 const hrOkWord=(T,A,n)=>hrHit(T,n)||hrHit(A,n)||T.some(x=>hrNear(x,n)||hrPhon(n,x))||A.some(x=>hrPhon(n,x));
 const hrBare=raw=>String(raw).replace(/[.,!?;:"“”‘’'()\[\]]/g,'').trim();
@@ -412,6 +413,7 @@ function hbKid(){hbSeen();const done=hbDone(),open=hbOpen(),lt=hbLtList(),ltd=hb
   let h=`<div class="hbhero" data-ck="hbhero"><div class="hbhrow"><b class="hbttl">HERO BACA</b><span class="hbpill y">★ ${hbWkPts()} mata minggu ni</span></div>
    <div class="hbbox"><div><small>Buku dah habis</small><span class="hbbig">${done.length}</span></div>${stk?`<span class="hbpill y">🔥 ${stk} hari berturut</span>`:''}</div></div>`;
   if(!HB_SR&&!HB.sim)h+=hbNoMic();
+  if(typeof crShelf==='function')h+=crShelf();
   h+=`<div class="hbacts" data-ck="hbacts">${open?`<button class="hbgo" data-hb="resume">▶ SAMBUNG: ${esc(open.n)}<small>Muka surat ${hbPages(open)+1}</small></button>`:''}
    <button class="hbgo ${open?'w':''}" data-hb="new">＋ BACA BUKU BARU</button>
    ${(()=>{const A=typeof blA==='function'?blA():{},q=hbDone().map(b=>[b,(hbD().q||{})[b.id]]).find(([b,q])=>q&&q.id&&q.ok==null&&A[q.id]&&Array.isArray(A[q.id].qs)&&A[q.id].qs.length);return q?`<button class="hbgo b" data-hb="qres|${esc(q[0].id)}">🧠 JAWAB SOALAN CERITA<small>${esc(q[0].n)}</small></button>`:''})()}
@@ -444,7 +446,7 @@ function hbCard(){const P=hbD(),done=hbDone(),open=hbOpen(),all=S.open&&S.open.h
   const bw=Object.values(bad).sort((a,b)=>b.n-a.n).slice(0,8);
   const row=b=>{const q=(P.q||{})[b.id],m=Math.max(1,Math.round((b.sec||0)/60));return`<tr><td>${esc(b.n)}<br><span class="hbnote">${esc(dm(new Date(b.done)))} · ${m} minit · ${hbPages(b)} muka${q&&q.ok!=null?' · faham '+q.ok+'/'+(q.n||3):''}${b.lg==='en'?' · English':''}</span></td>
     <td>${hbMark(b)} ${hbStars(hbMark(b))}</td><td class="hbn">+${hbBookPts(b)}</td><td><button class="hbdel" data-hb="del|${b.id}" aria-label="Buang rekod ${esc(b.n)}">${HB.del===b.id?'Pasti?':'✕'}</button></td></tr>`};
-  return`<div class="card hbpar" data-ck="hbpar"><div class="head"><h2>Hero Baca Maliq</h2><span class="tot">${done.length} buku</span></div>
+  return(typeof crCard==='function'?crCard():'')+`<div class="card hbpar" data-ck="hbpar"><div class="head"><h2>Hero Baca Maliq</h2><span class="tot">${done.length} buku</span></div>
    <div class="hb4"><div><b>${done.length}</b><small>Buku habis</small></div><div><b>${rec.length?avg(hbMark):'–'}</b><small>Markah (2 minggu)</small></div><div><b>${rec.length?avg(hbWpm):'–'}</b><small>Patah seminit</small></div><div><b>${hbWkPts()}</b><small>Mata minggu ni</small></div></div>
    ${open?`<p class="hbnote">Sedang baca: <b>${esc(open.n)}</b> · ${hbPages(open)} muka surat setakat ni</p>`:''}
    ${wk.length>=2?`<div class="hbcharts">${hbChart(wk,'mk',100,'line','Markah bacaan','')}${hbChart(wk,'wpm',Math.max(60,Math.ceil(Math.max(...wk.map(d=>d.wpm))/20)*20),'bar','Patah seminit','')}</div>`:'<p class="hbnote">Graf kemajuan keluar lepas 2 minggu membaca.</p>'}
