@@ -108,6 +108,7 @@ function kmPts(){const M=typeof hpModel==='function'?hpModel():null;if(!M)return
   return kmCard('','Sasaran',s)+kmCard('kmpts','Urus points',u,'kmnest')+`<div class="kmmb">${hpMinusBig(M)}</div>`}
 /* ---------- Belajar ---------- */
 function kmBel(){let h=kidsAp(),o='';
+  if(typeof crLibV==='function'){const L=crReady(),R=crLog(),c=L.filter(([i])=>(R[i]||{}).p).length;if(L.length)o+=kmRow({ic:'📚',t:'Perpustakaan Maliq',s:L.length+' buku dalam rak'+(c?' · '+c+' sedang baca':'')+' · sama macam dia nampak',at:'data-cr="lib"'})}
   if(typeof hbCard==='function'){const n=hbDone().length,op=hbOpen();o+=kmRow({ic:'HB',t:'Hero Baca',s:n?n+' buku siap'+(op&&op.length?' · '+op.length+' sedang baca':''):'belum mula',n:typeof crIdx==='function'?Object.values(crIdx()).filter(b=>b.st==='semak').length:0,k:'hb',body:hbCard()})}
   if(typeof drCard==='function'){const e=drDoc(),n=Object.keys(e).filter(d=>e[d]&&(e[d].tx||e[d].rec)).length;o+=kmRow({ic:'D',t:'Diari Hero',s:n+' episod',k:'dr',body:drCard()})}
   if(typeof rsPend==='function'){const n=rsPend().length;o+=`<div data-ck="rskid">`+kmRow({ic:'R',t:'Resepi Maliq',s:n?n+' resepi menunggu kelulusan':'semua dah disemak',n,at:'data-kidgo="maliq|resepi"'})+`</div>`}
@@ -178,6 +179,7 @@ function kmLap(){if(typeof ktD!=='function')return'';const k=KM_LP.some(x=>x[0]=
   const br=B.map(b=>{const P=bkProg(b);return{b,P,n:pc[b.id]||0}}).sort((x,y)=>y.n-x.n||y.P.d-x.P.d),showAll=kmOp('bkd');
   const bb=br.slice(0,showAll?99:3).map(({b,P,n})=>kmRow({ic:esc(bkAbbr(b)),t:esc(b.n),s:(b.kg?P.d+' / '+P.t+' helai'+(P.n?' · markah '+Math.round(P.sc*100/P.n)+'%':'')+(n?' · '+lab+' '+n+' m/s':''):'🔒 kunci belum ada'),bar:P.t?P.d/P.t*100:0})).join('')+(br.length>3?`<button class="kmmore" data-kmo="bkd">${showAll?'Tutup':'Semua buku ('+br.length+')'} ›</button>`:'');
   h+=kmCard('','Buku dia',bb||`<p class="note kmnote">Belum ada buku.</p>`);
+  if(typeof crReport==='function')h+=crReport(t0,t1,d0,d1);   /* Buku maya: susah sebut / susah faham (17 Dis 2026) */
   /* game extra dalam tempoh */
   const GP=KD.p||{},gd=Object.keys(GP).filter(x=>x>=d0&&x<=d1),g=gd.reduce((s,x)=>[s[0]+GP[x][0],s[1]+GP[x][1],s[2]+GP[x][2]],[0,0,0]),ex=Object.keys(KD.r||{}).filter(r=>r.slice(0,10)>=d0&&r.slice(0,10)<=d1).reduce((s,r)=>s+KT_XG.filter(g=>KD.r[r][g[0]]).length,0)*KT_PT;
   if(g[2]||ex)h+=kmCard('','Game',(g[2]?kmRow({t:'Topeng Kata',s:gd.length+' hari main, '+g[2]+' pusingan',end:`<span class="kmcnt">${g[0]} / ${g[1]} betul</span>`}):'')+(ex?kmRow({t:'Extra lepas latihan',s:'Topeng Kata, Eja Hero, Raksasa Sifir, Pop Quiz',end:`<span class="kmcnt">+${ex}</span>`}):''));

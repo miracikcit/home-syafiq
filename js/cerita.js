@@ -4,7 +4,11 @@
  * Tak faham ayat = ayat senang + BM; pilih ikut kulit; 2 muka surat satu pusingan kemudian soalan / rehat; pembetulan lembut (tiada BERHENTI merah).
  * Mac mini semak dua kali dan terus masuk rak (Mira 16 Dis: jangan tambah kerja dia); Kids > Maliq > Hero Baca untuk betulkan / keluarkan bila perlu. Tiada Hero Points (belum diputuskan).
  * Mikrofon guna enjin hb.js (hrRecStart, hrSet, hrAlign). Suara: fail Google (pg.aud + tm) atau suara iPad bila tiada.
- * Data Maliq: well/p-maliq-hb .cr{bid:{p, t, done, n, w:{kata:n}, q:[betul,jumlah]}}. 0 token di sini. Uji: ?hbsim=1. */
+ * Data Maliq: well/p-maliq-hb .cr{bid:{p, t, done, n, w:{kata:n}, q:[betul,jumlah]}}. 0 token di sini. Uji: ?hbsim=1.
+ * 17 Dis 2026 (Mira lulus lakaran https://claude.ai/artifact/21HJH4qvhVTrpTLJk8Czas): Perpustakaan penuh skrin (crLib, butang MY LIBRARY di Hero Baca,
+ * salinan Mama di Kids > Maliq > Belajar, pv) + laporan Susah sebut / Susah faham (crReport, Kids > Maliq > Laporan).
+ * Log .crl[] {t,b,p,k,w,x} had 400: k s=mic salah (x=iPad dengar) c=hasil cubaan (x=1/2/3, 0=belum lepas) k=ketuk perkataan (x d|g + m=ada maksud)
+ * a=TAK FAHAM AYAT q=jawapan soalan (x=[pilih,betul,1/0]). .crd{tarikh:{pg,s}} muka siap + saat membaca (had 62 hari). */
 const CR={v:'',bid:'',p:0,s:0,k:-1,pv:0,slow:0,au:null,raf:0,run:0,src:{},ld:0,done:0,skip:new Set(),bad:new Set(),w:null,back:'dengar',n:0,msg:'',q:null,seen:[],tm:0,wl:null,edit:'',sure:'',hint:0};
 const crIdx=()=>(WL()['bk-cerita']||{}).b||{};
 const crDoc=id=>WL()['bk-cerita-'+id];
@@ -17,12 +21,52 @@ const crLog=()=>(hbD().cr||{});
 const crReady=()=>Object.entries(crIdx()).filter(([id,b])=>b&&b.st==='lulus'&&crDoc(id));
 const crEl=id=>document.getElementById(id);
 function crPut(fn){if(CR.pv||!hbMe())return;const P=hbW();P.cr=P.cr||{};const o=P.cr[CR.bid]=P.cr[CR.bid]||{p:0,w:{}};o.w=o.w||{};o.n=(crIdx()[CR.bid]||{}).n||'';o.t=Date.now();fn(o,P);hbSave()}
+function crEv(k,w,x){crPut((o,P)=>{const L=P.crl=P.crl||[];L.push({t:Date.now(),b:CR.bid,p:CR.p,k,w:String(w||'').slice(0,160),x:x==null?'':x});if(L.length>400)L.splice(0,L.length-400)})}
+function crDay(fn){crPut((o,P)=>{const D=P.crd=P.crd||{},d=hbToday();D[d]=D[d]||{pg:0,s:0};fn(D[d]);const K=Object.keys(D).sort();K.slice(0,Math.max(0,K.length-62)).forEach(k=>delete D[k])})}
+function crTime(){if(!CR.ta||!CR.bid)return;const sec=Math.min(2700,Math.round((Date.now()-CR.ta)/1000));CR.ta=0;if(sec>=5)crDay(x=>x.s+=sec)}
 
 /* ---------- rak: pilih ikut kulit ---------- */
-function crShelf(){const L=crReady(),R=crLog();if(!L.length)return'';
-  const o=([id])=>{const r=R[id];return r&&!r.done&&r.p?0:r&&r.done?2:1};
-  return`<h2 class="apsec">Pilih buku</h2><div class="crshelf" data-ck="crshelf">${L.sort((a,b)=>o(a)-o(b)||b[1].t-a[1].t).map(([id,b])=>{const r=R[id]||{};
-    return`<button class="crbk" data-cr="open|${esc(id)}"><img src="${crB(b.cov)}" alt="${esc(b.n)}"><span>${r.done&&!r.p?'✓ Dah habis':r.p?'▶ Sambung muka '+(r.p+1):'Belum baca'}</span></button>`}).join('')}</div>`}
+function crShelf(){const L=crReady(),R=crLog();if(!L.length)return'';const c=L.filter(([id])=>(R[id]||{}).p).length,n=L.filter(([id])=>!(R[id]||{}).p&&!(R[id]||{}).done).length;
+  return`<button class="hbgo crlgo" data-cr="lib" data-ck="crshelf">📚 MY LIBRARY<small>${L.length} book${L.length>1?'s':''}${c?' · '+c+' to continue':n?' · '+n+' new':''}</small></button>`}
+/* Perpustakaan penuh skrin (17 Dis 2026): latar krim kosong, 3 rak sahaja, tiada mata / bintang. Mama (pv) nampak sama, tiada simpanan. */
+function crBox(){let el=crEl('crv');if(el)return el;el=document.createElement('div');el.id='crv';el.className='blv crv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Buku maya');document.body.appendChild(el);
+  el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-cr]');if(b&&!b.disabled)crAct(b.dataset.cr)});
+  el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.id==='crsim'){const t=e.target.value,r=HR.onRes,n=HR.onEnd;e.target.value='';if(r)r(t,true,'');if(HR.onEnd===n&&n){HR.rec=null;n()}}});return el}
+function crLib(){crHush();crBox();Object.assign(CR,{lib:1,v:'rak',bid:'',ld:0,pv:hbMe()?0:1});crDraw();crEl('crv').scrollTop=0}
+function crLibV(){const L=crReady(),R=crLog(),G={c:[],n:[],d:[]},np=id=>((crDoc(id)||{}).pg||[]).length,when=([id,b])=>(R[id]||{}).t||b.t||0;
+  L.sort((a,b)=>when(b)-when(a)).forEach(x=>{const r=R[x[0]]||{};G[r.p?'c':r.done?'d':'n'].push(x)});
+  const big=([id,b])=>`<button class="crlbig" data-cr="open|${esc(id)}"><img src="${crB(b.cov)}" alt=""><span><b>${esc(b.n)}</b><small>Page ${Math.min((R[id]||{}).p||0,np(id)-1)+1} of ${np(id)}</small><i>▶ READ</i></span></button>`;
+  const cv=([id,b],lab,cl)=>`<button class="crbk ${cl||''}" data-cr="open|${esc(id)}"><img src="${crB(b.cov)}" alt="${esc(b.n)}"><span>${lab}</span></button>`;
+  const sec=(t,h)=>h?`<h3 class="crlh">${t}</h3>${h}`:'';
+  return`<div class="crin"><div class="crltop"><b>📚 My library</b><button class="crlx" data-cr="close" aria-label="Tutup">✕</button></div>${CR.pv?'<p class="crlpv">Paparan Mama: sama macam Maliq nampak. Apa yang Mama tekan di sini tak disimpan.</p>':''}`
+    +sec('Keep reading',G.c.map(big).join(''))+sec('New books',G.n.length?`<div class="crshelf">${G.n.map(x=>cv(x,'New')).join('')}</div>`:'')
+    +sec('Finished',G.d.length?`<div class="crshelf">${G.d.map(x=>cv(x,'✓ Done','crdone')).join('')}</div>`:'')+(L.length?'':'<h3 class="crlh">No books yet.</h3>')+`</div>`}
+
+/* ---------- laporan Mama: Kids > Maliq > Laporan (0 token) ---------- */
+function crReport(t0,t1,d0,d1){const P=hbD(),L=(P.crl||[]).filter(e=>e&&e.t>=t0&&e.t<t1),I=crIdx(),D=P.crd||{},CRB=P.cr||{};if(!L.length&&!Object.keys(CRB).length)return'';
+  const days=Object.keys(D).filter(d=>d>=d0&&d<=d1),pg=days.reduce((s,d)=>s+(D[d].pg||0),0),mn=Math.round(days.reduce((s,d)=>s+(D[d].s||0),0)/60);
+  const bn=e=>esc((I[e.b]||{}).n||'Buku')+' m/s '+((e.p||0)+1),tg=(c,t)=>`<span class="crtg ${c}">${t}</span>`,more=(k,n,lab)=>n>8?`<button class="kmmore" data-kmo="${k}">${kmOp(k)?'Tutup':'Semua '+n+' '+lab} ${kmOp(k)?'⌃':'›'}</button>`:'';
+  const S={},U={},A={},Q=[];let qr=0,qn=0;const g=(M,e)=>{const n=crN(e.w);return M[n]=M[n]||{w:e.w,s:0,k:0,c:null,h:'',e}};
+  L.forEach(e=>{if(e.k==='s'){const o=g(S,e);o.s++;if(e.x)o.h=e.x;o.e=e}
+    else if(e.k==='c'){const o=g(S,e);o.c=+e.x;if(!o.s)o.e=e}
+    else if(e.k==='k'){const und=/m/.test(e.x)||/^d/.test(e.x),o=g(und?U:S,e);o.k++;o.e=e;if(und&&/m/.test(e.x))o.m=1}
+    else if(e.k==='a'){const o=A[e.w]=A[e.w]||{n:0,e};o.n++;o.e=e}
+    else if(e.k==='q'&&Array.isArray(e.x)){qn++;if(e.x[2])qr++;else Q.push(e)}});
+  const say=Object.values(S).filter(o=>o.s||o.k||(o.c!=null&&o.c!==1)).sort((a,b)=>(a.c===0?0:1)-(b.c===0?0:1)||b.s-a.s),so=kmOp('crs');
+  const sayR=say.slice(0,so?999:8).map(o=>kmRow({t:esc(o.w),s:(o.h?'iPad dengar "'+esc(o.h)+'" · ':o.k&&!o.s?'tekan minta tolong · ':'')+bn(o.e)+(o.s>1?' · '+o.s+' kali':''),
+    end:o.c>0?tg('ok','✓ betul cubaan '+o.c):o.c===0?tg('no','✗ belum lepas 3 kali'):tg('sk','tak cuba')})).join('');
+  const und=Object.values(U).sort((a,b)=>b.k-a.k),uo=kmOp('cru'),sent=Object.entries(A);
+  const undR=und.slice(0,uo?999:8).map(o=>kmRow({t:esc(o.w),s:'tekan '+o.k+'× · '+(o.m?'maksud dibuka':'sebelum baca')+' · '+bn(o.e),end:`<span class="kmcnt">${o.k}×</span>`})).join('')
+    +sent.map(([t,o])=>kmRow({t:'"'+esc(t)+'"',s:'tekan TAK FAHAM AYAT · '+bn(o.e),end:tg('sk',o.n>1?o.n+'× ayat':'ayat')})).join('')
+    +Q.map(e=>kmRow({t:'S: '+esc(e.w),s:'Dia pilih: '+esc(e.x[0])+' · betul: '+esc(e.x[1])+' · '+bn(e),end:tg('no','salah')})).join('')
+    +(qn?kmRow({t:'Soalan cerita',s:'dalam tempoh ni',end:`<span class="kmcnt">${qr} / ${qn} betul</span>`}):'');
+  const all={};Object.values(CRB).forEach(b=>Object.entries(b.w||{}).forEach(([w,n])=>all[w]=(all[w]||0)+n)),top=Object.entries(all).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const nU=und.length+sent.length+Q.length;
+  let h=`<div class="kmk4"><div><b>${pg}</b><small>muka dibaca</small></div><div><b>${mn}</b><small>minit baca</small></div><div><b>${say.length}</b><small>susah sebut</small></div><div><b>${nU}</b><small>susah faham</small></div></div>`;
+  h+=`<p class="kmsub">🗣️ Susah sebut</p><p class="note kmnote">Perkataan yang iPad dengar salah masa dia baca kuat, dan hasil 3 cubaan dia. iPad kadang-kadang salah dengar suara budak: tengok apa yang iPad dengar.</p>`+(sayR||'<p class="note kmnote">Tiada dalam tempoh ni.</p>')+more('crs',say.length,'perkataan');
+  if(top.length)h+=`<p class="note kmnote">Sejak mula (semua buku): ${top.map(([w,n])=>esc(w)+(n>1?' '+n+'×':'')).join(', ')}</p>`;
+  h+=`<p class="kmsub">🤔 Susah faham</p><p class="note kmnote">Perkataan dia tekan untuk minta tolong, ayat dia tak faham, dan soalan cerita yang salah.</p>`+(undR||'<p class="note kmnote">Tiada dalam tempoh ni.</p>')+more('cru',und.length,'perkataan');
+  return kmCard('crrep','📖 Buku maya',h)}
 
 /* ---------- Mama: semak dan luluskan ---------- */
 function crCard(){const B=Object.entries(crIdx()).sort((a,b)=>b[1].t-a[1].t),R=crLog();
@@ -82,7 +126,7 @@ function crStep(T,fin,commit){T=T.slice();let a=hrAlign(T,fin),g=0;
   while(a.bad>=0&&CR.skip.has(HR.E[a.bad].n)&&g++<9){const at=Math.min(T.length,a.bad-HR.base),n=HR.E[a.bad].n;
     if(a.why==='salah'){const k=[0,1,-1,2,-2].map(x=>at+x).find(x=>T[x]===a.heard);T[k==null?at:k]=n}else T.splice(at,0,n);a=hrAlign(T,fin)}
   if(a.ptr>=HR.E.length&&a.bad<0){crHush();CR.lis=0;CR.done=1;CR.msg='';crDraw();crMark(-1,1e4);hrSay('Well done!',null,.9,'en');return}
-  if(a.bad>=0){const w=HR.E[a.bad],i=CR.map[a.bad];CR.bad.add(w.n);crPut((o,P)=>{o.w[w.n]=(o.w[w.n]||0)+1;hbLtAdd(P,w,'en')});return crHelp(i,'giliran')}
+  if(a.bad>=0){const w=HR.E[a.bad],i=CR.map[a.bad];CR.bad.add(w.n);crPut((o,P)=>{o.w[w.n]=(o.w[w.n]||0)+1;hbLtAdd(P,w,'en')});crEv('s',w.raw||w.n,a.why==='salah'?a.heard:'');return crHelp(i,'giliran')}
   if(commit)HR.base=a.ptr;if(a.ptr!==CR.ptr){CR.ptr=a.ptr;crHint()}crPaint(a.ptr)}
 
 /* ---------- tolong perkataan ---------- */
@@ -90,18 +134,16 @@ function crHelp(i,back){const w=crT(crS())[i];if(!w||!crN(w))return;crHush();CR.
 function crTry(){if(CR.n>=3)return;crHush();crUnlock();const me=CR.run,w=CR.w;let last='',fin=0,id=0;CR.lis=1;CR.msg='Aku dengar…';crDraw();
   const hit=t=>hrWs(t).some(x=>hrSim(w.n,x)||hrPhon(w.n,x)||w.n.length<=3&&hrPkey(w.n)===hrPkey(x));
   const end=ok=>{if(fin||CR.run!==me)return;fin=1;clearTimeout(id);crHush();CR.lis=0;CR.n++;
-    if(ok){CR.ok=1;CR.msg='Betul!';CR.n=Math.max(CR.n,1);crDraw();hrSay('Correct!',null,.9,'en')}
-    else if(CR.n>=3){CR.skip.add(w.n);CR.msg='Bagus, kau dah cuba 3 kali. Kita latih lagi esok.';crPut((o,P)=>hbLtAdd(P,{n:w.n,raw:w.r},'en'));crDraw()}
+    if(ok){CR.ok=1;CR.msg='Betul!';CR.n=Math.max(CR.n,1);crEv('c',w.r,CR.n);crDraw();hrSay('Correct!',null,.9,'en')}
+    else if(CR.n>=3){CR.skip.add(w.n);crEv('c',w.r,0);CR.msg='Bagus, kau dah cuba 3 kali. Kita latih lagi esok.';crPut((o,P)=>hbLtAdd(P,{n:w.n,raw:w.r},'en'));crDraw()}
     else{CR.msg='Dengar sekali lagi, lepas tu cuba.';crDraw();crWord(w.r,1,()=>{CR.msg='Cuba lagi.';crDraw()})}};
   CR.ok=0;HR.mode='cr';id=setTimeout(()=>end(hit(last)),HB.sim?60000:6500);
   hrRecStart((t,f,alt)=>{last=t+' '+(alt||'');if(hit(last))end(true)},()=>end(hit(last)),'en')}
 
 /* ---------- aliran ---------- */
 function crOpen(id){const d=crDoc(id);if(!d||!(d.pg||[]).length){toast('Buku ni belum sampai ke tablet. Cuba sekejap lagi.');return}
-  crHush();crUnlock();const r=crLog()[id]||{};Object.assign(CR,{bid:id,pv:hbMe()?0:1,p:Math.min(r.p||0,d.pg.length-1),s:0,done:0,msg:'',seen:[],q:null,v:'dengar',play:0,lis:0});CR.skip.clear();CR.bad.clear();
-  let el=crEl('crv');if(!el){el=document.createElement('div');el.id='crv';el.className='blv crv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Buku maya');document.body.appendChild(el);
-    el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-cr]');if(b&&!b.disabled)crAct(b.dataset.cr)});
-    el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.id==='crsim'){const t=e.target.value,r=HR.onRes,n=HR.onEnd;e.target.value='';if(r)r(t,true,'');if(HR.onEnd===n&&n){HR.rec=null;n()}}})}
+  crHush();crUnlock();const r=crLog()[id]||{};crTime();Object.assign(CR,{bid:id,ta:Date.now(),pv:hbMe()?0:1,p:Math.min(r.p||0,d.pg.length-1),s:0,done:0,msg:'',seen:[],q:null,v:'dengar',play:0,lis:0});CR.skip.clear();CR.bad.clear();
+  crBox();
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>CR.wl=l).catch(()=>{})}catch(_){}
   crLoad()}
 function crLoad(){const p=crPg();CR.s=0;CR.done=0;CR.k=-1;if(!p)return crEnd();const me=++CR.ldn||(CR.ldn=1),L=[p.img,p.aud,(crDoc(CR.bid)||{}).wa].filter(x=>x&&!CR.src[x]);let n=0;
@@ -109,35 +151,38 @@ function crLoad(){const p=crPg();CR.s=0;CR.done=0;CR.k=-1;if(!p)return crEnd();c
   if(!L.length){CR.ld=0;crDraw();return pre()}CR.ld=1;CR.pc=8;crDraw();
   Promise.all(L.map(x=>crGet(x).catch(()=>{}).then(()=>{n++;CR.pc=Math.round(100*n/L.length);if(CR.ldn===me){const b=crEl('crpc');if(b){b.style.width=CR.pc+'%';crEl('crpt').textContent=CR.pc+'%'}}}))).then(()=>{if(CR.ldn===me&&crEl('crv')){CR.ld=0;crDraw();pre()}})}
 function crNext(){const p=crPg();if(!p||CR.ld)return;CR.skip.clear();CR.done=0;CR.msg='';if(CR.s<p.s.length-1){CR.s++;CR.v='dengar';return crDraw()}
-  CR.seen.push(CR.p);crPut(o=>{o.p=CR.p+1});const last=CR.p>=crDoc(CR.bid).pg.length-1;
+  CR.seen.push(CR.p);crPut(o=>{o.p=CR.p+1});crDay(x=>x.pg++);const last=CR.p>=crDoc(CR.bid).pg.length-1;
   if(CR.seen.length>=2||last){const q=CR.seen.map(i=>crDoc(CR.bid).pg[i].q).filter(Boolean);CR.seen=[];CR.q={l:q,i:0,pk:-1,ok:0};CR.v='soalan';return crDraw()}
   CR.p++;CR.v='dengar';crLoad()}
-function crEnd(){crPut(o=>{o.p=0;o.done=Date.now()});CR.v='habis';CR.ld=0;crDraw()}
+function crEnd(){crPut(o=>{o.p=0;o.done=Date.now()});crTime();CR.v='habis';CR.ld=0;crDraw()}
 function crGo(){if(CR.p>=crDoc(CR.bid).pg.length-1)return crEnd();CR.p++;crPut(o=>{o.p=CR.p});CR.v='dengar';CR.msg='';crLoad()}
-function crClose(){crHush();Object.values(CR.src).forEach(u=>{try{URL.revokeObjectURL(u)}catch(_){}});CR.src={};CR.cur='';CR.ldn=(CR.ldn||0)+1;try{CR.wl&&CR.wl.release()}catch(_){}CR.wl=null;const e=crEl('crv');if(e)e.remove();CR.v='';render(true)}
+function crClose(){crTime();crHush();Object.values(CR.src).forEach(u=>{try{URL.revokeObjectURL(u)}catch(_){}});CR.src={};CR.cur='';CR.ldn=(CR.ldn||0)+1;try{CR.wl&&CR.wl.release()}catch(_){}CR.wl=null;
+  if(CR.lib&&CR.v!=='rak'&&crEl('crv')){CR.v='rak';CR.bid='';CR.ld=0;crDraw();crEl('crv').scrollTop=0;return render(true)}
+  CR.lib=0;const e=crEl('crv');if(e)e.remove();CR.v='';render(true)}
 function crAct(x){const[a,y]=x.split('|');
   if(a==='close')return crClose();
+  if(a==='open')return crOpen(y);
   if(a==='play'){if(CR.play){crHush();CR.play=0;crDraw();return}return crPlay()}
   if(a==='slow'){CR.slow=CR.slow?0:1;const w=CR.play;if(w)return crPlay();return crDraw()}
   if(a==='s'){crHush();CR.play=CR.lis=0;CR.s=+y;CR.done=0;CR.msg='';CR.v='dengar';crDraw();return crPlay()}
-  if(a==='w')return crHelp(+y);
+  if(a==='w'){const w=crT(crS())[+y]||'';if(crN(w))crEv('k',w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g,''),(CR.v==='giliran'?'g':'d')+(((crPg()||{}).kw||{})[crN(w)]?'m':''));return crHelp(+y)}
   if(a==='turn'){crHush();CR.play=0;CR.v='giliran';CR.done=0;CR.msg='';return crDraw()}
   if(a==='listen'){crHush();CR.lis=0;CR.v='dengar';crDraw();return crPlay()}
   if(a==='read')return crRead();
   if(a==='stop'){crHush();CR.lis=0;return crDraw()}
-  if(a==='sent'){crHush();CR.play=CR.lis=0;CR.back=CR.v;CR.v='ayat';CR.msg='';return crDraw()}
+  if(a==='sent'){crEv('a',(crS()||{}).t);crHush();CR.play=CR.lis=0;CR.back=CR.v;CR.v='ayat';CR.msg='';return crDraw()}
   if(a==='ret'){crHush();CR.lis=0;CR.v=CR.back;CR.msg='';CR.done=0;return crDraw()}
   if(a==='next'){crHush();return crNext()}
   if(a==='hear'){CR.msg='';return crWord(CR.w.r,+y)}
   if(a==='try')return crTry();
   if(a==='easy'){crHush();crUnlock();return hrSay(crS().e||crS().t,null,1,'en')}
   if(a==='qsay'){crHush();crUnlock();const q=CR.q.l[CR.q.i];return hrSay(q.q+' '+q.o.map((o,i)=>'ABC'[i]+', '+o).join('. '),null,1,'en')}
-  if(a==='pick'){const Q=CR.q;if(Q.pk>=0)return;Q.pk=+y;if(Q.pk===Q.l[Q.i].a)Q.ok++;return crDraw()}
+  if(a==='pick'){const Q=CR.q;if(Q.pk>=0)return;Q.pk=+y;const q=Q.l[Q.i];if(Q.pk===q.a)Q.ok++;crEv('q',q.q,[q.o[Q.pk]||'',q.o[q.a]||'',Q.pk===q.a?1:0]);return crDraw()}
   if(a==='qnext'){const Q=CR.q;Q.i++;Q.pk=-1;if(Q.i>=Q.l.length&&Q.l.length)crPut(o=>{const z=o.q||[0,0];o.q=[z[0]+Q.ok,z[1]+Q.l.length]});return crDraw()}
   if(a==='go')return crGo()}
 
 /* ---------- skrin ---------- */
-function crDraw(){const el=crEl('crv');if(!el)return;
+function crDraw(){const el=crEl('crv');if(!el)return;el.classList.toggle('crlib',CR.v==='rak');if(CR.v==='rak'){const top=el.scrollTop;el.innerHTML=crLibV();el.scrollTop=top;return}
   if(!CR.ld&&CR.v!=='habis'&&!crPg()){toast('Buku ni dah dikeluarkan dari rak.');return setTimeout(crClose,0)}
   const b=crIdx()[CR.bid]||{},d=crDoc(CR.bid)||{pg:[]},p=crPg(),s=crS(),N=(p&&p.s||[]).length,top=el.scrollTop;
   const bar=(t,x)=>`<div class="blbar"><b>${t}</b>${x||''}<button class="blx" data-cr="close" aria-label="Tutup">✕</button></div>`,dots=(n,f)=>`<span class="crdots">${Array.from({length:n},(_,i)=>`<i class="${i<f?'f':''}"></i>`).join('')}</span>`;
@@ -165,6 +210,7 @@ function crDraw(){const el=crEl('crv');if(!el)return;
 /* ---------- klik di skrin utama (app.js) ---------- */
 function crClick(b,d){if(!d.cr)return false;const[a,x,y,z]=d.cr.split('|'),I=crIdx(),D=crDoc(x),R=()=>render(true);
   if(a==='open'){crOpen(x);return true}
+  if(a==='lib'){crLib();return true}
   if(wkid())return true;
   const sure=k=>{if(CR.sure===k){CR.sure='';return true}CR.sure=k;setTimeout(()=>{if(CR.sure===k){CR.sure='';render()}},4000);R();return false};
   if(a==='edit'){CR.edit=CR.edit===x?'':x;R()}
