@@ -113,6 +113,18 @@ function app(b, admin, role) {
       if (!okp) return { ok: false, error: 'fail ni bukan gambar app' };
       return { ok: true, mime: f.getMimeType(), b64: Utilities.base64Encode(f.getBlob().getBytes()) };
     }
+    case 'trash': {                                       /* 16 Dis 2026: buang gambar app yang tak dipakai ke Trash Drive (pulih 30 hari). Gambar folder app SAHAJA; tablet anak tak boleh. */
+      const fid = folder().getId(), done = [], skip = [];
+      (Array.isArray(b.ids) ? b.ids : []).slice(0, 100).forEach(id => {
+        try {
+          const f = DriveApp.getFileById(String(id)), ps = f.getParents(); let okp = false;
+          while (ps.hasNext()) if (ps.next().getId() === fid) { okp = true; break; }
+          if (okp) { f.setTrashed(true); done.push(id); } else skip.push(id);
+        } catch (e) { skip.push(id); }
+      });
+      log(b.who, 'gambar/' + done.length, 'trash');
+      return { ok: true, done, skip };
+    }
   }
   const props = PropertiesService.getScriptProperties();
   switch (b.action) {
