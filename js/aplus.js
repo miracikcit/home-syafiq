@@ -62,6 +62,7 @@ function apEvents(){const K=apK(),ev=[],q=K.qz||{};
   Object.keys(K.kq||{}).forEach(id=>{const c=CH[id];if(!c)return;const it=apItems(c);Object.keys(K.kq[id]).forEach(i=>{const l=K.kq[id][i]||[];if(l.length>=2&&it[+i])ev.push({id:'apkq'+id+i,t:apT(l[1]),v:AP_PT.lv[c.p]||2,n:c.n+': '+it[+i].q})})});
   Object.keys(K.kc||{}).forEach(id=>{const c=CH[id];if(!c)return;(K.kc[id]||[]).forEach((t,i)=>ev.push({id:'apkc'+id+i,t,v:AP_PT.lv[c.p]||2,n:c.n+' +1'}))});
   if(typeof hbEvents==='function')hbEvents().forEach(e=>ev.push(e));
+  if(typeof crEvents==='function')crEvents().forEach(e=>ev.push(e));   /* Storybooks (cerita.js): Aku baca habis +10, kongsi had A+ (Mira 17 Dis 2026) */
   if(typeof bxEvents==='function')bxEvents().forEach(e=>ev.push(e));   /* Misi Buku (buku.js), kongsi had A+ */   /* Hero Baca (hb.js): kongsi had A+ seminggu, keputusan Mira 3 Dis 2026 */
   if(typeof ktEvents==='function')ktEvents().forEach(e=>ev.push(e));   /* extra lepas latihan (kata.js), luar had */
   return ev.sort((a,b)=>a.t-b.t)}

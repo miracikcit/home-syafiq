@@ -2963,12 +2963,68 @@ body.hsload #app, body.hsload #editBtn, body.hsload #netpill{display:none!import
 .crprog>span{flex:1;height:8px;border-radius:4px;background:#E4D3B5;overflow:hidden}
 .crprog i{display:block;height:100%;background:#D9622B;border-radius:4px}
 .crprog small{font:600 15px "Fredoka",system-ui,sans-serif;color:#6E5A49;white-space:nowrap}
-.crpic{flex:1 1 auto;min-height:0;display:flex;justify-content:center;align-items:center}
-.crpic img{display:block;max-width:100%;max-height:50vh;max-height:50dvh;width:auto;height:auto;border-radius:6px 16px 16px 6px;background:#FFFDF7;box-shadow:0 2px 0 #E4D3B5,0 16px 36px rgba(90,60,30,.18)}
-.crcapw{position:relative}
-.crcap{position:relative;max-height:34vh;max-height:34dvh;overflow-y:auto;overflow-x:hidden;background:#FFFDF7;border:2px solid #EADBC1;border-radius:24px;padding:18px 64px;text-align:center;font:400 30px/2.05 "Andika","Fredoka",system-ui,sans-serif;color:#6E5A49}
-.crcap.aku{border-color:#C9D8EE}
-.crq{display:inline-block;border:0;background:none;padding:0 2px;margin:0;font:inherit;color:inherit;cursor:pointer;transform-origin:50% 78%;transition:transform .28s cubic-bezier(.2,.8,.2,1),color .28s ease;-webkit-tap-highlight-color:transparent}
+/* v2 (17 Dis 2026, lakaran papan 5–8): gambar + lajur butang di tepi kanan, selak 3D, Tak faham kad atas gambar */
+.crprog.aku i{background:#3E6FB0}
+.crmid{display:flex;gap:18px;align-items:stretch;flex:1 1 auto;min-height:0}
+.crpic{position:relative;flex:1 1 auto;min-width:0;min-height:0;display:flex;justify-content:center;align-items:center;touch-action:pan-y}
+.crstage{position:relative;display:inline-block;max-width:100%;perspective:1900px}
+.crstage>img{display:block;max-width:100%;max-height:54vh;max-height:54dvh;width:auto;height:auto;border-radius:6px 16px 16px 6px;background:#FFFDF7;box-shadow:0 2px 0 #E4D3B5,0 16px 36px rgba(90,60,30,.18),inset 10px 0 18px -12px rgba(90,60,30,.35)}
+.crleaf{position:absolute;inset:0;z-index:2;pointer-events:none;transform-origin:left center;transform-style:preserve-3d;animation:crturn .7s cubic-bezier(.45,.05,.35,1) forwards}
+.crleaf.bk{animation-name:crturnb}
+.crleaf img,.crleaf i,.crleaf b{position:absolute;inset:0;width:100%;height:100%;border-radius:6px 16px 16px 6px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.crleaf img{object-fit:cover;background:#FFFDF7;box-shadow:0 18px 40px rgba(90,60,30,.25)}
+.crleaf i{background:linear-gradient(90deg,rgba(60,40,20,0),rgba(60,40,20,.55));opacity:0;animation:crshade .7s ease forwards}
+.crleaf b{background:#F3E9D6;border-radius:16px 6px 6px 16px;transform:rotateY(180deg)}
+@keyframes crturn{from{transform:rotateY(0)}to{transform:rotateY(-172deg)}}
+@keyframes crturnb{from{transform:rotateY(-172deg)}to{transform:rotateY(0)}}
+@keyframes crshade{50%{opacity:.45}100%{opacity:0}}
+.crside{flex:none;width:108px;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center}
+.crsb{width:104px;height:104px;box-sizing:border-box;border-radius:26px;border:3px solid #D9622B;background:#FFFDF7;color:#A8471B;box-shadow:0 5px 0 #A8471B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px;cursor:pointer;font:600 15px/1.1 "Fredoka",system-ui,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
+.crmid.aku .crsb{border-color:#3E6FB0;color:#2C548A;box-shadow:0 5px 0 #2C548A}
+.crsb.on{background:#D9622B;color:#FFFDF7}
+.crmid.aku .crsb.on{background:#3E6FB0;color:#FFFDF7}
+.crsb:active{transform:translateY(3px);box-shadow:0 2px 0 #A8471B}
+.crmid.aku .crsb:active{box-shadow:0 2px 0 #2C548A}
+.crside .crplay{width:96px;height:96px;margin-top:6px}
+.crcapw{position:relative;background:#FFFDF7;border:2px solid #EADBC1;border-radius:24px;padding:2px 0 12px}
+.crcapw.aku{border-color:#C9D8EE}
+.crcap{position:relative;max-height:30vh;max-height:30dvh;overflow-y:auto;overflow-x:hidden;padding:14px 56px 4px;text-align:center;font:400 30px/2.05 "Andika","Fredoka",system-ui,sans-serif;color:#6E5A49}
+.crq{border-radius:10px}
+.crcap.dengar .crsn.cur .crq{background:#FBEEDD}
+.crcap.aku .crsn.cur .crq{background:#EEF3FB}
+.crcap.aku .crq.pulse{animation:crpul 1s ease-in-out infinite;text-decoration:underline 3px #3E6FB0;text-underline-offset:6px}
+@keyframes crpul{50%{opacity:.4}}
+.crtf{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(58,42,30,.35);border-radius:6px 16px 16px 6px;overflow:auto}
+.crtfc{width:100%;max-width:580px;max-height:100%;overflow:auto;box-sizing:border-box;background:#FFFDF7;border:3px solid #D9622B;border-radius:26px;padding:22px 24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 16px 40px rgba(40,50,80,.3);color:#3A2A1E;text-align:left}
+.crmid.aku .crtfc{border-color:#3E6FB0}
+.crtfs{margin:0;font:400 26px/1.35 "Andika","Fredoka",sans-serif;color:#3A2A1E}
+.crtfe,.crtfb{border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.crtfe{background:#EEF3FB}.crtfb{background:#FBF1E2}
+.crtfe small{font:600 15px "Fredoka",sans-serif;color:#2C548A}.crtfb small{font:600 15px "Fredoka",sans-serif;color:#8A3B14}
+.crtfe p{margin:0;font:400 23px/1.35 "Andika","Fredoka",sans-serif;color:#3A2A1E}
+.crtfb p{margin:0;font:500 21px/1.35 "Fredoka",sans-serif;color:#3A2A1E}
+.crtfn{margin:0;font:500 18px/1.35 "Fredoka",sans-serif;color:#6E5A49}
+.crtfa{display:flex;flex-wrap:wrap;gap:12px}
+.crtfa button{flex:1 1 170px;min-height:60px;border-radius:18px;font:600 19px "Fredoka",sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.crtfa svg{width:24px;height:24px}
+.crtfh{border:3px solid #D9622B;background:#FFFDF7;color:#A8471B}
+.crtfok{border:0;background:#C25420;color:#FFFDF7;box-shadow:0 5px 0 #8F3D16}
+.crmid.aku .crtfh{border-color:#3E6FB0;color:#2C548A}
+.crmid.aku .crtfok{background:#3E6FB0;box-shadow:0 5px 0 #2C548A}
+.crqz{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;padding:5vh 8px 20px}
+.crqn{margin:0;font:600 17px "Fredoka",sans-serif;color:#6E5A49}
+.crqz h2{text-transform:none;letter-spacing:0;margin:0;max-width:640px;font:700 clamp(28px,4.4vw,40px)/1.25 "Andika","Fredoka",sans-serif;color:#2C3E66}
+.crqh{min-height:52px;padding:0 20px;border-radius:16px;border:3px solid #3E6FB0;background:#FFFDF7;color:#2C548A;font:600 18px "Fredoka",sans-serif;display:flex;align-items:center;gap:8px;cursor:pointer}
+.crqh svg{width:26px;height:26px}
+.crqos{display:flex;flex-direction:column;gap:14px;width:min(94%,580px)}
+.crqo{min-height:72px;padding:10px 18px;border-radius:22px;border:3px solid #3E6FB0;background:#FFFDF7;color:#2C3E66;box-shadow:0 5px 0 #2C548A;font:600 24px/1.25 "Andika","Fredoka",sans-serif;cursor:pointer}
+.crqo:disabled{cursor:default;opacity:1}
+.crqo.ok{background:#2E7D4F;border-color:#2E7D4F;color:#fff;box-shadow:0 5px 0 #1F5A37}
+.crqo.no{background:#B4410E;border-color:#B4410E;color:#fff;box-shadow:0 5px 0 #7E2D09}
+.crqr{margin:0;font:600 22px "Fredoka",sans-serif}
+.crqr.ok{color:#2E7D4F}.crqr.no{color:#B4410E}
+.crpts{margin:0;padding:10px 26px;border-radius:999px;background:#FFE7A8;color:#6B4A00;font:700 28px "Fredoka",sans-serif}
+.crq{display:inline-block;border:0;background:none;padding:0 2px;margin:0;font:inherit;color:inherit;cursor:pointer;transform-origin:50% 78%;transition:transform .28s cubic-bezier(.2,.8,.2,1),color .28s ease,background .25s ease;-webkit-tap-highlight-color:transparent}
 .crcap.dengar .crq.ok{color:#3A2A1E}
 .crcap.aku .crq.ok{color:#2E7D4F}
 .crq.on{color:#D9622B;font-weight:700;position:relative;z-index:1}
@@ -2979,13 +3035,12 @@ body.hsload #app, body.hsload #editBtn, body.hsload #netpill{display:none!import
 .crpop b{font:700 44px/1.1 "Andika","Fredoka",sans-serif}
 .crpop span{font:500 20px/1.35 "Fredoka",sans-serif}
 .crpop small{font:500 17px "Fredoka",sans-serif;color:#6E5A49}
-.crst{margin:0;display:flex;justify-content:center;align-items:center;gap:10px;font:500 19px/1.3 "Fredoka",system-ui,sans-serif;color:#4A3828;text-align:center}
+.crst{margin:6px 12px 0;display:flex;justify-content:center;align-items:center;gap:10px;font:500 19px/1.3 "Fredoka",system-ui,sans-serif;color:#4A3828;text-align:center}
 .crst.bad{color:#B4410E}
 .crdot{width:12px;height:12px;border-radius:6px;flex:none;background:#C9B79C}
 .crdot.on{background:#2E7D4F;animation:crdp 1.6s ease-in-out infinite}
 .crdot.bad{background:#B4410E}
 @keyframes crdp{50%{opacity:.35}}
-.crpp{display:flex;justify-content:center;padding:4px 0 10px}
 .crplay{width:84px;height:84px;border-radius:50%;border:0;background:#D9622B;color:#FFFDF7;box-shadow:0 6px 0 #A8471B;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s ease}
 .crplay.aku{background:#3E6FB0;box-shadow:0 6px 0 #2C548A}
 .crplay:active{transform:translateY(3px) scale(.97)}
@@ -3003,8 +3058,8 @@ body.hsload #app, body.hsload #editBtn, body.hsload #netpill{display:none!import
 .crbook .crload{color:#3A2A1E}
 .crbook .crlpv{align-self:center}
 .crbook .hbin{align-self:center;max-width:520px;width:100%}
-@media(max-width:600px){.crcap{font-size:23px;padding:14px 40px}.crmd{min-height:140px;font-size:22px}.crplay{width:72px;height:72px}}
-@media(prefers-reduced-motion:reduce){.crq,.crplay{transition:none}.crdot.on{animation:none}}
+@media(max-width:600px){.crcap{font-size:23px;padding:12px 28px 4px}.crmd{min-height:140px;font-size:22px}.crplay,.crside .crplay{width:72px;height:72px}.crmid{gap:10px}.crside{width:80px;gap:12px}.crsb{width:78px;height:78px;border-radius:20px;font-size:12px}.crsb svg{width:26px;height:26px}.crtfs{font-size:21px}.crtfe p{font-size:19px}.crtfb p{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.crq,.crplay{transition:none}.crdot.on,.crcap.aku .crq.pulse{animation:none}.crleaf{display:none}}
 @media(max-width:600px){.crlibin .crshelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Hari ni tak belanja (kwzero): sasaran jari 44 px (17 Dis 2026, ujian tablet Maliq: 29 px) */
 .kwtoday .lk{min-height:44px}
