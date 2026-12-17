@@ -26,19 +26,21 @@ function crDay(fn){crPut((o,P)=>{const D=P.crd=P.crd||{},d=hbToday();D[d]=D[d]||
 function crTime(){if(!CR.ta||!CR.bid)return;const sec=Math.min(2700,Math.round((Date.now()-CR.ta)/1000));CR.ta=0;if(sec>=5)crDay(x=>x.s+=sec)}
 
 /* ---------- rak: pilih ikut kulit ---------- */
+/* tab Buku > Storybooks (17 Dis 2026, Mira): rak dalam panel krim kosong; Mama nampak sama + semak buku di bawah */
+function crStoryTab(){return`<div class="crlibin">${crLibV(1)}</div>`+(wkid()?'':crCard())}
 function crShelf(){const L=crReady(),R=crLog();if(!L.length)return'';const c=L.filter(([id])=>(R[id]||{}).p).length,n=L.filter(([id])=>!(R[id]||{}).p&&!(R[id]||{}).done).length;
-  return`<button class="hbgo crlgo" data-cr="lib" data-ck="crshelf">📚 MY LIBRARY<small>${L.length} book${L.length>1?'s':''}${c?' · '+c+' to continue':n?' · '+n+' new':''}</small></button>`}
+  return`<button class="hbgo crlgo" data-cr="lib" data-ck="crshelf">📚 STORYBOOKS<small>${L.length} book${L.length>1?'s':''}${c?' · '+c+' to continue':n?' · '+n+' new':''}</small></button>`}
 /* Perpustakaan penuh skrin (17 Dis 2026): latar krim kosong, 3 rak sahaja, tiada mata / bintang. Mama (pv) nampak sama, tiada simpanan. */
 function crBox(){let el=crEl('crv');if(el)return el;el=document.createElement('div');el.id='crv';el.className='blv crv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Buku maya');document.body.appendChild(el);
   el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-cr]');if(b&&!b.disabled)crAct(b.dataset.cr)});
   el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.id==='crsim'){const t=e.target.value,r=HR.onRes,n=HR.onEnd;e.target.value='';if(r)r(t,true,'');if(HR.onEnd===n&&n){HR.rec=null;n()}}});return el}
 function crLib(){crHush();crBox();Object.assign(CR,{lib:1,v:'rak',bid:'',ld:0,pv:hbMe()?0:1});crDraw();crEl('crv').scrollTop=0}
-function crLibV(){const L=crReady(),R=crLog(),G={c:[],n:[],d:[]},np=id=>((crDoc(id)||{}).pg||[]).length,when=([id,b])=>(R[id]||{}).t||b.t||0;
+function crLibV(inl){const L=crReady(),R=crLog(),G={c:[],n:[],d:[]},np=id=>((crDoc(id)||{}).pg||[]).length,when=([id,b])=>(R[id]||{}).t||b.t||0;
   L.sort((a,b)=>when(b)-when(a)).forEach(x=>{const r=R[x[0]]||{};G[r.p?'c':r.done?'d':'n'].push(x)});
   const big=([id,b])=>`<button class="crlbig" data-cr="open|${esc(id)}"><img src="${crB(b.cov)}" alt=""><span><b>${esc(b.n)}</b><small>Page ${Math.min((R[id]||{}).p||0,np(id)-1)+1} of ${np(id)}</small><i>▶ READ</i></span></button>`;
   const cv=([id,b],lab,cl)=>`<button class="crbk ${cl||''}" data-cr="open|${esc(id)}"><img src="${crB(b.cov)}" alt="${esc(b.n)}"><span>${lab}</span></button>`;
   const sec=(t,h)=>h?`<h3 class="crlh">${t}</h3>${h}`:'';
-  return`<div class="crin"><div class="crltop"><b>📚 My library</b><button class="crlx" data-cr="close" aria-label="Tutup">✕</button></div>${CR.pv?'<p class="crlpv">Paparan Mama: sama macam Maliq nampak. Apa yang Mama tekan di sini tak disimpan.</p>':''}`
+  return`<div class="crin">${inl?'':'<div class="crltop"><b>📚 Storybooks</b><button class="crlx" data-cr="close" aria-label="Tutup">✕</button></div>'}${(inl?!hbMe():CR.pv)?'<p class="crlpv">Paparan Mama: sama macam Maliq nampak. Apa yang Mama tekan di sini tak disimpan.</p>':''}`
     +sec('Keep reading',G.c.map(big).join(''))+sec('New books',G.n.length?`<div class="crshelf">${G.n.map(x=>cv(x,'New')).join('')}</div>`:'')
     +sec('Finished',G.d.length?`<div class="crshelf">${G.d.map(x=>cv(x,'✓ Done','crdone')).join('')}</div>`:'')+(L.length?'':'<h3 class="crlh">No books yet.</h3>')+`</div>`}
 
@@ -210,7 +212,7 @@ function crDraw(){const el=crEl('crv');if(!el)return;el.classList.toggle('crlib'
 /* ---------- klik di skrin utama (app.js) ---------- */
 function crClick(b,d){if(!d.cr)return false;const[a,x,y,z]=d.cr.split('|'),I=crIdx(),D=crDoc(x),R=()=>render(true);
   if(a==='open'){crOpen(x);return true}
-  if(a==='lib'){crLib();return true}
+  if(a==='lib'){if(wkid()){BKU.t='story';S.main='kbk';window.scrollTo(0,0);render(true)}else crLib();return true}
   if(wkid())return true;
   const sure=k=>{if(CR.sure===k){CR.sure='';return true}CR.sure=k;setTimeout(()=>{if(CR.sure===k){CR.sure='';render()}},4000);R();return false};
   if(a==='edit'){CR.edit=CR.edit===x?'':x;R()}

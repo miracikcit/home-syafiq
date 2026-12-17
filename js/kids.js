@@ -108,7 +108,7 @@ function kmPts(){const M=typeof hpModel==='function'?hpModel():null;if(!M)return
   return kmCard('','Sasaran',s)+kmCard('kmpts','Urus points',u,'kmnest')+`<div class="kmmb">${hpMinusBig(M)}</div>`}
 /* ---------- Belajar ---------- */
 function kmBel(){let h=kidsAp(),o='';
-  if(typeof crLibV==='function'){const L=crReady(),R=crLog(),c=L.filter(([i])=>(R[i]||{}).p).length;if(L.length)o+=kmRow({ic:'📚',t:'Perpustakaan Maliq',s:L.length+' buku dalam rak'+(c?' · '+c+' sedang baca':'')+' · sama macam dia nampak',at:'data-cr="lib"'})}
+  if(typeof crLibV==='function'){const L=crReady(),R=crLog(),c=L.filter(([i])=>(R[i]||{}).p).length;if(L.length)o+=kmRow({ic:'📚',t:'Storybooks Maliq',s:L.length+' buku dalam rak'+(c?' · '+c+' sedang baca':'')+' · sama macam dia nampak',at:'data-cr="lib"'})}
   if(typeof hbCard==='function'){const n=hbDone().length,op=hbOpen();o+=kmRow({ic:'HB',t:'Hero Baca',s:n?n+' buku siap'+(op&&op.length?' · '+op.length+' sedang baca':''):'belum mula',n:typeof crIdx==='function'?Object.values(crIdx()).filter(b=>b.st==='semak').length:0,k:'hb',body:hbCard()})}
   if(typeof drCard==='function'){const e=drDoc(),n=Object.keys(e).filter(d=>e[d]&&(e[d].tx||e[d].rec)).length;o+=kmRow({ic:'D',t:'Diari Hero',s:n+' episod',k:'dr',body:drCard()})}
   if(typeof rsPend==='function'){const n=rsPend().length;o+=`<div data-ck="rskid">`+kmRow({ic:'R',t:'Resepi Maliq',s:n?n+' resepi menunggu kelulusan':'semua dah disemak',n,at:'data-kidgo="maliq|resepi"'})+`</div>`}

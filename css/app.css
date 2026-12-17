@@ -2981,3 +2981,11 @@ body.hsload #app, body.hsload #editBtn, body.hsload #netpill{display:none!import
 .crlgo small{display:block}
 .crtg{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap;flex:none}
 .crtg.ok{background:#DDF3E4;color:#1B7F3B}.crtg.no{background:#FDE2E0;color:#C62828}.crtg.sk{background:#FFF1BF;color:#6B5400}
+/* tab Buku: Buku Latihan | Storybooks (17 Dis 2026) */
+.bkseg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.bkseg button{min-height:52px;border:3px solid #1B1B1F;border-radius:16px;background:#fff;color:#1B1B1F;font:700 17px "Fredoka",system-ui,sans-serif;cursor:pointer}
+.bkseg button[aria-selected="true"]{background:#2F6BD8;color:#fff}
+.crlibin{background:#FFF8EC;color:#1B1B1F;border-radius:20px;padding:6px 16px 18px;margin-bottom:14px}
+.crlibin .crshelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+.crlibin .crbk{color:#1B1B1F!important}
+@media(max-width:600px){.crlibin .crshelf{grid-template-columns:repeat(2,minmax(0,1fr))}}

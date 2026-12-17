@@ -2,7 +2,7 @@
    ("BUKU <nama> 1-96", kemudian gambar / PDF; caption JAWAPAN untuk halaman jawapan), muka surat tertinggal / kabur, dan
    semakan soalan "tak pasti". Mac mini (buku_read.py) tulis well/bk-maliq (indeks), well/bk-maliq-<buku>-<n> (soalan) dan
    well/bk-maliq-<buku>-key. Ibu bapa hanya ubah: skip (bukan halaman soalan), buang amaran, betulkan jawapan (fx:1). 0 token di sini. */
-const BKU={open:'',rv:'',mo:''};
+const BKU={open:'',rv:'',mo:'',t:''};   /* t: '' Buku Latihan | 'story' Storybooks (17 Dis 2026, Mira: semua buku dalam satu tab) */
 const bkIdx=()=>WL()['bk-maliq']||{};
 const bkBooks=()=>Object.entries(bkIdx().b||{}).map(([id,b])=>Object.assign({id},b)).sort((a,b)=>String(a.n).localeCompare(String(b.n)));
 function bkStat(b){const pg=b.pg||{},ns=Object.keys(pg).map(Number).sort((x,y)=>x-y),sk=b.skip||{},last=Math.max(b.last||0,ns.length?ns[ns.length-1]:0),miss=[];
@@ -86,7 +86,9 @@ function bkKidList(){const B=bkBooks().filter(b=>Object.keys(b.pg||{}).length);l
     return`<div class="bkli${ok?'':' lock'}">${cv?`<img src="blob/${encodeURIComponent(cv)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<span class="bkno">📘</span>'}${ok?'':'<i class="bklk">🔒</i>'}
       <b>${esc(b.n)}</b>${ok?`<div class="bkbar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div><small>${P.d} / ${P.t} helai siap${P.n?' · '+Math.round(P.sc*100/P.n)+'% betul':''}</small>`:`<small>Tunggu Mama hantar kunci jawapan</small>`}</div>`}).join('')+`</div>`;
   return h+`</div>`}
-function bkTab(id){if(id!=='maliq')return'';return wkid()?bkKidList():bkCard()}
+function bkTab(id){if(id!=='maliq')return'';const has=typeof crStoryTab==='function',st=has&&BKU.t==='story';
+  const seg=has?`<div class="bkseg" role="tablist"><button role="tab" data-bk="tab|" aria-selected="${!st}">📒 Buku Latihan</button><button role="tab" data-bk="tab|story" aria-selected="${st}">📚 Storybooks</button></div>`:'';
+  return seg+(st?crStoryTab():wkid()?bkKidList():bkCard())}
 function bkReview(b){let h='';Object.keys(b.pg||{}).map(Number).sort((x,y)=>x-y).forEach(ms=>{const P=b.pg[ms];if(!P.ns)return;const pg=((bkDoc(b.id,P.c)||{}).pg||{})[ms];if(!pg)return;
     pg.q.forEach((q,i)=>{if(q.k==='buku'||q.ok)return;const k=[b.id,ms,i].join('|'),iid='bkf-'+b.id+'-'+ms+'-'+i;
       h+=`<div class="bkq"><small>m/s ${ms} · soalan ${esc(q.no)}${q.ar?' · '+esc(q.ar):''}</small><p>${esc(q.q)}</p>${q.o?`<small>${q.o.map(esc).join(' · ')}</small>`:''}${q.nt?`<small class="bknt">${esc(q.nt)}</small>`:''}
@@ -96,7 +98,7 @@ function bkReview(b){let h='';Object.keys(b.pg||{}).map(Number).sort((x,y)=>x-y)
   return h||'<p class="note">Soalan sedang dimuat. Cuba buka semula sekejap lagi.</p>'}
 function bkRecount(bid,ms){const I=bkIdx(),b=(I.b||{})[bid];if(!b||!b.pg[ms])return;const pg=((bkDoc(bid,b.pg[ms].c)||{}).pg||{})[ms];if(!pg)return;
   b.pg[ms].ns=pg.q.filter(q=>q.k!=='buku'&&!q.ok).length;b.pg[ms].nb=pg.q.filter(q=>q.k==='buku').length;wsave('bk-maliq')}
-function bkClick(el,d){if(d.bk==null)return false;const[a,x,y,z]=d.bk.split('|'),R=()=>(render(true),true);if(wkid())return true;const I=bkIdx(),b=(I.b||{})[x];
+function bkClick(el,d){if(d.bk==null)return false;const[a,x,y,z]=d.bk.split('|'),R=()=>(render(true),true);if(a==='tab'){BKU.t=x||'';window.scrollTo(0,0);return R()}if(wkid())return true;const I=bkIdx(),b=(I.b||{})[x];
   if(a==='open'){BKU.open=BKU.open===x?'':x;BKU.rv='';return R()}
   if(a==='rv'){BKU.rv=BKU.rv===x?'':x;return R()}
   if(a==='mo'){BKU.mo=BKU.mo===x?'':x;BKU.rv='';return R()}
