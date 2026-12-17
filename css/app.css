@@ -2989,3 +2989,5 @@ body.hsload #app, body.hsload #editBtn, body.hsload #netpill{display:none!import
 .crlibin .crshelf{grid-template-columns:repeat(3,minmax(0,1fr))}
 .crlibin .crbk{color:#1B1B1F!important}
 @media(max-width:600px){.crlibin .crshelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Hari ni tak belanja (kwzero): sasaran jari 44 px (17 Dis 2026, ujian tablet Maliq: 29 px) */
+.kwtoday .lk{min-height:44px}
