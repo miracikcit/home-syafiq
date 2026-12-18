@@ -3063,3 +3063,18 @@ body.hsload #app, body.hsload #editBtn, body.hsload #netpill{display:none!import
 @media(max-width:600px){.crlibin .crshelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Hari ni tak belanja (kwzero): sasaran jari 44 px (17 Dis 2026, ujian tablet Maliq: 29 px) */
 .kwtoday .lk{min-height:44px}
+/* gambar hidup Storybooks (18 Dis 2026, Mira; cerita.js crObj): kawasan boleh tekan atas gambar + benda dibesarkan + huruf besar */
+.crob{position:absolute;z-index:1;background:none;border:0;padding:0;margin:0;border-radius:18px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.crob:active{background:rgba(255,255,255,.28)}
+.crob i{position:absolute;left:50%;top:10%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(217,98,43,.5),0 0 12px 4px rgba(255,255,255,.9);animation:crtwk 1.9s ease-in-out infinite;pointer-events:none}
+.crobv{position:absolute;inset:0;z-index:3;pointer-events:none;container-type:inline-size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(40,26,14,.66);border-radius:6px 16px 16px 6px;overflow:hidden}
+.crobz{flex:none;box-sizing:content-box;border:5px solid #fff;border-radius:22px;background-repeat:no-repeat;background-color:#FFFDF7;box-shadow:0 14px 34px rgba(0,0,0,.4);animation:crobin .45s cubic-bezier(.2,1.5,.4,1) both,crobwig .8s ease-in-out .45s 2}
+.crobw{display:flex;font:700 60px/1 "Andika","Fredoka",sans-serif;color:#fff;letter-spacing:.02em;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.crobw b{display:inline-block;font-weight:700;animation:crobl .42s cubic-bezier(.2,1.6,.4,1) both}
+.crobw b:nth-child(2n){color:#FFD04A}.crobw b:nth-child(3n){color:#9BE8BE}
+.crobv small{font:600 22px "Fredoka",system-ui,sans-serif;color:#FFE9C9}
+@keyframes crtwk{50%{transform:scale(1.6);opacity:.35}}
+@keyframes crobin{from{transform:scale(.3);opacity:0}}
+@keyframes crobwig{25%{transform:rotate(-5deg) scale(1.06)}75%{transform:rotate(5deg) scale(1.06)}}
+@keyframes crobl{from{transform:scale(0) rotate(-20deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.crob i,.crobz,.crobw b{animation:none}}
