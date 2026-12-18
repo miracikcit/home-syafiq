@@ -19,6 +19,9 @@ const crDoc=id=>WL()['bk-cerita-'+id];
 const crN=w=>String(w||'').toLowerCase().replace(/’/g,"'").replace(/[^a-z0-9]/g,'');
 const crB=id=>'blob/'+encodeURIComponent(id||'');
 const crPg=()=>((crDoc(CR.bid)||{}).pg||[])[CR.p]||null;
+const crImg=p=>p&&p.ly&&p.ly.bg?p.ly.bg:(p||{}).img;                       /* muka lukisan berlapis: latar ganti gambar muka surat */
+const crLyIds=p=>p&&p.ly?[p.ly.bg].concat(...(p.ly.L||[]).map(o=>o.fr||[])):[];
+const crObs=p=>p&&p.ly?(p.ly.L||[]):((p||{}).ob||[]);
 const crS=()=>((crPg()||{}).s||[])[CR.s]||null;
 const crT=s=>String((s&&s.t)||'').split(/\s+/).filter(Boolean);
 const crLog=()=>(hbD().cr||{});
@@ -100,11 +103,11 @@ function crGet(id){if(!id)return Promise.resolve('');if(CR.src[id])return Promis
   P.then(()=>{delete CR.gp[id]},()=>{delete CR.gp[id]});return P}
 /* muat SEMUA gambar + suara buku masa buku dibuka: muka semasa dulu, kemudian ke depan, 3 serentak */
 function crPreAll(){const d=crDoc(CR.bid);if(!d)return;const me=CR.bid,L=[],add=x=>{if(x&&!L.includes(x))L.push(x)},pg=d.pg||[];
-  [pg[CR.p]].concat(pg.slice(CR.p+1),pg.slice(0,CR.p).reverse()).forEach(p=>{if(p){add(p.img);add(p.aud)}});add(d.wa);add(d.oa);
+  [pg[CR.p]].concat(pg.slice(CR.p+1),pg.slice(0,CR.p).reverse()).forEach(p=>{if(p){add(crImg(p));crLyIds(p).forEach(add);add(p.aud)}});add(d.wa);add(d.oa);
   let i=0;const nx=()=>{if(CR.bid!==me||i>=L.length)return;crGet(L[i++]).catch(()=>{}).then(nx)};nx();nx();nx()}
 function crUnlock(){hrUnlock();if(!CR.au){CR.au=new Audio();CR.au.preload='auto';CR.au.preservesPitch=true;
   CR.au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';CR.au.play().catch(()=>{})}}
-function crHush(){CR.run++;cancelAnimationFrame(CR.raf);clearTimeout(CR.tm);clearTimeout(CR.hint);try{CR.au&&CR.au.pause()}catch(_){}hrHush();hrRecStop();HR.mode='idle'}
+function crHush(){try{if(CR.sa){CR.sa.onended=CR.sa.onerror=null;CR.sa.pause()}}catch(_){}CR.run++;cancelAnimationFrame(CR.raf);clearTimeout(CR.tm);clearTimeout(CR.hint);try{CR.au&&CR.au.pause()}catch(_){}hrHush();hrRecStop();HR.mode='idle'}
 function crClip(id,a,z,tick,end){const me=CR.run,sl=CR.slow;crGet(id).then(u=>{if(CR.run!==me)return;const A=CR.au;
     const go=()=>{if(CR.run!==me)return;try{A.currentTime=a}catch(_){}A.playbackRate=sl?.7:1;
       A.play().then(()=>{const f=()=>{if(CR.run!==me)return;const t=A.currentTime;if(t>=z||A.ended){A.pause();return end&&end()}if(t>=a-.05)tick&&tick(t);CR.raf=requestAnimationFrame(f)};f()}).catch(()=>{if(CR.run===me){CR.msg='Tekan Dengar sekali lagi.';crDraw()}})};
@@ -164,7 +167,7 @@ function crTurn(){const d=crDoc(CR.bid);if(!d)return;if(CR.p>=d.pg.length-1)retu
 function crBack(){if(CR.p<=0)return;crHush();crFlipSet(-1);CR.p--;crPut(o=>{o.p=CR.p});crLoad()}
 function crSelak(){crHush();CR.pop=null;CR.tf=null;crTurn()}
 /* ---------- selak 3D: daun muka lama berpusing di atas muka baru ---------- */
-function crFlipSet(dir){if(crCalm()){CR.flip=null;return}const p=crPg();CR.flip={dir,t0:Date.now(),src:dir>0&&p?(CR.src[p.img]||crB(p.img)):''}}
+function crFlipSet(dir){if(crCalm()){CR.flip=null;return}const p=crPg();CR.flip={dir,t0:Date.now(),src:dir>0&&p?(CR.src[crImg(p)]||crB(crImg(p))):''}}
 function crLeaf(){const F=CR.flip,st=crEl('crstage');if(!F||!st)return;const el=Date.now()-F.t0;if(el>=CR_FLIP){CR.flip=null;return}
   const im=st.querySelector('img'),src=F.dir>0?F.src:im&&im.getAttribute('src');if(!src)return;
   const L=document.createElement('div');L.className='crleaf '+(F.dir>0?'fw':'bk');L.innerHTML=`<img src="${esc(src)}" alt=""><i></i><b></b>`;
@@ -222,10 +225,14 @@ function crTap(g){const w=crPW()[g];if(!w||!crN(w.t))return;const r=crBare(w.t),
 /* ---------- gambar hidup (18 Dis 2026, Mira; ujian buku Pinocchio): mod Dengar SAHAJA. Tekan benda dalam gambar (pg.ob dari Mac mini cerita_hidup.py:
  * {n nama English, b BM, f bunyi, x y w h pecahan gambar}) = bahagian gambar tu membesar + bergoyang, huruf besar keluar satu-satu, suara sebut nama + bunyi
  * (fail d.oa + d.oo, tiada = suara iPad), kemudian cerita sambung sendiri. Tiada token masa main. Log 'o'. ---------- */
-function crObj(i){const p=crPg(),o=p&&(p.ob||[])[i];if(!o||CR.m==='aku'||CR.tf||CR.v!=='baca'||CR.ld)return;const d=crDoc(CR.bid)||{},c=(d.oo||{})[crN(o.n)],was=CR.ob?CR.ob.was:CR.on;
-  crEv('o',o.n,'');crHush();crUnlock();CR.on=0;CR.pop=null;CR.ob={i,was};crDraw();const tok=CR.mt=(CR.mt||0)+1;
-  const end=()=>{if(CR.mt!==tok)return;CR.tm=setTimeout(()=>{if(CR.mt!==tok)return;CR.ob=null;if(was){CR.on=1;crStart()}else crDraw()},HB.sim?250:1300)};
-  CR.tm=setTimeout(()=>{if(CR.mt!==tok)return;if(d.oa&&c&&!HB.sim)crClip(d.oa,c[0],c[1]+.05,null,end);else crSpeak(o.n+(o.f?'. '+o.f:''),null,end)},HB.sim?20:Math.min(1100,350+o.n.length*110))}
+/* bunyi sebenar (18 Dis 2026, Mira "tolong download bunyi"): fail domain awam / CC0 dari Wikimedia Commons dalam app/snd/<k>.mp3 (sumber: snd/SUMBER.md), dimainkan selepas suara sebut nama */
+const CR_SND='bear bell car cat chicken clock cow dog door duck elephant frog goat lion monkey rain rooster sheep train water whale wolf'.split(' '),CR_SNA={kitten:'cat',puppy:'dog',hen:'chicken',cockerel:'rooster',pony:'horse',lamb:'sheep',piglet:'pig',duckling:'duck',sea:'water',wave:'water',river:'water',pond:'water',bees:'bee',birds:'bird',cub:'lion',fireplace:'fire',storm:'thunder',mice:'mouse'};
+const crSnd=n=>{n=crN(n);n=CR_SNA[n]||n;return CR_SND.includes(n)?n:CR_SND.includes(n.replace(/s$/,''))?n.replace(/s$/,''):''};
+function crObj(i){const p=crPg(),o=crObs(p)[i];if(!o||CR.m==='aku'||CR.tf||CR.v!=='baca'||CR.ld)return;const d=crDoc(CR.bid)||{},c=(d.oo||{})[crN(o.n)],was=CR.ob?CR.ob.was:CR.on;
+  crEv('o',o.n,'');crHush();crUnlock();CR.on=0;CR.pop=null;CR.ob={i,was};crDraw();const tok=CR.mt=(CR.mt||0)+1,sk=crSnd(o.n);
+  const end0=()=>{if(CR.mt!==tok)return;CR.tm=setTimeout(()=>{if(CR.mt!==tok)return;CR.ob=null;if(was){CR.on=1;crStart()}else crDraw()},HB.sim?250:1300)};
+  const end=()=>{if(CR.mt!==tok)return;if(!sk||HB.sim){CR.sk=sk;return end0()}try{const A=CR.sa=CR.sa||new Audio();A.src='snd/'+sk+'.mp3';A.onended=A.onerror=()=>{A.onended=A.onerror=null;end0()};A.play().catch(end0)}catch(_){end0()}};
+  CR.tm=setTimeout(()=>{if(CR.mt!==tok)return;if(d.oa&&c&&!HB.sim)crClip(d.oa,c[0],c[1]+.05,null,end);else crSpeak(o.n+(o.f&&!sk?'. '+o.f:''),null,end)},HB.sim?20:Math.min(1100,350+o.n.length*110))}
 
 /* ---------- habis buku: soalan cerita, kemudian Hero Points ---------- */
 /* Hero Points buku cerita (Mira 17 Dis 2026): Aku baca habis = +10, Dengar cerita = 0, buku sama dibaca lagi = penuh setiap kali (had A+ seminggu tetap terpakai).
@@ -251,7 +258,7 @@ function crOpen(id){const d=crDoc(id);if(!d||!(d.pg||[]).length){toast('Buku ni 
   crBox();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>CR.wl=l).catch(()=>{})}catch(_){}
   crDraw();crEl('crv').scrollTop=0;crPreAll()}
 /* muat gambar + suara muka ni (biasanya dah ada dari crPreAll); siap = terus mula (CR.on) atau lukis */
-function crLoad(){const p=crPg();Object.assign(CR,{k:-1,okTo:0,wrong:-1,ob:null,pop:null,tf:null,hear:0,pulse:-1,v:'baca'});if(!p)return crEnd();const me=++CR.ldn||(CR.ldn=1),L=[p.img,p.aud,(crDoc(CR.bid)||{}).wa].filter(x=>x&&!CR.src[x]);let n=0;
+function crLoad(){const p=crPg();Object.assign(CR,{k:-1,okTo:0,wrong:-1,ob:null,pop:null,tf:null,hear:0,pulse:-1,v:'baca'});if(!p)return crEnd();const me=++CR.ldn||(CR.ldn=1),L=[crImg(p),p.aud,(crDoc(CR.bid)||{}).wa].concat(crLyIds(p)).filter(x=>x&&!CR.src[x]);let n=0;
   const go=()=>{CR.ld=0;if(!CR.on)return crDraw();const w=CR.flip&&CR.m!=='aku'?Math.max(0,CR_FLIP-(Date.now()-CR.flip.t0)):0;   // Dengar: suara mula lepas selak siap
     if(!w)return crStart();crDraw();const r=CR.run;CR.tm=setTimeout(()=>{if(CR.run===r&&CR.on&&CR.v==='baca')crStart()},w)};
   if(!L.length)return go();CR.ld=1;CR.pc=8;crDraw();
@@ -310,14 +317,18 @@ function crDraw(){const el=crEl('crv');if(!el)return;el.classList.toggle('crlib'
     const sim=HB.sim&&aku&&CR.on?'<input id="crsim" class="hbin" autocomplete="off" placeholder="Simulasi: taip apa yang didengar, Enter">':'';
     const T=CR.tf,tf=T?`<div class="crtf"><div class="crtfc" role="dialog" aria-label="Tak faham ayat"><p class="crtfs">${esc(T.t)}</p>${T.e?`<div class="crtfe"><small>Senang cerita</small><p>${esc(T.e)}</p></div>`:''}${T.bm?`<div class="crtfb"><small>Bahasa Melayu</small><p>${esc(T.bm)}</p></div>`:''}${T.e||T.bm?'':'<p class="crtfn">Tekan perkataan yang susah untuk tengok maksudnya.</p>'}
       <div class="crtfa"><button class="crtfh" data-cr="tfh">${CRI.spk}Dengar maksud</button><button class="crtfok" data-cr="tfx">Dah faham, sambung</button></div></div></div>`:'';
-    const pc=v=>(v*100).toFixed(1)+'%',O=!aku&&!T?(p.ob||[]):[],Z=CR.ob&&O[CR.ob.i],zs=Z?Math.min(.86/Z.w,.52/Z.h):0;
-    const obs=O.map((o,i)=>({o,i})).sort((a,b)=>b.o.w*b.o.h-a.o.w*a.o.h).map(({o,i})=>`<button class="crob" data-cr="ob|${i}" aria-label="${esc(o.n)}" style="left:${pc(o.x)};top:${pc(o.y)};width:${pc(o.w)};height:${pc(o.h)}"><i></i></button>`).join('');
-    const big=Z?`<div class="crobv" role="status"><div class="crobz" style="width:${pc(Z.w*zs)};height:${pc(Z.h*zs)};background-image:url('${CR.src[p.img]||crB(p.img)}');background-size:${(100/Z.w).toFixed(1)}% ${(100/Z.h).toFixed(1)}%;background-position:${pc(Z.w<1?Z.x/(1-Z.w):0)} ${pc(Z.h<1?Z.y/(1-Z.h):0)}"></div>
-      <div class="crobw" style="font-size:${Math.min(24,118/Z.n.length).toFixed(1)}cqw">${[...Z.n.toUpperCase()].map((ch,j)=>`<b style="animation-delay:${(.3+j*.13).toFixed(2)}s">${ch===' '?'&nbsp;':esc(ch)}</b>`).join('')}</div>${Z.b&&Z.b.toLowerCase()!==Z.n.toLowerCase()?`<small>${esc(Z.b)}</small>`:''}</div>`:'';
+    const pc=v=>(v*100).toFixed(1)+'%',Y=p.ly&&p.ly.bg?p.ly:null,O=!aku&&!T?crObs(p):[],Z=CR.ob&&O[CR.ob.i],zs=Z?Math.min(.86/Z.w,.52/Z.h):0;
+    const STAR='<i class="crstar" style="--dx:-260%;--dy:-320%"></i><i class="crstar" style="--dx:260%;--dy:-320%"></i><i class="crstar" style="--dx:-420%;--dy:-60%"></i><i class="crstar" style="--dx:420%;--dy:-60%"></i><i class="crstar" style="--dx:0%;--dy:-460%"></i><i class="crstar" style="--dx:-300%;--dy:200%"></i><i class="crstar" style="--dx:300%;--dy:200%"></i>';
+    const lyh=Y?(Y.fx||[]).map(f=>`<i class="crfx ${esc(f.k)}" style="${f.x!=null?`left:${+f.x}%;`:''}${f.y!=null?`top:${+f.y}%;`:''}${f.d?`animation-delay:-${+f.d}s`:''}"></i>`).join('')+(Y.L||[]).map((o,i)=>{const hit=Z&&CR.ob.i===i,tg=aku||T?'span':'button',fr=o.fr||[];
+      return `<${tg} class="crlb ${esc(o.a||'breath')}${fr.length>3?' n4':''}${aku?' still':''}${hit?' hit':''}"${tg==='button'?` data-cr="ob|${i}" aria-label="${esc(o.n)}"`:''} style="left:${+o.l}%;bottom:${+o.bo}%;height:${+o.h}%;width:${(o.h*o.r/(Y.r||1)).toFixed(1)}%;--d:-${(i*2.3).toFixed(1)}s"><span class="in">${fr.map((f,j)=>`<img class="f${j}" src="${CR.src[f]||crB(f)}" alt="" style="height:${(((o.hs||[])[j]||1)*100).toFixed(0)}%">`).join('')}</span>${hit?STAR:''}</${tg}>`}).join(''):'';
+    const obs=Y?`<div class="crlyw">${lyh}</div>`:O.map((o,i)=>({o,i})).sort((a,b)=>b.o.w*b.o.h-a.o.w*a.o.h).map(({o,i})=>`<button class="crob" data-cr="ob|${i}" aria-label="${esc(o.n)}" style="left:${pc(o.x)};top:${pc(o.y)};width:${pc(o.w)};height:${pc(o.h)}"><i></i></button>`).join('');
+    const wordH=Z?`<div class="crobw" style="font-size:${Math.min(Y?20:24,(Y?112:118)/Z.n.length).toFixed(1)}cqw">${[...Z.n.toUpperCase()].map((ch,j)=>`<b style="animation-delay:${(.3+j*.13).toFixed(2)}s">${ch===' '?'&nbsp;':esc(ch)}</b>`).join('')}</div>${Z.b&&Z.b.toLowerCase()!==Z.n.toLowerCase()?`<small>${esc(Z.b)}</small>`:''}`:'';
+    const big=Z&&Y?`<div class="crobv low" role="status">${wordH}</div>`:Z?`<div class="crobv" role="status"><div class="crobz" style="width:${pc(Z.w*zs)};height:${pc(Z.h*zs)};background-image:url('${CR.src[p.img]||crB(p.img)}');background-size:${(100/Z.w).toFixed(1)}% ${(100/Z.h).toFixed(1)}%;background-position:${pc(Z.w<1?Z.x/(1-Z.w):0)} ${pc(Z.h<1?Z.y/(1-Z.h):0)}"></div>
+      ${wordH}</div>`:'';
     const sb=(a,l,ic,on)=>`<button class="crsb${on?' on':''}" data-cr="${a}" aria-label="${l}"${on!=null?` aria-pressed="${on?'true':'false'}"`:''}>${ic}<span>${l}</span></button>`;
     const side=(aku?sb('dd','Dengar dulu',CRI.spk,!!CR.hear):sb('slow','Perlahan',CRI.slow,!!CR.slow))+sb('tf','Tak faham',CRI.q,!!T)+sb('sl','Selak',CRI.turn,null)
       +`<button class="crplay ${aku?'aku':''}" data-cr="pp" aria-label="${CR.on?'Pause':'Play'}">${CR.on?CRI.pause:CRI.play}</button>`;
-    h=top(prog)+`<div class="crmid ${aku?'aku':'dengar'}"><div class="crpic"><div class="crstage" id="crstage"><img src="${CR.src[p.img]||crB(p.img)}" alt="Muka surat ${CR.p+1}">${obs}${big}</div>${tf}</div><div class="crside">${side}</div></div>
+    h=top(prog)+`<div class="crmid ${aku?'aku':'dengar'}"><div class="crpic"><div class="crstage" id="crstage"><img src="${CR.src[crImg(p)]||crB(crImg(p))}" alt="Muka surat ${CR.p+1}">${obs}${big}</div>${tf}</div><div class="crside">${side}</div></div>
       <div class="crcapw ${aku?'aku':'dengar'}">${pop}<div class="crcap ${aku?'aku':'dengar'}" id="crcap">${cap}</div>${st}</div>${sim}${pv}`}
   else if(CR.v==='soalan'){const q=CR.qs[CR.qi]||{o:[]},a=+q.a,done=CR.qp>=0;
     h=top()+`<div class="crqz"><p class="crqn">Soalan ${CR.qi+1} / ${CR.qs.length}</p><h2>${esc(q.q)}</h2><button class="crqh" data-cr="qs">${CRI.spk}<span>Dengar soalan</span></button>

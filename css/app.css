@@ -3078,3 +3078,48 @@ body.hsload #app, body.hsload #editBtn, body.hsload #netpill{display:none!import
 @keyframes crobwig{25%{transform:rotate(-5deg) scale(1.06)}75%{transform:rotate(5deg) scale(1.06)}}
 @keyframes crobl{from{transform:scale(0) rotate(-20deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.crob i,.crobz,.crobw b{animation:none}}
+/* Storybooks: muka lukisan berlapis Codex (18 Dis 2026, pg.ly; cerita.js): latar + watak berasingan, tukar pos sendiri (CSS sahaja), kesan latar dilukis kod */
+.crlb{position:absolute;z-index:1;padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.crlb .in{position:absolute;inset:0;transform-origin:50% 100%}
+.crlb img{position:absolute;left:50%;bottom:0;width:auto;max-width:none;transform:translateX(-50%);opacity:0;pointer-events:none}
+.crlb img.f0{opacity:1}
+.crlb.breath .in{animation:crlbreath 2.6s ease-in-out infinite}
+.crlb.bob .in{animation:crlbob 1.9s ease-in-out infinite}
+.crlb.rock .in{animation:crlrock 3s ease-in-out infinite}
+.crlb.float .in{animation:crlfloat 3.6s ease-in-out infinite;transform-origin:50% 50%}
+.crlb.swim .in{animation:crlswim 2.6s ease-in-out infinite;transform-origin:50% 50%}
+.crlb.n4 .f0{animation:crf0 10s linear infinite var(--d,0s)}.crlb.n4 .f1{animation:crf1 10s linear infinite var(--d,0s)}.crlb.n4 .f2{animation:crf2 10s linear infinite var(--d,0s)}.crlb.n4 .f3{animation:crf3 10s linear infinite var(--d,0s)}
+.crlb.still .in,.crlb.still img{animation:none!important}
+.crlb.hit .in{animation:crlhit 1s ease-in-out}
+.crlb.n4.hit .f0{animation:none;opacity:0}.crlb.n4.hit .f1{animation:crh1 1s linear 3}.crlb.n4.hit .f2{animation:crh2 1s linear 3}.crlb.n4.hit .f3{animation:crh3 1s linear 3}
+@keyframes crlbreath{50%{transform:scale(1.03,1.05)}}
+@keyframes crlbob{50%{transform:translateY(-4%) rotate(2.5deg)}}
+@keyframes crlrock{30%{transform:rotate(-3deg) translateX(-2%)}70%{transform:rotate(2deg) translateX(2%)}}
+@keyframes crlfloat{50%{transform:translateY(-9%) rotate(-4deg)}}
+@keyframes crlswim{25%{transform:translate(6%,-8%) rotate(-6deg)}75%{transform:translate(-5%,6%) rotate(5deg)}}
+@keyframes crlhit{15%{transform:translateY(-22%) scale(1.2) rotate(-7deg)}40%{transform:translateY(-22%) scale(1.2) rotate(7deg)}65%{transform:translateY(-10%) scale(1.14) rotate(-4deg)}85%{transform:translateY(0) scale(.96,1.05)}}
+@keyframes crf0{0%,20%{opacity:1}20.01%,29%{opacity:0}29.01%,53%{opacity:1}53.01%,62%{opacity:0}62.01%,86%{opacity:1}86.01%,95%{opacity:0}95.01%,100%{opacity:1}}
+@keyframes crf1{0%,20%{opacity:0}20.01%,29%{opacity:1}29.01%,100%{opacity:0}}
+@keyframes crf2{0%,53%{opacity:0}53.01%,62%{opacity:1}62.01%,100%{opacity:0}}
+@keyframes crf3{0%,86%{opacity:0}86.01%,95%{opacity:1}95.01%,100%{opacity:0}}
+@keyframes crh1{0%,33%{opacity:1}33.01%,100%{opacity:0}}
+@keyframes crh2{0%,33%{opacity:0}33.01%,66%{opacity:1}66.01%,100%{opacity:0}}
+@keyframes crh3{0%,66%{opacity:0}66.01%,100%{opacity:1}}
+.crstar{position:absolute;left:44%;top:30%;width:12%;aspect-ratio:1;pointer-events:none;background:#FFD04A;clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%);animation:crstar .8s ease-out forwards}
+@keyframes crstar{to{transform:translate(var(--dx),var(--dy)) rotate(200deg) scale(.3);opacity:0}}
+.crobv.low{inset:auto 0 0 0;padding:14px 8px 16px;gap:0;background:linear-gradient(0deg,rgba(40,26,14,.72) 62%,rgba(40,26,14,0));border-radius:0 0 16px 6px}
+.crlyw{position:absolute;inset:0;overflow:hidden;border-radius:6px 16px 16px 6px}
+.crfx{position:absolute;pointer-events:none;z-index:0}
+.crfx.cloud{top:8%;left:-30%;width:26%;height:9%;background:#fff;border-radius:50px;opacity:.85;animation:crfdrift 26s linear infinite}
+.crfx.cloud::before,.crfx.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.crfx.cloud::before{width:46%;height:120%;left:14%;top:-58%}.crfx.cloud::after{width:36%;height:96%;left:50%;top:-38%}
+.crfx.bird{top:14%;left:-10%;width:7%;height:3%;border-top:3px solid #4A3B2E;border-radius:50% 50% 0 0/100% 100% 0 0;animation:crffly 13s linear infinite}
+.crfx.smoke{width:5%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.8);animation:crfsmoke 3.6s ease-out infinite}
+.crfx.wave{left:-20%;width:140%;height:9%;border-radius:50%;border-top:4px solid rgba(255,255,255,.5);animation:crfwave 3.4s ease-in-out infinite}
+.crfx.glint{width:1.6%;aspect-ratio:1;border-radius:50%;background:#fff;animation:crfglint 1.8s ease-in-out infinite}
+@keyframes crfdrift{to{transform:translateX(560%)}}
+@keyframes crffly{to{transform:translate(1700%,-80%)}}
+@keyframes crfsmoke{from{transform:translate(0,0) scale(.4);opacity:.9}to{transform:translate(90%,-420%) scale(1.9);opacity:0}}
+@keyframes crfwave{50%{transform:translateX(5%) translateY(18%)}}
+@keyframes crfglint{0%,100%{transform:scale(0);opacity:0}50%{transform:scale(1.6);opacity:1}}
+@media(prefers-reduced-motion:reduce){.crlb .in,.crlb img,.crfx,.crstar{animation:none!important}}
