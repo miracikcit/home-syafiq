@@ -3124,3 +3124,12 @@ body.hsload #app, body.hsload #editBtn, body.hsload #netpill{display:none!import
 @keyframes crfwave{50%{transform:translateX(5%) translateY(18%)}}
 @keyframes crfglint{0%,100%{transform:scale(0);opacity:0}50%{transform:scale(1.6);opacity:1}}
 @media(prefers-reduced-motion:reduce){.crlb .in,.crlb img,.crfx,.crstar{animation:none!important}}
+
+/* Muka surat terkunci (19 Dis 2026, Mira: bila tekan asyik zoom): tiada zoom dua kali tekan / cubit / tekan lama dalam pembaca; benda yang ditekan timbul DI TEMPATNYA, muka surat kekal */
+.crv{touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.crv input,.crv textarea{-webkit-user-select:text;user-select:text}
+.crv img{-webkit-user-drag:none}
+.crobz.at{position:absolute;z-index:3;border:0;outline:4px solid #fff;border-radius:18px;pointer-events:none;animation:crobat .45s cubic-bezier(.2,1.5,.4,1) both,crobwig .8s ease-in-out .45s 2}
+@keyframes crobat{from{transform:scale(1)}to{transform:scale(1.1)}}
+.crobv.low.bot{inset:auto 0 0 0;padding:26px 8px 14px;background:linear-gradient(0deg,rgba(40,26,14,.72) 58%,rgba(40,26,14,0));border-radius:0 0 16px 6px}
+@media(prefers-reduced-motion:reduce){.crobz.at{animation:none;transform:scale(1.06)}}
